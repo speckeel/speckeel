@@ -1,0 +1,57 @@
+import { z } from 'zod';
+
+const s = z.string().min(1);
+const list = z.array(s).default([]);
+
+export const RELS = ['implements', 'verifies', 'depends-on', 'supersedes', 'derived-from', 'contradicts'] as const;
+export const STATUSES = ['draft', 'in-review', 'approved', 'superseded', 'rejected'] as const;
+export const ROLES = ['owner', 'reviewer', 'agent', 'reader'] as const;
+export type Role = (typeof ROLES)[number];
+
+const diff = z.object({
+  title: s.max(80), summary: z.string(), explain: z.string(), body: z.record(z.string(), z.unknown()),
+  tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(),
+}).partial().strict();
+
+export const ruleBody = z.object({
+  when: z.object({
+    op: z.enum(['create', 'update', 'propose', 'submit', 'review', 'link']).optional(),
+    kind: s.optional(),
+    status: z.enum(STATUSES).optional(),
+    tag: s.optional(),
+    actor_role: z.enum(ROLES).optional(),
+    field: s.optional(), // dotted path into the record, e.g. "body.severity"
+    equals: z.unknown().optional(),
+  }).strict(),
+  effect: z.enum(['refuse', 'require-review', 'notify']),
+  message: s,
+}).strict();
+
+// Agent-layer body schema per kind. Keys mirror the spec's "Agent body holds" column.
+export const KINDS = {
+  TERM: z.object({ definition: s, avoid: list, examples: list }).strict(),
+  INV: z.object({ statement: s, condition: z.string().optional(), breaks: s }).strict(),
+  SM: z.object({
+    states: z.array(s).min(1),
+    transitions: z.array(z.object({ from: s, to: s, event: s, guard: z.string().optional(), effects: list }).strict()),
+  }).strict(),
+  SC: z.object({ level: z.enum(['engine', 'user']), given: list, when: z.array(s).min(1), then: z.array(s).min(1), effects: list }).strict(),
+  FLOW: z.object({ steps: z.array(z.object({ actor: s, action: s, scenario: z.string().optional() }).strict()).min(1) }).strict(),
+  REQ: z.object({ metric: s, target: z.number(), unit: z.string().optional(), method: s }).strict(),
+  DEC: z.object({
+    question: s,
+    options: z.array(z.object({ id: s, label: s, pros: list, cons: list }).strict()).min(2),
+    chosen: z.string().optional(),
+    reason: z.string().optional(),
+    reversible: z.boolean(),
+  }).strict(),
+  CR: z.object({ target: s, base_version: z.number().int(), diff, reason: s }).strict(),
+  GAP: z.object({ description: s, evidence: list, severity: z.enum(['low', 'medium', 'high', 'critical']) }).strict(),
+  MOD: z.object({ boundary: s, owns: list, interfaces: list }).strict(),
+  SKILL: z.object({ name: s, instructions: s, triggers: list, tools: list }).strict(),
+  RULE: ruleBody,
+  WORK: z.object({ task: s, assignee: z.string().optional(), records: list, pr: z.string().optional() }).strict(),
+} as const;
+
+export type Kind = keyof typeof KINDS;
+export const KIND_NAMES = Object.keys(KINDS) as Kind[];

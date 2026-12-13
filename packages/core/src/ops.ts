@@ -1,0 +1,123 @@
+import { z } from 'zod';
+import { KIND_NAMES, RELS, ROLES, STATUSES } from './kinds.ts';
+import type { Actor, Core } from './core.ts';
+
+/**
+ * The one operation list. HTTP routes, MCP tools and CLI commands are all generated from it,
+ * so the three surfaces cannot drift. An op without `mcp` is not offered to agents.
+ */
+export type OpDef = {
+  name: string;
+  method: 'GET' | 'POST' | 'PATCH';
+  path: string;
+  mcp?: string;
+  cli: string;
+  args?: string[]; // CLI positional args, in order
+  description: string;
+  input: z.ZodObject<any>;
+  run: (core: Core, a: Actor, i: any) => unknown;
+};
+
+const id = z.string().describe('Record id, e.g. TERM-001');
+const version = z.coerce.number().int().describe('The version you read; stale versions are refused');
+const fields = {
+  title: z.string().min(1).max(80),
+  summary: z.string().describe('Human layer: one plain sentence'),
+  explain: z.string().describe('Human layer: up to 5 plain sentences'),
+  body: z.record(z.string(), z.unknown()).describe('Agent layer: JSON matching the kind schema'),
+  scope: z.enum(['v1', 'later']),
+  source: z.string().describe('Where it came from, e.g. src/engine/run.ts:42'),
+  tags: z.array(z.string()),
+};
+const optional = z.object(fields).partial();
+
+export const OPS: OpDef[] = [
+  {
+    name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
+    description: 'Find records by kind, status, tag or text. Returns one-line summaries.',
+    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional() }),
+    run: (c, _a, i) => c.find(i),
+  },
+  {
+    name: 'get', method: 'GET', path: '/records/:id', mcp: 'kb_get', cli: 'show', args: ['id'],
+    description: 'Read one record with its links.',
+    input: z.object({ id }),
+    run: (c, _a, i) => c.get(i.id),
+  },
+  {
+    name: 'create', method: 'POST', path: '/records', mcp: 'kb_create', cli: 'new', args: ['kind'],
+    description: 'Create a draft record. Body must match the kind schema.',
+    input: z.object({ kind: z.enum(KIND_NAMES), ...optional.shape, title: fields.title, body: fields.body }),
+    run: (c, a, i) => c.create(a, i),
+  },
+  {
+    name: 'update', method: 'PATCH', path: '/records/:id', mcp: 'kb_update', cli: 'edit', args: ['id'],
+    description: 'Edit a draft. Changing body needs an updated summary or summary_confirmed.',
+    input: z.object({ id, version, ...optional.shape, summary_confirmed: z.boolean().optional() }),
+    run: (c, a, { id, version, summary_confirmed, ...f }) => c.update(a, id, version, f, summary_confirmed),
+  },
+  {
+    name: 'propose', method: 'POST', path: '/records/:id/change-requests', mcp: 'kb_propose_change', cli: 'propose', args: ['id'],
+    description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it.',
+    input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional() }),
+    run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed),
+  },
+  {
+    name: 'submit', method: 'POST', path: '/records/:id/submit', mcp: 'kb_submit', cli: 'submit', args: ['id'],
+    description: 'Submit a draft for human review. Needs a summary.',
+    input: z.object({ id, version }),
+    run: (c, a, i) => c.submit(a, i.id, i.version),
+  },
+  {
+    name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
+    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option.',
+    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional() }),
+    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option),
+  },
+  {
+    name: 'link', method: 'POST', path: '/links', mcp: 'kb_link', cli: 'link', args: ['from', 'rel', 'to'],
+    description: 'Link two existing records.',
+    input: z.object({ from: z.string(), rel: z.enum(RELS), to: z.string() }),
+    run: (c, a, i) => c.link(a, i.from, i.rel, i.to),
+  },
+  {
+    name: 'log', method: 'POST', path: '/events', mcp: 'kb_log', cli: 'log', args: ['message'],
+    description: 'Log work to the timeline, optionally against a record.',
+    input: z.object({ message: z.string().min(1), record: z.string().optional() }),
+    run: (c, a, i) => c.log(a, i.message, i.record),
+  },
+  {
+    name: 'record_run', method: 'POST', path: '/runs', mcp: 'kb_record_run', cli: 'run report', args: ['scenario'],
+    description: 'Record a scenario test result for a target system and commit.',
+    input: z.object({ scenario: z.string(), target: z.enum(['old', 'new']), commit: z.string(), result: z.enum(['pass', 'fail', 'skip', 'error']), details: z.string().optional() }),
+    run: (c, a, i) => c.recordRun(a, i),
+  },
+  {
+    name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
+    description: 'Start every task here: approved records, rules and skills relevant to the task, agent layer only.',
+    input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
+    run: (c, _a, i) => c.briefing(i.task, i.max_chars),
+  },
+  {
+    name: 'identity_add', method: 'POST', path: '/identities', cli: 'identity add', args: ['id', 'role'],
+    description: 'Create an identity and return its token once (owner only).',
+    input: z.object({ id: z.string().min(1), role: z.enum(ROLES) }),
+    run: (c, a, i) => c.createIdentity(a, i.id, i.role),
+  },
+];
+
+/** HTTP client for one op: fills :params from input, GET sends the rest as query, others as JSON. */
+export async function callOp(op: OpDef, input: Record<string, unknown>, conn: { url: string; token: string }) {
+  const rest = { ...input };
+  const path = op.path.replace(/:(\w+)/g, (_, k) => { const v = rest[k]; delete rest[k]; return encodeURIComponent(String(v)); });
+  const url = new URL(conn.url.replace(/\/$/, '') + path);
+  if (op.method === 'GET') for (const [k, v] of Object.entries(rest)) if (v !== undefined) url.searchParams.set(k, String(v));
+  const res = await fetch(url, {
+    method: op.method,
+    headers: { authorization: `Bearer ${conn.token}`, 'content-type': 'application/json' },
+    body: op.method === 'GET' ? undefined : JSON.stringify(rest),
+  });
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(`${data.error?.rule}: ${data.error?.reason}`), data.error);
+  return data;
+}

@@ -1,0 +1,41 @@
+export const SKILLS: Record<string, string> = {
+  'sk-workflow': `---
+name: sk-workflow
+description: Use at the start of every task in a repo that has a .speckeel/ folder. Work only from approved SpecKeel records through the speckeel MCP tools.
+---
+
+# SpecKeel workflow
+
+1. Start with \`kb_briefing\`, passing the task in one sentence. What it returns is the truth for this task; code comments, old docs and your own assumptions are not.
+2. Need behaviour no approved record covers? Do not guess. Draft it with \`kb_create\`: a \`DEC\` for a judgement call (with options), a \`GAP\` for missing or buggy behaviour. Tell the human.
+3. Never edit \`.speckeel/export/\` by hand. Every change goes through the tools.
+4. Drafts change with \`kb_update\`; approved records only through \`kb_propose_change\` with a reason. Always send the \`version\` you read. On \`stale-version\`, re-read with \`kb_get\` and retry.
+5. When you change \`body\`, send an updated \`summary\` too, or \`summary_confirmed: true\` if it still holds.
+6. Log meaningful work with \`kb_log\` (pass the record id when there is one). Report scenario test results with \`kb_record_run\`.
+7. When a draft is ready: one plain-sentence summary, then \`kb_submit\`. You cannot approve or reject; humans do.
+8. A refused write names the rule and the reason. Fix the cause; never work around a rule.
+`,
+  'sk-backfill': `---
+name: sk-backfill
+description: Use when asked to backfill SpecKeel records from an existing codebase. Drafts records in reviewable passes, each citing the source path it came from.
+---
+
+# SpecKeel backfill
+
+Work in passes. Each pass is one batch the human reviews before you start the next.
+
+1. Modules and glossary, from folder structure, exported names, enums, types and DB schema. Kinds: \`MOD\`, \`TERM\`.
+2. Entry points and state machines, from routes, handlers and status fields. Kind: \`SM\`.
+3. Scenarios, from existing tests (evidence, not truth) and code paths. Kind: \`SC\`.
+4. Gaps and decisions, wherever code, tests and docs disagree. Kinds: \`GAP\`, \`DEC\`.
+
+Rules for every record:
+
+- \`kb_search\` first. Do not duplicate a record that exists.
+- Set \`source\` to the repo-relative \`path:line\` of the strongest evidence. Mention other evidence in \`explain\`.
+- Code beats docs. When they disagree, record what the code does and raise a \`GAP\` or \`DEC\`.
+- One concept per record. Title under 80 characters. \`summary\` is one plain sentence a newcomer understands.
+- \`TERM\` body: \`definition\` (precise), \`avoid\` (synonyms or misnomers seen in the repo), \`examples\` (identifiers or values from the code).
+- Leave records as drafts. Submit only when the human asks. End each pass with \`kb_log\` listing the ids you created.
+`,
+};

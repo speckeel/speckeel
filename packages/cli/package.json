@@ -1,0 +1,1 @@
+{"name":"@speckeel/cli","version":"0.1.0","type":"module","bin":{"speckeel":"./src/main.ts","sk":"./src/main.ts"},"dependencies":{"@speckeel/core":"workspace:^","@speckeel/mcp":"workspace:^","@speckeel/server":"workspace:^"}}

@@ -1,0 +1,17 @@
+{
+  "name": "@speckeel/mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./main": "./src/main.ts"
+  },
+  "bin": {
+    "speckeel-mcp": "./src/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@speckeel/core": "workspace:^",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,299 @@
+import Database from 'better-sqlite3';
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
+import { and, eq, or } from 'drizzle-orm';
+import { createHash, randomBytes } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+import * as schema from './schema.ts';
+import { records, links, events, identities, runs } from './schema.ts';
+import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
+
+export type DB = BetterSQLite3Database<typeof schema>;
+export type Rec = typeof records.$inferSelect;
+export type Actor = { id: string; role: Role };
+type Op = 'create' | 'update' | 'propose' | 'submit' | 'review' | 'link';
+
+export class Refused extends Error {
+  rule: string;
+  status: number;
+  constructor(rule: string, reason: string, status = 403) {
+    super(reason);
+    this.rule = rule;
+    this.status = status;
+  }
+}
+const refuse = (rule: string, reason: string, status = 403): never => { throw new Refused(rule, reason, status); };
+
+export function openDb(path = ':memory:'): DB {
+  const sqlite = new Database(path);
+  sqlite.pragma('journal_mode = WAL');
+  const db = drizzle(sqlite, { schema });
+  migrate(db, { migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)) });
+  return db;
+}
+
+const now = () => new Date().toISOString();
+export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+const pick = (o: unknown, path: string) => path.split('.').reduce<any>((v, k) => v?.[k], o);
+
+export type CreateInput = {
+  kind: Kind; title: string; summary?: string; explain?: string; body: Record<string, unknown>;
+  scope?: 'v1' | 'later'; source?: string; tags?: string[];
+};
+export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags'>>;
+
+export function createCore(db: DB) {
+  const get = (id: string) => db.select().from(records).where(eq(records.id, id)).get();
+  const must = (id: string) => get(id) ?? refuse('not-found', `${id} does not exist`, 404);
+
+  const canWrite = (a: Actor) => a.role === 'reader' && refuse('readers-read-only', 'Readers can read and comment only');
+  const rulesOwnerOnly = (a: Actor, kind: string) =>
+    kind === 'RULE' && a.role !== 'owner' && refuse('rules-owner-only', 'Only the owner edits RULE records');
+  const checkVersion = (r: Rec, v: number) =>
+    r.version !== v && refuse('stale-version', `${r.id} is at version ${r.version}, you sent ${v}; re-read it and retry`, 409);
+  const validBody = (kind: string, body: unknown) => {
+    const schemaFor = KINDS[kind as Kind] ?? refuse('schema-valid', `Unknown kind ${kind}`, 400);
+    const r = schemaFor.safeParse(body);
+    return r.success ? (r.data as Record<string, unknown>) : refuse('schema-valid', `${kind} body invalid: ${z.prettifyError(r.error)}`, 400);
+  };
+  const staleSummary = (a: Actor, f: Fields, confirmed?: boolean) =>
+    a.role === 'agent' && f.body !== undefined && f.summary === undefined && !confirmed &&
+    refuse('summary-stale', 'You changed body: send an updated summary, or summary_confirmed: true if it still holds');
+
+  function event(tx: DB, e: Omit<typeof events.$inferInsert, 'at'>) {
+    tx.insert(events).values({ at: now(), ...e }).run();
+  }
+
+  // Custom RULE records: evaluated before any write, outside the transaction so a refusal is still logged.
+  function applyRules(op: Op, a: Actor, rec: Rec) {
+    const fired: Rec[] = [];
+    const rules = db.select().from(records).where(and(eq(records.kind, 'RULE'), eq(records.status, 'approved'))).all();
+    for (const r of rules) {
+      const { when: w, effect, message } = ruleBody.parse(r.body);
+      const hit = (!w.op || w.op === op) && (!w.kind || w.kind === rec.kind) && (!w.status || w.status === rec.status) &&
+        (!w.tag || rec.tags.includes(w.tag)) && (!w.actor_role || w.actor_role === a.role) &&
+        (!w.field || (w.equals === undefined ? pick(rec, w.field) !== undefined : isDeepStrictEqual(pick(rec, w.field), w.equals)));
+      if (!hit) continue;
+      if (effect === 'refuse') {
+        event(db, { actor: a.id, type: 'rule-fired', record_id: rec.id, reason: message, data: { rule: r.id, effect, op } });
+        refuse(r.id, message);
+      }
+      fired.push(r);
+    }
+    return fired;
+  }
+
+  // The single write path: rules, then one transaction that saves records and appends events.
+  function commit(op: Op, a: Actor, saves: { rec: Rec; isNew?: boolean; from?: number; type?: string; reason?: string; data?: unknown }[]) {
+    const plans = saves.map((s) => {
+      const fired = applyRules(op, a, s.rec);
+      if (fired.some((r) => (r.body as any).effect === 'require-review') && s.rec.status === 'draft') s.rec.status = 'in-review';
+      return { ...s, fired };
+    });
+    db.transaction((tx) => {
+      for (const p of plans) {
+        if (p.isNew) tx.insert(records).values(p.rec).run();
+        else tx.update(records).set(p.rec).where(eq(records.id, p.rec.id)).run();
+        event(tx as DB, {
+          actor: a.id, type: p.type ?? op, record_id: p.rec.id, from_version: p.from ?? null,
+          to_version: p.rec.version, reason: p.reason ?? '', data: p.data ?? null,
+        });
+        for (const r of p.fired) {
+          const { effect, message } = r.body as any;
+          event(tx as DB, { actor: a.id, type: 'rule-fired', record_id: p.rec.id, reason: message, data: { rule: r.id, effect, op } });
+        }
+      }
+    });
+    return saves.map((s) => s.rec);
+  }
+
+  function nextId(kind: string) {
+    const n = db.select({ id: records.id }).from(records).where(eq(records.kind, kind)).all()
+      .reduce((m, r) => Math.max(m, Number(r.id.split('-').pop())), 0);
+    return `${kind}-${String(n + 1).padStart(3, '0')}`;
+  }
+
+  const bump = (r: Rec, a: Actor | null, patch: Partial<Rec>): Rec =>
+    ({ ...r, ...patch, version: r.version + 1, updated_at: now(), ...(a ? { updated_by: a.id } : {}) });
+
+  return {
+    db,
+
+    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number }) {
+      const text = q.q?.toLowerCase();
+      // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
+      return db.select().from(records).all()
+        .filter((r) => (!q.kind || r.kind === q.kind) && (!q.status || r.status === q.status) && (!q.tag || r.tags.includes(q.tag)) &&
+          (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
+        .sort((x, y) => x.id.localeCompare(y.id, 'en', { numeric: true }))
+        .slice(0, q.limit ?? 200)
+        .map(({ id, kind, title, summary, status, version, tags }) => ({ id, kind, title, summary, status, version, tags }));
+    },
+
+    get(id: string) {
+      const rec = must(id);
+      return {
+        ...rec,
+        links: db.select().from(links).where(or(eq(links.from, id), eq(links.to, id))).all()
+          .map(({ from, rel, to }) => ({ from, rel, to })),
+      };
+    },
+
+    create(a: Actor, i: CreateInput) {
+      canWrite(a);
+      rulesOwnerOnly(a, i.kind);
+      if (i.kind === 'CR') refuse('use-propose', 'Change requests are made with propose change, not create', 400);
+      const t = now();
+      const rec: Rec = {
+        id: nextId(i.kind), kind: i.kind, title: i.title, summary: i.summary ?? '', explain: i.explain ?? '',
+        body: validBody(i.kind, i.body), status: 'draft', scope: i.scope ?? 'v1', source: i.source ?? '', version: 1,
+        tags: i.tags ?? [], created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
+      };
+      return commit('create', a, [{ rec, isNew: true }])[0];
+    },
+
+    update(a: Actor, id: string, version: number, f: Fields, summary_confirmed?: boolean) {
+      const r = must(id);
+      canWrite(a);
+      rulesOwnerOnly(a, r.kind);
+      if (r.status === 'approved' || r.status === 'superseded')
+        refuse('approved-frozen', `${id} is ${r.status}; propose a change request instead`);
+      checkVersion(r, version);
+      staleSummary(a, f, summary_confirmed);
+      if (f.body !== undefined) f.body = validBody(r.kind, f.body);
+      // Editing anything in review or rejected sends it back to draft.
+      return commit('update', a, [{ rec: bump(r, a, { ...f, status: 'draft' }), from: r.version }])[0];
+    },
+
+    proposeChange(a: Actor, id: string, version: number, diff: Fields, reason: string, summary_confirmed?: boolean) {
+      const r = must(id);
+      canWrite(a);
+      rulesOwnerOnly(a, r.kind);
+      if (r.status !== 'approved') refuse('not-approved', `${id} is ${r.status}; edit it directly`, 400);
+      checkVersion(r, version);
+      staleSummary(a, diff, summary_confirmed);
+      if (diff.body !== undefined) validBody(r.kind, diff.body);
+      const t = now();
+      const rec: Rec = {
+        id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
+        explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason }), status: 'in-review',
+        scope: r.scope, source: a.id, version: 1, tags: r.tags, created_by: a.id, updated_by: a.id,
+        approved_by: null, approved_at: null, created_at: t, updated_at: t,
+      };
+      return commit('propose', a, [{ rec, isNew: true, reason }])[0];
+    },
+
+    submit(a: Actor, id: string, version: number) {
+      const r = must(id);
+      canWrite(a);
+      rulesOwnerOnly(a, r.kind);
+      if (r.status !== 'draft') refuse('not-draft', `${id} is ${r.status}; only drafts can be submitted`, 400);
+      checkVersion(r, version);
+      if (!r.summary.trim()) refuse('human-layer-present', `${id} needs a one-sentence summary before it leaves draft`);
+      return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
+    },
+
+    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string) {
+      const r = must(id);
+      if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
+      canWrite(a);
+      if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
+      checkVersion(r, version);
+      if (decision === 'reject')
+        return commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment }])[0];
+
+      if (r.updated_by === a.id) refuse('no-self-approval', `You last changed ${id}; someone else must approve it`);
+      const t = now();
+      let body = r.body;
+      if (r.kind === 'DEC') {
+        const chosen = option ?? (body.chosen as string | undefined);
+        if (!(body.options as { id: string }[]).some((o) => o.id === chosen))
+          refuse('decision-needs-option', `Approving ${id} needs option set to one of its option ids`, 400);
+        body = { ...body, chosen, reason: body.reason ?? comment };
+      }
+      const saves: Parameters<typeof commit>[2] = [{
+        rec: bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t }), from: r.version, type: 'approve', reason: comment,
+      }];
+      if (r.kind === 'CR') {
+        const { target, base_version, diff } = r.body as { target: string; base_version: number; diff: Fields };
+        const tr = must(target);
+        if (tr.version !== base_version) refuse('stale-version', `${target} moved to version ${tr.version} after this change request`, 409);
+        if (diff.body) validBody(tr.kind, diff.body);
+        saves.push({
+          rec: { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by },
+          from: tr.version, type: 'apply-change', reason: comment, data: { change_request: id },
+        });
+      }
+      return commit('review', a, saves)[0];
+    },
+
+    link(a: Actor, from: string, rel: string, to: string) {
+      canWrite(a);
+      for (const id of [from, to]) if (!get(id)) refuse('links-resolve', `Cannot link: ${id} does not exist`, 400);
+      db.transaction((tx) => {
+        tx.insert(links).values({ from, rel, to, created_by: a.id, created_at: now() }).onConflictDoNothing().run();
+        event(tx as DB, { actor: a.id, type: 'link', record_id: from, data: { rel, to } });
+      });
+      return { from, rel, to };
+    },
+
+    log(a: Actor, message: string, record?: string) {
+      canWrite(a);
+      if (record) must(record);
+      event(db, { actor: a.id, type: 'log', record_id: record ?? null, reason: message });
+      return { ok: true };
+    },
+
+    recordRun(a: Actor, run: { scenario: string; target: 'old' | 'new'; commit: string; result: string; details?: string }) {
+      canWrite(a);
+      if (must(run.scenario).kind !== 'SC') refuse('links-resolve', `${run.scenario} is not a scenario`, 400);
+      return db.transaction((tx) => {
+        const row = tx.insert(runs).values({ at: now(), actor: a.id, details: '', ...run }).returning().get();
+        event(tx as DB, { actor: a.id, type: 'run', record_id: run.scenario, reason: run.result, data: { run: row.id, target: run.target, commit: run.commit } });
+        return row;
+      });
+    },
+
+    // Approved truth for a task, agent layer only, sized to a character budget.
+    briefing(task: string, maxChars = 24_000) {
+      const words = [...new Set(task.toLowerCase().match(/[a-z0-9_-]{3,}/g) ?? [])];
+      const approved = db.select().from(records).where(eq(records.status, 'approved')).all();
+      const allLinks = db.select().from(links).all();
+      const score = (r: Rec) => {
+        if (r.kind === 'RULE' || r.kind === 'SKILL') return Infinity;
+        const hay = [r.id, r.title, r.tags.join(' '), JSON.stringify(r.body)].join(' ').toLowerCase();
+        return words.filter((w) => hay.includes(w)).length;
+      };
+      const out = [];
+      let used = 0;
+      for (const r of approved.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s || x.r.id.localeCompare(y.r.id))) {
+        const item = {
+          id: r.r.id, kind: r.r.kind, title: r.r.title, version: r.r.version, tags: r.r.tags, body: r.r.body,
+          links: allLinks.filter((l) => l.from === r.r.id || l.to === r.r.id).map(({ from, rel, to }) => ({ from, rel, to })),
+        };
+        const size = JSON.stringify(item).length;
+        if (used + size > maxChars) continue;
+        used += size;
+        out.push(item);
+      }
+      return { task, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length };
+    },
+
+    createIdentity(a: Actor | null, id: string, role: Role) {
+      if (a && a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
+      const token = `sk_${randomBytes(24).toString('base64url')}`;
+      db.insert(identities).values({ id, role, token_hash: hashToken(token), created_at: now() })
+        .onConflictDoUpdate({ target: identities.id, set: { role, token_hash: hashToken(token) } }).run();
+      return { id, role, token };
+    },
+
+    authenticate(token: string): Actor | undefined {
+      const row = db.select().from(identities).where(eq(identities.token_hash, hashToken(token))).get();
+      return row && { id: row.id, role: row.role as Role };
+    },
+  };
+}
+
+export type Core = ReturnType<typeof createCore>;
