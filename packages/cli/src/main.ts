@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, callOp, createCore, exportAll, localConn, openDb, rebuild, stableJson } from '@speckeel/core';
+import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, stableJson, type DB } from '@speckeel/core';
 import { SKILLS } from './skills.ts';
 
 const DEFAULT_PORT = 4545;
@@ -28,11 +28,8 @@ function init() {
   writeFileSync(join(dir, 'export', '.gitkeep'), '');
   writeFileSync(join(dir, '.gitignore'), 'speckeel.db*\n.secrets.json\n');
 
-  // Local mode: create the database with an owner and one agent identity. Tokens stay in the untracked secrets file.
-  const core = createCore(openDb(join(dir, 'speckeel.db')));
-  const owner = core.createIdentity(null, 'owner', 'owner');
-  const agent = core.createIdentity(null, 'agent', 'agent');
-  writeFileSync(join(dir, '.secrets.json'), stableJson({ owner: owner.token, agent: agent.token }));
+  // Local mode: create the database with the project, an owner and one agent identity. Tokens stay in the untracked secrets file.
+  writeFileSync(join(dir, '.secrets.json'), stableJson(addProject(openDb(join(dir, 'speckeel.db')), name)));
 
   for (const [skill, text] of Object.entries(SKILLS)) {
     mkdirSync(join('.claude', 'skills', skill), { recursive: true });
@@ -50,11 +47,22 @@ function init() {
   console.log(`Initialised SpecKeel project "${name}". Start the server with: speckeel serve`);
 }
 
+function addProject(d: DB, id: string) {
+  createProject(d, id);
+  return { owner: createIdentity(d, id, 'owner', 'owner').token, agent: createIdentity(d, id, 'agent', 'agent').token };
+}
+const configProject = () => flag('project') ?? JSON.parse(readFileSync(join('.speckeel', 'config.json'), 'utf8')).project;
+
 const local: Record<string, () => unknown> = {
   init,
   serve: () => startServerLazy(),
-  export: () => exportAll(openDb(db()), flag('out') ?? join('.speckeel', 'export')),
-  rebuild: () => { const from = flag('from') ?? join('.speckeel', 'export'); rebuild(from, db()); console.log(`Rebuilt ${db()} from ${from}`); },
+  export: () => exportAll(openDb(db()), configProject(), flag('out') ?? join('.speckeel', 'export')),
+  rebuild: () => {
+    const from = flag('from') ?? join('.speckeel', 'export');
+    console.log(`Rebuilt project ${rebuild(openDb(db()), from, flag('project'))} in ${db()} from ${from}`);
+  },
+  // Hosted mode: add a project to a server database; prints its owner and agent tokens once.
+  project: () => positionals[1] === 'add' && positionals[2] ? print(addProject(openDb(db()), positionals[2])) : console.log('Usage: speckeel project add ID [--db PATH]'),
   mcp: () => import('@speckeel/mcp/main'),
 };
 
@@ -69,7 +77,7 @@ async function main() {
   const op = OPS.find((o) => (positionals.join(' ') + ' ').startsWith(o.cli + ' '));
   if (!op) {
     console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--name N] [--server URL]', '  serve [--db PATH] [--port N]',
-      '  export [--db PATH] [--out DIR]', '  rebuild [--from DIR] [--db PATH]', '  mcp',
+      '  export [--db PATH] [--out DIR] [--project ID]', '  rebuild [--from DIR] [--db PATH] [--project ID]', '  project add ID [--db PATH]', '  mcp',
       ...OPS.map((o) => `  ${[o.cli, ...(o.args ?? []).map((a) => a.toUpperCase())].join(' ')} [--field value]   ${o.description}`)].join('\n'));
     process.exitCode = cmd ? 1 : 0;
     return;

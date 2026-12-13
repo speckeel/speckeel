@@ -2,13 +2,13 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { createCore, openDb, exportAll, rebuild, Refused, type Actor, type Core } from '../src/index.ts';
+import { createCore, createIdentity, createProject, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events } from '../src/schema.ts';
 
-const owner: Actor = { id: 'owner', role: 'owner' };
-const rev: Actor = { id: 'rev', role: 'reviewer' };
-const agent: Actor = { id: 'agent', role: 'agent' };
-const reader: Actor = { id: 'reader', role: 'reader' };
+const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
+const rev: Actor = { id: 'rev', role: 'reviewer', project: 'p' };
+const agent: Actor = { id: 'agent', role: 'agent', project: 'p' };
+const reader: Actor = { id: 'reader', role: 'reader', project: 'p' };
 const term = { definition: 'A unit of work.', avoid: ['job'], examples: ['run-1'] };
 
 const refusedBy = (fn: () => unknown) => {
@@ -17,7 +17,13 @@ const refusedBy = (fn: () => unknown) => {
 };
 
 let c: Core;
-beforeEach(() => { c = createCore(openDb()); });
+let db: DB;
+beforeEach(() => {
+  db = openDb();
+  createProject(db, 'p');
+  for (const a of [owner, rev, agent, reader]) createIdentity(db, 'p', a.id, a.role);
+  c = createCore(db, 'p');
+});
 
 const draft = (a = agent, extra = {}) => c.create(a, { kind: 'TERM', title: 'Run', summary: 'One execution of a workflow.', body: term, ...extra });
 const approved = () => {
@@ -122,6 +128,68 @@ describe('built-in guards', () => {
   });
 });
 
+describe('solo mode', () => {
+  const solo = () => {
+    createProject(db, 'solo');
+    createIdentity(db, 'solo', 'owner', 'owner');
+    createIdentity(db, 'solo', 'agent', 'agent');
+    return createCore(db, 'solo');
+  };
+  const me: Actor = { id: 'owner', role: 'owner', project: 'solo' };
+
+  it('owner with no other human may approve their own work, flagged self_approved', () => {
+    const s = solo();
+    const d = s.create(me, { kind: 'TERM', title: 'Run', summary: 'A run.', body: term });
+    const sub = s.submit(me, d.id, 1);
+    expect(s.review(me, sub.id, sub.version, 'approve').status).toBe('approved');
+    const ev = db.select().from(events).all().find((e) => e.project_id === 'solo' && e.type === 'approve')!;
+    expect(ev.data).toEqual({ self_approved: true });
+  });
+
+  it('applies to rules and change requests too', () => {
+    const s = solo();
+    const r = s.create(me, { kind: 'RULE', title: 'r', summary: 'A rule.', body: { when: { kind: 'GAP' }, effect: 'notify', message: 'gap' } });
+    const rs = s.submit(me, r.id, 1);
+    const a = s.review(me, rs.id, rs.version, 'approve');
+    const cr = s.proposeChange(me, a.id, a.version, { title: 'r2' }, 'rename');
+    s.review(me, cr.id, cr.version, 'approve');
+    expect(s.get(a.id).title).toBe('r2');
+    expect(db.select().from(events).all().find((e) => e.type === 'apply-change')!.data).toEqual({ change_request: cr.id, self_approved: true });
+  });
+
+  it('ends once a second human reviewer exists', () => {
+    const s = solo();
+    const d = s.create(me, { kind: 'TERM', title: 'Run', summary: 'A run.', body: term });
+    const sub = s.submit(me, d.id, 1);
+    createIdentity(db, 'solo', 'alice', 'reviewer');
+    expect(refusedBy(() => s.review(me, sub.id, sub.version, 'approve'))).toBe('no-self-approval');
+  });
+
+  it('humans in other projects do not count, and agents never self-approve', () => {
+    const s = solo(); // project 'p' has a reviewer; 'solo' does not
+    const ag: Actor = { id: 'agent', role: 'agent', project: 'solo' };
+    const d = s.create(ag, { kind: 'TERM', title: 'Run', summary: 'A run.', body: term });
+    const sub = s.submit(ag, d.id, 1);
+    expect(refusedBy(() => s.review(ag, sub.id, sub.version, 'approve'))).toBe('agents-cannot-approve');
+    expect(s.review(me, sub.id, sub.version, 'approve').status).toBe('approved');
+  });
+});
+
+describe('projects', () => {
+  it('scopes every read and write to the project', () => {
+    createProject(db, 'q');
+    const q = createCore(db, 'q');
+    const qa: Actor = { id: 'agent', role: 'agent', project: 'q' };
+    const mine = draft();
+    expect(q.create(qa, { kind: 'TERM', title: 'Other', body: term }).id).toBe('TERM-001'); // ids are per project
+    expect(q.find({}).map((r) => r.title)).toEqual(['Other']);
+    expect(refusedBy(() => q.link(qa, 'TERM-001', 'depends-on', 'TERM-002'))).toBe('links-resolve');
+    expect(c.get(mine.id).title).toBe('Run');
+    expect(q.get('TERM-001').title).toBe('Other');
+    expect(refusedBy(() => createCore(db, 'nope'))).toBe('not-found');
+  });
+});
+
 describe('custom RULE records', () => {
   const rule = (body: Record<string, unknown>) => {
     const r = c.create(owner, { kind: 'RULE', title: 'rule', summary: 'A rule.', body });
@@ -170,15 +238,14 @@ describe('export', () => {
   };
 
   it('is deterministic and round-trips through rebuild', () => {
-    c.createIdentity(null, 'agent', 'agent');
     const a = approved();
     const d = draft();
     c.link(agent, d.id, 'derived-from', a.id);
     c.log(agent, 'backfilled glossary', d.id);
 
     const tmp = mkdtempSync(join(tmpdir(), 'sk-'));
-    exportAll(c.db, join(tmp, 'a'));
-    exportAll(c.db, join(tmp, 'a2'));
+    exportAll(db, 'p', join(tmp, 'a'));
+    exportAll(db, 'p', join(tmp, 'a2'));
     const first = files(join(tmp, 'a'));
     expect(files(join(tmp, 'a2'))).toEqual(first);
     expect(Object.keys(first)).toContain(`TERM/${a.id}.json`);
@@ -186,8 +253,18 @@ describe('export', () => {
     expect(Object.keys(first).some((f) => /^events\/\d{4}-\d{2}\.jsonl$/.test(f))).toBe(true);
     expect(first['identities/agent.json']).not.toContain('token');
 
-    const db2 = rebuild(join(tmp, 'a'), join(tmp, 'rebuilt.db'));
-    exportAll(db2, join(tmp, 'b'));
+    expect(first['project.json']).toBe('{\n  "id": "p",\n  "name": "p"\n}\n');
+    expect(first[`TERM/${a.id}.json`]).not.toContain('project_id');
+
+    // Rebuild into a server database that already serves another project with its own events.
+    const db2 = openDb(join(tmp, 'rebuilt.db'));
+    createProject(db2, 'other');
+    createIdentity(db2, 'other', 'owner', 'owner');
+    createCore(db2, 'other').create({ id: 'owner', role: 'owner', project: 'other' }, { kind: 'TERM', title: 'x', body: term });
+    expect(rebuild(db2, join(tmp, 'a'))).toBe('p');
+    exportAll(db2, 'p', join(tmp, 'b'));
     expect(files(join(tmp, 'b'))).toEqual(first);
+    expect(createCore(db2, 'other').find({}).length).toBe(1);
+    expect(() => rebuild(db2, join(tmp, 'a'))).toThrow(/already has records/);
   });
 });

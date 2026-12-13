@@ -1,18 +1,18 @@
 import Database from 'better-sqlite3';
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { records, links, events, identities, runs } from './schema.ts';
+import { projects, records, links, events, identities, runs } from './schema.ts';
 import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
 export type Rec = typeof records.$inferSelect;
-export type Actor = { id: string; role: Role };
+export type Actor = { id: string; role: Role; project: string };
 type Op = 'create' | 'update' | 'propose' | 'submit' | 'review' | 'link';
 
 export class Refused extends Error {
@@ -44,8 +44,30 @@ export type CreateInput = {
 };
 export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags'>>;
 
-export function createCore(db: DB) {
-  const get = (id: string) => db.select().from(records).where(eq(records.id, id)).get();
+export function createProject(db: DB, id: string, name = id) {
+  db.insert(projects).values({ id, name, created_at: now() }).onConflictDoNothing().run();
+  return { id, name };
+}
+
+/** Creates (or re-keys) an identity in a project and returns its token once. */
+export function createIdentity(db: DB, project: string, id: string, role: Role) {
+  const token = `sk_${randomBytes(24).toString('base64url')}`;
+  db.insert(identities).values({ project_id: project, id, role, token_hash: hashToken(token), created_at: now() })
+    .onConflictDoUpdate({ target: [identities.project_id, identities.id], set: { role, token_hash: hashToken(token) } }).run();
+  return { id, role, token };
+}
+
+/** A token belongs to exactly one identity in one project; that project scopes every call it makes. */
+export function authenticate(db: DB, token: string): Actor | undefined {
+  const row = db.select().from(identities).where(eq(identities.token_hash, hashToken(token))).get();
+  return row && { id: row.id, role: row.role as Role, project: row.project_id };
+}
+
+/** Everything a project can do. Every query is scoped to `project`. */
+export function createCore(db: DB, project: string) {
+  if (!db.select().from(projects).where(eq(projects.id, project)).get()) refuse('not-found', `Project ${project} does not exist`, 404);
+  const inRecords = eq(records.project_id, project);
+  const get = (id: string) => db.select().from(records).where(and(inRecords, eq(records.id, id))).get();
   const must = (id: string) => get(id) ?? refuse('not-found', `${id} does not exist`, 404);
 
   const canWrite = (a: Actor) => a.role === 'reader' && refuse('readers-read-only', 'Readers can read and comment only');
@@ -62,14 +84,15 @@ export function createCore(db: DB) {
     a.role === 'agent' && f.body !== undefined && f.summary === undefined && !confirmed &&
     refuse('summary-stale', 'You changed body: send an updated summary, or summary_confirmed: true if it still holds');
 
-  function event(tx: DB, e: Omit<typeof events.$inferInsert, 'at'>) {
-    tx.insert(events).values({ at: now(), ...e }).run();
+  function event(tx: DB, e: Omit<typeof events.$inferInsert, 'at' | 'id' | 'project_id'>) {
+    const { n } = tx.select({ n: sql<number>`coalesce(max(${events.id}), 0)` }).from(events).where(eq(events.project_id, project)).get()!;
+    tx.insert(events).values({ project_id: project, id: n + 1, at: now(), ...e }).run();
   }
 
   // Custom RULE records: evaluated before any write, outside the transaction so a refusal is still logged.
   function applyRules(op: Op, a: Actor, rec: Rec) {
     const fired: Rec[] = [];
-    const rules = db.select().from(records).where(and(eq(records.kind, 'RULE'), eq(records.status, 'approved'))).all();
+    const rules = db.select().from(records).where(and(inRecords, eq(records.kind, 'RULE'), eq(records.status, 'approved'))).all();
     for (const r of rules) {
       const { when: w, effect, message } = ruleBody.parse(r.body);
       const hit = (!w.op || w.op === op) && (!w.kind || w.kind === rec.kind) && (!w.status || w.status === rec.status) &&
@@ -95,7 +118,7 @@ export function createCore(db: DB) {
     db.transaction((tx) => {
       for (const p of plans) {
         if (p.isNew) tx.insert(records).values(p.rec).run();
-        else tx.update(records).set(p.rec).where(eq(records.id, p.rec.id)).run();
+        else tx.update(records).set(p.rec).where(and(inRecords, eq(records.id, p.rec.id))).run();
         event(tx as DB, {
           actor: a.id, type: p.type ?? op, record_id: p.rec.id, from_version: p.from ?? null,
           to_version: p.rec.version, reason: p.reason ?? '', data: p.data ?? null,
@@ -110,7 +133,7 @@ export function createCore(db: DB) {
   }
 
   function nextId(kind: string) {
-    const n = db.select({ id: records.id }).from(records).where(eq(records.kind, kind)).all()
+    const n = db.select({ id: records.id }).from(records).where(and(inRecords, eq(records.kind, kind))).all()
       .reduce((m, r) => Math.max(m, Number(r.id.split('-').pop())), 0);
     return `${kind}-${String(n + 1).padStart(3, '0')}`;
   }
@@ -124,7 +147,7 @@ export function createCore(db: DB) {
     find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number }) {
       const text = q.q?.toLowerCase();
       // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
-      return db.select().from(records).all()
+      return db.select().from(records).where(inRecords).all()
         .filter((r) => (!q.kind || r.kind === q.kind) && (!q.status || r.status === q.status) && (!q.tag || r.tags.includes(q.tag)) &&
           (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
         .sort((x, y) => x.id.localeCompare(y.id, 'en', { numeric: true }))
@@ -133,10 +156,10 @@ export function createCore(db: DB) {
     },
 
     get(id: string) {
-      const rec = must(id);
+      const { project_id, ...rec } = must(id);
       return {
         ...rec,
-        links: db.select().from(links).where(or(eq(links.from, id), eq(links.to, id))).all()
+        links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(({ from, rel, to }) => ({ from, rel, to })),
       };
     },
@@ -147,7 +170,7 @@ export function createCore(db: DB) {
       if (i.kind === 'CR') refuse('use-propose', 'Change requests are made with propose change, not create', 400);
       const t = now();
       const rec: Rec = {
-        id: nextId(i.kind), kind: i.kind, title: i.title, summary: i.summary ?? '', explain: i.explain ?? '',
+        project_id: project, id: nextId(i.kind), kind: i.kind, title: i.title, summary: i.summary ?? '', explain: i.explain ?? '',
         body: validBody(i.kind, i.body), status: 'draft', scope: i.scope ?? 'v1', source: i.source ?? '', version: 1,
         tags: i.tags ?? [], created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
@@ -177,7 +200,7 @@ export function createCore(db: DB) {
       if (diff.body !== undefined) validBody(r.kind, diff.body);
       const t = now();
       const rec: Rec = {
-        id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
+        project_id: project, id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
         explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason }), status: 'in-review',
         scope: r.scope, source: a.id, version: 1, tags: r.tags, created_by: a.id, updated_by: a.id,
         approved_by: null, approved_at: null, created_at: t, updated_at: t,
@@ -204,7 +227,15 @@ export function createCore(db: DB) {
       if (decision === 'reject')
         return commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment }])[0];
 
-      if (r.updated_by === a.id) refuse('no-self-approval', `You last changed ${id}; someone else must approve it`);
+      // Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work, flagged in the log.
+      let self_approved = false;
+      if (r.updated_by === a.id) {
+        const others = db.select().from(identities).where(and(eq(identities.project_id, project), ne(identities.id, a.id),
+          inArray(identities.role, ['owner', 'reviewer']))).all();
+        if (a.role !== 'owner' || others.length) refuse('no-self-approval', `You last changed ${id}; someone else must approve it`);
+        self_approved = true;
+      }
+      const flag = self_approved ? { self_approved } : {};
       const t = now();
       let body = r.body;
       if (r.kind === 'DEC') {
@@ -214,7 +245,7 @@ export function createCore(db: DB) {
         body = { ...body, chosen, reason: body.reason ?? comment };
       }
       const saves: Parameters<typeof commit>[2] = [{
-        rec: bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t }), from: r.version, type: 'approve', reason: comment,
+        rec: bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t }), from: r.version, type: 'approve', reason: comment, data: self_approved ? flag : null,
       }];
       if (r.kind === 'CR') {
         const { target, base_version, diff } = r.body as { target: string; base_version: number; diff: Fields };
@@ -223,7 +254,7 @@ export function createCore(db: DB) {
         if (diff.body) validBody(tr.kind, diff.body);
         saves.push({
           rec: { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by },
-          from: tr.version, type: 'apply-change', reason: comment, data: { change_request: id },
+          from: tr.version, type: 'apply-change', reason: comment, data: { change_request: id, ...flag },
         });
       }
       return commit('review', a, saves)[0];
@@ -233,7 +264,7 @@ export function createCore(db: DB) {
       canWrite(a);
       for (const id of [from, to]) if (!get(id)) refuse('links-resolve', `Cannot link: ${id} does not exist`, 400);
       db.transaction((tx) => {
-        tx.insert(links).values({ from, rel, to, created_by: a.id, created_at: now() }).onConflictDoNothing().run();
+        tx.insert(links).values({ project_id: project, from, rel, to, created_by: a.id, created_at: now() }).onConflictDoNothing().run();
         event(tx as DB, { actor: a.id, type: 'link', record_id: from, data: { rel, to } });
       });
       return { from, rel, to };
@@ -250,7 +281,7 @@ export function createCore(db: DB) {
       canWrite(a);
       if (must(run.scenario).kind !== 'SC') refuse('links-resolve', `${run.scenario} is not a scenario`, 400);
       return db.transaction((tx) => {
-        const row = tx.insert(runs).values({ at: now(), actor: a.id, details: '', ...run }).returning().get();
+        const row = tx.insert(runs).values({ project_id: project, at: now(), actor: a.id, details: '', ...run }).returning().get();
         event(tx as DB, { actor: a.id, type: 'run', record_id: run.scenario, reason: run.result, data: { run: row.id, target: run.target, commit: run.commit } });
         return row;
       });
@@ -259,8 +290,8 @@ export function createCore(db: DB) {
     // Approved truth for a task, agent layer only, sized to a character budget.
     briefing(task: string, maxChars = 24_000) {
       const words = [...new Set(task.toLowerCase().match(/[a-z0-9_-]{3,}/g) ?? [])];
-      const approved = db.select().from(records).where(eq(records.status, 'approved')).all();
-      const allLinks = db.select().from(links).all();
+      const approved = db.select().from(records).where(and(inRecords, eq(records.status, 'approved'))).all();
+      const allLinks = db.select().from(links).where(eq(links.project_id, project)).all();
       const score = (r: Rec) => {
         if (r.kind === 'RULE' || r.kind === 'SKILL') return Infinity;
         const hay = [r.id, r.title, r.tags.join(' '), JSON.stringify(r.body)].join(' ').toLowerCase();
@@ -281,17 +312,9 @@ export function createCore(db: DB) {
       return { task, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length };
     },
 
-    createIdentity(a: Actor | null, id: string, role: Role) {
-      if (a && a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
-      const token = `sk_${randomBytes(24).toString('base64url')}`;
-      db.insert(identities).values({ id, role, token_hash: hashToken(token), created_at: now() })
-        .onConflictDoUpdate({ target: identities.id, set: { role, token_hash: hashToken(token) } }).run();
-      return { id, role, token };
-    },
-
-    authenticate(token: string): Actor | undefined {
-      const row = db.select().from(identities).where(eq(identities.token_hash, hashToken(token))).get();
-      return row && { id: row.id, role: row.role as Role };
+    createIdentity(a: Actor, id: string, role: Role) {
+      if (a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
+      return createIdentity(db, project, id, role);
     },
   };
 }

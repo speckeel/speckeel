@@ -1,13 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { createCore, openDb, OPS } from '@speckeel/core';
+import { createIdentity, createProject, openDb, OPS } from '@speckeel/core';
 import { createApp } from '../src/index.ts';
 import { createMcpServer } from '@speckeel/mcp';
 
 describe('HTTP API', () => {
-  const core = createCore(openDb());
-  const app = createApp(core);
-  const owner = core.createIdentity(null, 'owner', 'owner').token;
-  const agent = core.createIdentity(null, 'agent', 'agent').token;
+  const db = openDb();
+  const app = createApp(db);
+  createProject(db, 'p');
+  createProject(db, 'q');
+  const owner = createIdentity(db, 'p', 'owner', 'owner').token;
+  createIdentity(db, 'p', 'rev', 'reviewer');
+  const agent = createIdentity(db, 'p', 'agent', 'agent').token;
+  const otherAgent = createIdentity(db, 'q', 'agent', 'agent').token;
   const call = (token: string, method: string, path: string, body?: object) =>
     app.request(path, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
 
@@ -29,6 +33,14 @@ describe('HTTP API', () => {
     expect(found.map((x: { id: string }) => x.id)).toEqual(['TERM-001']);
     const brief = await (await call(agent, 'GET', '/briefing?task=run')).json();
     expect(brief.records[0].id).toBe('TERM-001');
+  });
+
+  it('serves many projects from one process, scoped by token', async () => {
+    await call(otherAgent, 'POST', '/records', { kind: 'TERM', title: 'Q only', body: { definition: 'd' } });
+    const p = await (await call(agent, 'GET', '/records?q=Q%20only')).json();
+    const q = await (await call(otherAgent, 'GET', '/records')).json();
+    expect(p).toEqual([]);
+    expect(q.map((x: { title: string }) => x.title)).toEqual(['Q only']);
   });
 
   it('rejects invalid input', async () => {

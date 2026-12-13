@@ -13,6 +13,9 @@ node ../speckeel/packages/cli/src/main.ts serve    # http://localhost:4545
 node ../speckeel/packages/cli/src/main.ts find --kind TERM
 node ../speckeel/packages/cli/src/main.ts export   # .speckeel/export/<KIND>/<id>.json, events/<YYYY-MM>.jsonl
 node ../speckeel/packages/cli/src/main.ts rebuild --from .speckeel/export --db fresh.db
+node ../speckeel/packages/cli/src/main.ts project add other --db server.db   # one server, many projects; prints tokens
 ```
 
 Packages: `core` (schema, guards, export, shared op list), `server` (Hono), `mcp` (stdio, agent token), `cli` (`speckeel` / `sk`). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
+
+Every row carries `project_id`; a token belongs to one identity in one project, and that project scopes every call. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.

@@ -1,9 +1,17 @@
 import { sqliteTable, text, integer, primaryKey } from 'drizzle-orm/sqlite-core';
 
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
+const project_id = () => text('project_id').notNull().references(() => projects.id);
+
+export const projects = sqliteTable('projects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  created_at: text('created_at').notNull(),
+});
 
 export const records = sqliteTable('records', {
-  id: text('id').primaryKey(),
+  project_id: project_id(),
+  id: text('id').notNull(),
   kind: text('kind').notNull(),
   title: text('title').notNull(),
   summary: text('summary').notNull().default(''),
@@ -20,18 +28,21 @@ export const records = sqliteTable('records', {
   approved_at: text('approved_at'),
   created_at: text('created_at').notNull(),
   updated_at: text('updated_at').notNull(),
-});
+}, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 
 export const links = sqliteTable('links', {
+  project_id: project_id(),
   from: text('from').notNull(),
   rel: text('rel').notNull(),
   to: text('to').notNull(),
   created_by: text('created_by').notNull(),
   created_at: text('created_at').notNull(),
-}, (t) => [primaryKey({ columns: [t.from, t.rel, t.to] })]);
+}, (t) => [primaryKey({ columns: [t.project_id, t.from, t.rel, t.to] })]);
 
+// id is a per-project sequence, so a project's events rebuild with the same ids next to other projects.
 export const events = sqliteTable('events', {
-  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  id: integer('id').notNull(),
   at: text('at').notNull(),
   actor: text('actor').notNull(),
   type: text('type').notNull(),
@@ -40,17 +51,19 @@ export const events = sqliteTable('events', {
   to_version: integer('to_version'),
   reason: text('reason').notNull().default(''),
   data: json<unknown>('data'),
-});
+}, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 
 export const identities = sqliteTable('identities', {
-  id: text('id').primaryKey(),
+  project_id: project_id(),
+  id: text('id').notNull(),
   role: text('role').notNull(),
   token_hash: text('token_hash').unique(),
   created_at: text('created_at').notNull(),
-});
+}, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 
 export const runs = sqliteTable('runs', {
   id: integer('id').primaryKey(),
+  project_id: project_id(),
   at: text('at').notNull(),
   actor: text('actor').notNull(),
   scenario: text('scenario').notNull(),
