@@ -1,11 +1,14 @@
 <!-- title: Connect Claude Code and other agents -->
 <!-- description: SpecKeel's MCP server, the tools it gives agents, and how to set it up for Claude Code, Cursor and any MCP client. -->
 <h1>Connect Claude Code and other agents</h1>
-<p class="intro">Agents talk to SpecKeel through an MCP server (Model Context Protocol). <code>npx speckeel init</code> sets it up for Claude Code; any other MCP client takes the same three lines.</p>
+<p class="intro">Agents talk to SpecKeel through an MCP server (Model Context Protocol). SpecKeel's <code>init</code> command sets it up for Claude Code; any other MCP client takes the same three lines.</p>
 
 <h2>Claude Code</h2>
-<p>In your repository:</p>
-<pre><code>npx speckeel init</code></pre>
+<p>In your repository (first two lines once per computer):</p>
+<pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
+npx pnpm@10 install --dir ~/speckeel
+node ~/speckeel/packages/cli/src/main.ts init</code></pre>
+<p class="fine-print">Coming soon: <code>npx speckeel init</code>, once the package is on npm.</p>
 <p>It signs you in through the browser, links the repo, and writes:</p>
 <table>
   <tr><th>File</th><th>What it is</th><th>Commit it?</th></tr>

@@ -11,7 +11,7 @@
         <h1>Your AI agents build only what you approved.</h1>
         <p class="lede">SpecKeel keeps your project's rules, decisions and expected behaviour as short records. Agents write drafts, you approve them from your phone, and every agent works from what you approved.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="/auth/github?next=%2F%23%2Fnew">
+          <a class="btn btn-primary" href="/auth/github?next=%2Fapp%23%2Fnew">
             <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
             Sign in with GitHub
           </a>
@@ -97,7 +97,7 @@
       <ol class="steps">
         <li><h3>Sign in with GitHub</h3><p>Use the account that owns your project's repository.</p></li>
         <li><h3>Pick your repo</h3><p>Choose it from the list and install the SpecKeel app on it. GitHub asks you to confirm, then brings you back.</p></li>
-        <li><h3>Connect your agent</h3><p>Run one command in your project folder, or paste it to your coding agent and let it run it.</p><pre><code>npx speckeel init</code></pre></li>
+        <li><h3>Connect your agent</h3><p>Run <code>init</code> in your project folder, or paste the quick start to your coding agent and let it run it.</p><pre><code>node ~/speckeel/packages/cli/src/main.ts init</code></pre><p>One-time setup and the coming <code>npx</code> command are in the quick start.</p></li>
       </ol>
       <p><a href="/docs/quick-start/">The quick start, with pictures</a></p>
     </div>
@@ -120,8 +120,8 @@
       <h2>Questions</h2>
       <div class="faq">
         <details><summary>Do I need to know how to code?</summary><p>No. You read one-sentence summaries and tap Approve, Send back or Decide. The detailed part is written for agents and stays folded away unless you open it.</p></details>
-        <details><summary>Which agents work with it?</summary><p>Claude Code is set up for you by <code>npx speckeel init</code>. Any agent that speaks MCP (the Model Context Protocol) can connect, and everything else can use the command line or the HTTP API.</p></details>
-        <details><summary>What does the GitHub app get access to?</summary><p>Only the repositories you pick. It commits SpecKeel's records into one folder, <code>.speckeel/export/</code>, on a <code>speckeel/records</code> branch and opens one pull request for you to merge. It never changes your code. <a href="/docs/github-app/">Exact permissions</a>.</p></details>
+        <details><summary>Which agents work with it?</summary><p>Claude Code is set up for you by SpecKeel's <code>init</code> command. Any agent that speaks MCP (the Model Context Protocol) can connect, and everything else can use the command line or the HTTP API.</p></details>
+        <details><summary>What does the GitHub app get access to?</summary><p>Only the repositories you pick, with three permissions: contents, pull requests and metadata. It commits SpecKeel's records into one folder, <code>.speckeel/export/</code>, on a <code>speckeel/records</code> branch and opens one pull request for you to merge. It never changes your code. <a href="/docs/github-app/">Exact permissions</a>.</p></details>
         <details><summary>What if SpecKeel goes away?</summary><p>Your records are plain JSON files in your own repo, committed on every approval. A new server rebuilds everything from them, and you can run that server yourself.</p></details>
         <details><summary>Can my agent approve its own work?</summary><p>No. Approving, sending back and deciding are human-only, and that is enforced by the server, not by asking the agent nicely.</p></details>
         <details><summary>I already have a big codebase. Does it still help?</summary><p>Yes. An agent reads your repo and drafts records in passes, each citing the file and line it came from. Nothing counts until you approve it. <a href="/docs/existing-repo/">Adding it to an existing repo</a>.</p></details>
@@ -136,7 +136,7 @@
       <h2>Give your agents a spec they can't ignore.</h2>
       <p class="lede">Sign in, pick a repo, approve your first record from your phone.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="/auth/github?next=%2F%23%2Fnew">Sign in with GitHub</a>
+        <a class="btn btn-primary" href="/auth/github?next=%2Fapp%23%2Fnew">Sign in with GitHub</a>
         <a class="btn btn-ghost" href="/docs/">Read the docs</a>
       </div>
     </div>

@@ -29,7 +29,7 @@ const header = `<header class="bar">
   <a class="brand" href="/"><img src="/docs/assets/mark-128.webp" alt="" width="36" height="36">SpecKeel</a>
   <nav class="bar-links" aria-label="Site">
     <a href="/docs/">Docs</a>
-    <a class="bar-cta" href="/auth/github?next=%2F%23%2Fnew">Sign in<span class="wide"> with GitHub</span></a>
+    <a class="bar-cta" href="/auth/github?next=%2Fapp%23%2Fnew">Sign in<span class="wide"> with GitHub</span></a>
   </nav>
 </header>`;
 

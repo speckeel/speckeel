@@ -5,8 +5,9 @@
 
 <h2>1. Initialise</h2>
 <pre><code>cd your-repo
-npx speckeel init</code></pre>
-<p>It reads the GitHub remote of the folder to find the repository. If that's ambiguous, name it: <code>npx speckeel init --repo owner/name</code>. In CI or anywhere without a browser, pass an agent token: <code>npx speckeel init --token $SPECKEEL_AGENT_TOKEN</code>.</p>
+node ~/speckeel/packages/cli/src/main.ts init</code></pre>
+<p>First time on this computer? Do the one-time setup in the <a href="/docs/quick-start/">quick start</a>. Coming soon: <code>npx speckeel init</code>.</p>
+<p>It reads the GitHub remote of the folder to find the repository. If that's ambiguous, name it: <code>init --repo owner/name</code>. In CI or anywhere without a browser, pass an agent token: <code>init --token $SPECKEEL_AGENT_TOKEN</code>.</p>
 
 <h2>2. Backfill in passes</h2>
 <p>Ask your agent to run the <b>sk-backfill</b> skill, one pass at a time. Each pass is a batch you review before the next:</p>

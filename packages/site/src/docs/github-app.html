@@ -11,7 +11,7 @@
   <li>Commits changed files under <code>.speckeel/export/</code> only, with messages that name the records, like <code>approve INV-012, SC-044</code>.</li>
   <li>Pushes to the <code>speckeel/records</code> branch (created from your default branch if missing) and keeps <b>one</b> rolling pull request open to your default branch.</li>
   <li>Batches writes for up to 3 minutes; an approval commits at once.</li>
-  <li>Shows pushes, pull requests and CI results from the repo on your SpecKeel timeline.</li>
+  <li>Shows pushes, pull requests and GitHub Actions results from the repo on your SpecKeel timeline.</li>
 </ul>
 
 <h2>What it doesn't do</h2>
@@ -27,9 +27,8 @@
   <tr><td>Contents</td><td>Read and write</td><td>Create the branch and commit the export folder</td></tr>
   <tr><td>Pull requests</td><td>Read and write</td><td>Open and update the one rolling pull request</td></tr>
   <tr><td>Metadata</td><td>Read</td><td>Required by GitHub for every app</td></tr>
-  <tr><td>Actions, Checks</td><td>Read</td><td>Show CI results on the timeline</td></tr>
 </table>
-<p>Webhook events: <code>push</code>, <code>pull_request</code>, <code>workflow_run</code>, <code>check_suite</code>.</p>
+<p>That's all three. Webhook events: <code>push</code>, <code>pull_request</code> and <code>workflow_run</code> (GitHub Actions results), shown on your timeline.</p>
 
 <div class="depth"><span class="callout-label">Depth: the limit is in code, not in GitHub</span>
 <p>GitHub's Contents permission is repository-wide; there's no per-folder grant. The export-folder limit is enforced by SpecKeel's sync code, which builds each commit from the export only. If that isn't enough for you, use the default rolling pull request (nothing reaches your default branch without your merge), protect your default branch, or <a href="/docs/self-hosting/">self-host</a> with your own app.</p></div>

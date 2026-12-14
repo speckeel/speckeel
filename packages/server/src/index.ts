@@ -11,14 +11,15 @@ import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent,
 import { cliLinks, ensureProject, installationChange, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
 const UI_DIST = fileURLToPath(new URL('../../ui/dist', import.meta.url));
+const SITE_DIST = fileURLToPath(new URL('../../site/dist', import.meta.url));
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
 const SESSION_DAYS = 30;
 
 /** One process, many projects: the bearer token (or the signed-in GitHub user plus a project header) picks the identity and project. */
-export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sync = createSync(db, env)) {
+export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sync = createSync(db, env), site = SITE_DIST) {
   const app = new Hono<{ Variables: { actor: Actor } }>();
   const publicUrl = (env.SPECKEEL_PUBLIC_URL ?? '').replace(/\/$/, '');
   const cookie = { httpOnly: true, secure: publicUrl.startsWith('https:'), sameSite: 'Lax' } as const;
@@ -32,13 +33,19 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
 
   app.get('/health', (c) => c.json({ ok: true }));
 
-  // The web UI (built by `pnpm build`): hash-routed, so only the index and hashed assets are served, without a token.
-  const file = (rel: string) => {
-    const path = normalize(join(ui, rel));
-    if (!path.startsWith(normalize(ui)) || !existsSync(path)) return null;
+  // The web UI (built by `pnpm build`) at /app: hash-routed, so only the index and hashed assets are served, without a token.
+  // The landing page and docs (packages/site) at / and /docs/.
+  const serveFrom = (root: string) => (rel: string) => {
+    const path = normalize(join(root, rel.endsWith('/') ? rel + 'index.html' : rel));
+    if (!path.startsWith(normalize(root)) || !existsSync(path)) return null;
     return new Response(readFileSync(path), { headers: { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' } });
   };
-  app.get('/', (c) => file('index.html') ?? c.text('UI not built: run `pnpm build`', 404));
+  const file = serveFrom(ui);
+  const siteFile = serveFrom(site);
+  const appIndex = () => file('index.html') ?? new Response('UI not built: run `pnpm build`', { status: 404 });
+  app.get('/app', () => appIndex());
+  app.get('/docs', (c) => c.redirect('/docs/'));
+  app.get('/docs/*', (c) => siteFile(c.req.path) ?? c.notFound());
   app.get('/assets/*', (c) => file(c.req.path) ?? c.notFound());
   app.get('/favicon.ico', (c) => file('favicon.ico') ?? c.notFound());
 
@@ -66,12 +73,15 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const signedIn = (c: Context) => session(c) ?? refuse401();
   const refuse401 = (): never => { throw new Refused('unauthenticated', 'Sign in with GitHub first', 401); };
 
+  // Signed in: straight to the app (a 302 keeps any #/ route). Signed out: the landing page, which forwards #/ routes to /app.
+  app.get('/', (c) => (session(c) ? c.redirect('/app') : siteFile('index.html') ?? appIndex()));
+
   // After sign-in, back to `next` (a UI hash route only, never another site).
   app.get('/auth/github', (c) => {
     if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.SESSION_SECRET || !publicUrl) return c.text('GitHub sign-in is not configured on this server', 503);
     const state = randomBytes(16).toString('base64url');
     const next = c.req.query('next') ?? '';
-    setCookie(c, 'sk_oauth', `${state}|${/^\/#\/[\w\/%.-]*$/.test(next) ? next : '/'}`, { ...cookie, path: '/auth', maxAge: 600 });
+    setCookie(c, 'sk_oauth', `${state}|${/^\/(app)?#\/[\w\/%.-]*$/.test(next) ? next : '/'}`, { ...cookie, path: '/auth', maxAge: 600 });
     const url = new URL('https://github.com/login/oauth/authorize');
     url.search = new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID, redirect_uri: `${publicUrl}/auth/github/callback`, state, allow_signup: 'false' }).toString();
     return c.redirect(url.toString());
@@ -118,8 +128,8 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   // The app's Setup URL: GitHub sends the user here after installing (or changing) the app, with the state the flow started with.
   app.get('/github/installed', (c) => {
     const state = c.req.query('state') ?? '';
-    if (state.startsWith('cli:')) return c.redirect(`/#/cli/${encodeURIComponent(state.slice(4))}`);
-    return c.redirect(validRepo(state) ? `/#/new/${state}` : '/#/new');
+    if (state.startsWith('cli:')) return c.redirect(`/app#/cli/${encodeURIComponent(state.slice(4))}`);
+    return c.redirect(validRepo(state) ? `/app#/new/${state}` : '/app#/new');
   });
 
   // CLI link: init (no token yet) opens a request; the signed-in user approves it in the browser; init polls for the agent token.
@@ -127,7 +137,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     const { repo, label } = await c.req.json().catch(() => ({})) as { repo?: unknown; label?: unknown };
     if (!validRepo(repo)) return c.json({ error: { rule: 'invalid-input', reason: 'repo must be owner/name' } }, 400);
     const l = newCliLink(repo, String(label ?? 'cli').slice(0, 40));
-    return c.json({ id: l.id, secret: l.secret, code: l.code, url: `${publicUrl}/#/cli/${l.id}`, installUrl: installUrl(env, `cli:${l.id}`) });
+    return c.json({ id: l.id, secret: l.secret, code: l.code, url: `${publicUrl}/app#/cli/${l.id}`, installUrl: installUrl(env, `cli:${l.id}`) });
   });
   const link = (c: Context) => {
     const l = cliLinks.get(c.req.param('id') ?? '');

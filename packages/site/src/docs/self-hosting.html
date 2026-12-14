@@ -42,13 +42,13 @@ docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
   <tr><td>Callback URL</td><td><code>https://specs.example.com/auth/github/callback</code></td></tr>
   <tr><td>Setup URL (after install)</td><td><code>https://specs.example.com/github/installed</code></td></tr>
   <tr><td>Webhook URL</td><td><code>https://specs.example.com/webhooks/github</code>, with your webhook secret</td></tr>
-  <tr><td>Permissions</td><td>Contents read/write, Pull requests read/write, Metadata read, Actions read, Checks read</td></tr>
-  <tr><td>Events</td><td>Push, Pull request, Workflow run, Check suite</td></tr>
+  <tr><td>Permissions</td><td>Contents read and write, Pull requests read and write, Metadata read</td></tr>
+  <tr><td>Events</td><td>Push, Pull request, Workflow run (optionally Check suite, for CI from apps other than GitHub Actions)</td></tr>
 </table>
 <p>Generate a private key and paste the PEM into <code>GITHUB_APP_PRIVATE_KEY</code>.</p>
 
 <h2>Point your repos at it</h2>
-<pre><code>npx speckeel init --server https://specs.example.com</code></pre>
+<pre><code>node ~/speckeel/packages/cli/src/main.ts init --server https://specs.example.com</code></pre>
 
 <h2>Backups and recovery</h2>
 <p>Every project's records are already in its repo. To recover, start a fresh server and rebuild each project from its export (<a href="/docs/export/">export format</a>). For events and runs between commits, back up <code>/data</code> too: Litestream, or a nightly <code>sqlite3 speckeel.db ".backup …"</code>.</p>

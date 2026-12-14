@@ -8,7 +8,7 @@ const SignIn = ({ why }: { why: string }) => (
   <>
     <h1>Sign in</h1>
     <p className="lede">{why}</p>
-    <p><a className="button" href={`/auth/github?next=${encodeURIComponent('/' + location.hash)}`}>Sign in with GitHub</a></p>
+    <p><a className="button" href={`/auth/github?next=${encodeURIComponent('/app' + location.hash)}`}>Sign in with GitHub</a></p>
   </>
 );
 
@@ -56,7 +56,7 @@ function Connect({ statusPath, connectPath, cli }: { statusPath: string; connect
       <h1>{cli ? 'Terminal connected' : 'Project ready'}</h1>
       {cli
         ? <p className="lede">Your terminal now has an agent token for <b>{done}</b>. You can close this tab.</p>
-        : <><p className="lede">Project <b>{done}</b> is linked to {s.repo}. In a clone of the repo, run:</p><pre>npx speckeel init</pre></>}
+        : <><p className="lede">Project <b>{done}</b> is linked to {s.repo}. In a clone of the repo, run SpecKeel's init (<a href="/docs/quick-start/">one-time setup</a>; <code>npx speckeel init</code> is coming soon):</p><pre>node ~/speckeel/packages/cli/src/main.ts init</pre></>}
       <p><a className="button" href="#/" onClick={() => { use(`gh:${done}`); setTimeout(() => location.reload()); }}>Open {done}</a></p>
     </>
   );

@@ -6,7 +6,7 @@
 <ol class="steps">
   <li>
     <h3>Sign in with GitHub</h3>
-    <p>Go to <a href="/auth/github?next=%2F%23%2Fnew">Sign in with GitHub</a> and approve. SpecKeel only learns your GitHub name and which repositories you can write to.</p>
+    <p>Go to <a href="/auth/github?next=%2Fapp%23%2Fnew">Sign in with GitHub</a> and approve. SpecKeel only learns your GitHub name and which repositories you can write to.</p>
   </li>
   <li>
     <h3>Pick your repo and install the app</h3>
@@ -14,8 +14,11 @@
   </li>
   <li>
     <h3>Connect your agent</h3>
-    <p>SpecKeel shows you one command. Open your project folder in a terminal and run it, or paste it to Claude Code and ask it to run it:</p>
-    <pre><code>npx speckeel init</code></pre>
+    <p>Open a terminal in your project folder and run these three lines, or paste them to Claude Code and ask it to run them. The first two are a one-time setup on this computer.</p>
+    <pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
+npx pnpm@10 install --dir ~/speckeel
+node ~/speckeel/packages/cli/src/main.ts init</code></pre>
+    <p class="fine-print">Coming soon: <code>npx speckeel init</code>, once the package is on npm.</p>
     <p>A browser tab opens with a short code. Check it matches the one in your terminal, tap <b>Connect terminal</b>, and you're done.</p>
   </li>
 </ol>
@@ -36,6 +39,7 @@
   <tr><th>You see</th><th>Do this</th></tr>
   <tr><td>Your repo isn't in the list</td><td>You need write access to it on GitHub. Ask its owner to add you, or type its name as <code>owner/name</code>.</td></tr>
   <tr><td>"The SpecKeel app is not installed"</td><td>Tap <b>Install on GitHub</b> and choose that repository. GitHub brings you back.</td></tr>
-  <tr><td><code>npx</code> is not found</td><td>Install Node.js 22 or newer from nodejs.org, then open a new terminal.</td></tr>
+  <tr><td><code>node</code> or <code>npx</code> is not found</td><td>Install Node.js 22 or newer from nodejs.org, then open a new terminal.</td></tr>
+  <tr><td><code>~</code> isn't understood (Windows)</td><td>Use your home folder's full path instead, such as <code>C:\Users\you\speckeel</code>.</td></tr>
   <tr><td>"already initialised"</td><td>This folder is set up already. Your agent can use SpecKeel now.</td></tr>
 </table>

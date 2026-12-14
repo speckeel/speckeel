@@ -66,6 +66,22 @@ describe('HTTP API', () => {
     expect((await ui.request('/records')).status).toBe(401);
   });
 
+  it('serves the landing at /, the app at /app and docs under /docs/', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-')), site = mkdtempSync(join(tmpdir(), 'site-'));
+    writeFileSync(join(dir, 'index.html'), 'app');
+    mkdirSync(join(site, 'docs', 'cli'), { recursive: true });
+    writeFileSync(join(site, 'index.html'), 'landing');
+    writeFileSync(join(site, 'docs', 'cli', 'index.html'), 'cli docs');
+    const web = createApp(db, dir, {}, undefined, site);
+    expect(await (await web.request('/')).text()).toBe('landing');
+    expect(await (await web.request('/app')).text()).toBe('app');
+    expect(await (await web.request('/docs/cli/')).text()).toBe('cli docs');
+    expect((await web.request('/docs')).headers.get('location')).toBe('/docs/');
+    expect((await web.request('/docs/..%2f..%2fpackage.json')).status).toBe(404);
+    // No site build: / falls back to the app.
+    expect(await (await createApp(db, dir, {}, undefined, join(site, 'missing')).request('/')).text()).toBe('app');
+  });
+
   it('rejects invalid input', async () => {
     expect((await call(agent, 'POST', '/records', { kind: 'NOPE', title: 'x', body: {} })).status).toBe(400);
   });

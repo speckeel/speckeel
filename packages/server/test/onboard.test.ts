@@ -92,11 +92,15 @@ describe('self-serve onboarding', () => {
     expect((await (await as(alice, '/auth/session')).json()).identities.map((i: any) => i.project).sort()).toEqual(['org-repo', 'two']);
   });
 
+  it('sends signed-in visitors of / to the app', async () => {
+    expect((await as(await signIn('alice'), '/')).headers.get('location')).toBe('/app');
+  });
+
   it('sends the app Setup URL back into the right UI flow', async () => {
     const loc = async (q: string) => (await app.request(`/github/installed?installation_id=42&setup_action=install&${q}`)).headers.get('location');
-    expect(await loc('state=cli%3Aabc')).toBe('/#/cli/abc');
-    expect(await loc('state=org%2Frepo')).toBe('/#/new/org/repo');
-    expect(await loc('state=%3Cscript%3E')).toBe('/#/new');
+    expect(await loc('state=cli%3Aabc')).toBe('/app#/cli/abc');
+    expect(await loc('state=org%2Frepo')).toBe('/app#/new/org/repo');
+    expect(await loc('state=%3Cscript%3E')).toBe('/app#/new');
   });
 
   it('marks projects disconnected when the app or the repo is removed, and connected again when added', async () => {

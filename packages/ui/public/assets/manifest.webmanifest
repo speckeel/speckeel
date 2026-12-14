@@ -2,7 +2,7 @@
   "name": "SpecKeel",
   "short_name": "SpecKeel",
   "description": "Approve the specs and decisions your agents build from.",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#f6efe3",
   "theme_color": "#233d5d",

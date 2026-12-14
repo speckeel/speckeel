@@ -3,6 +3,12 @@
 <h1>CLI reference</h1>
 <p class="intro">The CLI is <code>speckeel</code>, alias <code>sk</code>. Its commands, the HTTP routes and the MCP tools are generated from one operation list, so they never disagree.</p>
 
+<h2>Running it today</h2>
+<p>The CLI isn't on npm yet. Run it from a clone of SpecKeel on Node 22.18 or newer (it runs TypeScript directly, with no build step):</p>
+<pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
+npx pnpm@10 install --dir ~/speckeel
+alias sk='node ~/speckeel/packages/cli/src/main.ts'    # PowerShell: function sk { node ~/speckeel/packages/cli/src/main.ts @args }</code></pre>
+<p>Coming soon: <code>npx speckeel &lt;command&gt;</code> with no clone. Below, <code>sk</code> means either.</p>
 <p>Commands use the token in <code>.speckeel/.secrets.json</code> and the server in <code>.speckeel/config.json</code>. Override with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code>, or <code>--server URL --token T</code> on any command. Fields are passed as <code>--field value</code>; JSON values are parsed.</p>
 
 <h2>Setup and server</h2>
@@ -44,5 +50,4 @@
 </table>
 <p>Run <code>sk</code> with no arguments for the list with every operation's description.</p>
 
-<div class="depth"><span class="callout-label">Depth: before the npm release</span>
-<p>Until <code>speckeel</code> is published to npm, run it from a checkout on Node 22.18 or newer: <code>node path/to/speckeel/packages/cli/src/main.ts &lt;command&gt;</code>. It runs TypeScript directly, with no build step.</p></div>
+

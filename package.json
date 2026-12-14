@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "pnpm --filter @speckeel/ui build",
+    "build": "pnpm --filter @speckeel/ui --filter @speckeel/site build",
     "typecheck": "tsc -p . && tsc -p packages/ui",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate --dialect sqlite --schema packages/core/src/schema.ts --out packages/core/drizzle",
