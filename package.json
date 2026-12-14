@@ -7,9 +7,11 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc -p .",
+    "build": "pnpm --filter @speckeel/ui build",
+    "typecheck": "tsc -p . && tsc -p packages/ui",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate --dialect sqlite --schema packages/core/src/schema.ts --out packages/core/drizzle"
+    "db:generate": "drizzle-kit generate --dialect sqlite --schema packages/core/src/schema.ts --out packages/core/drizzle",
+    "seed": "node scripts/seed-demo.ts"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",

@@ -16,6 +16,16 @@ node ../speckeel/packages/cli/src/main.ts rebuild --from .speckeel/export --db f
 node ../speckeel/packages/cli/src/main.ts project add other --db server.db   # one server, many projects; prints tokens
 ```
 
-Packages: `core` (schema, guards, export, shared op list), `server` (Hono), `mcp` (stdio, agent token), `cli` (`speckeel` / `sk`). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
+## Web UI
+
+```sh
+pnpm build                     # builds packages/ui into packages/ui/dist
+pnpm seed demo.db              # demo project with SM, FLOW, DEC, CR, …; prints tokens
+node packages/cli/src/main.ts serve --db demo.db   # UI + API on http://localhost:4545
+```
+
+Open the server URL and paste a token (kept in this browser's localStorage until real login lands). Several tokens give a project switcher. Home shows what needs you, a health strip and the last 7 days; areas, records (state machines and flows drawn from their bodies) and a raw view sit one tap deeper. Owners and reviewers approve, send back, decide and review change requests one-handed; owners edit rules. `pnpm --filter @speckeel/ui dev` runs Vite against a server on 4545.
+
+Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also serves the built UI), `ui` (React + Vite), `mcp` (stdio, agent token), `cli` (`speckeel` / `sk`). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
 
 Every row carries `project_id`; a token belongs to one identity in one project, and that project scopes every call. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.
