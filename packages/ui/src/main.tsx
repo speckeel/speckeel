@@ -14,6 +14,8 @@ import { Access, ConnectAgent, HowToConnect } from './agents.tsx';
 import { Chip, Failed, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
+import { MapPage, ProjectMap } from './graph.tsx';
+import { Insights } from './insights.tsx';
 import { Calm, Tour, toured } from './tour.tsx';
 
 const useHash = () => {
@@ -29,7 +31,7 @@ const useHash = () => {
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  return hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  return hash.replace(/^#\/?/, '').split('?')[0].split('/').map(decodeURIComponent);
 };
 
 export function App() {
@@ -44,6 +46,8 @@ export function App() {
   const page =
     route === 'review' ? <Deck /> :
     route === 'kinds' ? <Legend /> :
+    route === 'map' ? (a ? <MapPage id={a} /> : <ProjectMap />) :
+    route === 'insights' ? <Insights /> :
     route === 'r' && b === 'raw' ? <Raw id={a} /> :
     route === 'r' && b === 'edit' ? <RuleEdit id={a} /> :
     route === 'r' ? <RecordView id={a} /> :
@@ -80,9 +84,11 @@ function Shell({ home, children }: { home: boolean; children: React.ReactNode })
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <nav id="menu" popover="auto" className="menu" aria-label="Menu" onClick={(e) => (e.target as HTMLElement).closest('a') && e.currentTarget.hidePopover()}>
-          {me && <><a href="#/review">Review deck</a><a href="#/browse">Browse all cards</a><a href="#/kinds">What the cards mean</a><a href="#/tour">Take the tour</a><hr /></>}
+          {me && <><a href="#/review">Review deck</a><a href="#/browse">Browse all cards</a><a href="#/map">Map</a><a href="#/insights">Insights</a><a href="#/kinds">What the cards mean</a><a href="#/tour">Take the tour</a><hr /></>}
           <a href="/docs/day-to-day/">Help and docs</a>
           <a href="/docs/review-deck/">How the deck works</a>
+          <a href="/docs/map/">See how things connect</a>
+          <a href="/docs/learning/">How agents learn your style</a>
           <a href="/">SpecKeel home site</a>
           <hr />
           <a href="#/settings">Tokens and settings</a>

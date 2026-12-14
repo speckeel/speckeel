@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { active, call, type Ev, type Rec } from './api.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
 import { KindTag } from './kinds.tsx';
-import { Feedback } from './review.tsx';
+import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
+import { Glossed, MapView } from './graph.tsx';
 import { Chip, Failed, time, day, useLoad, useRows, verb } from './shared.tsx';
 
 export function RecordView({ id }: { id: string }) {
@@ -12,10 +13,11 @@ export function RecordView({ id }: { id: string }) {
   const [events, reloadEvents] = useLoad(() => call<Ev[]>('events', { record: id }), [id]);
   const [rows] = useRows();
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
+  const [notice, setNotice] = useState<{ ok: boolean; text: string; next?: boolean }>();
   const [option, setOption] = useState<string>();
   const [rejecting, setRejecting] = useState<false | 'reject' | 'revisit'>(false);
   const [comment, setComment] = useState('');
+  const [tab, setTab] = useState<'card' | 'map'>(location.hash.includes('tab=map') ? 'map' : 'card');
 
   if (!rec.data) return <Failed error={rec.error} />;
   const r = rec.data;
@@ -26,7 +28,7 @@ export function RecordView({ id }: { id: string }) {
     setNotice(undefined);
     try {
       await call(op, input);
-      setNotice({ ok: true, text: done });
+      setNotice({ ok: true, text: done, next: op === 'review' });
       setTimeout(() => setNotice((n) => n?.text === done ? undefined : n), 4000);
       setRejecting(false);
       setComment('');
@@ -44,18 +46,35 @@ export function RecordView({ id }: { id: string }) {
   const editable = r.kind === 'RULE' && me.role === 'owner' && r.status !== 'superseded';
   const options: { id: string; label: string }[] = r.kind === 'DEC' ? r.body.options : [];
   const picked = options.find((o) => o.id === option);
+  // Opened from the deck: decisions stage into the deck and you land back on its next card.
+  const fromDeck = reviewable && location.hash.includes('from=review');
+  const inReview = (rows.data ?? []).filter((x) => x.status === 'in-review');
+  const left = remaining(inReview, loadStaged()).length;
+  const nextCard = inReview.find((x) => x.id !== id);
+  const stageBack = (verdict: 'approve' | 'reject' | 'skip', extra = {}) => { stageOne(r, verdict, extra); location.hash = '#/review'; };
+  const back = () => history.length > 1 ? history.back() : (location.hash = `#/k/${r.kind}`);
+  const terms = (rows.data ?? []).filter((x) => x.kind === 'TERM' && x.id !== r.id && x.status !== 'rejected');
 
   return (
     <article className="record">
+      {fromDeck
+        ? <nav className="backbar" aria-label="Review deck"><a href="#/review"><Chevron />Back to deck</a><span>{left} left</span></nav>
+        : <button className="quiet back" onClick={back}><Chevron />Back</button>}
       <p className="meta">
         <KindTag kind={r.kind} id={r.id} />
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
       </p>
       <h1>{r.title}</h1>
-      <p className="summary">{r.summary || <em>No summary yet. A record needs one before it can be reviewed.</em>}</p>
-      {r.explain && <p className="explain">{r.explain}</p>}
-      <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
+      <p className="summary">{r.summary ? <Glossed text={r.summary} terms={terms} /> : <em>No summary yet. A record needs one before it can be reviewed.</em>}</p>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'card'} onClick={() => setTab('card')}>Card</button>
+        <button role="tab" aria-selected={tab === 'map'} onClick={() => setTab('map')}>Map</button>
+      </div>
+      {tab === 'map' ? <MapView id={r.id} /> : <>
+        {r.explain && <p className="explain"><Glossed text={r.explain} terms={terms} /></p>}
+        <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
+      </>}
       {r.status === 'rejected' && human && (
         <p className="callout">Sent back to the agent. <button className="quiet" disabled={busy} onClick={() => act('reopen', { id, version: r.version }, 'Reopened as a draft')}>Reopen as draft</button></p>
       )}
@@ -112,13 +131,27 @@ export function RecordView({ id }: { id: string }) {
         {editable && <> <a href={`#/r/${r.id}/edit`}>Edit rule</a></>}
       </p>
 
-      {notice && <p className={`toast ${notice.ok ? 'notice' : 'error'}${reviewable || submittable ? ' above' : ''}`} role="status" onClick={() => setNotice(undefined)}>{notice.text}</p>}
+      {notice && (
+        <p className={`toast ${notice.ok ? 'notice' : 'error'}${reviewable || submittable ? ' above' : ''}`} role="status" onClick={() => setNotice(undefined)}>
+          {notice.text}
+          {notice.next && nextCard && <> <a href="#/review">Back to deck</a> <a href={`#/r/${nextCard.id}`}>Next card</a></>}
+        </p>
+      )}
 
       {(reviewable || submittable) && (
         <div className="actions">
           {rejecting === 'reject' ? (
             <Feedback verb="Send back" busy={busy} onCancel={() => setRejecting(false)}
-              onSend={(tags, text) => act('review', { id, version: r.version, decision: 'reject', comment: text, tags }, 'Sent back')} />
+              onSend={(tags, text) => fromDeck ? stageBack('reject', { tags, comment: text })
+                : act('review', { id, version: r.version, decision: 'reject', comment: text, tags }, 'Sent back')} />
+          ) : fromDeck ? (
+            <div className="row three">
+              <button className="secondary" onClick={() => setRejecting('reject')}>Send back</button>
+              <button className="secondary" onClick={() => stageBack('skip')}>Later</button>
+              {r.kind === 'DEC'
+                ? <button disabled={!picked} onClick={() => stageBack('approve', { option })}>{picked ? 'Decide' : 'Pick one'}</button>
+                : <button onClick={() => stageBack('approve')}>Approve</button>}
+            </div>
           ) : reviewable ? (
             <div className="row">
               <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
@@ -140,6 +173,8 @@ export function RecordView({ id }: { id: string }) {
     </article>
   );
 }
+
+const Chevron = () => <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
 
 export function Raw({ id }: { id: string }) {
   const [rec] = useLoad(() => call<Rec>('get', { id }), [id]);

@@ -1,10 +1,9 @@
 // The review deck: in-review cards one at a time. Swipe right to approve, left to send back, up for later.
 // Decisions are staged in this browser (undo, change any of them) and only sent when you press Send.
 import { useEffect, useRef, useState } from 'react';
-import { active, call, type Rec, type Row } from './api.ts';
-import { CardBody } from './cards.tsx';
+import { active, call, type Row } from './api.ts';
 import { KindIcon, KindTag, hueStyle } from './kinds.tsx';
-import { Failed, useLoad } from './shared.tsx';
+import { Chip, Failed, useLoad } from './shared.tsx';
 import { Calm } from './tour.tsx';
 
 export type Verdict = 'approve' | 'reject' | 'skip';
@@ -66,15 +65,22 @@ function Sheet({ children, onClose, label }: { children: React.ReactNode; onClos
 }
 
 const KEY = () => `speckeel.deck.${active()!.project.id}.${active()!.id}`;
+/** The staged decisions, shared by the deck and a record opened from it. */
+export const loadStaged = (): Staged[] => JSON.parse(localStorage.getItem(KEY()) ?? '[]');
+export const saveStaged = (l: Staged[]) => localStorage.setItem(KEY(), JSON.stringify(l));
+export const stageOne = (r: Pick<Row, 'id' | 'version' | 'kind' | 'title'>, verdict: Verdict, extra: Partial<Staged> = {}) => {
+  buzz();
+  saveStaged(stage(loadStaged(), { id: r.id, version: r.version, kind: r.kind, title: r.title, verdict, ...extra }));
+};
 const MARK: Record<Verdict, string> = { approve: 'Approve', reject: 'Send back', skip: 'Later' };
 
 export function Deck() {
   const [rows, reload] = useLoad(() => call<Row[]>('find', { status: 'in-review', limit: 2000 }), []);
-  const [list, setList] = useState<Staged[]>(() => JSON.parse(localStorage.getItem(KEY()) ?? '[]'));
+  const [list, setList] = useState<Staged[]>(loadStaged);
   const [feedbackFor, setFeedbackFor] = useState<Row>();
   const [phase, setPhase] = useState<'deck' | 'summary' | 'sending' | 'done'>('deck');
   const [sent, setSent] = useState<ReturnType<typeof tally>>();
-  const save = (l: Staged[]) => { setList(l); localStorage.setItem(KEY(), JSON.stringify(l)); };
+  const save = (l: Staged[]) => { setList(l); saveStaged(l); };
 
   // Once the queue is known, forget decisions on cards that moved on without us.
   useEffect(() => { if (rows.data) save(fresh(list, rows.data)); }, [rows.data]);
@@ -170,12 +176,14 @@ export function Deck() {
       </div>
       <div className="pile">
         {next && <div className="card behind" style={hueStyle(next.kind)} aria-hidden="true"><CardHead row={next} /></div>}
-        <SwipeCard key={current.id} row={current} onVerdict={(v, extra) => v === 'reject' ? setFeedbackFor(current) : decide(current, v, extra)} />
+        <SwipeCard key={current.id} row={current} onVerdict={(v) => v === 'reject' ? setFeedbackFor(current) : decide(current, v)} />
       </div>
       <div className="deck-buttons">
         <button className="round no" onClick={() => setFeedbackFor(current)} aria-label="Send back"><Glyph d="M15 6l-6 6 6 6" /><span>Send back</span></button>
         <button className="round later" onClick={() => decide(current, 'skip')} aria-label="Later"><Glyph d="M6 15l6-6 6 6" /><span>Later</span></button>
-        <button className="round yes" disabled={current.kind === 'DEC'} onClick={() => decide(current, 'approve')} aria-label="Approve"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>{current.kind === 'DEC' ? 'Pick one' : 'Approve'}</span></button>
+        {current.kind === 'DEC'
+          ? <a className="button round yes" href={`#/r/${current.id}?from=review`} aria-label="Decide in the details"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>Decide</span></a>
+          : <button className="round yes" onClick={() => decide(current, 'approve')} aria-label="Approve"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>Approve</span></button>}
       </div>
       {!!list.length && (
         <>
@@ -219,7 +227,7 @@ function Trail({ list, onPick, long }: { list: Staged[]; onPick: (id: string) =>
 
 const CardHead = ({ row }: { row: Row }) => (
   <header className="card-head">
-    <KindTag kind={row.kind} id={row.id} />
+    <span className="card-meta"><KindTag kind={row.kind} id={row.id} /><Chip status={row.status} /></span>
     <h2>{row.title}</h2>
     {row.summary && <p className="summary">{row.summary}</p>}
   </header>
@@ -227,21 +235,20 @@ const CardHead = ({ row }: { row: Row }) => (
 
 const T = 96; // px past which a drag counts as a swipe
 
-function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict, extra?: Partial<Staged>) => void }) {
-  const [rec] = useLoad(() => call<Rec>('get', { id: row.id }), [row.id]);
+/** Only what you need to decide: kind, title, the one-line summary, and a way into the details. Swipe from anywhere. */
+function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict) => void }) {
   const [drag, setDrag] = useState({ x: 0, y: 0, on: false });
   const [leaving, setLeaving] = useState<Verdict>();
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<string>();
   const start = useRef<{ x: number; y: number }>(undefined);
   const dec = row.kind === 'DEC';
+  const details = `#/r/${row.id}?from=review`;
 
-  const fling = (v: Verdict, extra?: Partial<Staged>) => {
+  const fling = (v: Verdict) => {
     setLeaving(v);
-    setTimeout(() => onVerdict(v, extra), reduced() ? 0 : 230);
+    setTimeout(() => onVerdict(v), reduced() ? 0 : 230);
   };
   const down = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('a, button, input, label, summary, textarea, [role=button]') || e.button > 0) return;
+    if ((e.target as HTMLElement).closest('a, button') || e.button > 0) return;
     start.current = { x: e.clientX, y: e.clientY };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -254,8 +261,8 @@ function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict, extra
     start.current = undefined;
     const { x, y } = drag;
     setDrag({ x: 0, y: 0, on: false });
-    if (Math.hypot(x, y) < 6) return setOpen(!open); // a tap
-    if (x > T && !dec) fling('approve');
+    if (Math.hypot(x, y) < 6) location.hash = details; // a tap opens the details
+    else if (x > T && !dec) fling('approve');
     else if (x < -T) onVerdict('reject');
     else if (y < -T && Math.abs(x) < T) fling('skip');
   };
@@ -267,18 +274,15 @@ function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict, extra
   };
 
   return (
-    <article className={`card top${leaving ? ` leaving-${leaving}` : ''}${open ? ' open' : ''}`} style={style}
+    <article className={`card top${leaving ? ` leaving-${leaving}` : ''}`} style={style}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { start.current = undefined; setDrag({ x: 0, y: 0, on: false }); }}>
       <span className="stamp yes" style={{ opacity: dec ? 0 : p(drag.x) }} aria-hidden="true">Approve</span>
       <span className="stamp no" style={{ opacity: p(-drag.x) }} aria-hidden="true">Send back</span>
       <span className="stamp later" style={{ opacity: p(-drag.y) * (Math.abs(drag.x) < T ? 1 : 0) }} aria-hidden="true">Later</span>
       <CardHead row={row} />
-      <div className="card-body">
-        {rec.data ? <>
-          {open && rec.data.explain && <p className="explain">{rec.data.explain}</p>}
-          <CardBody r={rec.data} picked={picked} onPick={dec ? (o) => { setPicked(o); buzz(); fling('approve', { option: o }); } : undefined} />
-          <p className="card-more">{open ? <a href={`#/r/${row.id}`}>Open the full card</a> : <span className="note">Tap for more</span>}</p>
-        </> : <Failed error={rec.error} />}
+      <div className="card-foot">
+        {dec && <p className="note">A choice: open the details to pick an option.</p>}
+        <a className="button secondary open-details" href={details}>Open details</a>
       </div>
     </article>
   );

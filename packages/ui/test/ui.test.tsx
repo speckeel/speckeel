@@ -87,3 +87,10 @@ it('kind pictures show nested bodies as readable text, never JSON', async () => 
   expect(nested.replace(/<[^>]+>/g, '')).not.toMatch(/[{}"]/);
   expect(nested).toContain('<dt>Kind</dt>');
 });
+
+it('glossary words in text link to their map, longest word first, plurals included', async () => {
+  const { Glossed } = await import('../src/graph.tsx');
+  const html = renderToString(<Glossed text="Retry runs after a run step fails." terms={[{ id: 'TERM-1', title: 'Run' }, { id: 'TERM-2', title: 'Run step' }]} />);
+  expect(html).toMatch(/href="#\/map\/TERM-1"[^>]*>runs<\/a>/);
+  expect(html).toMatch(/href="#\/map\/TERM-2"[^>]*>run step<\/a>/);
+});

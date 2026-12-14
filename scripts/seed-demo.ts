@@ -131,6 +131,25 @@ submit(draft('MOD', 'Notifier', 'Sends emails and chat messages about runs.', {
 const vague = submit(draft('GAP', 'Things are slow sometimes', 'Some runs feel slow.', { description: 'Slow.', evidence: [], severity: 'low' }));
 c.review(mo, vague.id, vague.version, 'reject', 'Which runs, and how slow?', undefined, ['Too vague']);
 
+// More connections for the map: a task naming the cards it touches, and a part that owns the retry flow.
+submit(draft('WORK', 'Add a timeout to waiting runs', 'Cancel runs that wait for input longer than a day.', {
+  task: 'Add a 24 h timeout to the waiting state and cancel the run when it expires.', assignee: 'builder', records: [sm.id, inv.id, sc.id],
+}));
+submit(draft('MOD', 'Retry handler', 'Re-queues failed runs and keeps finished steps.', {
+  boundary: 'Owns retry; reads run state, never writes step outputs.', owns: [flow.id, sc.id], interfaces: ['retry(run) for the API'],
+}, { tags: ['engine'] }));
+
+// A reviewer with a habit: most send-backs ask to split cards, so SpecKeel learns a "Project style" card.
+const combos = ['Retry, cancel and notify', 'Start and pause a run', 'Queue and lease a step', 'Fail and retry a step', 'Approve and resume',
+  'Timeout and cancel', 'Notify owner and approver', 'Pin version and retry', 'Crash and recover a worker', 'Create and schedule a run',
+  'Pause and resume all runs', 'Archive and delete runs', 'Import and validate a workflow', 'Lease and heartbeat', 'Cancel and refund'];
+combos.forEach((title, i) => {
+  const d = submit(draft('SC', title, `What happens when ${title.toLowerCase()} happen together.`, {
+    level: 'engine', given: ['a running workflow'], when: title.split(/, | and /).map((x) => `the user asks to ${x.toLowerCase()}`), then: ['each step is handled'], effects: [],
+  }));
+  c.review(mo, d.id, d.version, 'reject', '', undefined, i % 5 === 4 ? ['Split this up', 'Missing a case'] : ['Split this up']);
+});
+
 const rule = c.create(mo, { kind: 'RULE', title: 'Invariant changes notify', summary: 'Any change to an invariant notifies the owner.', body: { when: { kind: 'INV', op: 'update' }, effect: 'notify', message: 'An invariant changed' } });
 const rs = c.submit(mo, rule.id, rule.version);
 c.review(mo, rs.id, rs.version, 'approve');
