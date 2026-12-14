@@ -1,6 +1,6 @@
 {
   "name": "@speckeel/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SpecKeel: one approved, human-readable source of truth for specs that your coding agents read and draft into.",
   "license": "UNLICENSED",
   "homepage": "https://speckeel.trugraph.io",

@@ -5,4 +5,4 @@ export * from './ops.ts';
 export * from './local.ts';
 export * from './skills.ts';
 /** Package version, shown to MCP clients and by `speckeel --version`; bump with packages/cli and packages/speckeel. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';

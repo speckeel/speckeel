@@ -29,7 +29,6 @@
   <tr><td><code>.speckeel/export/</code></td><td>Where approved records land in git</td><td>Yes, written by SpecKeel only</td></tr>
 </table>
 <p>The <code>.mcp.json</code> entry has no token in it: each person's agent signs in for itself.</p>
-<p class="fine-print">The npm package is being published. Until it is, connect with the address above.</p>
 <div class="depth"><span class="callout-label">Depth: a local stdio server</span>
 <p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <code>.speckeel/</code>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools.</p></div>
 
