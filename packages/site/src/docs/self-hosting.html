@@ -25,7 +25,7 @@ docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
 <table>
   <tr><th>Variable</th><th>Needed for</th></tr>
   <tr><td><code>SPECKEEL_PUBLIC_URL</code></td><td>Its public HTTPS address, no trailing slash. Used for OAuth callbacks and secure cookies.</td></tr>
-  <tr><td><code>SESSION_SECRET</code></td><td>Seals session cookies. Long and random; changing it signs everyone out.</td></tr>
+  <tr><td><code>SESSION_SECRET</code></td><td>Seals session cookies and MCP client registrations. Long and random; changing it signs everyone out and makes MCP clients register again (their tokens keep working).</td></tr>
   <tr><td><code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code></td><td>Sign in with GitHub (OAuth app or the GitHub App's OAuth credentials)</td></tr>
   <tr><td><code>GITHUB_APP_ID</code>, <code>GITHUB_APP_PRIVATE_KEY</code></td><td>Committing the export to repositories</td></tr>
   <tr><td><code>GITHUB_APP_SLUG</code></td><td>Your app's URL name, if not <code>speckeel-sync</code></td></tr>
@@ -33,7 +33,7 @@ docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
   <tr><td><code>SPECKEEL_PROJECT</code>, <code>SPECKEEL_OWNER_TOKEN</code>, <code>SPECKEEL_AGENT_TOKEN</code></td><td>Optional: a home project bootstrapped on start with these tokens. Its owners are server admins.</td></tr>
   <tr><td><code>SPECKEEL_OWNER_GITHUB</code></td><td>Optional: the GitHub login of the home project's owner</td></tr>
 </table>
-<p>Without the GitHub variables the server still works with tokens only; sign-in and git sync switch on when they're set.</p>
+<p>Without the GitHub variables the server still works with tokens only; sign-in, agent sign-in over MCP and git sync switch on when they're set.</p>
 
 <h2>Your own GitHub App</h2>
 <p>Create one under GitHub Settings, Developer settings, GitHub Apps:</p>
@@ -48,7 +48,8 @@ docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
 <p>Generate a private key and paste the PEM into <code>GITHUB_APP_PRIVATE_KEY</code>.</p>
 
 <h2>Point your repos at it</h2>
-<pre><code>node ~/speckeel/packages/cli/src/main.ts init --server https://specs.example.com</code></pre>
+<pre><code>npx speckeel init --server https://specs.example.com</code></pre>
+<p>Agents connect to <code>https://specs.example.com/mcp</code>. The MCP sign-in uses GitHub sign-in, so it needs <code>SESSION_SECRET</code>, <code>SPECKEEL_PUBLIC_URL</code> and the GitHub OAuth variables. Without them, give agents a token as an <code>Authorization: Bearer</code> header, or use <code>init --local</code>.</p>
 
 <h2>Backups and recovery</h2>
 <p>Every project's records are already in its repo. To recover, start a fresh server and rebuild each project from its export (<a href="/docs/export/">export format</a>). For events and runs between commits, back up <code>/data</code> too: Litestream, or a nightly <code>sqlite3 speckeel.db ".backup …"</code>.</p>

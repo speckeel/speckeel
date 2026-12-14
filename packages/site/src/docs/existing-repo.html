@@ -5,8 +5,9 @@
 
 <h2>1. Initialise</h2>
 <pre><code>cd your-repo
-node ~/speckeel/packages/cli/src/main.ts init</code></pre>
-<p>First time on this computer? Do the one-time setup in the <a href="/docs/quick-start/">quick start</a>. Coming soon: <code>npx speckeel init</code>.</p>
+npx speckeel init</code></pre>
+<p>You need Node.js 22 or newer; nothing else to install. A browser tab opens with a short code: check it matches the terminal and approve. The repo gets skills and a <code>.mcp.json</code> for the remote MCP server, so each person's agent signs in for itself (see <a href="/docs/agents/">Connect agents</a>).</p>
+<p class="fine-print">The npm package is being published. Until it is, connect your agent with <code>claude mcp add</code> or a connector as in the <a href="/docs/quick-start/">quick start</a>.</p>
 <p>It reads the GitHub remote of the folder to find the repository. If that's ambiguous, name it: <code>init --repo owner/name</code>. In CI or anywhere without a browser, pass an agent token: <code>init --token $SPECKEEL_AGENT_TOKEN</code>.</p>
 
 <h2>2. Backfill in passes</h2>
@@ -33,4 +34,4 @@ node ~/speckeel/packages/cli/src/main.ts init</code></pre>
 <p>Set <code>--branch</code> to your default branch to commit records there directly instead of through one rolling pull request.</p>
 
 <h2>Trying it without a server</h2>
-<p>For a local trial, <code>init --local</code> creates a SQLite database in <code>.speckeel/</code> with an owner and an agent token, and <code>speckeel serve</code> runs the web UI on <code>http://localhost:4545</code>.</p>
+<p>For a local trial, <code>npx speckeel init --local</code> creates a SQLite database in <code>.speckeel/</code> with an owner and an agent token, and <code>npx speckeel serve</code> runs the web UI on <code>http://localhost:4545</code>.</p>

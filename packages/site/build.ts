@@ -11,7 +11,7 @@ const out = join(root, 'dist');
 
 // Docs navigation, layered by audience: plain language first, depth further down.
 const NAV: { group: string; who: string; pages: [slug: string, title: string][] }[] = [
-  { group: 'Start here', who: 'Anyone, no code needed', pages: [['', 'Pick your path'], ['quick-start', 'Quick start in 3 steps'], ['records', 'What SpecKeel keeps']] },
+  { group: 'Start here', who: 'Anyone, no code needed', pages: [['', 'Pick your path'], ['quick-start', 'Quick start in 3 steps'], ['phone', 'Use SpecKeel from your phone'], ['records', 'What SpecKeel keeps']] },
   { group: 'Day to day', who: 'Owners and reviewers', pages: [['day-to-day', 'Approve and decide from your phone'], ['team', 'Add your team']] },
   { group: 'For developers', who: 'You run commands and wire up agents', pages: [['agents', 'Connect Claude Code and other agents'], ['existing-repo', 'Add SpecKeel to an existing repo'], ['cli', 'CLI reference'], ['github-app', 'The GitHub App']] },
   { group: 'For experts', who: 'You need to know exactly what you adopt', pages: [['architecture', 'Architecture and data model'], ['guards', 'Guards, roles and rules'], ['export', 'Git export format'], ['security', 'Security model'], ['self-hosting', 'Self-hosting']] },

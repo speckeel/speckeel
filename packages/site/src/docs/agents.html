@@ -1,47 +1,45 @@
 <!-- title: Connect Claude Code and other agents -->
-<!-- description: SpecKeel's MCP server, the tools it gives agents, and how to set it up for Claude Code, Cursor and any MCP client. -->
+<!-- description: SpecKeel's remote MCP server: one address, browser sign-in, the tools and workflow it gives agents, for Claude, Claude Code, Cursor and any MCP client. -->
 <h1>Connect Claude Code and other agents</h1>
-<p class="intro">Agents talk to SpecKeel through an MCP server (Model Context Protocol). SpecKeel's <code>init</code> command sets it up for Claude Code; any other MCP client takes the same three lines.</p>
+<p class="intro">Agents talk to SpecKeel through MCP (Model Context Protocol). SpecKeel is a remote MCP server at one address. Your agent signs in through the browser the first time; nothing to install, no token to paste.</p>
+
+<pre><code>https://speckeel.trugraph.io/mcp</code></pre>
 
 <h2>Claude Code</h2>
-<p>In your repository (first two lines once per computer):</p>
-<pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
-npx pnpm@10 install --dir ~/speckeel
-node ~/speckeel/packages/cli/src/main.ts init</code></pre>
-<p class="fine-print">Coming soon: <code>npx speckeel init</code>, once the package is on npm.</p>
-<p>It signs you in through the browser, links the repo, and writes:</p>
+<pre><code>claude mcp add --transport http speckeel https://speckeel.trugraph.io/mcp</code></pre>
+<p>Then type <code>/mcp</code> in Claude Code and choose <b>speckeel</b>. A SpecKeel page opens in your browser: pick the project and tap <b>Allow</b>. Add <code>--scope project</code> to the command to write it to the repo's <code>.mcp.json</code> for everyone.</p>
+<p>Try: <i>"Get a SpecKeel briefing for adding password reset, then draft the scenarios."</i></p>
+
+<h2>Claude on the web, phone and desktop</h2>
+<p>On claude.ai, open Settings, then Connectors, then <b>Add custom connector</b>, and paste the address. The connector then works in the Claude apps too. See <a href="/docs/phone/">Use SpecKeel from your phone</a>.</p>
+
+<h2>Cursor, VS Code and other MCP clients</h2>
+<p>Add a remote MCP server named <code>speckeel</code> with the address above, as HTTP (also called Streamable HTTP). Clients that support MCP sign-in open the SpecKeel page the first time. For example, in Cursor's <code>.cursor/mcp.json</code>:</p>
+<pre><code>{ "mcpServers": { "speckeel": { "url": "https://speckeel.trugraph.io/mcp" } } }</code></pre>
+<p>A client without MCP sign-in can send an agent token instead, as an <code>Authorization: Bearer sk_…</code> header. Owners make agent tokens in <a href="/docs/team/">Add your team</a>.</p>
+
+<h2>In the repo: <code>npx speckeel init</code></h2>
+<p>Run in your repository (Node.js 22 or newer). It signs your terminal in through the browser, links the repo, and writes:</p>
 <table>
   <tr><th>File</th><th>What it is</th><th>Commit it?</th></tr>
-  <tr><td><code>.speckeel/config.json</code></td><td>Server URL, project id, export settings</td><td>Yes</td></tr>
-  <tr><td><code>.speckeel/.secrets.json</code></td><td>This machine's agent token</td><td>No (git-ignored for you)</td></tr>
-  <tr><td><code>.speckeel/export/</code></td><td>Where approved records land in git</td><td>Yes, written by SpecKeel only</td></tr>
-  <tr><td><code>.mcp.json</code></td><td>The <code>speckeel</code> MCP server entry</td><td>Yes</td></tr>
+  <tr><td><code>.mcp.json</code></td><td>The <code>speckeel</code> remote MCP server, for this project</td><td>Yes</td></tr>
   <tr><td><code>.claude/skills/sk-*/SKILL.md</code></td><td>Skills that teach the workflow</td><td>Yes</td></tr>
+  <tr><td><code>.speckeel/config.json</code></td><td>Server URL, project id, export settings</td><td>Yes</td></tr>
+  <tr><td><code>.speckeel/.secrets.json</code></td><td>This terminal's agent token, for <code>sk</code> commands</td><td>No (git-ignored for you)</td></tr>
+  <tr><td><code>.speckeel/export/</code></td><td>Where approved records land in git</td><td>Yes, written by SpecKeel only</td></tr>
 </table>
-<p>Restart Claude Code in that folder and approve the <code>speckeel</code> server when asked. Then try: <i>"Get a SpecKeel briefing for adding password reset, then draft the scenarios."</i></p>
+<p>The <code>.mcp.json</code> entry has no token in it: each person's agent signs in for itself.</p>
+<p class="fine-print">The npm package is being published. Until it is, connect with the address above.</p>
+<div class="depth"><span class="callout-label">Depth: a local stdio server</span>
+<p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <code>.speckeel/</code>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools.</p></div>
 
-<h2>Other MCP clients</h2>
-<p>Cursor, Windsurf, Codex, Zed and others take a stdio server with two environment variables. Use the command and path that <code>init</code> wrote into <code>.mcp.json</code>:</p>
-<pre><code>{
-  "mcpServers": {
-    "speckeel": {
-      "command": "node",
-      "args": ["&lt;path from .mcp.json&gt;/packages/mcp/src/main.ts"],
-      "env": {
-        "SPECKEEL_URL": "https://speckeel.trugraph.io",
-        "SPECKEEL_TOKEN": "&lt;agent token&gt;"
-      }
-    }
-  }
-}</code></pre>
-<p>Leave <code>SPECKEEL_TOKEN</code> empty to read it from <code>.speckeel/.secrets.json</code>. In CI, set <code>SPECKEEL_AGENT_TOKEN</code> instead of using the file.</p>
-<div class="depth"><span class="callout-label">Depth: the published package</span>
-<p>Until <code>@speckeel/mcp</code> is on npm, <code>.mcp.json</code> points at a SpecKeel checkout. Once it's published the entry becomes <code>"command": "npx", "args": ["-y", "@speckeel/mcp"]</code> with the same env.</p></div>
+<h2>The workflow agents get</h2>
+<p>When an agent connects, SpecKeel tells it how to work: call <code>kb_briefing</code> first, build only from approved records, draft a decision or a gap instead of guessing, submit drafts for review. <code>kb_briefing</code> returns the same steps with the records. The two skills are also offered as MCP prompts (<code>sk-workflow</code>, <code>sk-backfill</code>) and resources (<code>speckeel://skills/…</code>), so agents without a skills folder get them too.</p>
 
-<h2>The tools agents get</h2>
+<h2>The tools</h2>
 <table>
   <tr><th>Tool</th><th>What it does</th></tr>
-  <tr><td><code>kb_briefing</code></td><td><b>Start every task here.</b> Approved records, rules and skills relevant to the task, agent layer only, sized to fit the context.</td></tr>
+  <tr><td><code>kb_briefing</code></td><td><b>Start every task here.</b> The workflow, plus approved records, rules and skills relevant to the task, sized to fit the context.</td></tr>
   <tr><td><code>kb_search</code></td><td>Find records by kind, status, tag or text</td></tr>
   <tr><td><code>kb_get</code></td><td>Read one record with its links</td></tr>
   <tr><td><code>kb_create</code></td><td>Create a draft; the body must match its kind's schema</td></tr>
@@ -56,7 +54,7 @@ node ~/speckeel/packages/cli/src/main.ts init</code></pre>
 
 <h2>When a write is refused</h2>
 <p>Every refusal names the rule and says how to fix it, so agents correct themselves:</p>
-<pre><code>{ "error": { "rule": "stale-version", "reason": "SC-044 is at version 4, you sent 3; re-read it and retry" } }</code></pre>
+<pre><code>stale-version: SC-044 is at version 4, you sent 3; re-read it and retry</code></pre>
 <p>All rules are listed in <a href="/docs/guards/">Guards, roles and rules</a>.</p>
 
 <h2>Skills</h2>

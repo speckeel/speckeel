@@ -1,7 +1,7 @@
 <!-- title: Quick start in 3 steps -->
-<!-- description: Sign in with GitHub, pick your repository, connect your agent. About five minutes. -->
+<!-- description: Sign in with GitHub, pick your repository, connect your agent. Nothing to install, from any device. -->
 <h1>Quick start in 3 steps</h1>
-<p class="intro">You need a GitHub account and a repository for your project. That's it. No server, no settings files.</p>
+<p class="intro">You need a GitHub account and a repository for your project. That's it. Nothing to install, no server, no settings files, and it works from a phone.</p>
 
 <ol class="steps">
   <li>
@@ -14,12 +14,14 @@
   </li>
   <li>
     <h3>Connect your agent</h3>
-    <p>Open a terminal in your project folder and run these three lines, or paste them to Claude Code and ask it to run them. The first two are a one-time setup on this computer.</p>
-    <pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
-npx pnpm@10 install --dir ~/speckeel
-node ~/speckeel/packages/cli/src/main.ts init</code></pre>
-    <p class="fine-print">Coming soon: <code>npx speckeel init</code>, once the package is on npm.</p>
-    <p>A browser tab opens with a short code. Check it matches the one in your terminal, tap <b>Connect terminal</b>, and you're done.</p>
+    <p>The next screen shows how, ready to copy. Pick the one you use:</p>
+    <ul>
+      <li><b>Claude app or claude.ai</b> (web, phone, desktop): open Settings, then Connectors, then <b>Add custom connector</b>, and paste <code>https://speckeel.trugraph.io/mcp</code>.</li>
+      <li><b>Claude Code</b>: run this once, then type <code>/mcp</code> in Claude Code and choose <b>speckeel</b> to sign in.
+        <pre><code>claude mcp add --transport http speckeel https://speckeel.trugraph.io/mcp</code></pre></li>
+      <li><b>Cursor, VS Code and other agents</b>: add a remote MCP server with the same address. See <a href="/docs/agents/">Connect agents</a>.</li>
+    </ul>
+    <p>The first time your agent uses SpecKeel, a SpecKeel page opens. Pick your project and tap <b>Allow</b>. There's no token to copy.</p>
   </li>
 </ol>
 
@@ -34,12 +36,19 @@ node ~/speckeel/packages/cli/src/main.ts init</code></pre>
 <div class="plain"><span class="callout-label">Tip: add it to your home screen</span>
 <p>On your phone, open SpecKeel and choose "Add to Home Screen" from the browser's share menu. It opens like an app.</p></div>
 
+<h2>Developers: put it in the repo</h2>
+<p>To set SpecKeel up for everyone who clones the repo, run this in it (Node.js 22 or newer):</p>
+<pre><code>npx speckeel init</code></pre>
+<p>It adds the agent skills and a <code>.mcp.json</code> pointing at SpecKeel, and links your terminal so the <code>sk</code> commands work. Details in <a href="/docs/existing-repo/">Add SpecKeel to an existing repo</a>.</p>
+<p class="fine-print">The npm package is being published. If <code>npx</code> says <code>speckeel</code> isn't found, use the connector or <code>claude mcp add</code> line above for now.</p>
+
 <h2>Stuck?</h2>
 <table>
   <tr><th>You see</th><th>Do this</th></tr>
   <tr><td>Your repo isn't in the list</td><td>You need write access to it on GitHub. Ask its owner to add you, or type its name as <code>owner/name</code>.</td></tr>
   <tr><td>"The SpecKeel app is not installed"</td><td>Tap <b>Install on GitHub</b> and choose that repository. GitHub brings you back.</td></tr>
-  <tr><td><code>node</code> or <code>npx</code> is not found</td><td>Install Node.js 22 or newer from nodejs.org, then open a new terminal.</td></tr>
-  <tr><td><code>~</code> isn't understood (Windows)</td><td>Use your home folder's full path instead, such as <code>C:\Users\you\speckeel</code>.</td></tr>
+  <tr><td>No <b>Add custom connector</b> in Claude</td><td>Your Claude plan or your organisation may not allow custom connectors. Use Claude Code, or ask your Claude admin.</td></tr>
+  <tr><td>"You have no project you can connect agents to"</td><td>Only owners and reviewers can connect agents. Create a project, or ask an owner to add you as a reviewer.</td></tr>
+  <tr><td><code>node</code> or <code>npx</code> is not found</td><td>Only needed for <code>npx speckeel init</code>. Install Node.js 22 or newer from nodejs.org, then open a new terminal.</td></tr>
   <tr><td>"already initialised"</td><td>This folder is set up already. Your agent can use SpecKeel now.</td></tr>
 </table>

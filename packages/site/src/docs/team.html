@@ -23,4 +23,4 @@
 <p>To add someone who isn't on the repository, or a reader, an owner runs this with an owner token (self-hosted servers and admin-created projects print one; there's no web screen for it yet):</p>
 <pre><code>sk identity add sam reviewer --github sam-on-github --server https://speckeel.trugraph.io --token $OWNER_TOKEN
 sk identity add ci-bot agent --server https://speckeel.trugraph.io --token $OWNER_TOKEN</code></pre>
-<p>Agent identities get a token, shown once. Each machine that runs <code>init</code> gets its own agent token automatically.</p>
+<p>Agent identities get a token, shown once. Each machine that runs <code>init</code>, and each agent that signs in over MCP, gets its own agent identity automatically. Owners see and revoke them under Tokens.</p>

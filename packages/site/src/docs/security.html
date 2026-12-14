@@ -20,6 +20,19 @@
   <li>Terminal sign-in (<code>init</code>) shows a short code in both the terminal and the browser so you can confirm you're approving your own terminal.</li>
 </ul>
 
+<h2>Agent sign-in (MCP)</h2>
+<p>The remote MCP server at <code>/mcp</code> follows the MCP authorization spec: OAuth 2.1 with SpecKeel as its own authorization server, and GitHub sign-in as the login step.</p>
+<ul>
+  <li>Discovery: <code>/.well-known/oauth-protected-resource</code> (RFC 9728) and <code>/.well-known/oauth-authorization-server</code> (RFC 8414). A request without a token gets <code>401</code> with a <code>WWW-Authenticate</code> header pointing there.</li>
+  <li>Clients register themselves (RFC 7591). Registrations aren't stored: the client id is the registration, sealed with AES-256-GCM under <code>SESSION_SECRET</code>. Redirects must be HTTPS, a loopback <code>http</code> address, or an app's own scheme.</li>
+  <li>PKCE with S256 is required. Codes are single use, expire after 5 minutes and are bound to the client, the redirect and the resource.</li>
+  <li>Only a signed-in owner or reviewer of the project can tap <b>Allow</b>. The consent page names the app and where it sends you back.</li>
+  <li>Each approval creates one agent identity per person and app, such as <code>agent-alice-claude-code-3f2a1c</code>, with its own token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve.</li>
+  <li>The single scope is <code>speckeel</code>: the agent role in one project.</li>
+  <li>Revoking: owners revoke any token under Tokens in the app (<code>sk identity revoke ID</code>); a client can revoke its own at <code>/oauth/revoke</code> (RFC 7009). Revocation takes effect on the next request.</li>
+  <li>Existing tokens keep working: <code>/mcp</code> accepts any agent token as a bearer token.</li>
+</ul>
+
 <h2>GitHub access</h2>
 <ul>
   <li>Write access comes only from the <a href="/docs/github-app/">speckeel-sync app</a>, on repositories you select. Installation tokens are short-lived and minted per repository from the app's private key.</li>
@@ -39,7 +52,7 @@
 <div class="warn">
 <ul>
   <li>The hosted server is one SQLite database for all projects; isolation is by <code>project_id</code> in code, not separate databases.</li>
-  <li>No token expiry or rotation screen yet; replace a token by re-adding the identity.</li>
+  <li>Tokens don't expire and there are no refresh tokens; a token works until it's revoked. Signing in again with the same app registration replaces its token; revoke the ones you no longer use.</li>
   <li>Exports include identity names and roles and the event log, so anyone who can read your repo can read your records' history.</li>
   <li>Local Claude Code hooks that stop agents writing <code>.speckeel/export/</code> directly, and a CI check for hand edits, aren't generated yet.</li>
 </ul>

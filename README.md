@@ -13,59 +13,66 @@
 
 ## Quick start
 
+Nothing to install. Sign in at [speckeel.trugraph.io](https://speckeel.trugraph.io), pick a repo, then connect any agent by one address; it signs in through the browser:
+
+```sh
+claude mcp add --transport http speckeel https://speckeel.trugraph.io/mcp
+```
+
+On claude.ai (web, phone, desktop): Settings, Connectors, Add custom connector, paste `https://speckeel.trugraph.io/mcp`. In a repo, `npx speckeel init` adds the skills and a `.mcp.json` for everyone who clones it. Docs: [speckeel.trugraph.io/docs](https://speckeel.trugraph.io/docs/).
+
+## How it works
+
+Typed records (terms, invariants, state machines, scenarios, decisions, rules, skills, work) sit behind one guarded core, exposed over HTTP, MCP (remote at `/mcp` with OAuth sign-in, or stdio) and CLI. Spec: "SpecKeel spec v0".
+
+## Development
+
+Runs from source on Node >= 22.18 (native type stripping). `pnpm build` also bundles the CLI for npm (`packages/cli/dist`).
+
 ```sh
 pnpm install && pnpm build
+pnpm test                                            # guards, export round-trip, remote MCP + OAuth, CLI bundle
 pnpm seed demo.db                                    # demo project; prints tokens
 node packages/cli/src/main.ts serve --db demo.db     # open http://localhost:4545, paste the owner token
 ```
 
-## How it works
+In another repo, the published CLI: `npx speckeel init --local` (local db + tokens, stdio MCP), `npx speckeel serve`, `sk find --kind TERM`, `sk export`, `sk rebuild --from .speckeel/export --db fresh.db`, `sk project add other --db server.db`.
 
-Typed records (terms, invariants, state machines, scenarios, decisions, rules, skills, work) sit behind one guarded core, exposed over HTTP, MCP and CLI. Spec: "SpecKeel spec v0".
+### Publishing the CLI
 
-Phase 1 runs from source on Node ≥ 22.18 (native type stripping, no build step).
+`@speckeel/cli` is the bundle (bin `speckeel` and `sk`); `speckeel` is a one-line wrapper so `npx speckeel` works. Publish with pnpm (it rewrites `workspace:^`), the CLI first:
 
 ```sh
-pnpm install
-pnpm test                      # guards + export round-trip
-cd ../your-repo
-node ../speckeel/packages/cli/src/main.ts init --local   # .speckeel/, skills, .mcp.json, local db + tokens
-node ../speckeel/packages/cli/src/main.ts serve    # http://localhost:4545
-node ../speckeel/packages/cli/src/main.ts find --kind TERM
-node ../speckeel/packages/cli/src/main.ts export   # .speckeel/export/<KIND>/<id>.json, events/<YYYY-MM>.jsonl
-node ../speckeel/packages/cli/src/main.ts rebuild --from .speckeel/export --db fresh.db
-node ../speckeel/packages/cli/src/main.ts project add other --db server.db   # one server, many projects; prints tokens
+pnpm install && pnpm build
+pnpm --filter @speckeel/cli publish --access public
+pnpm --filter speckeel publish --access public
 ```
+
+Bump `version` in both package.json files and `VERSION` in `packages/core/src/index.ts` together; the build checks they match.
 
 ## Hosted
 
 The hosted server (Coolify, `Dockerfile`) bootstraps its home project from env: `SPECKEEL_PROJECT`, `SPECKEEL_OWNER_TOKEN`, `SPECKEEL_AGENT_TOKEN`, `SPECKEEL_OWNER_GITHUB`. Owners of the home project are server admins.
 
-Self-serve: anyone signs in with GitHub, picks a repo they can write to (web UI "New project", or `speckeel init` in a clone), installs the `speckeel-sync` GitHub App on it if needed, and gets a project linked to that repo. The creator owns it; other repo admins join as owners, writers as reviewers. A GitHub login can be in many projects.
+Self-serve: anyone signs in with GitHub, picks a repo they can write to (web UI "New project", or `npx speckeel init` in a clone), installs the `speckeel-sync` GitHub App on it if needed, and gets a project linked to that repo. The creator owns it; other repo admins join as owners, writers as reviewers. A GitHub login can be in many projects.
 
 ```sh
-cd my-repo && speckeel init          # hosted by default: opens the browser to approve (code shown in both), installs the app if needed,
-                                     # mints a per-machine agent token; writes config + .mcp.json, no local db
-speckeel init --token $AGENT         # non-interactive (CI)
+cd my-repo && npx speckeel init      # hosted by default: opens the browser to approve (code shown in both), installs the app if needed,
+                                     # mints a per-machine agent token for sk; writes config + .mcp.json (remote MCP), no local db
+npx speckeel init --token $AGENT     # non-interactive (CI)
 sk project add other --server … --token $HOME_OWNER   # admin path: project + tokens without GitHub
 ```
 
 - **Sign-in**: GitHub OAuth (`/auth/github`) maps a GitHub login to the identities that carry it (`identity add ID ROLE --github LOGIN`). Session cookie, signed with `SESSION_SECRET`. Bearer tokens still work everywhere. Env: `SPECKEEL_PUBLIC_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`.
 - **Git sync** (server → repo): through a GitHub App (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`). Writes are batched for 3 minutes, an approval commits at once; only changed files under `.speckeel/export/` are committed, the message names the records (`approve INV-012, SC-044`), and one rolling PR to the default branch is opened. Records are never read back from git.
+- **Remote MCP** (`/mcp`, Streamable HTTP, stateless): OAuth 2.1 per the MCP authorization spec, SpecKeel as its own authorization server (protected-resource and AS metadata, dynamic client registration, PKCE, `/oauth/revoke`), GitHub sign-in as the login, a consent page at `/app#/connect/<id>` to pick the project. Each person and app gets its own agent identity; existing bearer tokens are accepted. Same OPS-generated tools as stdio, plus server instructions, skills as prompts and resources. Needs `SESSION_SECRET`.
 - **Webhooks** (repo → server): `/webhooks/github`, verified with `GITHUB_WEBHOOK_SECRET`; pushes, PRs and CI results show on the timeline.
 
 ## Web UI
 
-
-```sh
-pnpm build                     # builds packages/ui into packages/ui/dist
-pnpm seed demo.db              # demo project with SM, FLOW, DEC, CR, …; prints tokens
-node packages/cli/src/main.ts serve --db demo.db   # UI + API on http://localhost:4545
-```
-
 Open the server URL and sign in with GitHub, or paste a token (kept in this browser's localStorage). Several tokens give a project switcher. Home shows what needs you, a health strip and the last 7 days; areas, records (state machines and flows drawn from their bodies) and a raw view sit one tap deeper. Owners and reviewers approve, send back, decide and review change requests one-handed; owners edit rules. `pnpm --filter @speckeel/ui dev` runs Vite against a server on 4545.
 
-Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also serves the built UI), `ui` (React + Vite), `mcp` (stdio, agent token), `cli` (`speckeel` / `sk`). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
+Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also serves the built UI), `ui` (React + Vite), `mcp` (MCP server for stdio and `/mcp`), `cli` (`speckeel` / `sk`, bundled for npm), `speckeel` (npx wrapper). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
 
 Every row carries `project_id`; a token belongs to one identity in one project, and that project scopes every call. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.
 

@@ -97,7 +97,7 @@
       <ol class="steps">
         <li><h3>Sign in with GitHub</h3><p>Use the account that owns your project's repository.</p></li>
         <li><h3>Pick your repo</h3><p>Choose it from the list and install the SpecKeel app on it. GitHub asks you to confirm, then brings you back.</p></li>
-        <li><h3>Connect your agent</h3><p>Run <code>init</code> in your project folder, or paste the quick start to your coding agent and let it run it.</p><pre><code>node ~/speckeel/packages/cli/src/main.ts init</code></pre><p>One-time setup and the coming <code>npx</code> command are in the quick start.</p></li>
+        <li><h3>Connect your agent</h3><p>Add SpecKeel to Claude, Claude Code or any MCP agent by its address. Your agent signs in through the browser; nothing to install.</p><pre><code>claude mcp add --transport http speckeel https://speckeel.trugraph.io/mcp</code></pre><p>The Claude app, Cursor and <code>npx speckeel init</code> are in the quick start.</p></li>
       </ol>
       <p><a href="/docs/quick-start/">The quick start, with pictures</a></p>
     </div>
@@ -120,7 +120,7 @@
       <h2>Questions</h2>
       <div class="faq">
         <details><summary>Do I need to know how to code?</summary><p>No. You read one-sentence summaries and tap Approve, Send back or Decide. The detailed part is written for agents and stays folded away unless you open it.</p></details>
-        <details><summary>Which agents work with it?</summary><p>Claude Code is set up for you by SpecKeel's <code>init</code> command. Any agent that speaks MCP (the Model Context Protocol) can connect, and everything else can use the command line or the HTTP API.</p></details>
+        <details><summary>Which agents work with it?</summary><p>Claude (web, phone and desktop), Claude Code, Cursor and any agent that speaks MCP (the Model Context Protocol) connect by one address and sign in through the browser. Everything else can use the command line or the HTTP API.</p></details>
         <details><summary>What does the GitHub app get access to?</summary><p>Only the repositories you pick, with three permissions: contents, pull requests and metadata. It commits SpecKeel's records into one folder, <code>.speckeel/export/</code>, on a <code>speckeel/records</code> branch and opens one pull request for you to merge. It never changes your code. <a href="/docs/github-app/">Exact permissions</a>.</p></details>
         <details><summary>What if SpecKeel goes away?</summary><p>Your records are plain JSON files in your own repo, committed on every approval. A new server rebuilds everything from them, and you can run that server yourself.</p></details>
         <details><summary>Can my agent approve its own work?</summary><p>No. Approving, sending back and deciding are human-only, and that is enforced by the server, not by asking the agent nicely.</p></details>

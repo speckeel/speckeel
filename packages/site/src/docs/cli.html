@@ -3,19 +3,19 @@
 <h1>CLI reference</h1>
 <p class="intro">The CLI is <code>speckeel</code>, alias <code>sk</code>. Its commands, the HTTP routes and the MCP tools are generated from one operation list, so they never disagree.</p>
 
-<h2>Running it today</h2>
-<p>The CLI isn't on npm yet. Run it from a clone of SpecKeel on Node 22.18 or newer (it runs TypeScript directly, with no build step):</p>
-<pre><code>git clone https://github.com/speckeel/speckeel ~/speckeel
-npx pnpm@10 install --dir ~/speckeel
-alias sk='node ~/speckeel/packages/cli/src/main.ts'    # PowerShell: function sk { node ~/speckeel/packages/cli/src/main.ts @args }</code></pre>
-<p>Coming soon: <code>npx speckeel &lt;command&gt;</code> with no clone. Below, <code>sk</code> means either.</p>
+<h2>Running it</h2>
+<p>You need Node.js 22 or newer. Run any command with <code>npx</code>, or install it once to get <code>speckeel</code> and <code>sk</code> on your path:</p>
+<pre><code>npx speckeel init
+npm install -g speckeel     # then: sk find --kind TERM</code></pre>
+<p>Below, <code>sk</code> means either. <code>sk --version</code> prints the version.</p>
+<p class="fine-print">The npm package is being published. Until it is, agents can use the <a href="/docs/agents/">remote MCP server</a>, which needs no CLI.</p>
 <p>Commands use the token in <code>.speckeel/.secrets.json</code> and the server in <code>.speckeel/config.json</code>. Override with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code>, or <code>--server URL --token T</code> on any command. Fields are passed as <code>--field value</code>; JSON values are parsed.</p>
 
 <h2>Setup and server</h2>
 <table>
   <tr><th>Command</th><th>Does</th></tr>
-  <tr><td><code>init [--repo owner/name] [--token T] [--server URL]</code></td><td>Link this repo (browser sign-in by default) and write config, <code>.mcp.json</code> and skills</td></tr>
-  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and tokens in <code>.speckeel/</code></td></tr>
+  <tr><td><code>init [--repo owner/name] [--token T] [--server URL]</code></td><td>Link this repo (browser sign-in by default) and write config, skills and a <code>.mcp.json</code> for the remote MCP server</td></tr>
+  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and tokens in <code>.speckeel/</code>, stdio MCP in <code>.mcp.json</code></td></tr>
   <tr><td><code>serve [--db PATH] [--port N]</code></td><td>Run the server and web UI (default port 4545)</td></tr>
   <tr><td><code>mcp</code></td><td>Run the MCP server over stdio</td></tr>
   <tr><td><code>export [--out DIR]</code></td><td>Write the deterministic export (default <code>.speckeel/export</code>)</td></tr>

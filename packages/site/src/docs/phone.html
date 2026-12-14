@@ -1,0 +1,31 @@
+<!-- title: Use SpecKeel from your phone -->
+<!-- description: Connect an agent, let it draft, and approve records, all from a phone with nothing to install. -->
+<h1>Use SpecKeel from your phone</h1>
+<p class="intro">Everything works from a phone: setting up a project, connecting an agent, and approving what it writes. You don't need a computer or a terminal.</p>
+
+<h2>1. Make a project</h2>
+<p>Open <a href="/">speckeel.trugraph.io</a> in your phone's browser, tap <b>Sign in with GitHub</b>, then <b>New project</b>, and pick your repository. If GitHub asks, install the SpecKeel app on it. The <a href="/docs/quick-start/">quick start</a> has the same steps with more detail.</p>
+
+<h2>2. Connect Claude</h2>
+<p>Add SpecKeel to Claude once, and it's there in the Claude app on your phone, on the web and on desktop.</p>
+<ol>
+  <li>Open <b>claude.ai</b> in a browser (your phone's browser works) and go to Settings, then <b>Connectors</b>.</li>
+  <li>Tap <b>Add custom connector</b>. Name it SpecKeel and paste <code>https://speckeel.trugraph.io/mcp</code>.</li>
+  <li>Tap <b>Connect</b>. A SpecKeel page opens: pick your project and tap <b>Allow</b>.</li>
+</ol>
+<p>In a chat, make sure SpecKeel is switched on in the tools menu.</p>
+<p class="fine-print">Claude Code on the web (claude.ai/code) reads the repo's <code>.mcp.json</code>, which <code>npx speckeel init</code> writes. We haven't confirmed yet that the SpecKeel sign-in opens from there; if it doesn't, use the connector.</p>
+
+<h2>3. Ask for drafts</h2>
+<p>Ask Claude for something concrete, for example:</p>
+<pre><code>Use SpecKeel. Read my repo and draft the glossary: the 10 most important terms, one record each.</code></pre>
+<p>Claude asks SpecKeel what's approved first, then writes <b>draft</b> records. It can't approve anything itself.</p>
+
+<h2>4. Approve</h2>
+<p>Open SpecKeel. Home shows what needs you. Read each sentence, then tap <b>Approve</b> or <b>Send back</b> with a reason. Approved records are committed to your repo on the <code>speckeel/records</code> branch, so you can see each one in GitHub.</p>
+
+<div class="plain"><span class="callout-label">Tip</span>
+<p>Add SpecKeel to your home screen from the browser's share menu, so it opens like an app.</p></div>
+
+<h2>Stop an agent</h2>
+<p>Owners can see every connected agent in SpecKeel under Tokens (tap your name at the top). <b>Revoke</b> stops that agent at once. You can also remove the connector in Claude's settings.</p>
