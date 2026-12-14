@@ -50,11 +50,28 @@ export function createProject(db: DB, id: string, name = id) {
 }
 
 /** Creates (or re-keys) an identity in a project and returns its token once. */
-export function createIdentity(db: DB, project: string, id: string, role: Role, token = `sk_${randomBytes(24).toString('base64url')}`) {
-  db.insert(identities).values({ project_id: project, id, role, token_hash: hashToken(token), created_at: now() })
-    .onConflictDoUpdate({ target: [identities.project_id, identities.id], set: { role, token_hash: hashToken(token) } }).run();
+export function createIdentity(db: DB, project: string, id: string, role: Role, token = `sk_${randomBytes(24).toString('base64url')}`, github?: string) {
+  const github_login = github?.toLowerCase();
+  db.insert(identities).values({ project_id: project, id, role, token_hash: hashToken(token), github_login, created_at: now() })
+    .onConflictDoUpdate({ target: [identities.project_id, identities.id], set: { role, token_hash: hashToken(token), ...(github_login ? { github_login } : {}) } }).run();
   return { id, role, token };
 }
+
+/** The identities a GitHub login maps to: at most one per project. */
+export function githubIdentities(db: DB, login: string) {
+  return db.select({ project: identities.project_id, id: identities.id, role: identities.role, name: projects.name })
+    .from(identities).innerJoin(projects, eq(projects.id, identities.project_id))
+    .where(eq(identities.github_login, login.toLowerCase())).all();
+}
+
+/** Signed-in web user: the identity their GitHub login has in the chosen project. */
+export function authenticateGithub(db: DB, login: string, project: string): Actor | undefined {
+  const row = githubIdentities(db, login).find((i) => i.project === project);
+  return row && { id: row.id, role: row.role as Role, project: row.project };
+}
+
+/** Owners of the home project (env SPECKEEL_PROJECT on the hosted server) administer the server. */
+const isAdmin = (a: Actor) => a.role === 'owner' && !!process.env.SPECKEEL_PROJECT && a.project === process.env.SPECKEEL_PROJECT;
 
 /** A token belongs to exactly one identity in one project; that project scopes every call it makes. */
 export function authenticate(db: DB, token: string): Actor | undefined {
@@ -322,7 +339,30 @@ export function createCore(db: DB, project: string) {
 
     me(a: Actor) {
       const p = db.select().from(projects).where(eq(projects.id, project)).get()!;
-      return { id: a.id, role: a.role, project: { id: p.id, name: p.name } };
+      return { id: a.id, role: a.role, project: { id: p.id, name: p.name, repo: p.repo, branch: p.branch } };
+    },
+
+    /** Git sync target for this project (owner only): GitHub repo as owner/name, and the branch to commit the export to. */
+    configure(a: Actor, c: { repo?: string | null; branch?: string; name?: string }) {
+      if (a.role !== 'owner') refuse('owner-only', 'Only the owner configures the project');
+      db.update(projects).set(c).where(eq(projects.id, project)).run();
+      event(db, { actor: a.id, type: 'configure', reason: '', data: c });
+      const { repo, branch, name } = db.select().from(projects).where(eq(projects.id, project)).get()!;
+      return { id: project, name, repo, branch };
+    },
+
+    /** Events from outside (GitHub webhooks): shown on the timeline, never change records. */
+    external(actor: string, type: string, reason: string, data: unknown) {
+      event(db, { actor, type, reason, data });
+    },
+
+    /** Server admin: create another project with an owner (mapped to a GitHub login) and an agent; tokens are returned once. */
+    createProject(a: Actor, id: string, name = id, owner_github?: string) {
+      if (!isAdmin(a)) refuse('admin-only', 'Only an owner of the home project creates projects');
+      if (db.select().from(projects).where(eq(projects.id, id)).get()) refuse('exists', `Project ${id} already exists`, 409);
+      const login = owner_github ?? db.select().from(identities).where(and(eq(identities.project_id, a.project), eq(identities.id, a.id))).get()?.github_login ?? undefined;
+      createProject(db, id, name);
+      return { project: id, owner: createIdentity(db, id, 'owner', 'owner', undefined, login).token, agent: createIdentity(db, id, 'agent', 'agent').token };
     },
 
     /** Event log, newest first, optionally for one record or since a time. */
@@ -339,9 +379,9 @@ export function createCore(db: DB, project: string) {
       return { ok: true };
     },
 
-    createIdentity(a: Actor, id: string, role: Role) {
+    createIdentity(a: Actor, id: string, role: Role, github?: string) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
-      return createIdentity(db, project, id, role);
+      return createIdentity(db, project, id, role, undefined, github);
     },
   };
 }

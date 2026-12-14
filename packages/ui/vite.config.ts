@@ -6,5 +6,5 @@ const api = 'http://localhost:4545';
 export default defineConfig({
   plugins: [react()],
   build: { outDir: 'dist', emptyOutDir: true },
-  server: { proxy: Object.fromEntries(['/me', '/records', '/events', '/links', '/runs', '/briefing'].map((p) => [p, api])) },
+  server: { proxy: Object.fromEntries(['/me', '/records', '/events', '/links', '/runs', '/briefing', '/auth', '/project', '/identities'].map((p) => [p, api])) },
 });

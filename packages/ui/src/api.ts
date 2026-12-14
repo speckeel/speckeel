@@ -14,22 +14,32 @@ export type Ev = {
 export type Me = { id: string; role: 'owner' | 'reviewer' | 'agent' | 'reader'; project: { id: string; name: string } };
 export type Saved = Me & { token: string };
 
-// Tokens live in localStorage until phase 4 adds real login. One token = one identity in one project.
+// Two ways in: GitHub sign-in (a session cookie; its identities are loaded once at start) and pasted tokens in localStorage.
+// One entry = one identity in one project. A session entry's token is `gh:<project>`: no secret, just the project to send.
 const KEY = 'speckeel.tokens';
 const ACTIVE = 'speckeel.active';
-export const saved = (): Saved[] => JSON.parse(localStorage.getItem(KEY) ?? '[]');
+export type Session = { login: string | null; github: boolean; identities: { project: string; id: string; role: Me['role']; name: string }[] };
+export let session: Session = { login: null, github: false, identities: [] };
+export async function loadSession() {
+  session = await fetch('/auth/session').then((r) => r.json()).catch(() => session);
+}
+export const signOut = () => fetch('/auth/logout', { method: 'POST' }).then(() => location.reload());
+const sessionEntries = (): Saved[] => session.identities.map((i) => ({ id: i.id, role: i.role, project: { id: i.project, name: i.name }, token: `gh:${i.project}` }));
+export const saved = (): Saved[] => [...sessionEntries(), ...JSON.parse(localStorage.getItem(KEY) ?? '[]')];
 export const active = (): Saved | undefined => saved().find((s) => s.token === localStorage.getItem(ACTIVE)) ?? saved()[0];
 export const use = (token: string) => localStorage.setItem(ACTIVE, token);
-export const forget = (token: string) => localStorage.setItem(KEY, JSON.stringify(saved().filter((s) => s.token !== token)));
+export const forget = (token: string) => localStorage.setItem(KEY, JSON.stringify(saved().filter((s) => !s.token.startsWith('gh:') && s.token !== token)));
 
 export async function addToken(token: string) {
   const me = await call<Me>('me', {}, token);
-  localStorage.setItem(KEY, JSON.stringify([...saved().filter((s) => s.token !== token), { ...me, token }]));
+  const pasted = saved().filter((s) => !s.token.startsWith('gh:') && s.token !== token);
+  localStorage.setItem(KEY, JSON.stringify([...pasted, { ...me, token }]));
   use(token);
   return me;
 }
 
 export function call<T>(op: string, input: Record<string, unknown> = {}, token = active()?.token ?? ''): Promise<T> {
   const def = OPS.find((o) => o.name === op)!;
-  return callOp(def, input, { url: location.origin, token }) as Promise<T>;
+  const conn = token.startsWith('gh:') ? { url: location.origin, token: '', project: token.slice(3) } : { url: location.origin, token };
+  return callOp(def, input, conn) as Promise<T>;
 }

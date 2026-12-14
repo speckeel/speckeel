@@ -5,7 +5,7 @@ import '@fontsource/atkinson-hyperlegible-next/700.css';
 import '@fontsource/atkinson-hyperlegible-next/800.css';
 import '@fontsource/atkinson-hyperlegible-mono/400.css';
 import './style.css';
-import { active, addToken, call, forget, saved, use, type Ev, type Rec, type Row } from './api.ts';
+import { active, addToken, call, forget, loadSession, saved, session, signOut, use, type Ev, type Rec, type Row } from './api.ts';
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
 import { Chip, Failed, KIND_LABEL, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
@@ -105,6 +105,7 @@ function Home() {
                     <b>{e.actor}</b> {verb(e.type)}{' '}
                     {e.record_id ? <a href={`#/r/${e.record_id}`}>{titles.get(e.record_id) ?? e.record_id}</a> : null}
                     {(e.type === 'comment' || e.type === 'log' || e.type === 'reject') && e.reason && <q>{e.reason}</q>}
+                    {e.type.startsWith('git-') && (e.data?.url ? <a href={e.data.url} target="_blank" rel="noreferrer">{e.reason}</a> : e.reason)}
                   </span>
                 </li>
               ))}
@@ -207,7 +208,10 @@ function Settings() {
           <p>Approve the specs and decisions your agents build from.</p>
         </div>
       )}
-      <p className="lede">Paste the token for your identity. It is kept in this browser only; sign-in comes later.</p>
+      {session.login
+        ? <p className="lede">Signed in with GitHub as <b>{session.login}</b>. <button className="quiet" onClick={signOut}>Sign out</button></p>
+        : session.github && <p><a className="button" href="/auth/github">Sign in with GitHub</a></p>}
+      <p className="lede">{session.github ? 'Or paste' : 'Paste'} the token for your identity. It is kept in this browser only.</p>
       <form onSubmit={add} className="stack">
         <label>Token<input value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} placeholder="sk_…" required /></label>
         <button type="submit">Connect</button>
@@ -218,7 +222,7 @@ function Settings() {
           {saved().map((s) => (
             <li key={s.token}>
               <span><b>{s.id}</b> {s.role} in {s.project.name}{s.token === me?.token && ' (active)'}</span>
-              <button className="quiet" onClick={() => { forget(s.token); location.reload(); }}>Remove</button>
+              {!s.token.startsWith('gh:') && <button className="quiet" onClick={() => { forget(s.token); location.reload(); }}>Remove</button>}
             </li>
           ))}
         </ul>
@@ -228,4 +232,4 @@ function Settings() {
 }
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<StrictMode><App /></StrictMode>);
+if (root) loadSession().then(() => createRoot(root).render(<StrictMode><App /></StrictMode>));

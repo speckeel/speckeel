@@ -119,20 +119,33 @@ export const OPS: OpDef[] = [
   {
     name: 'identity_add', method: 'POST', path: '/identities', cli: 'identity add', args: ['id', 'role'],
     description: 'Create an identity and return its token once (owner only).',
-    input: z.object({ id: z.string().min(1), role: z.enum(ROLES) }),
-    run: (c, a, i) => c.createIdentity(a, i.id, i.role),
+    input: z.object({ id: z.string().min(1), role: z.enum(ROLES), github: z.string().optional().describe('GitHub login that signs in as this identity') }),
+    run: (c, a, i) => c.createIdentity(a, i.id, i.role, i.github),
+  },
+  {
+    name: 'configure', method: 'PATCH', path: '/project', cli: 'project config',
+    description: 'Set the project name and git sync target (owner only): repo as owner/name, branch (default speckeel/records).',
+    input: z.object({ name: z.string().min(1).optional(), repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).nullable().optional(), branch: z.string().min(1).optional() }),
+    run: (c, a, i) => c.configure(a, i),
+  },
+  {
+    name: 'project_add', method: 'POST', path: '/projects', cli: 'project add', args: ['id'],
+    description: 'Create a project with an owner and an agent identity; returns their tokens once (server admin only).',
+    input: z.object({ id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/), name: z.string().optional(), owner_github: z.string().optional() }),
+    run: (c, a, i) => c.createProject(a, i.id, i.name, i.owner_github),
   },
 ];
 
 /** HTTP client for one op: fills :params from input, GET sends the rest as query, others as JSON. */
-export async function callOp(op: OpDef, input: Record<string, unknown>, conn: { url: string; token: string }) {
+export async function callOp(op: OpDef, input: Record<string, unknown>, conn: { url: string; token: string; project?: string }) {
   const rest = { ...input };
   const path = op.path.replace(/:(\w+)/g, (_, k) => { const v = rest[k]; delete rest[k]; return encodeURIComponent(String(v)); });
   const url = new URL(conn.url.replace(/\/$/, '') + path);
   if (op.method === 'GET') for (const [k, v] of Object.entries(rest)) if (v !== undefined) url.searchParams.set(k, String(v));
   const res = await fetch(url, {
     method: op.method,
-    headers: { authorization: `Bearer ${conn.token}`, 'content-type': 'application/json' },
+    // No token: the browser's session cookie signs in, and the project header picks which of the user's projects.
+    headers: { 'content-type': 'application/json', ...(conn.token ? { authorization: `Bearer ${conn.token}` } : { 'x-speckeel-project': conn.project ?? '' }) },
     body: op.method === 'GET' ? undefined : JSON.stringify(rest),
   });
   const data = await res.json();

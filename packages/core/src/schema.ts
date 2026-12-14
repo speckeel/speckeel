@@ -7,6 +7,10 @@ export const projects = sqliteTable('projects', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   created_at: text('created_at').notNull(),
+  // Git sync target: owner/name on GitHub and the branch the export is committed to.
+  repo: text('repo'),
+  branch: text('branch').notNull().default('speckeel/records'),
+  synced_event: integer('synced_event').notNull().default(0),
 });
 
 export const records = sqliteTable('records', {
@@ -58,6 +62,7 @@ export const identities = sqliteTable('identities', {
   id: text('id').notNull(),
   role: text('role').notNull(),
   token_hash: text('token_hash').unique(),
+  github_login: text('github_login'),
   created_at: text('created_at').notNull(),
 }, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 

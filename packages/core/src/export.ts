@@ -11,33 +11,28 @@ const sortKeys = (v: unknown): unknown =>
     : v;
 export const stableJson = (v: unknown) => JSON.stringify(sortKeys(v), null, 2) + '\n';
 
-const DIRS = [...KIND_NAMES, 'links', 'identities', 'events', 'runs'];
+export const EXPORT_DIRS = [...KIND_NAMES, 'links', 'identities', 'events', 'runs'];
 const strip = <T extends { project_id: string }>({ project_id, ...rest }: T) => rest;
 
-function put(path: string, text: string) {
-  mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, text);
-}
-
-/** Writes one project's deterministic export. Same database in, same bytes out. */
-export function exportAll(db: DB, project: string, dir: string) {
+/** One project's deterministic export as relative path (forward slashes) to text. Same database in, same bytes out. */
+export function exportFiles(db: DB, project: string) {
   const p = db.select().from(projects).where(eq(projects.id, project)).get();
   if (!p) throw new Error(`Project ${project} does not exist`);
-  for (const d of DIRS) rmSync(join(dir, d), { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
-  put(join(dir, 'project.json'), stableJson({ id: p.id, name: p.name }));
+  const files = new Map<string, string>();
+  const put = (path: string, text: string) => files.set(path, text);
+  put('project.json', stableJson({ id: p.id, name: p.name }));
 
-  for (const r of db.select().from(records).where(eq(records.project_id, project)).all()) put(join(dir, r.kind, `${r.id}.json`), stableJson(strip(r)));
-  for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) put(join(dir, 'links', `${l.from}.${l.rel}.${l.to}.json`), stableJson(strip(l)));
+  for (const r of db.select().from(records).where(eq(records.project_id, project)).all()) put(`${r.kind}/${r.id}.json`, stableJson(strip(r)));
+  for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(strip(l)));
   for (const { token_hash, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())
-    put(join(dir, 'identities', `${i.id}.json`), stableJson(strip(i)));
+    put(`identities/${i.id}.json`, stableJson(strip(i)));
 
   const months = new Map<string, string[]>();
   for (const e of db.select().from(events).where(eq(events.project_id, project)).orderBy(events.id).all()) {
     const m = e.at.slice(0, 7);
     months.set(m, [...(months.get(m) ?? []), JSON.stringify(sortKeys(strip(e)))]);
   }
-  for (const [m, lines] of months) put(join(dir, 'events', `${m}.jsonl`), lines.join('\n') + '\n');
+  for (const [m, lines] of months) put(`events/${m}.jsonl`, lines.join('\n') + '\n');
 
   // Runs: daily summaries only, per the spec.
   const days = new Map<string, Record<string, Record<string, Record<string, number>>>>();
@@ -47,7 +42,18 @@ export function exportAll(db: DB, project: string, dir: string) {
     t[r.result] = (t[r.result] ?? 0) + 1;
     days.set(r.at.slice(0, 10), d);
   }
-  for (const [d, summary] of days) put(join(dir, 'runs', `${d}.json`), stableJson({ date: d, results: summary }));
+  for (const [d, summary] of days) put(`runs/${d}.json`, stableJson({ date: d, results: summary }));
+  return files;
+}
+
+/** Writes one project's export to a folder, replacing what an earlier export left there. */
+export function exportAll(db: DB, project: string, dir: string) {
+  const files = exportFiles(db, project);
+  for (const d of EXPORT_DIRS) rmSync(join(dir, d), { recursive: true, force: true });
+  for (const [rel, text] of files) {
+    mkdirSync(join(dir, rel, '..'), { recursive: true });
+    writeFileSync(join(dir, rel), text);
+  }
 }
 
 const readJsonDir = (dir: string) =>
