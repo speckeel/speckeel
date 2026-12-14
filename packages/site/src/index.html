@@ -19,10 +19,19 @@
         </div>
         <p class="fine">Works with any GitHub repository, new or years old.</p>
       </div>
-      <picture class="phone">
-        <source srcset="/docs/assets/shots/needs-you-dark.jpg" media="(prefers-color-scheme: dark)">
-        <img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="SpecKeel on a phone: four things need you, a change request, a decision, a gap and an invariant, each with a Review or Decide button">
-      </picture>
+      <div class="stage" id="hero-stage">
+        <picture class="phone">
+          <source srcset="/docs/assets/shots/needs-you-dark.jpg" media="(prefers-color-scheme: dark)">
+          <img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="SpecKeel on a phone: four things need you, a change request, a decision, a gap and an invariant, each with a Review or Decide button">
+        </picture>
+      </div>
+      <script>
+        // The animated hero loads after the page, so it costs nothing up front; without JS the screenshot stays.
+        addEventListener('load', () => {
+          const go = () => import('/docs/assets/hero.js').then((m) => m.mount(document.getElementById('hero-stage')));
+          'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200);
+        });
+      </script>
     </div>
   </section>
 

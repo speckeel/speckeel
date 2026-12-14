@@ -102,6 +102,11 @@ section h2 { font-size: clamp(1.6rem, 4.6vw, 2.3rem); margin: 0 0 14px; }
 .phone { justify-self: center; width: min(300px, 82vw); border-radius: 34px; padding: 10px; background: #1b2f48; box-shadow: 0 30px 60px -20px var(--shadow), 0 0 0 1px var(--line);
   transform: rotate(2deg); }
 .phone img { display: block; width: 100%; height: auto; border-radius: 26px; }
+/* The hero's box is sized before hero.js swaps the screenshot for the animation, so nothing moves when it does. */
+.stage { justify-self: center; width: min(400px, 100%); aspect-ratio: 360 / 468; display: grid; place-items: center; position: relative; }
+.stage .phone { width: auto; height: 100%; box-sizing: border-box; }
+.stage .phone img { width: auto; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .stage { aspect-ratio: 720 / 1500; } }
 @media (min-width: 900px) {
   .hero { padding: 72px 0 56px; }
   .hero-grid { grid-template-columns: 1.25fr 1fr; }
