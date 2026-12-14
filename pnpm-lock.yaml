@@ -82,6 +82,8 @@ importers:
         specifier: workspace:^
         version: link:../mcp
 
+  packages/site: {}
+
   packages/ui:
     dependencies:
       '@fontsource/atkinson-hyperlegible-mono':
