@@ -23,5 +23,5 @@ jobs:
       # pnpm pack turns workspace:^ into the real version; npm publish does the trusted upload. The CLI goes first.
       - run: cd packages/cli && pnpm pack --pack-destination ../../out
       - run: cd packages/speckeel && pnpm pack --pack-destination ../../out
-      - run: npm publish out/speckeel-cli-*.tgz --access public
-      - run: npm publish out/speckeel-[0-9]*.tgz --access public
+      - run: npm publish ./out/speckeel-cli-*.tgz --access public
+      - run: npm publish ./out/speckeel-[0-9]*.tgz --access public
