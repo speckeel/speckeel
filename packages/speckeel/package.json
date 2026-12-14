@@ -1,0 +1,13 @@
+{
+  "name": "speckeel",
+  "version": "0.1.0",
+  "description": "SpecKeel CLI. Same as @speckeel/cli, so that `npx speckeel init` works.",
+  "license": "UNLICENSED",
+  "homepage": "https://speckeel.trugraph.io",
+  "repository": { "type": "git", "url": "git+https://github.com/speckeel/speckeel.git", "directory": "packages/speckeel" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "speckeel": "./bin.js", "sk": "./bin.js" },
+  "files": ["bin.js"],
+  "dependencies": { "@speckeel/cli": "workspace:^" }
+}

@@ -145,7 +145,7 @@ describe('self-serve onboarding', () => {
       const { agent } = JSON.parse(readFileSync(join(dir, '.speckeel', '.secrets.json'), 'utf8'));
       expect(authenticate(db, agent)).toMatchObject({ project: 'thing', role: 'agent', id: expect.stringMatching(/^agent-dan-/) });
       expect(existsSync(join(dir, '.speckeel', 'speckeel.db'))).toBe(false);
-      expect(JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8')).mcpServers.speckeel.env.SPECKEEL_URL).toBe(url);
+      expect(JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8')).mcpServers.speckeel).toEqual({ type: 'http', url: `${url}/mcp/thing` });
       expect(cliLinks.size).toBe(0); // the token was handed out once
     } finally {
       server.close();

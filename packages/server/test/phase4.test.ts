@@ -266,7 +266,7 @@ describe('hosted init and admin', () => {
       expect(JSON.parse(readFileSync(join(dir, '.speckeel', '.secrets.json'), 'utf8'))).toEqual({ agent: made.agent });
       expect(existsSync(join(dir, '.speckeel', 'speckeel.db'))).toBe(false);
       const mcp = JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8')).mcpServers.speckeel;
-      expect(mcp.env).toEqual({ SPECKEEL_URL: url, SPECKEEL_TOKEN: '${SPECKEEL_AGENT_TOKEN:-}' });
+      expect(mcp).toEqual({ type: 'http', url: `${url}/mcp/we` }); // the remote MCP: no token in the repo
       // The repo's CLI now talks to the hosted project.
       await run(process.execPath, [CLI, 'log', 'hello from init', '--token', made.agent, '--server', url], { cwd: dir });
       expect(createCore(db, 'we').events({})[0]).toMatchObject({ type: 'log', actor: 'agent', reason: 'hello from init' });

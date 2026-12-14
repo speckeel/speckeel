@@ -5,11 +5,12 @@ import { hostname } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, SKILLS, stableJson, type DB } from '@speckeel/core';
-
+import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, SKILLS, stableJson, VERSION, type DB } from '@speckeel/core';
 
 const DEFAULT_PORT = 4545;
 const HOSTED = 'https://speckeel.trugraph.io';
+/** Running from the published bundle (npx speckeel) rather than this repo's source. */
+const BUNDLED = import.meta.url.endsWith('/dist/main.js');
 const positionals: string[] = [];
 const values: Record<string, unknown> = {};
 for (let i = 0, a = process.argv.slice(2); i < a.length; i++) {
@@ -82,18 +83,18 @@ async function init() {
     writeFileSync(join('.claude', 'skills', skill, 'SKILL.md'), text);
   }
 
-  // ponytail: points at this checkout's MCP entry until @speckeel/mcp is published; then `npx -y @speckeel/mcp`.
+  // Hosted: the server's remote MCP; the agent signs in through the browser on first use, so no token lives in the repo.
+  // --local: a stdio MCP against the local server, reading the agent token from .speckeel/.secrets.json.
+  const stdio = BUNDLED ? ['npx', '-y', `@speckeel/cli@${VERSION}`, 'mcp'] : ['node', fileURLToPath(new URL('../../mcp/src/main.ts', import.meta.url)).replaceAll('\\', '/')];
+  if (process.platform === 'win32' && stdio[0] === 'npx') stdio.unshift('cmd', '/c');
   const mcp = existsSync('.mcp.json') ? JSON.parse(readFileSync('.mcp.json', 'utf8')) : {};
-  (mcp.mcpServers ??= {}).speckeel = {
-    command: 'node',
-    args: [fileURLToPath(new URL('../../mcp/src/main.ts', import.meta.url)).replaceAll('\\', '/')],
-    // Empty token falls back to .speckeel/.secrets.json.
-    env: { ...(me ? { SPECKEEL_URL: server } : {}), SPECKEEL_TOKEN: '${SPECKEEL_AGENT_TOKEN:-}' },
-  };
+  (mcp.mcpServers ??= {}).speckeel = local
+    ? { command: stdio[0], args: stdio.slice(1), env: { ...(me ? { SPECKEEL_URL: server } : {}), SPECKEEL_TOKEN: '${SPECKEEL_AGENT_TOKEN:-}' } }
+    : { type: 'http', url: `${server}/mcp/${encodeURIComponent(name)}` };
   writeFileSync('.mcp.json', JSON.stringify(mcp, null, 2) + '\n');
-  console.log(me
-    ? `Initialised SpecKeel project "${name}" on ${server} as ${me.role}.${me.role === 'agent' ? '' : ' MCP needs an agent token: set SPECKEEL_AGENT_TOKEN.'}`
-    : `Initialised SpecKeel project "${name}". Start the server with: speckeel serve`);
+  console.log(local
+    ? `Initialised SpecKeel project "${name}"${me ? ` on ${server}.` : '. Start the server with: speckeel serve'}`
+    : `Initialised SpecKeel project "${name}" on ${server}. Your agent signs in to ${server}/mcp the first time it uses SpecKeel.`);
 }
 
 function addProject(d: DB, id: string) {
@@ -135,6 +136,7 @@ async function startServerLazy() {
 
 async function main() {
   const [cmd] = positionals;
+  if (values.version || cmd === 'version') return console.log(VERSION);
   if (cmd && local[cmd]) return local[cmd]();
   return runOp();
 }
@@ -143,7 +145,7 @@ async function runOp() {
   const [cmd] = positionals;
   const op = OPS.find((o) => (positionals.join(' ') + ' ').startsWith(o.cli + ' '));
   if (!op) {
-    console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--server URL] [--repo owner/name] [--token T] [--local [--name N]]   (hosted by default, browser sign-in)', '  serve [--db PATH] [--port N]',
+    console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--server URL] [--repo owner/name] [--token T] [--local [--name N]]   (hosted by default, browser sign-in)', '  --version', '  serve [--db PATH] [--port N]',
       '  export [--db PATH] [--out DIR] [--project ID]', '  rebuild [--from DIR] [--db PATH] [--project ID]', '  project add ID --db PATH   (local db; without --db it calls the server)', '  mcp',
       ...OPS.map((o) => `  ${[o.cli, ...(o.args ?? []).map((a) => a.toUpperCase())].join(' ')} [--field value]   ${o.description}`)].join('\n'));
     process.exitCode = cmd ? 1 : 0;

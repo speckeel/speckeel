@@ -12,8 +12,10 @@ import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
 import { cliLinks, ensureProject, installationChange, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
-const UI_DIST = fileURLToPath(new URL('../../ui/dist', import.meta.url));
-const SITE_DIST = fileURLToPath(new URL('../../site/dist', import.meta.url));
+// From source: the sibling packages' builds. In the published CLI bundle: ui/ next to dist/main.js (no site there).
+const dist = (...paths: string[]) => paths.map((p) => fileURLToPath(new URL(p, import.meta.url))).find((p) => existsSync(p)) ?? '';
+const UI_DIST = dist('../../ui/dist', './ui');
+const SITE_DIST = dist('../../site/dist');
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',

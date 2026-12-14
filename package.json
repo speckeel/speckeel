@@ -1,5 +1,5 @@
 {
-  "name": "speckeel",
+  "name": "speckeel-monorepo",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.8.0",
@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "build": "pnpm --filter @speckeel/ui --filter @speckeel/site build",
+    "build": "pnpm --filter @speckeel/ui --filter @speckeel/site build && pnpm --filter @speckeel/cli build",
     "typecheck": "tsc -p . && tsc -p packages/ui",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate --dialect sqlite --schema packages/core/src/schema.ts --out packages/core/drizzle",
