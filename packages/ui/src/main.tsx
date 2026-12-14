@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
+import '@fontsource/atkinson-hyperlegible-next/800.css';
 import '@fontsource/atkinson-hyperlegible-mono/400.css';
 import './style.css';
 import { active, addToken, call, forget, saved, use, type Ev, type Rec, type Row } from './api.ts';
@@ -42,8 +43,9 @@ function Shell({ home, children }: { home: boolean; children: React.ReactNode })
   return (
     <>
       <header className="bar">
-        {home ? <a className="mark" href="#/" aria-label="SpecKeel home"><Keel />SpecKeel</a>
-          : <a className="back" href="#/" aria-label="Home"><Keel />Home</a>}
+        <a className="mark" href="#/" aria-label={home ? 'SpecKeel' : 'SpecKeel, back to home'}>
+          <img src="/assets/brand/mark-128.webp" alt="" width="36" height="36" /><span className="word">SpecKeel</span>
+        </a>
         {me && (all.length > 1
           ? <select className="project" aria-label="Project" value={me.token} onChange={(e) => { use(e.target.value); location.hash = '#/'; location.reload(); }}>
               {all.map((s) => <option key={s.token} value={s.token}>{s.project.name} as {s.id}</option>)}
@@ -55,10 +57,6 @@ function Shell({ home, children }: { home: boolean; children: React.ReactNode })
     </>
   );
 }
-
-const Keel = () => (
-  <svg className="keel" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9h26l-7 13H10z" /><path d="M16 22v7" strokeWidth="3" /></svg>
-);
 
 function Home() {
   const me = active()!;
@@ -202,7 +200,13 @@ function Settings() {
   };
   return (
     <>
-      <h1>{me ? 'Tokens' : 'Connect to SpecKeel'}</h1>
+      {me ? <h1>Tokens</h1> : (
+        <div className="hero">
+          <img src="/assets/brand/logo-320.webp" alt="SpecKeel logo: a galleon with SK on its sail" width="132" height="132" />
+          <h1>SpecKeel</h1>
+          <p>Approve the specs and decisions your agents build from.</p>
+        </div>
+      )}
       <p className="lede">Paste the token for your identity. It is kept in this browser only; sign-in comes later.</p>
       <form onSubmit={add} className="stack">
         <label>Token<input value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} placeholder="sk_…" required /></label>

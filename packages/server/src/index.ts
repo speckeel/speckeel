@@ -9,6 +9,7 @@ import { OPS, Refused, authenticate, createCore, openDb, type Actor, type DB } f
 const UI_DIST = fileURLToPath(new URL('../../ui/dist', import.meta.url));
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
 
 /** One process, many projects: the bearer token picks the identity, and the identity picks the project. */
@@ -32,6 +33,7 @@ export function createApp(db: DB, ui = UI_DIST) {
   };
   app.get('/', (c) => file('index.html') ?? c.text('UI not built: run `pnpm build`', 404));
   app.get('/assets/*', (c) => file(c.req.path) ?? c.notFound());
+  app.get('/favicon.ico', (c) => file('favicon.ico') ?? c.notFound());
 
   app.use('*', async (c, next) => {
     const actor = authenticate(db, c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? '');
