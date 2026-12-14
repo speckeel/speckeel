@@ -798,8 +798,9 @@ body:has(.signin) .bar { display: none; }
 .spec-head h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
 .spec-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters { min-width: 0; border: 0; padding: 0; margin: 14px 0 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.filter { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--sheet); font-weight: 700; cursor: pointer; }
-.filter input { position: absolute; opacity: 0; pointer-events: none; }
+/* relative: the hidden radio keeps its box inside its chip. Absolute against the page it was 100% wide (see `input, textarea, select`), escaped this scroller and made phones scroll sideways. */
+.filter { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--sheet); font-weight: 700; cursor: pointer; }
+.filter input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .filter b { color: var(--muted); font-variant-numeric: tabular-nums; }
 .filter:has(:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .filter:has(:checked) b { color: inherit; opacity: 0.8; }
