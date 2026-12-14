@@ -65,14 +65,15 @@ export function mintAgent(db: DB, project: string, login: string, label: string)
 export type ListedRepo = { repo: string; private: boolean; installed: boolean };
 
 /**
- * Repos to pick from. The sign-in token has no repo scope, so `/user/repos` hides private repos.
- * Repos the SpecKeel app is already installed on come from the user's installations and are listed first.
+ * Repos to pick from. With no query: the first page (recent writable repos, plus repos the app is installed on).
+ * With a query: keep paging installed repos, because GitHub lists them by name and a late name (workflow-engine)
+ * is missing from the first 100. The sign-in token has no repo scope, so `/user/repos` hides other private repos.
  */
-export async function userRepos(token: string): Promise<ListedRepo[]> {
+export async function userRepos(token: string, q = ''): Promise<ListedRepo[]> {
   const api = restApi(token);
-  const all = await api('GET', '/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
-  const writable = (all as any[]).filter((r) => r.permissions?.admin || r.permissions?.push);
-  const installed = await installationRepos(api);
+  const query = q.trim().toLowerCase();
+  const installed = await installationRepos(api, query);
+  const writable = query ? await searchedRepos(api, query) : await recentWritable(api);
   const out: ListedRepo[] = [];
   const add = (repo: string, priv: boolean, inst: boolean) => {
     const row = out.find((r) => r.repo.toLowerCase() === repo.toLowerCase());
@@ -84,17 +85,36 @@ export async function userRepos(token: string): Promise<ListedRepo[]> {
   return out;
 }
 
+const tolerate = (e: { status?: number }) => (e.status === 401 ? Promise.reject(e) : null);
+
+async function recentWritable(api: Api) {
+  const all = await api('GET', '/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
+  return (all as any[]).filter((r) => r.permissions?.admin || r.permissions?.push);
+}
+
 /** Repos this user can open through the SpecKeel app. A non-401 failure just means the token cannot list installations. */
-async function installationRepos(api: Api) {
-  // ponytail: first 100 installations, 100 repos each. Page these if one account installs the app more widely.
-  const tolerate = (e: { status?: number }) => (e.status === 401 ? Promise.reject(e) : null);
+async function installationRepos(api: Api, q = '') {
   const page = await api('GET', '/user/installations?per_page=100').catch(tolerate);
   const repos: { full_name: string; private?: boolean }[] = [];
+  const want = q.trim().toLowerCase();
   for (const i of page?.installations ?? []) {
-    const r = await api('GET', `/user/installations/${i.id}/repositories?per_page=100`).catch(tolerate);
-    repos.push(...(r?.repositories ?? []));
+    // ponytail: a search reads up to 10 pages (1000 repos) per installation. Raise it if one org installs the app on more.
+    for (let n = 1; n <= (want ? 10 : 1); n++) {
+      const r = await api('GET', `/user/installations/${i.id}/repositories?per_page=100&page=${n}`).catch(tolerate);
+      const batch: { full_name: string; private?: boolean }[] = r?.repositories ?? [];
+      repos.push(...(want ? batch.filter((repo) => repo.full_name.toLowerCase().includes(want)) : batch));
+      if (batch.length < 100) break;
+    }
   }
   return repos;
+}
+
+/** Name search for repos the token can already see. A hyphen is a minus in GitHub search, so the name is quoted. */
+async function searchedRepos(api: Api, q: string) {
+  const name = (q.split('/').pop() ?? q).replace(/"/g, '');
+  if (name.length < 2) return (await recentWritable(api)).filter((r) => r.full_name.toLowerCase().includes(q));
+  const data = await api('GET', `/search/repositories?per_page=30&q=${encodeURIComponent(`"${name}" in:name`)}`).catch(tolerate);
+  return ((data?.items ?? []) as any[]).filter((r) => String(r.full_name ?? '').toLowerCase().includes(q) && (r.permissions?.admin || r.permissions?.push));
 }
 
 /** installation / installation_repositories webhooks: mark projects disconnected or connected again, on their timelines. */

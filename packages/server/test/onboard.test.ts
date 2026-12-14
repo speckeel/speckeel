@@ -22,6 +22,7 @@ const noSync = { run: async () => {}, touch: () => {} };
 const gh = {
   installed: new Set<string>(), perms: {} as Record<string, string>, loginFor: '', expired: false, down: false,
   installations: [] as { id: number; repos: { full_name: string; private?: boolean }[] }[],
+  search: [] as { full_name: string; private?: boolean; permissions?: { admin?: boolean; push?: boolean } }[],
 };
 const json = (v: unknown, status = 200) => Response.json(v, { status });
 const realFetch = globalThis.fetch;
@@ -40,8 +41,12 @@ vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
   ]);
   if (u.pathname === '/user/installations') return json({ installations: gh.installations.map((i) => ({ id: i.id })) });
   if ((m = u.pathname.match(/^\/user\/installations\/(\d+)\/repositories$/))) {
-    return json({ repositories: gh.installations.find((i) => String(i.id) === m![1])?.repos ?? [] });
+    const all = gh.installations.find((i) => String(i.id) === m![1])?.repos ?? [];
+    const page = Number(u.searchParams.get('page') ?? 1);
+    const per = Number(u.searchParams.get('per_page') ?? 100);
+    return json({ repositories: all.slice((page - 1) * per, page * per) });
   }
+  if (u.pathname === '/search/repositories') return json({ items: gh.search });
   if ((m = u.pathname.match(/^\/repos\/([^/]+\/[^/]+)\/installation$/))) {
     expect(auth).toMatch(/^Bearer eyJ/); // app JWT
     return gh.installed.has(m[1]) ? json({ id: 42 }) : json({ message: 'Not Found' }, 404);
@@ -66,7 +71,7 @@ async function signIn(login: string) {
 const as = (cookie: string, path: string, method = 'GET') => app.request(path, { method, headers: { cookie } });
 
 describe('self-serve onboarding', () => {
-  beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; gh.installations = []; });
+  beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; gh.installations = []; gh.search = []; });
   it('reports install status for a repo, with an install URL that round-trips state', async () => {
     const alice = await signIn('alice');
     expect((await app.request('/github/repos/org/repo/status')).status).toBe(401);
@@ -83,6 +88,20 @@ describe('self-serve onboarding', () => {
     expect(await (await as(alice, '/github/repos')).json()).toEqual([
       { repo: 'erin/private', private: true, installed: true },
       { repo: 'Org/Repo', private: true, installed: true },
+    ]);
+  });
+
+  it('search finds an installed repo past the first page, such as workflow-engine', async () => {
+    const repos = [
+      ...Array.from({ length: 100 }, (_, i) => ({ full_name: `org/a${String(i).padStart(3, '0')}`, private: true })),
+      { full_name: 'org/workflow-engine', private: true },
+    ];
+    gh.installations = [{ id: 9, repos }];
+    const alice = await signIn('alice');
+    const first = await (await as(alice, '/github/repos')).json() as { repo: string }[];
+    expect(first.some((r) => r.repo === 'org/workflow-engine')).toBe(false);
+    expect(await (await as(alice, '/github/repos?q=workflow-engine')).json()).toEqual([
+      { repo: 'org/workflow-engine', private: true, installed: true },
     ]);
   });
 

@@ -126,7 +126,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return validRepo(repo) ? repo : (() => { throw new Refused('invalid-input', 'repo must be owner/name', 400); })();
   };
   // The user's GitHub token can expire before our session does (GitHub App user tokens last 8 hours): ask them to sign in again.
-  app.get('/github/repos', async (c) => c.json(await userRepos(githubUser(c).token).catch((e) => {
+  app.get('/github/repos', async (c) => c.json(await userRepos(githubUser(c).token, c.req.query('q') ?? '').catch((e) => {
     throw e.status === 401 ? new Refused('github-signin-expired', 'Your GitHub sign-in expired. Sign in again to see your repositories.', 401) : e;
   })));
   app.get('/github/repos/:owner/:repo/status', async (c) => c.json(await repoStatus(db, env, signedIn(c).login, repoParam(c))));

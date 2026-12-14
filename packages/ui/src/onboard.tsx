@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadSession, session, use, web } from './api.ts';
 import { HowToConnect, clearConnectReturn, connectReturn } from './agents.tsx';
 import { Failed, PageHead, useLoad } from './shared.tsx';
@@ -21,33 +21,47 @@ const SignIn = ({ why }: { why: string }) => (
  */
 export function NewProject({ repo, link }: { repo?: string; link?: string }) {
   const [typed, setTyped] = useState('');
-  const [repos] = useLoad(() => (session.login ? web<Repo[]>('GET', '/github/repos') : Promise.resolve([])), []);
+  const q = typed.trim();
+  const [found, setFound] = useState<{ q: string; data?: Repo[]; error?: string; pending: boolean }>({ q: '', pending: !!session.login });
+  useEffect(() => {
+    if (!session.login) return;
+    let alive = true;
+    const handle = setTimeout(() => {
+      setFound((s) => ({ ...s, pending: true }));
+      web<Repo[]>('GET', '/github/repos' + (q ? `?q=${encodeURIComponent(q)}` : '')).then(
+        (data) => { if (alive) setFound({ q, data, pending: false }); },
+        (e) => { if (alive) setFound({ q, error: e.reason ?? e.message, pending: false }); },
+      );
+    }, q ? 300 : 0);
+    return () => { alive = false; clearTimeout(handle); };
+  }, [q]);
   if (!session.login) return <SignIn why="Sign in to connect a GitHub repository to SpecKeel." />;
   const base = link ? `#/link/${link}` : '#/new';
   if (repo) return link
     ? <Connect statusPath={`/projects/${link}/repo/${repo}/status`} connectPath={`/projects/${link}/repo`} body={{ repo }} linking />
     : <Connect statusPath={`/github/repos/${repo}/status`} connectPath={`/github/repos/${repo}/project`} />;
-  const q = typed.trim().toLowerCase();
-  const list = (repos.data ?? []).filter((r) => r.repo.toLowerCase().includes(q));
-  const typedRepo = REPO.test(typed.trim()) ? typed.trim() : '';
-  const onlyInstalled = (repos.data ?? []).filter((r) => r.installed);
+  const needle = q.toLowerCase();
+  const waiting = found.pending || found.q !== q;
+  const list = (found.data ?? []).filter((r) => r.repo.toLowerCase().includes(needle));
+  const typedRepo = REPO.test(q) ? q : '';
+  const onlyInstalled = (found.data ?? []).filter((r) => r.installed);
   return (
     <>
       {link
         ? <PageHead back={['#/project/settings', 'Project settings']} title="Choose a repository" lede="Installing the SpecKeel app only gives it permission on a repository. Choosing one here is what saves this project's cards there, on a branch, as one pull request. Cards you already have stay as they are." />
         : <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel saves its cards there on a branch and opens one pull request." />}
-      {link && onlyInstalled.length === 1 && !q && <p><a className="button" href={`${base}/${onlyInstalled[0].repo}`}>Save cards to {onlyInstalled[0].repo}</a></p>}
+      {link && onlyInstalled.length === 1 && !needle && <p><a className="button" href={`${base}/${onlyInstalled[0].repo}`}>Save cards to {onlyInstalled[0].repo}</a></p>}
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (typedRepo) location.hash = `${base}/${typedRepo}`; }}>
         <label>Find a repository<input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="name or owner/name…" autoComplete="off" spellCheck={false} /></label>
       </form>
-      <Failed error={repos.error} />
+      <Failed error={found.error} />
       {!!list.length && (
         <ul className="rows tokens">
           {list.map((r) => <li key={r.repo}><a href={`${base}/${r.repo}`}>{r.repo}{r.installed && <small> app installed</small>}{r.private && <small> private</small>}</a></li>)}
         </ul>
       )}
-      {!!q && !list.length && (
-        <p className="empty">{typedRepo ? <a href={`${base}/${typedRepo}`}>Use {typedRepo}</a> : 'Nothing matches. Type the repository as owner/name.'}</p>
+      {!!needle && !list.length && (
+        <p className="empty">{waiting ? 'Searching…' : typedRepo ? <a href={`${base}/${typedRepo}`}>Use {typedRepo}</a> : 'Nothing matches. Type the repository as owner/name.'}</p>
       )}
     </>
   );
