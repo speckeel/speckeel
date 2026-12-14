@@ -18,7 +18,7 @@ export function restApi(token: string): Api {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = res.status === 204 ? null : await res.json();
-    if (!res.ok) throw Object.assign(new Error(`GitHub ${method} ${path}: ${res.status} ${data?.message ?? ''}`), { status: res.status });
+    if (!res.ok) throw Object.assign(new Error(`GitHub ${method} ${path}: ${res.status} ${data?.message ?? ''}`), { status: res.status, github: true });
     return data;
   };
 }

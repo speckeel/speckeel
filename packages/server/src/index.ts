@@ -6,11 +6,11 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, acceptInvite, inviteInfo, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
-import { cliLinks, ensureProject, installationChange, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
+import { cliLinks, ensureProject, installationChange, linkRepo, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
 // From source: the sibling packages' builds. In the published CLI bundle: ui/ next to dist/main.js (no site there).
 const dist = (...paths: string[]) => paths.map((p) => fileURLToPath(new URL(p, import.meta.url))).find((p) => existsSync(p)) ?? '';
@@ -32,6 +32,8 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     if (err instanceof Refused) return c.json({ error: { rule: err.rule, reason: err.message } }, err.status as 400);
     if (err instanceof z.ZodError) return c.json({ error: { rule: 'invalid-input', reason: z.prettifyError(err) } }, 400);
     console.error(err);
+    // GitHub said no or did not answer: say so plainly instead of "internal error".
+    if ((err as any).github) return c.json({ error: { rule: 'github-unavailable', reason: `GitHub didn't answer as expected (${(err as any).status}). Try again in a minute.` } }, 502);
     return c.json({ error: { rule: 'internal', reason: 'Internal error' } }, 500);
   });
 
@@ -112,16 +114,32 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     const repo = `${c.req.param('owner')}/${c.req.param('repo')}`;
     return validRepo(repo) ? repo : (() => { throw new Refused('invalid-input', 'repo must be owner/name', 400); })();
   };
-  app.get('/github/repos', async (c) => c.json(await userRepos(signedIn(c).token)));
+  // The user's GitHub token can expire before our session does (GitHub App user tokens last 8 hours): ask them to sign in again.
+  app.get('/github/repos', async (c) => c.json(await userRepos(signedIn(c).token).catch((e) => {
+    throw e.status === 401 ? new Refused('github-signin-expired', 'Your GitHub sign-in expired. Sign in again to see your repositories.', 401) : e;
+  })));
   app.get('/github/repos/:owner/:repo/status', async (c) => c.json(await repoStatus(db, env, signedIn(c).login, repoParam(c))));
   app.post('/github/repos/:owner/:repo/project', async (c) => {
     const { login } = signedIn(c);
     return c.json({ project: await ensureProject(db, env, login, repoParam(c)) });
   });
+  // Link the project the user has open (made without a repo, e.g. with a token) to a repo.
+  app.post('/projects/:id/repo', async (c) => {
+    const { repo } = await c.req.json().catch(() => ({})) as { repo?: unknown };
+    if (!validRepo(repo)) throw new Refused('invalid-input', 'repo must be owner/name', 400);
+    return c.json(await linkRepo(db, env, signedIn(c).login, c.req.param('id'), repo));
+  });
+  app.get('/projects/:id/repo/:owner/:repo/status', async (c) =>
+    c.json(await repoStatus(db, env, signedIn(c).login, repoParam(c), `link:${c.req.param('id')}:${repoParam(c)}`)));
+  // Invite links: anyone signed in may look at one and accept it; accepting spends it.
+  app.get('/invites/:code', (c) => { signedIn(c); return c.json(inviteInfo(db, c.req.param('code'))); });
+  app.post('/invites/:code/accept', (c) => c.json(acceptInvite(db, c.req.param('code'), signedIn(c).login)));
   // The app's Setup URL: GitHub sends the user here after installing (or changing) the app, with the state the flow started with.
   app.get('/github/installed', (c) => {
     const state = c.req.query('state') ?? '';
     if (state.startsWith('cli:')) return c.redirect(`/app#/cli/${encodeURIComponent(state.slice(4))}`);
+    const link = state.match(/^link:([a-z0-9][a-z0-9-]*):(.+)$/);
+    if (link && validRepo(link[2])) return c.redirect(`/app#/link/${link[1]}/${link[2]}`);
     return c.redirect(validRepo(state) ? `/app#/new/${state}` : '/app#/new');
   });
 

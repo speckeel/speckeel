@@ -79,3 +79,14 @@ export const runs = sqliteTable('runs', {
   result: text('result').notNull(),
   details: text('details').notNull().default(''),
 });
+
+// Invite links: an owner hands out a code for a role; the first GitHub user to open it joins the project. Single use, 7 days.
+export const invites = sqliteTable('invites', {
+  code: text('code').primaryKey(),
+  project_id: project_id(),
+  role: text('role').notNull(),
+  created_by: text('created_by').notNull(),
+  created_at: text('created_at').notNull(),
+  expires_at: text('expires_at').notNull(),
+  used_by: text('used_by'),
+});

@@ -27,6 +27,8 @@ export async function loadSession() {
 export async function web<T>(method: string, path: string, body?: object): Promise<T> {
   const res = await fetch(path, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) });
   const data = await res.json().catch(() => ({}));
+  // GitHub's user token lasts 8 hours, our session 30 days: a quick round trip to GitHub renews it, back to this screen.
+  if (data.error?.rule === 'github-signin-expired') location.href = `/auth/github?next=${encodeURIComponent('/app' + location.hash)}`;
   if (!res.ok) throw Object.assign(new Error(data.error?.reason ?? `Request failed (${res.status})`), data.error);
   return data;
 }

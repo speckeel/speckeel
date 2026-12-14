@@ -8,10 +8,10 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs } from './schema.ts';
+import { projects, records, links, events, identities, runs, invites } from './schema.ts';
 import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
-import { ADVICE, buildGraph, learnedTag, preferences } from './insight.ts';
+import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
 export type Rec = typeof records.$inferSelect;
@@ -40,6 +40,9 @@ export function openDb(path = ':memory:'): DB {
 }
 
 const now = () => new Date().toISOString();
+// Review order for the deck: the words and promises a module is built from come before the module that sums them up.
+const LEAVES = ['TERM', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP'];
+const leafRank = (kind: string) => (kind === 'MOD' ? 99 : LEAVES.includes(kind) ? LEAVES.indexOf(kind) : LEAVES.length);
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 const pick = (o: unknown, path: string) => path.split('.').reduce<any>((v, k) => v?.[k], o);
 
@@ -74,6 +77,26 @@ export function githubIdentities(db: DB, login: string) {
 export function authenticateGithub(db: DB, login: string, project: string): Actor | undefined {
   const row = githubIdentities(db, login).find((i) => i.project === project);
   return row && { id: row.id, role: row.role as Role, project: row.project };
+}
+
+/** An invite link's project and role, if the code is live (unused, not expired). */
+export function inviteInfo(db: DB, code: string) {
+  const i = db.select({ project: invites.project_id, role: invites.role, used_by: invites.used_by, expires_at: invites.expires_at, name: projects.name })
+    .from(invites).innerJoin(projects, eq(projects.id, invites.project_id)).where(eq(invites.code, code)).get();
+  if (!i || i.used_by || i.expires_at < now()) refuse('invite-expired', 'This invite link was used or has expired. Ask the project owner for a new one.', 404);
+  return { project: i!.project, name: i!.name, role: i!.role as Role };
+}
+
+/** A GitHub user opens an invite: they join the project with its role (a member keeps their role) and the code is spent. */
+export function acceptInvite(db: DB, code: string, login: string) {
+  const i = inviteInfo(db, code);
+  const user = login.toLowerCase();
+  db.transaction((tx) => {
+    tx.update(invites).set({ used_by: user }).where(eq(invites.code, code)).run();
+    if (!githubIdentities(tx as DB, user).some((m) => m.project === i.project)) createIdentity(tx as DB, i.project, user, i.role, undefined, user);
+  });
+  createCore(db, i.project).external(user, 'invite-accepted', `${user} joined as ${i.role}`, null);
+  return { project: i.project, role: i.role };
 }
 
 /** Owners of the home project (env SPECKEEL_PROJECT on the hosted server) administer the server. */
@@ -208,6 +231,18 @@ export function createCore(db: DB, project: string) {
   }
 
   const allRecs = () => db.select().from(records).where(inRecords).all();
+
+  /** What a module holds: records it links or names, and records that link or name it (not other modules), counted by status. */
+  function children(id: string) {
+    const recs = allRecs().filter((r) => r.status !== 'superseded');
+    const kind = new Map(recs.map((r) => [r.id, r]));
+    const ids = new Set(allEdges(recs, db.select().from(links).where(eq(links.project_id, project)).all())
+      .filter((e) => e.source !== 'term' && (e.from === id || e.to === id)).map((e) => (e.from === id ? e.to : e.from))
+      .filter((x) => kind.get(x)?.kind !== 'MOD'));
+    const counts: Record<string, number> = { total: ids.size };
+    for (const x of ids) counts[kind.get(x)!.status] = (counts[kind.get(x)!.status] ?? 0) + 1;
+    return counts;
+  }
   const briefPrefs = () => { const p = prefs(); return { instructions: p.instructions, top_reasons: p.reasons.slice(0, 5), reviews: p.reviews }; };
   const prefs = () => preferences(db.select().from(events).where(eq(events.project_id, project)).all(), allRecs());
 
@@ -253,13 +288,13 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, [{ rec: bump(r, null, { status, ...(on ? { approved_by: a.id, approved_at: now() } : {}) }), from: r.version, type: on ? 'approve' : 'reject', reason: on ? 'Style on' : 'Style off' }])[0];
     },
 
-    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number }) {
+    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves' }) {
       const text = q.q?.toLowerCase();
       // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
       return db.select().from(records).where(inRecords).all()
         .filter((r) => (!q.kind || r.kind === q.kind) && (!q.status || r.status === q.status) && (!q.tag || r.tags.includes(q.tag)) &&
           (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
-        .sort((x, y) => x.id.localeCompare(y.id, 'en', { numeric: true }))
+        .sort((x, y) => (q.order === 'leaves' ? leafRank(x.kind) - leafRank(y.kind) : 0) || x.id.localeCompare(y.id, 'en', { numeric: true }))
         .slice(0, q.limit ?? 200)
         .map(({ id, kind, title, summary, status, version, tags }) => ({ id, kind, title, summary, status, version, tags }));
     },
@@ -268,6 +303,7 @@ export function createCore(db: DB, project: string) {
       const { project_id, ...rec } = must(id);
       return {
         ...rec,
+        ...(rec.kind === 'MOD' && { children: children(id) }),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(({ from, rel, to }) => ({ from, rel, to })),
       };
@@ -389,6 +425,41 @@ export function createCore(db: DB, project: string) {
         event(tx as DB, { actor: a.id, type: 'link', record_id: from, data: { rel, to } });
       });
       return { from, rel, to };
+    },
+
+    /** Remove a link: its author, or an owner or reviewer. */
+    unlink(a: Actor, from: string, rel: string, to: string) {
+      canWrite(a);
+      const where = and(eq(links.project_id, project), eq(links.from, from), eq(links.rel, rel), eq(links.to, to));
+      const l = db.select().from(links).where(where).get() ?? refuse('not-found', `No link ${from} ${rel} ${to}`, 404);
+      if (l.created_by !== a.id && a.role !== 'owner' && a.role !== 'reviewer') refuse('not-your-link', 'Only who made a link, an owner or a reviewer removes it');
+      db.transaction((tx) => {
+        tx.delete(links).where(where).run();
+        event(tx as DB, { actor: a.id, type: 'unlink', record_id: from, data: { rel, to } });
+      });
+      return { from, rel, to, removed: true };
+    },
+
+    /** The author takes back a record that is not approved yet (e.g. a duplicate): it becomes rejected, tagged withdrawn. */
+    withdraw(a: Actor, id: string, version: number, reason: string) {
+      const r = must(id);
+      canWrite(a);
+      if (r.created_by !== a.id && a.role !== 'owner') refuse('not-your-record', `Only ${r.created_by} (who wrote ${id}) or an owner withdraws it`);
+      if (!['draft', 'in-review', 'rejected'].includes(r.status)) refuse('not-withdrawable', `${id} is ${r.status}; propose a change instead`, 400);
+      checkVersion(r, version);
+      const tags = r.tags.includes('withdrawn') ? r.tags : [...r.tags, 'withdrawn'];
+      return commit('update', a, [{ rec: bump(r, a, { status: 'rejected', tags }), from: r.version, type: 'withdraw', reason }])[0];
+    },
+
+    /** Owner: a single-use link for someone to join with a role, valid 7 days. */
+    invite(a: Actor, role: Role) {
+      if (a.role !== 'owner') refuse('owner-only', 'Only the owner invites people');
+      if (role === 'agent') refuse('invalid-input', 'Agents connect with a token, not an invite', 400);
+      const code = randomBytes(12).toString('base64url');
+      const expires_at = new Date(Date.now() + 7 * 864e5).toISOString();
+      db.insert(invites).values({ code, project_id: project, role, created_by: a.id, created_at: now(), expires_at }).run();
+      event(db, { actor: a.id, type: 'invite', reason: role, data: null });
+      return { code, role, expires_at };
     },
 
     log(a: Actor, message: string, record?: string) {

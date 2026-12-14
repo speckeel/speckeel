@@ -41,12 +41,12 @@ export const OPS: OpDef[] = [
   {
     name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
     description: 'Find records by kind, status, tag or text. Returns one-line summaries.',
-    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional() }),
+    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last') }),
     run: (c, _a, i) => c.find(i),
   },
   {
     name: 'get', method: 'GET', path: '/records/:id', mcp: 'kb_get', cli: 'show', args: ['id'],
-    description: 'Read one record with its links.',
+    description: 'Read one record with its links. A MOD also gets children: what it holds, counted by status.',
     input: z.object({ id }),
     run: (c, _a, i) => c.get(i.id),
   },
@@ -109,6 +109,24 @@ export const OPS: OpDef[] = [
     description: 'Link two existing records.',
     input: z.object({ from: z.string(), rel: z.enum(RELS), to: z.string() }),
     run: (c, a, i) => c.link(a, i.from, i.rel, i.to),
+  },
+  {
+    name: 'unlink', method: 'POST', path: '/links/remove', mcp: 'kb_unlink', cli: 'unlink', args: ['from', 'rel', 'to'],
+    description: 'Remove a wrong link between two records (the link\'s author, an owner or a reviewer).',
+    input: z.object({ from: z.string(), rel: z.enum(RELS), to: z.string() }),
+    run: (c, a, i) => c.unlink(a, i.from, i.rel, i.to),
+  },
+  {
+    name: 'withdraw', method: 'POST', path: '/records/:id/withdraw', mcp: 'kb_withdraw', cli: 'withdraw', args: ['id'],
+    description: 'Take back your own record before it is approved, e.g. a duplicate. It becomes rejected, tagged withdrawn, with your reason.',
+    input: z.object({ id, version, reason: z.string().min(1) }),
+    run: (c, a, i) => c.withdraw(a, i.id, i.version, i.reason),
+  },
+  {
+    name: 'invite', method: 'POST', path: '/invites', cli: 'invite', args: ['role'],
+    description: 'Make a single-use invite link for a role, valid 7 days (owner only). Open it at /app#/join/<code>.',
+    input: z.object({ role: z.enum(ROLES) }),
+    run: (c, a, i) => c.invite(a, i.role),
   },
   {
     name: 'log', method: 'POST', path: '/events', mcp: 'kb_log', cli: 'log', args: ['message'],

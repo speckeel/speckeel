@@ -42,13 +42,14 @@ const Section = ({ id, title, action, children }: { id: string; title: string; a
 );
 
 function Repository({ owner }: { owner: boolean }) {
+  const link = `#/link/${active()!.project.id}`;
   const [m] = useLoad(() => call<{ project: { repo: string | null; connected: boolean } }>('me'), []);
   if (!m.data) return <Failed error={m.error} />;
   const { repo, connected } = m.data.project;
-  if (!repo) return <><p>No repository linked yet, so cards stay in SpecKeel only.</p>{owner && <a className="button small" href="#/new">Link a repository</a>}</>;
+  if (!repo) return <><p>No repository linked yet, so cards stay in SpecKeel only.</p>{owner && <a className="button small" href={link}>Link a repository</a>}</>;
   return connected
     ? <p className="status-line"><i className="dot ok" />Cards are committed to <b>{repo}</b> on a branch, with one rolling pull request.</p>
-    : <><p className="status-line"><i className="dot off" />The SpecKeel app was removed from <b>{repo}</b>, so cards are not reaching git.</p><a className="button small" href={`#/new/${repo}`}>Reinstall on GitHub</a></>;
+    : <><p className="status-line"><i className="dot off" />The SpecKeel app was removed from <b>{repo}</b>, so cards are not reaching git.</p><a className="button small" href={`${link}/${repo}`}>Reinstall on GitHub</a></>;
 }
 
 /** Owners only (the identities op is owner-only): people, and connected agents with revoke. */

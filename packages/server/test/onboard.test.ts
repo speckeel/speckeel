@@ -18,7 +18,7 @@ const ENV = {
 const noSync = { run: async () => {}, touch: () => {} };
 
 /** Fake GitHub: which repos have the app, and each user's permission per repo. */
-const gh = { installed: new Set<string>(), perms: {} as Record<string, string>, loginFor: '' };
+const gh = { installed: new Set<string>(), perms: {} as Record<string, string>, loginFor: '', expired: false, down: false };
 const json = (v: unknown, status = 200) => Response.json(v, { status });
 const realFetch = globalThis.fetch;
 vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
@@ -28,6 +28,8 @@ vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
   let m;
   if (u.pathname === '/login/oauth/access_token') return json({ access_token: `gho_${gh.loginFor}` });
   if (u.pathname === '/user') return json({ login: auth.replace('Bearer gho_', '') });
+  if (gh.down) return json({ message: 'Server Error' }, 500);
+  if (u.pathname === '/user/repos' && gh.expired) return json({ message: 'Bad credentials' }, 401);
   if (u.pathname === '/user/repos') return json([
     { full_name: 'org/repo', private: true, permissions: { admin: true, push: true } },
     { full_name: 'other/readonly', private: false, permissions: { admin: false, push: false } },
@@ -56,8 +58,7 @@ async function signIn(login: string) {
 const as = (cookie: string, path: string, method = 'GET') => app.request(path, { method, headers: { cookie } });
 
 describe('self-serve onboarding', () => {
-  beforeEach(() => { gh.installed.clear(); gh.perms = {}; });
-
+  beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; });
   it('reports install status for a repo, with an install URL that round-trips state', async () => {
     const alice = await signIn('alice');
     expect((await app.request('/github/repos/org/repo/status')).status).toBe(401);
@@ -152,4 +153,50 @@ describe('self-serve onboarding', () => {
       server.close();
     }
   }, 60_000);
+
+
+  // Live 500 on 2026-12-14: the session outlived the user's GitHub token (8 h), /user/repos answered 401, we said "Internal error".
+  it('an expired GitHub sign-in or a GitHub outage is a plain refusal, not an internal error', async () => {
+    const alice = await signIn('alice');
+    gh.expired = true;
+    const res = await as(alice, '/github/repos');
+    expect([res.status, (await res.json()).error.rule]).toEqual([401, 'github-signin-expired']);
+    gh.expired = false;
+    gh.down = true;
+    const down = await as(alice, '/github/repos/org/repo/status');
+    expect([down.status, (await down.json()).error.reason]).toEqual([502, expect.stringContaining('Try again')]);
+  });
+
+  it('links an existing repo-less project to a repo: owner only, app installed, repo not taken; install round-trips', async () => {
+    createProject(db, 'tok');
+    const { createIdentity } = await import('@speckeel/core');
+    createIdentity(db, 'tok', 'erin', 'owner', undefined, 'erin');
+    createIdentity(db, 'tok', 'fay', 'reviewer', undefined, 'fay');
+    const erin = await signIn('erin');
+    const link = (who: string, repo: string) => app.request('/projects/tok/repo', { method: 'POST', headers: { cookie: who, 'content-type': 'application/json' }, body: JSON.stringify({ repo }) });
+    expect((await link(await signIn('fay'), 'erin/we')).status).toBe(403);
+    const st = await (await as(erin, '/projects/tok/repo/erin/we/status')).json();
+    expect(st.installUrl).toContain(`state=${encodeURIComponent('link:tok:erin/we')}`);
+    expect((await app.request('/github/installed?state=link%3Atok%3Aerin%2Fwe')).headers.get('location')).toBe('/app#/link/tok/erin/we');
+    const notYet = await link(erin, 'erin/we');
+    expect([notYet.status, (await notYet.json()).error.rule]).toEqual([409, 'not-installed']);
+    gh.installed.add('erin/we');
+    gh.perms['erin/we:erin'] = 'admin';
+    expect(await (await link(erin, 'erin/we')).json()).toEqual({ project: 'tok', repo: 'erin/we' });
+    expect(createCore(db, 'tok').me({ id: 'erin', role: 'owner', project: 'tok' }).project).toMatchObject({ repo: 'erin/we', connected: true });
+    gh.installed.add('org/repo');
+    gh.perms['org/repo:erin'] = 'admin';
+    const taken = await link(erin, 'org/repo');
+    expect([taken.status, (await taken.json()).error.rule]).toEqual([409, 'repo-taken']);
+  });
+
+  it('an invite link adds the GitHub user who opens it, once', async () => {
+    const { code } = createCore(db, 'org-repo').invite({ id: 'alice', role: 'owner', project: 'org-repo' }, 'reviewer');
+    const gus = await signIn('gus');
+    expect((await app.request(`/invites/${code}`)).status).toBe(401);
+    expect(await (await as(gus, `/invites/${code}`)).json()).toMatchObject({ project: 'org-repo', role: 'reviewer' });
+    expect(await (await as(gus, `/invites/${code}/accept`, 'POST')).json()).toEqual({ project: 'org-repo', role: 'reviewer' });
+    expect(authenticateGithub(db, 'gus', 'org-repo')).toMatchObject({ role: 'reviewer' });
+    expect((await as(await signIn('hal'), `/invites/${code}/accept`, 'POST')).status).toBe(404);
+  });
 });

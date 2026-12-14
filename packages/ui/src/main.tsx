@@ -13,7 +13,7 @@ import { Shell } from './nav.tsx';
 import { Projects } from './projects.tsx';
 import { SignIn, UseToken } from './account.tsx';
 import { ProjectSettings } from './project-settings.tsx';
-import { CliApprove, NewProject } from './onboard.tsx';
+import { CliApprove, Join, NewProject } from './onboard.tsx';
 import { ConnectAgent } from './agents.tsx';
 import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
@@ -46,6 +46,8 @@ export function App() {
   const me = active();
   const frame = (page: React.ReactNode, at = route) => <Shell route={at}>{page}</Shell>;
   if (route === 'new') return frame(<NewProject repo={rest.length === 2 ? rest.join('/') : undefined} />);
+  if (route === 'link') return frame(<NewProject link={rest[0]} repo={rest.length === 3 ? rest.slice(1).join('/') : undefined} />);
+  if (route === 'join') return frame(<Join code={rest[0]} />);
   if (route === 'cli') return frame(<CliApprove id={rest[0]} />);
   if (route === 'connect') return frame(<ConnectAgent id={rest[0]} />);
   if (route === 'token') return frame(<UseToken />);
@@ -101,7 +103,7 @@ function Home() {
     <>
       {lost && (
         <p className="error" role="alert">
-          The SpecKeel app is no longer installed on {lost}, so records are not reaching git. <a href={`#/new/${lost}`}>Reinstall</a>
+          The SpecKeel app is no longer installed on {lost}, so records are not reaching git. <a href={`#/link/${active()!.project.id}/${lost}`}>Reinstall</a>
         </p>
       )}
       <section className="needs" aria-labelledby="needs-h">

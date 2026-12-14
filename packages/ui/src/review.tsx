@@ -75,7 +75,7 @@ export const stageOne = (r: Pick<Row, 'id' | 'version' | 'kind' | 'title'>, verd
 const MARK: Record<Verdict, string> = { approve: 'Approve', reject: 'Send back', skip: 'Later' };
 
 export function Deck() {
-  const [rows, reload] = useLoad(() => call<Row[]>('find', { status: 'in-review', limit: 2000 }), []);
+  const [rows, reload] = useLoad(() => call<Row[]>('find', { status: 'in-review', order: 'leaves', limit: 2000 }), []);
   const [list, setList] = useState<Staged[]>(loadStaged);
   const [feedbackFor, setFeedbackFor] = useState<Row>();
   const [phase, setPhase] = useState<'deck' | 'summary' | 'sending' | 'done'>('deck');

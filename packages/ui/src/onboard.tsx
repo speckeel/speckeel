@@ -13,23 +13,31 @@ const SignIn = ({ why }: { why: string }) => (
   </>
 );
 
-/** New project: pick a repo, install the app on it if needed, then create (or join) its project. */
-export function NewProject({ repo }: { repo?: string }) {
+/**
+ * New project: pick a repo, install the app on it if needed, then create (or join) its project.
+ * With `link`, the same steps attach a repo to that existing project instead (#/link/<project>[/<owner>/<repo>]).
+ */
+export function NewProject({ repo, link }: { repo?: string; link?: string }) {
   const [typed, setTyped] = useState('');
   const [repos] = useLoad(() => (session.login ? web<{ repo: string; private: boolean }[]>('GET', '/github/repos') : Promise.resolve([])), []);
   if (!session.login) return <SignIn why="Sign in to connect a GitHub repository to SpecKeel." />;
-  if (repo) return <Connect statusPath={`/github/repos/${repo}/status`} connectPath={`/github/repos/${repo}/project`} />;
+  const base = link ? `#/link/${link}` : '#/new';
+  if (repo) return link
+    ? <Connect statusPath={`/projects/${link}/repo/${repo}/status`} connectPath={`/projects/${link}/repo`} body={{ repo }} linking />
+    : <Connect statusPath={`/github/repos/${repo}/status`} connectPath={`/github/repos/${repo}/project`} />;
   return (
     <>
-      <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel commits its cards there on a branch and opens one rolling pull request." />
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); location.hash = `#/new/${typed.trim()}`; }}>
+      {link
+        ? <PageHead back={['#/project/settings', 'Project settings']} title="Link a repository" lede="Pick the GitHub repository this project's specs belong to. SpecKeel saves its cards there on a branch and opens one pull request you merge when you like." />
+        : <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel commits its cards there on a branch and opens one rolling pull request." />}
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); location.hash = `${base}/${typed.trim()}`; }}>
         <label>Repository<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="owner/name…" autoComplete="off" pattern="[\w.\-]+/[\w.\-]+" required spellCheck={false} /></label>
         <button type="submit">Next</button>
       </form>
       <Failed error={repos.error} />
       {!!repos.data?.length && (
         <ul className="rows tokens">
-          {repos.data.map((r) => <li key={r.repo}><a href={`#/new/${r.repo}`}>{r.repo}</a>{r.private && <small> private</small>}</li>)}
+          {repos.data.map((r) => <li key={r.repo}><a href={`${base}/${r.repo}`}>{r.repo}</a>{r.private && <small> private</small>}</li>)}
         </ul>
       )}
     </>
@@ -42,15 +50,22 @@ export function CliApprove({ id }: { id: string }) {
   return <Connect statusPath={`/cli/links/${id}`} connectPath={`/cli/links/${id}/approve`} cli />;
 }
 
-function Connect({ statusPath, connectPath, cli }: { statusPath: string; connectPath: string; cli?: boolean }) {
+function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: string; connectPath: string; cli?: boolean; body?: object; linking?: boolean }) {
   const [status] = useLoad(() => web<Status>('GET', statusPath), [statusPath]);
   const [done, setDone] = useState<string>();
   const [error, setError] = useState<string>();
   const s = status.data;
   if (!s) return <Failed error={status.error} />;
   const connect = async () => {
-    try { setDone((await web<{ project: string }>('POST', connectPath)).project); } catch (e: any) { setError(e.reason ?? e.message); }
+    try { setDone((await web<{ project: string }>('POST', connectPath, body)).project); } catch (e: any) { setError(e.reason ?? e.message); }
   };
+  if (done && linking) return (
+    <>
+      <h1>Linked</h1>
+      <p className="lede">This project now saves its cards to <b>{s.repo}</b>. After the next change, a pull request named “SpecKeel records” appears there.</p>
+      <p><a className="button" href="#/" onClick={() => setTimeout(() => location.reload())}>Back to the project</a></p>
+    </>
+  );
   if (done) {
     const back = !cli && connectReturn();
     return (
@@ -77,10 +92,28 @@ function Connect({ statusPath, connectPath, cli }: { statusPath: string; connect
         </>
       ) : (
         <>
-          <p className="lede">{s.project ? `You are in project ${s.project}.` : 'The app is installed. Create the project for this repository.'}</p>
-          <button onClick={connect}>{cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
+          <p className="lede">{linking ? 'The app is installed. Link this project to the repository.' : s.project ? `You are in project ${s.project}.` : 'The app is installed. Create the project for this repository.'}</p>
+          <button onClick={connect}>{linking ? 'Link repository' : cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
         </>
       )}
+      <Failed error={error} />
+    </>
+  );
+}
+
+/** #/join/<code>: an invite link. Sign in with GitHub, see which project and role, join. */
+export function Join({ code }: { code: string }) {
+  const [info] = useLoad(() => (session.login ? web<{ project: string; name: string; role: string }>('GET', `/invites/${code}`) : Promise.resolve(null)), [code]);
+  const [error, setError] = useState<string>();
+  if (!session.login) return <SignIn why="You were invited to review specs in SpecKeel. Sign in with GitHub to accept." />;
+  if (!info.data) return <><h1>Invite</h1><Failed error={info.error} /></>;
+  const { project, name, role } = info.data;
+  const join = () => web('POST', `/invites/${code}/accept`).then(() => loadSession()).then(() => { use(`gh:${project}`); location.hash = '#/'; location.reload(); }, (e) => setError(e.reason ?? e.message));
+  return (
+    <>
+      <h1>Join {name}</h1>
+      <p className="lede">You are invited as a <b>{role}</b>. {role === 'reader' ? 'You can read the specs and comment.' : 'You will review the cards AI agents write about this project: approve them, or send them back with a reason.'}</p>
+      <button onClick={join}>Join {name}</button>
       <Failed error={error} />
     </>
   );

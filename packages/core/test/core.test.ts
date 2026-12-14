@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { createCore, createIdentity, createProject, githubIdentities, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
+import { acceptInvite, createCore, createIdentity, createProject, githubIdentities, inviteInfo, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events } from '../src/schema.ts';
 
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -395,4 +395,56 @@ it('a signed-in user sees each of their projects with its count of cards waiting
   c.submit(agent, d.id, d.version);
   draft();
   expect(githubIdentities(db, 'octo')).toMatchObject([{ project: 'p', role: 'reviewer', pending: 1 }]);
+});
+
+describe('unlink, withdraw, invites, deck order', () => {
+  it('unlink: the link author or an owner/reviewer removes a link, logged', () => {
+    const [a, b] = [draft(), draft()];
+    c.link(agent, a.id, 'depends-on', b.id);
+    createIdentity(db, 'p', 'agent2', 'agent');
+    expect(refusedBy(() => c.unlink({ id: 'agent2', role: 'agent', project: 'p' }, a.id, 'depends-on', b.id))).toBe('not-your-link');
+    expect(refusedBy(() => c.unlink(agent, a.id, 'implements', b.id))).toBe('not-found');
+    c.unlink(rev, a.id, 'depends-on', b.id);
+    expect(c.get(a.id).links).toEqual([]);
+    expect(c.events({ record: a.id })[0]).toMatchObject({ type: 'unlink', actor: 'rev', data: { rel: 'depends-on', to: b.id } });
+  });
+
+  it('withdraw: the author takes back an unapproved record; it is rejected, tagged withdrawn, not feedback', () => {
+    const d = draft();
+    const s = c.submit(agent, d.id, d.version);
+    expect(refusedBy(() => c.withdraw(rev, d.id, s.version, 'dup'))).toBe('not-your-record');
+    const w = c.withdraw(agent, d.id, s.version, 'Duplicate of TERM-009');
+    expect([w.status, w.tags]).toEqual(['rejected', ['withdrawn']]);
+    expect(c.events({ record: d.id })[0]).toMatchObject({ type: 'withdraw', reason: 'Duplicate of TERM-009' });
+    expect(c.briefing('run').feedback).toEqual([]);
+    const ok = approved();
+    expect(refusedBy(() => c.withdraw(agent, ok.id, ok.version, 'x'))).toBe('not-withdrawable');
+  });
+
+  it('invites: owner-only, single use, 7 days, a member keeps their role', () => {
+    expect(refusedBy(() => c.invite(rev, 'reviewer'))).toBe('owner-only');
+    const inv = c.invite(owner, 'reviewer');
+    expect(inviteInfo(db, inv.code)).toMatchObject({ project: 'p', role: 'reviewer' });
+    expect(acceptInvite(db, inv.code, 'NewPerson')).toEqual({ project: 'p', role: 'reviewer' });
+    expect(githubIdentities(db, 'newperson')).toMatchObject([{ project: 'p', role: 'reviewer' }]);
+    expect(refusedBy(() => acceptInvite(db, inv.code, 'other'))).toBe('invite-expired');
+    createIdentity(db, 'p', 'boss', 'owner', undefined, 'boss');
+    acceptInvite(db, c.invite(owner, 'reader').code, 'boss');
+    expect(githubIdentities(db, 'boss')[0].role).toBe('owner');
+    const old = c.invite(owner, 'reader').code;
+    (db as any).$client.prepare("update invites set expires_at = '2000-01-01' where code = ?").run(old);
+    expect(refusedBy(() => inviteInfo(db, old))).toBe('invite-expired');
+  });
+
+  it('deck order puts words and promises before modules; a module counts what it holds by status', () => {
+    const t = draft();
+    const inv = c.create(agent, { kind: 'INV', title: 'One run', summary: 's', body: { statement: 's', breaks: 'b' } });
+    const mod = c.create(agent, { kind: 'MOD', title: 'Engine', summary: 's', body: { boundary: 'b', owns: [t.id], interfaces: [] } });
+    c.link(agent, inv.id, 'implements', mod.id);
+    for (const r of [mod, t, inv]) c.submit(agent, r.id, r.version);
+    expect(c.find({ status: 'in-review', order: 'leaves' }).map((r) => r.kind)).toEqual(['TERM', 'INV', 'MOD']);
+    expect(c.find({ status: 'in-review' }).map((r) => r.kind)).toEqual(['INV', 'MOD', 'TERM']);
+    expect((c.get(mod.id) as any).children).toEqual({ total: 2, 'in-review': 2 });
+    expect('children' in c.get(t.id)).toBe(false);
+  });
 });

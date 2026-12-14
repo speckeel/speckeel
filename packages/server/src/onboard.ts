@@ -21,10 +21,7 @@ export async function repoStatus(db: DB, env: Env, login: string, repo: string, 
  * an owner and a writer a reviewer. Returns the project id.
  */
 export async function ensureProject(db: DB, env: Env, login: string, repo: string) {
-  if (!(await findInstallation(env, repo))) throw new Refused('not-installed', `Install the SpecKeel app on ${repo} first`, 409);
-  const { permission } = await (await installationApi(env, repo))('GET', `/repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`)
-    .catch((e) => (e.status === 404 ? { permission: 'none' } : Promise.reject(e)));
-  if (permission !== 'admin' && permission !== 'write') throw new Refused('no-repo-access', `${login} cannot write to ${repo}`, 403);
+  const permission = await repoAccess(env, login, repo);
   let id = projectsForRepo(db, repo)[0];
   if (id) {
     if (!githubIdentities(db, login).some((i) => i.project === id)) createIdentity(db, id, login, permission === 'admin' ? 'owner' : 'reviewer', undefined, login);
@@ -38,6 +35,26 @@ export async function ensureProject(db: DB, env: Env, login: string, repo: strin
   db.update(projects).set({ repo }).where(eq(projects.id, id)).run();
   createIdentity(db, id, login, 'owner', undefined, login);
   return id;
+}
+
+/** The app must be installed on the repo and the user able to write there; returns their permission (admin or write). */
+async function repoAccess(env: Env, login: string, repo: string) {
+  if (!(await findInstallation(env, repo))) throw new Refused('not-installed', `The SpecKeel app isn't installed on ${repo} yet. Install it, then try again.`, 409);
+  const { permission } = await (await installationApi(env, repo))('GET', `/repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`)
+    .catch((e) => (e.status === 404 ? { permission: 'none' } : Promise.reject(e)));
+  if (permission !== 'admin' && permission !== 'write') throw new Refused('no-repo-access', `${login} can't write to ${repo}. Ask its owner for write access.`, 403);
+  return permission as 'admin' | 'write';
+}
+
+/** Link an existing project (e.g. one made with a token) to a repo: owner only, app installed, repo not held by another project. */
+export async function linkRepo(db: DB, env: Env, login: string, project: string, repo: string) {
+  if (githubIdentities(db, login).find((i) => i.project === project)?.role !== 'owner') throw new Refused('owner-only', 'Only the project owner links a repository', 403);
+  const other = projectsForRepo(db, repo).find((p) => p !== project);
+  if (other) throw new Refused('repo-taken', `${repo} is already linked to project ${other}. Open that project instead, or unlink it there first.`, 409);
+  await repoAccess(env, login, repo);
+  db.update(projects).set({ repo, connected: true }).where(eq(projects.id, project)).run();
+  createCore(db, project).external(login, 'configure', `Linked to ${repo}`, { repo });
+  return { project, repo };
 }
 
 /** A per-user, per-machine agent identity, so re-running init on one machine rotates only that machine's token. */
