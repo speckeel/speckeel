@@ -22,21 +22,22 @@
 <p>Because both layers live in one record, they can't quietly disagree: when an agent changes the detail, it must also update or confirm your sentence.</p>
 
 <h2>The kinds of record</h2>
+<p>The app shows each kind with a picture and a plain name. The technical name, used by agents and the CLI, is in brackets.</p>
 <table>
   <tr><th>Kind</th><th>What it says</th><th>Example</th></tr>
-  <tr><td>Term <code>TERM</code></td><td>What a word means here</td><td>"A run is one execution of a workflow."</td></tr>
-  <tr><td>Invariant <code>INV</code></td><td>Something that must always hold</td><td>"Steps run in order."</td></tr>
-  <tr><td>State machine <code>SM</code></td><td>The states a thing moves through</td><td>A run: queued, running, done, failed</td></tr>
-  <tr><td>Scenario <code>SC</code></td><td>Given / when / then behaviour</td><td>"Given a failed step, when retried, then…"</td></tr>
-  <tr><td>Flow <code>FLOW</code></td><td>Steps across people and systems</td><td>Sign-up from form to welcome email</td></tr>
-  <tr><td>Requirement <code>REQ</code></td><td>A number to hit, and how to measure it</td><td>"Pages load in under 1 second."</td></tr>
-  <tr><td>Decision <code>DEC</code></td><td>A question, its options, and the choice</td><td>"How should retries back off?"</td></tr>
-  <tr><td>Change request <code>CR</code></td><td>A proposed edit to something approved</td><td>"Rename execution to run."</td></tr>
+  <tr><td>Word (term) <code>TERM</code></td><td>What a word means here</td><td>"A run is one execution of a workflow."</td></tr>
+  <tr><td>Promise (invariant) <code>INV</code></td><td>Something that must always hold</td><td>"Steps run in order."</td></tr>
+  <tr><td>Life cycle (state machine) <code>SM</code></td><td>The states a thing moves through</td><td>A run: queued, running, done, failed</td></tr>
+  <tr><td>Story (scenario) <code>SC</code></td><td>Given / when / then behaviour</td><td>"Given a failed step, when retried, then…"</td></tr>
+  <tr><td>Journey (flow) <code>FLOW</code></td><td>Steps across people and systems</td><td>Sign-up from form to welcome email</td></tr>
+  <tr><td>Target (requirement) <code>REQ</code></td><td>A number to hit, and how to measure it</td><td>"Pages load in under 1 second."</td></tr>
+  <tr><td>Choice (decision) <code>DEC</code></td><td>A question, its options, and the choice</td><td>"How should retries back off?"</td></tr>
+  <tr><td>Edit (change request) <code>CR</code></td><td>A proposed edit to something approved</td><td>"Rename execution to run."</td></tr>
   <tr><td>Gap <code>GAP</code></td><td>Something missing or broken</td><td>"Nothing cancels a waiting run."</td></tr>
-  <tr><td>Module <code>MOD</code></td><td>A part of the system and what it owns</td><td>Billing</td></tr>
+  <tr><td>Part (module) <code>MOD</code></td><td>A part of the system and what it owns</td><td>Billing</td></tr>
   <tr><td>Skill <code>SKILL</code></td><td>Instructions agents follow</td><td>"Start every task with a briefing."</td></tr>
   <tr><td>Rule <code>RULE</code></td><td>A guard you add</td><td>"Agents can't touch records tagged security."</td></tr>
-  <tr><td>Work <code>WORK</code></td><td>A task and what it touches</td><td>"Add retry back-off", PR #42</td></tr>
+  <tr><td>Task (work) <code>WORK</code></td><td>A task and what it touches</td><td>"Add retry back-off", PR #42</td></tr>
 </table>
 
 <h2>A record's life</h2>

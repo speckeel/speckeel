@@ -1,0 +1,18 @@
+<!-- title: How agents learn your style -->
+<!-- description: Reasons you keep giving when you send cards back become instructions every agent follows, and style cards you approve. -->
+<h1>How agents learn your style</h1>
+<p class="intro">Every time you send a card back with a reason like <i>Split this up</i>, SpecKeel counts it. When the same reason keeps coming back, agents are told about it before they draft anything, and you get a card to make it permanent.</p>
+
+<h2>From reasons to instructions</h2>
+<p>SpecKeel looks at your last 200 reviews. A reason that came up at least 3 times, and in at least 30% of your send-backs, becomes a plain instruction in every agent's briefing, with the evidence:</p>
+<blockquote>One concern per card: split anything that covers more than one behaviour into separate cards. (Split this up: 15 of 16 send-backs)</blockquote>
+<p>Agents are told to follow these instructions whenever they draft or revise a card. Nothing else is guessed: no hidden model, just counts of the reasons you tapped.</p>
+
+<h2>Style cards you own</h2>
+<p>The first time a reason crosses that line, a <b>Project style</b> skill card lands in your deck. Approve it and it becomes part of how every agent works on this project, saved with your other skills in git. Turn it down and SpecKeel stops suggesting that pattern.</p>
+
+<h2>Insights</h2>
+<p>The menu has <b>Insights</b>: why you send cards back, how often each kind is approved first time, your reviews week by week, and the learned styles with a switch to turn each one on or off.</p>
+
+<div class="plain"><span class="callout-label">For agents and developers</span>
+<p><code>kb_briefing</code> returns <code>preferences.instructions</code> and <code>preferences.top_reasons</code>. The full statistics are the <code>preferences</code> operation (<code>GET /preferences</code>, <code>speckeel insights</code>); <code>learned</code> switches a style card on or off.</p></div>

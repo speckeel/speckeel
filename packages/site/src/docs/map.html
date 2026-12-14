@@ -1,0 +1,19 @@
+<!-- title: See how things connect -->
+<!-- description: The Map on every card and for the whole project: what a card relies on, what relies on it, and the words it uses. -->
+<h1>See how things connect</h1>
+<p class="intro">Every card has a <b>Map</b> tab. It puts the card in the middle, what it relies on above, and what relies on it below. Tap any card on the map to move it to the middle and keep exploring.</p>
+
+<h2>Where the lines come from</h2>
+<table>
+  <tr><th>Line</th><th>Comes from</th><th>Example</th></tr>
+  <tr><td>Solid, named</td><td>A link an agent made between two cards</td><td>A life cycle <i>implements</i> a promise</td></tr>
+  <tr><td>Solid, named after a field</td><td>A card naming another card inside its details</td><td>The Scheduler part <i>owns</i> the step life cycle</td></tr>
+  <tr><td>Dotted, "uses word"</td><td>A card using an approved word in its title or summary</td><td>"A <u>run</u> ends exactly once" uses the word Run</td></tr>
+</table>
+<p>Words you've approved are underlined with dots wherever they appear in a summary or explanation. Tap one to open that word's map and see everything that uses it.</p>
+
+<h2>The whole project</h2>
+<p>The menu has <b>Map</b>: each part of your app (a module card) with the cards connected to it, then the cards not in any part yet, grouped by kind. A long "not in a part yet" list is a hint to ask your agent which part each belongs to.</p>
+
+<div class="plain"><span class="callout-label">For agents and developers</span>
+<p>The same map is the <code>graph</code> operation: <code>kb_graph</code> over MCP, <code>GET /graph?id=SM-001&amp;depth=2</code> over HTTP, <code>speckeel graph SM-001</code> on the command line. Without an id it returns the whole project. Life cycles and journeys keep their own diagrams on the card.</p></div>
