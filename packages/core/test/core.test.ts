@@ -334,3 +334,57 @@ describe('export', () => {
     expect(() => rebuild(db2, join(tmp, 'a'))).toThrow(/already has records/);
   });
 });
+
+describe('relationship graph', () => {
+  it('joins links, ids named in bodies and TERM words; depth and cycles are safe', () => {
+    const t = approved(); // TERM "Run"
+    const sm = c.create(agent, { kind: 'SM', title: 'Run lifecycle', body: { states: ['a', 'b'], transitions: [{ from: 'a', to: 'b', event: 'go' }] } });
+    const mod = c.create(agent, { kind: 'MOD', title: 'Engine', body: { boundary: 'b', owns: [sm.id], interfaces: [] } });
+    const inv = c.create(agent, { kind: 'INV', title: 'Ends once', body: { statement: 's', breaks: 'b' } });
+    c.link(agent, sm.id, 'implements', inv.id);
+    c.link(agent, inv.id, 'depends-on', sm.id); // a cycle
+    const g = c.graph(sm.id);
+    const e = (from: string, rel: string, to: string) => g.edges.some((x) => x.from === from && x.rel === rel && x.to === to);
+    expect(e(mod.id, 'owns', sm.id)).toBe(true);
+    expect(e(sm.id, 'implements', inv.id) && e(inv.id, 'depends-on', sm.id)).toBe(true);
+    expect(e(sm.id, 'uses word', t.id)).toBe(true); // "Run lifecycle" uses the word Run
+    expect(g.nodes.map((n) => n.id).sort()).toEqual([t.id, sm.id, mod.id, inv.id].sort());
+    expect(c.graph(mod.id, 1).nodes.map((n) => n.id).sort()).toEqual([mod.id, sm.id].sort());
+    expect(c.graph(mod.id, 2).nodes.length).toBe(4);
+    expect(c.graph().nodes.length).toBe(4);
+  });
+});
+
+describe('reviewer preferences', () => {
+  const sendBack = (tags: string[]) => {
+    const d = draft();
+    const s = c.submit(agent, d.id, d.version);
+    return c.review(rev, s.id, s.version, 'reject', '', undefined, tags);
+  };
+  const learned = () => c.find({ kind: 'SKILL' });
+
+  it('turns a repeated reason into a plain instruction in the briefing, past the thresholds only', () => {
+    approved();
+    sendBack(['Split this up']); sendBack(['Split this up', 'Too vague']);
+    expect(c.briefing('x').preferences.instructions).toEqual([]); // 2 times: below MIN_COUNT
+    sendBack(['Split this up']);
+    const p = c.briefing('x').preferences;
+    expect(p.instructions).toEqual([{ pattern: 'Split this up', says: expect.stringMatching(/One concern per card/), evidence: 'Split this up: 3 of 3 send-backs' }]);
+    expect(p.top_reasons[1]).toEqual({ tag: 'Too vague', count: 1, share: 0.33 });
+    expect(c.preferences().by_kind).toEqual([{ kind: 'TERM', approved: 1, sent_back: 3 }]);
+  });
+
+  it('drafts one learned style card per pattern; turning it off suppresses the pattern', () => {
+    for (let i = 0; i < 4; i++) sendBack(['Split this up']);
+    const [skill] = learned();
+    expect(learned().length).toBe(1); // once, not on every later send-back
+    expect([skill.status, skill.title]).toEqual(['in-review', 'Project style: split this up']);
+    expect(c.briefing('x').feedback.map((f) => f.kind)).not.toContain('SKILL'); // learned cards are not "sent back" work for agents
+    expect(refusedBy(() => c.setLearned(agent, skill.id, false))).toBe('humans-only');
+    c.setLearned(owner, skill.id, false);
+    expect(c.briefing('x').preferences.instructions).toEqual([]);
+    sendBack(['Split this up']);
+    expect(learned().length).toBe(1);
+    expect(c.setLearned(owner, skill.id, true).status).toBe('approved');
+  });
+});

@@ -11,6 +11,7 @@ import * as schema from './schema.ts';
 import { projects, records, links, events, identities, runs } from './schema.ts';
 import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
+import { ADVICE, buildGraph, learnedTag, preferences } from './insight.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
 export type Rec = typeof records.$inferSelect;
@@ -185,7 +186,7 @@ export function createCore(db: DB, project: string) {
     const crs = db.select().from(records).where(and(inRecords, eq(records.kind, 'CR'))).all();
     const said = (e: typeof evs[number]) => ({ at: e.at, by: e.actor, said: e.reason, tags: (e.data as any)?.tags ?? [] });
     const out = [];
-    for (const r of recs) {
+    for (const r of recs.filter((r) => r.source !== 'learned')) {
       const mine = evs.filter((e) => e.record_id === r.id);
       if (r.status === 'approved') {
         const since = mine.findLastIndex((e) => e.type === 'approve' || e.type === 'apply-change');
@@ -205,8 +206,51 @@ export function createCore(db: DB, project: string) {
     return out;
   }
 
+  const allRecs = () => db.select().from(records).where(inRecords).all();
+  const briefPrefs = () => { const p = prefs(); return { instructions: p.instructions, top_reasons: p.reasons.slice(0, 5), reviews: p.reviews }; };
+  const prefs = () => preferences(db.select().from(events).where(eq(events.project_id, project)).all(), allRecs());
+
+  /** A send-back reason that keeps coming back becomes a "Project style" SKILL card in the reviewer's deck, once per pattern. */
+  function learn() {
+    const recs = allRecs();
+    for (const i of prefs().instructions) {
+      const tag = learnedTag(i.pattern);
+      if (recs.some((r) => r.source === 'learned' && r.tags.includes(tag))) continue;
+      const t = now();
+      const rec: Rec = {
+        project_id: project, id: nextId('SKILL'), kind: 'SKILL', title: `Project style: ${i.pattern.toLowerCase()}`.slice(0, 80),
+        summary: ADVICE[i.pattern], explain: `Learned from your reviews (${i.evidence}). Approve it and every agent follows it; turn it down and SpecKeel stops suggesting it.`,
+        body: validBody('SKILL', { name: tag.replace(':', '-'), instructions: `${ADVICE[i.pattern]}\n\nWhy: ${i.evidence}.`, triggers: ['drafting or revising records'], tools: ['kb_create', 'kb_update'] }),
+        status: 'in-review', scope: 'v1', source: 'learned', version: 1, tags: ['learned', tag],
+        created_by: 'speckeel', updated_by: 'speckeel', approved_by: null, approved_at: null, created_at: t, updated_at: t,
+      };
+      commit('create', { id: 'speckeel', role: 'agent', project }, [{ rec, isNew: true, type: 'learn', reason: i.evidence }]);
+    }
+  }
+
   return {
     db,
+
+    /** Relationship map: links, ids named in bodies and TERM words, around one record or for the whole project. */
+    graph(id?: string, depth = 1) {
+      if (id) must(id);
+      return buildGraph(allRecs(), db.select().from(links).where(eq(links.project_id, project)).all(), id, depth);
+    },
+
+    /** The reviewer's taste, for the Insights screen: stats, plain instructions and the learned style cards. */
+    preferences() {
+      return { ...prefs(), learned: allRecs().filter((r) => r.source === 'learned').map(({ id, title, summary, status, tags }) => ({ id, title, summary, status, tags })) };
+    },
+
+    /** Owner/reviewer switch for a learned style card: on = approved (agents follow it), off = rejected (pattern suppressed). */
+    setLearned(a: Actor, id: string, on: boolean) {
+      if (a.role !== 'owner' && a.role !== 'reviewer') refuse('humans-only', 'Only owners and reviewers switch learned styles');
+      const r = must(id);
+      if (r.source !== 'learned') refuse('not-learned', `${id} was not learned from reviews`, 400);
+      const status = on ? 'approved' : 'rejected';
+      if (r.status === status) return r;
+      return commit('review', a, [{ rec: bump(r, null, { status, ...(on ? { approved_by: a.id, approved_at: now() } : {}) }), from: r.version, type: on ? 'approve' : 'reject', reason: on ? 'Style on' : 'Style off' }])[0];
+    },
 
     find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number }) {
       const text = q.q?.toLowerCase();
@@ -288,8 +332,11 @@ export function createCore(db: DB, project: string) {
       canWrite(a);
       if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
       checkVersion(r, version);
-      if (decision === 'reject')
-        return commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data: tags.length ? { tags } : null }])[0];
+      if (decision === 'reject') {
+        const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data: tags.length ? { tags } : null }])[0];
+        if (tags.length) learn();
+        return out;
+      }
 
       // Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work, flagged in the log.
       let self_approved = false;
@@ -384,7 +431,7 @@ export function createCore(db: DB, project: string) {
         out.push(item);
       }
       return {
-        task, workflow: WORKFLOW, feedback: feedback(), records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
+        task, workflow: WORKFLOW, feedback: feedback(), preferences: briefPrefs(), records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
         ...(approved.length ? {} : { note: 'No approved records yet. Draft what you learn (sk-backfill) and ask a human to approve it on the SpecKeel site.' }),
       };
     },

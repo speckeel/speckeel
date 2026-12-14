@@ -34,7 +34,7 @@ const optional = z.object(fields).partial();
 export const OPS: OpDef[] = [
   {
     name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
-    description: 'Call this first, at the start of every task: the workflow, feedback humans left on your records (handle it first), plus the approved records, rules and skills relevant to the task (agent layer only).',
+    description: 'Call this first, at the start of every task: the workflow, feedback humans left on your records (handle it first), the reviewers\' preferences (follow them when drafting), plus the approved records, rules and skills relevant to the task (agent layer only).',
     input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
     run: (c, _a, i) => c.briefing(i.task, i.max_chars),
   },
@@ -85,6 +85,24 @@ export const OPS: OpDef[] = [
     description: 'Take back a send-back: a rejected record returns to draft so the agent can revise it (humans only).',
     input: z.object({ id, version, comment: z.string().optional() }),
     run: (c, a, i) => c.reopen(a, i.id, i.version, i.comment),
+  },
+  {
+    name: 'graph', method: 'GET', path: '/graph', mcp: 'kb_graph', cli: 'graph', args: ['id'],
+    description: 'Relationship map: records linked to one record (links, ids named in bodies, words it uses), up to depth 2 hops; no id gives the whole project.',
+    input: z.object({ id: z.string().optional(), depth: z.coerce.number().int().min(1).max(2).optional() }),
+    run: (c, _a, i) => c.graph(i.id, i.depth),
+  },
+  {
+    name: 'preferences', method: 'GET', path: '/preferences', cli: 'insights',
+    description: 'What the reviewers keep approving and sending back, the plain instructions agents get from it, and the learned style cards.',
+    input: z.object({}),
+    run: (c) => c.preferences(),
+  },
+  {
+    name: 'learned', method: 'POST', path: '/records/:id/learned', cli: 'learned', args: ['id'],
+    description: 'Switch a learned style card on (approved, agents follow it) or off (rejected, the pattern is no longer suggested). Humans only.',
+    input: z.object({ id, on: z.preprocess((v) => v === 'false' || v === '0' ? false : v, z.coerce.boolean()) }),
+    run: (c, a, i) => c.setLearned(a, i.id, i.on),
   },
   {
     name: 'link', method: 'POST', path: '/links', mcp: 'kb_link', cli: 'link', args: ['from', 'rel', 'to'],
