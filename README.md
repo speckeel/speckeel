@@ -40,15 +40,15 @@ In another repo, the published CLI: `npx speckeel init --local` (local db + toke
 
 ### Publishing the CLI
 
-`@speckeel/cli` is the bundle (bin `speckeel` and `sk`); `speckeel` is a one-line wrapper so `npx speckeel` works. Publish with pnpm (it rewrites `workspace:^`), the CLI first:
+`@speckeel/cli` is the bundle (bin `speckeel` and `sk`); `speckeel` is a one-line wrapper so `npx speckeel` works. Each package has its own README, which npm shows.
+
+To release, bump `version` in both package.json files and `VERSION` in `packages/core/src/index.ts` together (the build checks they match), push, then push a matching tag:
 
 ```sh
-pnpm install && pnpm build
-pnpm --filter @speckeel/cli publish --access public
-pnpm --filter speckeel publish --access public
+git tag v0.1.1 && git push origin v0.1.1
 ```
 
-Bump `version` in both package.json files and `VERSION` in `packages/core/src/index.ts` together; the build checks they match.
+`.github/workflows/publish.yml` then tests, builds and publishes both packages, the CLI first. It uses npm Trusted Publishing, so there is no npm token anywhere: each package on npmjs.com trusts the `speckeel/speckeel` repo and the `publish.yml` workflow.
 
 ## Hosted
 

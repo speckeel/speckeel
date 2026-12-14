@@ -1,0 +1,27 @@
+# Publishes @speckeel/cli and speckeel to npm when a tag like v0.1.1 is pushed.
+# No npm token: npm trusts this workflow (Trusted Publishing, set per package on npmjs.com).
+name: publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm, registry-url: 'https://registry.npmjs.org' }
+      - run: npm install -g npm@latest   # Trusted Publishing needs npm 11.5.1 or newer
+      - run: pnpm install --frozen-lockfile
+      - name: Tag must match the package version
+        run: test "v$(node -p "require('./packages/cli/package.json').version")" = "$GITHUB_REF_NAME"
+      - run: pnpm typecheck && pnpm test && pnpm build
+      # pnpm pack turns workspace:^ into the real version; npm publish does the trusted upload. The CLI goes first.
+      - run: cd packages/cli && pnpm pack --pack-destination ../../out
+      - run: cd packages/speckeel && pnpm pack --pack-destination ../../out
+      - run: npm publish out/speckeel-cli-*.tgz --access public
+      - run: npm publish out/speckeel-[0-9]*.tgz --access public
