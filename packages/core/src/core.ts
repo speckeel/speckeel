@@ -50,8 +50,7 @@ export function createProject(db: DB, id: string, name = id) {
 }
 
 /** Creates (or re-keys) an identity in a project and returns its token once. */
-export function createIdentity(db: DB, project: string, id: string, role: Role) {
-  const token = `sk_${randomBytes(24).toString('base64url')}`;
+export function createIdentity(db: DB, project: string, id: string, role: Role, token = `sk_${randomBytes(24).toString('base64url')}`) {
   db.insert(identities).values({ project_id: project, id, role, token_hash: hashToken(token), created_at: now() })
     .onConflictDoUpdate({ target: [identities.project_id, identities.id], set: { role, token_hash: hashToken(token) } }).run();
   return { id, role, token };

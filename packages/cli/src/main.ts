@@ -66,7 +66,20 @@ const local: Record<string, () => unknown> = {
   mcp: () => import('@speckeel/mcp/main'),
 };
 
+// Hosted bootstrap: SPECKEEL_PROJECT plus owner/agent tokens from env (set as secrets in the host). Re-applied on every
+// start, so changing a token env and restarting rotates it.
+function bootstrapFromEnv() {
+  const { SPECKEEL_PROJECT: p, SPECKEEL_OWNER_TOKEN: owner, SPECKEEL_AGENT_TOKEN: agent } = process.env;
+  if (!p) return;
+  if (!owner) throw new Error('SPECKEEL_PROJECT is set but SPECKEEL_OWNER_TOKEN is not');
+  const d = openDb(db());
+  createProject(d, p);
+  createIdentity(d, p, 'owner', 'owner', owner);
+  if (agent) createIdentity(d, p, 'agent', 'agent', agent);
+}
+
 async function startServerLazy() {
+  bootstrapFromEnv();
   const { startServer } = await import('@speckeel/server');
   startServer(db(), Number(flag('port') ?? DEFAULT_PORT));
 }
