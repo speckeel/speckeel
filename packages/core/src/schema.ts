@@ -68,6 +68,23 @@ export const identities = sqliteTable('identities', {
   created_at: text('created_at').notNull(),
 }, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 
+// One remote agent connection: the bearer token is the grant, and it may cover several projects.
+// Agent identities in those projects carry no token of their own; the grant is the credential.
+export const grants = sqliteTable('grants', {
+  id: text('id').primaryKey(),
+  token_hash: text('token_hash').notNull().unique(),
+  login: text('login').notNull(),
+  client_name: text('client_name').notNull(),
+  client_id: text('client_id').notNull(),
+  created_at: text('created_at').notNull(),
+});
+
+export const grantProjects = sqliteTable('grant_projects', {
+  grant_id: text('grant_id').notNull().references(() => grants.id),
+  project_id: project_id(),
+  identity_id: text('identity_id').notNull(),
+}, (t) => [primaryKey({ columns: [t.grant_id, t.project_id] })]);
+
 export const runs = sqliteTable('runs', {
   id: integer('id').primaryKey(),
   project_id: project_id(),

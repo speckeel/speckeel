@@ -90,6 +90,7 @@ function Account() {
         {me && <a href="#/project/settings">Project settings</a>}
         {me && <a href="#/project/settings?connect">Connect an AI tool</a>}
         <a href="#/projects">Your projects</a>
+        {session.login && <a href="#/connections">Agent connections</a>}
         <a href="/docs/day-to-day/">Help and docs</a>
         {me && <a href="#/tour">Take the tour</a>}
         <a href="/">SpecKeel home site</a>

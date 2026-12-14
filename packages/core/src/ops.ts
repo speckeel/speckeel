@@ -39,6 +39,12 @@ export const OPS: OpDef[] = [
     run: (c, _a, i) => c.briefing(i.task, i.max_chars),
   },
   {
+    name: 'projects', method: 'GET', path: '/projects', mcp: 'kb_projects', cli: 'projects',
+    description: 'List every project this connection may work in. When the list has more than one, pass project on every other call.',
+    input: z.object({}),
+    run: (c) => c.connectionProjects(),
+  },
+  {
     name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
     description: 'Find records by kind, status, tag or text. Returns one-line summaries.',
     input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last'), full: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Whole records, bodies included') }),

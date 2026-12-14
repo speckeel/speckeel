@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs, invites } from './schema.ts';
+import { projects, records, links, events, identities, runs, invites, grants, grantProjects } from './schema.ts';
 import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
@@ -108,21 +108,141 @@ export function acceptInvite(db: DB, code: string, login: string) {
 /** Owners of the home project (env SPECKEEL_PROJECT on the hosted server) administer the server. */
 const isAdmin = (a: Actor) => a.role === 'owner' && !!process.env.SPECKEEL_PROJECT && a.project === process.env.SPECKEEL_PROJECT;
 
-/** A token belongs to exactly one identity in one project; that project scopes every call it makes. */
-/** Revokes the identity a token belongs to (its token stops working; GitHub sign-in is unaffected). Returns whether one matched. */
-export function revokeToken(db: DB, token: string) {
-  return db.update(identities).set({ token_hash: null }).where(eq(identities.token_hash, hashToken(token))).run().changes > 0;
+export type ProjectCard = { project: string; name: string; repo: string | null };
+
+const mayConnect = (db: DB, login: string, project: string) => {
+  const role = authenticateGithub(db, login, project)?.role;
+  return role === 'owner' || role === 'reviewer';
+};
+
+const grantByHash = (db: DB, tokenHash: string) => {
+  const g = db.select().from(grants).where(eq(grants.token_hash, tokenHash)).get();
+  if (!g) return;
+  const rows = db.select({
+    project: grantProjects.project_id, name: projects.name, repo: projects.repo, identity_id: grantProjects.identity_id,
+  }).from(grantProjects).innerJoin(projects, eq(projects.id, grantProjects.project_id)).where(eq(grantProjects.grant_id, g.id)).all();
+  return { ...g, allowed: rows.filter((r) => mayConnect(db, g.login, r.project)) };
+};
+
+const dropGrant = (db: DB, id: string) => {
+  db.delete(grantProjects).where(eq(grantProjects.grant_id, id)).run();
+  db.delete(grants).where(eq(grants.id, id)).run();
+};
+
+/** An agent identity with no token of its own: the grant is the credential. */
+const ensureAgent = (db: DB, project: string, id: string) => {
+  const row = db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.id, id))).get();
+  if (row?.role && row.role !== 'agent') refuse('exists', `${id} is already a ${row.role} in ${project}`, 409);
+  if (!row) db.insert(identities).values({ project_id: project, id, role: 'agent', token_hash: null, created_at: now() }).run();
+};
+
+/** Projects a bearer token may work in. Undefined when the token is unknown. */
+export function listProjects(db: DB, token: string): ProjectCard[] | undefined {
+  const hash = hashToken(token);
+  const ident = db.select().from(identities).where(eq(identities.token_hash, hash)).get();
+  if (ident) {
+    const p = db.select().from(projects).where(eq(projects.id, ident.project_id)).get();
+    return p ? [{ project: p.id, name: p.name, repo: p.repo }] : [];
+  }
+  const g = grantByHash(db, hash);
+  return g && g.allowed.map(({ project, name, repo }) => ({ project, name, repo }));
 }
 
-export function authenticate(db: DB, token: string): Actor | undefined {
-  const row = db.select().from(identities).where(eq(identities.token_hash, hashToken(token))).get();
-  return row && { id: row.id, role: row.role as Role, project: row.project_id };
+/**
+ * Who a token acts as. A personal token is one identity in one project.
+ * A grant with one project uses that project. A grant with several requires `project`.
+ */
+export function resolveActor(db: DB, token: string, project?: string): Actor | undefined {
+  const hash = hashToken(token);
+  const ident = db.select().from(identities).where(eq(identities.token_hash, hash)).get();
+  if (ident) return !project || project === ident.project_id ? { id: ident.id, role: ident.role as Role, project: ident.project_id } : undefined;
+  const g = grantByHash(db, hash);
+  if (!g) return undefined;
+  const names = g.allowed.map((p) => p.project).join(', ') || 'no projects';
+  const only = g.allowed.length === 1 ? g.allowed[0].project : undefined;
+  const asked = project || only || refuse('project-required', `This connection covers ${names}. Name one with project.`, 400);
+  const row = g.allowed.find((p) => p.project === asked) ?? refuse('project-required', `This connection does not cover ${asked}. It covers ${names}.`, 400);
+  return { id: row.identity_id, role: 'agent', project: row.project };
+}
+
+export function authenticate(db: DB, token: string, project?: string): Actor | undefined {
+  try { return resolveActor(db, token, project); } catch (e) { if (e instanceof Refused) return undefined; throw e; }
+}
+
+/** Revokes a personal token or a whole agent connection. GitHub sign-in is unaffected. */
+export function revokeToken(db: DB, token: string) {
+  const hash = hashToken(token);
+  const ident = db.update(identities).set({ token_hash: null }).where(eq(identities.token_hash, hash)).run().changes > 0;
+  const g = db.select().from(grants).where(eq(grants.token_hash, hash)).get();
+  if (!g) return ident;
+  dropGrant(db, g.id);
+  return true;
+}
+
+/** Mints one connection covering every checked project, replacing an older connection from the same app. */
+export function issueGrant(db: DB, spec: { login: string; clientName: string; clientId: string; identityId: string; projects: string[] }) {
+  const login = spec.login.toLowerCase();
+  const ids = [...new Set(spec.projects)];
+  if (!ids.length) refuse('invalid-input', 'Choose at least one project', 400);
+  for (const project of ids) if (!mayConnect(db, login, project)) refuse('owner-or-reviewer', 'Only an owner or reviewer of that project can connect an agent to it');
+  const token = `sk_${randomBytes(24).toString('base64url')}`;
+  const id = randomBytes(8).toString('base64url');
+  db.transaction((tx) => {
+    const d = tx as DB;
+    for (const old of d.select().from(grants).where(and(eq(grants.login, login), eq(grants.client_id, spec.clientId))).all()) dropGrant(d, old.id);
+    for (const project of ids) ensureAgent(d, project, spec.identityId);
+    d.insert(grants).values({ id, token_hash: hashToken(token), login, client_name: spec.clientName, client_id: spec.clientId, created_at: now() }).run();
+    for (const project of ids) d.insert(grantProjects).values({ grant_id: id, project_id: project, identity_id: spec.identityId }).run();
+  });
+  for (const project of ids) createCore(db, project).external(login, 'agent-connected', `${spec.clientName} as ${spec.identityId}`, { client: spec.clientName, identity: spec.identityId });
+  return { id, token };
+}
+
+/** The signed-in person's agent connections, and the projects they may add. */
+export function grantConnections(db: DB, login: string) {
+  const user = login.toLowerCase();
+  const available = githubIdentities(db, user).filter((i) => i.role === 'owner' || i.role === 'reviewer').map(({ project, name, repo }) => ({ project, name, repo }));
+  const connections = db.select().from(grants).where(eq(grants.login, user)).all().map((g) => ({
+    id: g.id, client: g.client_name,
+    projects: db.select().from(grantProjects).where(eq(grantProjects.grant_id, g.id)).all().map((r) => r.project_id),
+  }));
+  return { available, connections };
+}
+
+/** Changes which projects an existing connection covers. An empty list disconnects it. The token stays the same. */
+export function setGrantProjects(db: DB, login: string, grantId: string, projectIds: string[]) {
+  const user = login.toLowerCase();
+  const g = db.select().from(grants).where(and(eq(grants.id, grantId), eq(grants.login, user))).get()
+    ?? refuse('not-found', 'That connection does not exist', 404);
+  const ids = [...new Set(projectIds)];
+  for (const project of ids) if (!mayConnect(db, user, project)) refuse('owner-or-reviewer', 'Only an owner or reviewer of that project can connect an agent to it');
+  const existing = db.select().from(grantProjects).where(eq(grantProjects.grant_id, g.id)).all();
+  const identityId = existing[0]?.identity_id ?? refuse('not-found', 'That connection has no agent', 404);
+  const prev = existing.map((r) => r.project_id);
+  if (!ids.length) {
+    dropGrant(db, g.id);
+    for (const project of prev) createCore(db, project).external(user, 'agent-disconnected', g.client_name, { client: g.client_name });
+    return { id: g.id, client: g.client_name, projects: [] as string[] };
+  }
+  db.transaction((tx) => {
+    const d = tx as DB;
+    d.delete(grantProjects).where(eq(grantProjects.grant_id, g.id)).run();
+    for (const project of ids) ensureAgent(d, project, identityId);
+    for (const project of ids) d.insert(grantProjects).values({ grant_id: g.id, project_id: project, identity_id: identityId }).run();
+  });
+  for (const project of ids.filter((p) => !prev.includes(p))) createCore(db, project).external(user, 'agent-connected', `${g.client_name} as ${identityId}`, { client: g.client_name, identity: identityId });
+  for (const project of prev.filter((p) => !ids.includes(p))) createCore(db, project).external(user, 'agent-disconnected', g.client_name, { client: g.client_name });
+  return { id: g.id, client: g.client_name, projects: ids };
 }
 
 /** Everything a project can do. Every query is scoped to `project`. */
 export function createCore(db: DB, project: string) {
   if (!db.select().from(projects).where(eq(projects.id, project)).get()) refuse('not-found', `Project ${project} does not exist`, 404);
   const inRecords = eq(records.project_id, project);
+  const connectionProjects = () => {
+    const p = db.select().from(projects).where(eq(projects.id, project)).get()!;
+    return [{ project: p.id, name: p.name, repo: p.repo }];
+  };
   const get = (id: string) => db.select().from(records).where(and(inRecords, eq(records.id, id))).get();
   const must = (id: string) => get(id) ?? refuse('not-found', `${id} does not exist`, 404);
 
@@ -273,6 +393,7 @@ export function createCore(db: DB, project: string) {
 
   return {
     db,
+    connectionProjects,
 
     /** Relationship map: links, ids named in bodies and TERM words, around one record or for the whole project. */
     graph(id?: string, depth = 1) {
@@ -609,6 +730,13 @@ export function createCore(db: DB, project: string) {
       if (id === a.id) refuse('not-yourself', 'You cannot revoke the token you are using', 400);
       const done = db.update(identities).set({ token_hash: null }).where(and(eq(identities.project_id, project), eq(identities.id, id))).run().changes;
       if (!done) refuse('not-found', `${id} does not exist`, 404);
+      const rows = db.select().from(grantProjects).where(and(eq(grantProjects.project_id, project), eq(grantProjects.identity_id, id))).all();
+      if (rows.length) {
+        db.delete(grantProjects).where(and(eq(grantProjects.project_id, project), eq(grantProjects.identity_id, id))).run();
+        for (const grant_id of new Set(rows.map((r) => r.grant_id))) {
+          if (!db.select().from(grantProjects).where(eq(grantProjects.grant_id, grant_id)).get()) dropGrant(db, grant_id);
+        }
+      }
       event(db, { actor: a.id, type: 'token-revoked', reason: id, data: null });
       return { id, token: false };
     },

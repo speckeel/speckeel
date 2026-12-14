@@ -45,11 +45,12 @@ async function register(body: object = { client_name: 'Claude Code', redirect_ur
   return (await app.request('/oauth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json();
 }
 /** authorize → consent page → approve: returns the code sent back to the client. */
-async function authorize(clientId: string, cookie: string, project = 'shop', extra: Record<string, string> = {}) {
+async function authorize(clientId: string, cookie: string, project: string | string[] = 'shop', extra: Record<string, string> = {}) {
   const q = new URLSearchParams({ response_type: 'code', client_id: clientId, redirect_uri: REDIRECT, code_challenge: challenge, code_challenge_method: 'S256', state: 'st', resource: `${BASE}/mcp`, ...extra });
   const loc = (await app.request(`/oauth/authorize?${q}`)).headers.get('location')!;
   const id = loc.match(/^\/app#\/connect\/(.+)$/)![1];
-  const res = await app.request(`/oauth/requests/${id}/approve`, { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ project }) });
+  const body = Array.isArray(project) ? { projects: project } : { project };
+  const res = await app.request(`/oauth/requests/${id}/approve`, { method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(body) });
   return { res, id, back: res.ok ? new URL((await res.json()).redirect) : null };
 }
 const token = (body: Record<string, string>) => app.request('/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body).toString() });
@@ -184,6 +185,37 @@ describe('remote MCP: sign-in and token issuance', () => {
     expect((await app.request('/identities/agent-x/revoke', { method: 'POST', headers: { authorization: `Bearer ${ownerToken}` } })).status).toBe(200);
     expect(authenticate(db, other)).toBeUndefined();
     expect((await app.request('/identities', { headers: { authorization: `Bearer ${other}` } })).status).toBe(401);
+  });
+
+  it('one connection covers every checked project, and the same token gains or loses projects later', async () => {
+    createProject(db, 'billing');
+    createIdentity(db, 'billing', 'alice', 'owner', undefined, 'alice');
+    const { client_id } = await register({ client_name: 'Cursor', redirect_uris: [REDIRECT] });
+    const code = (await authorize(client_id, alice, ['shop', 'billing'])).back!.searchParams.get('code')!;
+    const { access_token } = await (await token({ grant_type: 'authorization_code', code, client_id, redirect_uri: REDIRECT, code_verifier: verifier })).json();
+    expect(authenticate(db, access_token)).toBeUndefined();
+    expect(authenticate(db, access_token, 'billing')).toMatchObject({ role: 'agent', project: 'billing' });
+    const client = await mcpClient(access_token);
+    expect(client.getInstructions()).toContain('billing');
+    const listed = JSON.parse(((await client.callTool({ name: 'kb_projects', arguments: {} })).content as any)[0].text);
+    expect(listed.map((p: { project: string }) => p.project).sort()).toEqual(['billing', 'shop']);
+    const missing = await client.callTool({ name: 'kb_create', arguments: { kind: 'TERM', title: 'Invoice', summary: 'A bill.', body: { definition: 'A bill.' } } });
+    expect(missing).toMatchObject({ isError: true });
+    expect((missing.content as any)[0].text).toContain('project-required');
+    const created = JSON.parse(((await client.callTool({ name: 'kb_create', arguments: { project: 'billing', kind: 'TERM', title: 'Invoice', summary: 'A bill.', body: { definition: 'A bill.' } } })).content as any)[0].text);
+    expect(createCore(db, 'billing').get(created.id)).toMatchObject({ title: 'Invoice' });
+    expect(createCore(db, 'shop').find({ q: 'Invoice' })).toEqual([]);
+    const conns = await (await app.request('/oauth/connections', { headers: { cookie: alice } })).json();
+    const id = conns.connections.find((c: { client: string }) => c.client === 'Cursor').id;
+    expect((await app.request(`/oauth/connections/${id}`, { method: 'POST', headers: { cookie: alice, 'content-type': 'application/json' }, body: JSON.stringify({ projects: ['shop', 'nope'] }) })).status).toBe(403);
+    expect((await app.request(`/oauth/connections/${id}`, { method: 'POST', headers: { cookie: alice, 'content-type': 'application/json' }, body: JSON.stringify({ projects: ['shop'] }) })).status).toBe(200);
+    const dropped = await client.callTool({ name: 'kb_create', arguments: { project: 'billing', kind: 'TERM', title: 'Nope', summary: 'No.', body: { definition: 'No.' } } });
+    expect((dropped.content as any)[0].text).toContain('does not cover billing');
+    const shop = JSON.parse(((await client.callTool({ name: 'kb_create', arguments: { kind: 'TERM', title: 'Cart', summary: 'A cart.', body: { definition: 'A cart.' } } })).content as any)[0].text);
+    expect(createCore(db, 'shop').get(shop.id)).toMatchObject({ title: 'Cart' });
+    expect((await app.request('/oauth/revoke', { method: 'POST', body: new URLSearchParams({ token: access_token }) })).status).toBe(200);
+    expect(authenticate(db, access_token, 'shop')).toBeUndefined();
+    await client.close();
   });
 });
 

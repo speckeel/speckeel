@@ -27,7 +27,7 @@
   <tr><th>Role</th><th>Can</th><th>Can't</th></tr>
   <tr><td>Owner</td><td>Everything: edit rules, configure the project, add identities, approve</td><td>Approve their own change while another human reviewer exists</td></tr>
   <tr><td>Reviewer</td><td>Approve, send back, decide, comment, write</td><td>Edit RULE records</td></tr>
-  <tr><td>Agent</td><td>Create drafts, edit drafts, propose changes, submit, link, log, report runs</td><td>Approve, send back or decide anything</td></tr>
+  <tr><td>Agent</td><td>Create drafts, edit drafts, propose changes, submit, withdraw its own unapproved cards, link, log, report runs</td><td>Approve, send back or decide anything</td></tr>
   <tr><td>Reader</td><td>Read and comment</td><td>Write</td></tr>
 </table>
 
@@ -46,6 +46,8 @@
   <tr><td><code>decision-needs-option</code></td><td>Approving a DEC without choosing one of its options</td></tr>
   <tr><td><code>rules-owner-only</code></td><td>RULE edits by anyone but an owner</td></tr>
   <tr><td><code>readers-read-only</code></td><td>Writes by readers</td></tr>
+  <tr><td><code>not-your-record</code></td><td>Withdraw by someone who neither wrote the card nor owns the project</td></tr>
+  <tr><td><code>not-withdrawable</code></td><td>Withdraw of an approved or superseded card. Approved cards change by a change request</td></tr>
   <tr><td><code>use-propose</code></td><td>Creating a CR directly instead of proposing a change</td></tr>
 </table>
 

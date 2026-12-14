@@ -32,6 +32,9 @@ npm install -g speckeel     # then: sk find --kind TERM</code></pre>
   <tr><td><code>sk edit ID --version N …</code></td><td><code>PATCH /records/:id</code></td><td>Edit a draft</td></tr>
   <tr><td><code>sk propose ID --version N --diff '{…}' --reason …</code></td><td><code>POST /records/:id/change-requests</code></td><td>Propose a change to an approved record</td></tr>
   <tr><td><code>sk submit ID --version N</code></td><td><code>POST /records/:id/submit</code></td><td>Send for review</td></tr>
+  <tr><td><code>sk withdraw ID --version N --reason …</code></td><td><code>POST /records/:id/withdraw</code></td><td>Author or owner takes back a draft or in-review card. It becomes rejected, tagged withdrawn</td></tr>
+  <tr><td><code>sk unlink A REL B</code></td><td><code>POST /links/remove</code></td><td>Remove a link</td></tr>
+  <tr><td><code>sk projects</code></td><td><code>GET /projects</code></td><td>Projects this token may work in</td></tr>
   <tr><td><code>sk review ID approve|reject --version N [--option O] [--comment …]</code></td><td><code>POST /records/:id/review</code></td><td>Humans only; <code>--option</code> decides a DEC</td></tr>
   <tr><td><code>sk link A REL B</code></td><td><code>POST /links</code></td><td>Link two records</td></tr>
   <tr><td><code>sk comment ID TEXT</code></td><td><code>POST /records/:id/comments</code></td><td>Comment (any role)</td></tr>

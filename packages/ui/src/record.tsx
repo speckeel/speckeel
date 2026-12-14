@@ -17,6 +17,7 @@ export function RecordView({ id }: { id: string }) {
   const [notice, setNotice] = useState<{ ok: boolean; text: string; next?: boolean }>();
   const [option, setOption] = useState<string>();
   const [rejecting, setRejecting] = useState<false | 'reject' | 'revisit'>(false);
+  const [withdrawing, setWithdrawing] = useState(false);
   const [comment, setComment] = useState('');
   const [tab, setTab] = useState<'card' | 'map'>(location.hash.includes('tab=map') ? 'map' : 'card');
 
@@ -32,6 +33,7 @@ export function RecordView({ id }: { id: string }) {
       setNotice({ ok: true, text: done, next: op === 'review' });
       setTimeout(() => setNotice((n) => n?.text === done ? undefined : n), 4000);
       setRejecting(false);
+      setWithdrawing(false);
       setComment('');
       reloadRec();
       reloadEvents();
@@ -44,6 +46,8 @@ export function RecordView({ id }: { id: string }) {
 
   const reviewable = human && r.status === 'in-review';
   const submittable = r.status === 'draft' && me.role !== 'reader' && (r.kind !== 'RULE' || me.role === 'owner');
+  // The author or an owner can take a draft (or a card still in review) back. It stays in the history as rejected.
+  const canWithdraw = (r.status === 'draft' || r.status === 'in-review') && me.role !== 'reader' && (me.role === 'owner' || r.created_by === me.id);
   const editable = r.kind === 'RULE' && me.role === 'owner' && r.status !== 'superseded';
   const options: { id: string; label: string }[] = r.kind === 'DEC' ? r.body.options : [];
   const picked = options.find((o) => o.id === option);
@@ -133,15 +137,23 @@ export function RecordView({ id }: { id: string }) {
       </p>
 
       {notice && (
-        <p className={`toast ${notice.ok ? 'notice' : 'error'}${reviewable || submittable ? ' above' : ''}`} role="status" onClick={() => setNotice(undefined)}>
+        <p className={`toast ${notice.ok ? 'notice' : 'error'}${reviewable || submittable || canWithdraw ? ' above' : ''}`} role="status" onClick={() => setNotice(undefined)}>
           {notice.text}
           {notice.next && nextCard && <> <a href="#/review">Back to deck</a> <a href={`#/r/${nextCard.id}`}>Next card</a></>}
         </p>
       )}
 
-      {(reviewable || submittable) && (
+      {(reviewable || submittable || canWithdraw) && (
         <div className="actions">
-          {rejecting === 'reject' ? (
+          {withdrawing ? (
+            <form className="stack" onSubmit={(e) => { e.preventDefault(); act('withdraw', { id, version: r.version, reason: comment.trim() }, 'Withdrawn'); }}>
+              <label>Why take this card back?<textarea value={comment} onChange={(e) => setComment(e.target.value)} required rows={3} /></label>
+              <div className="row">
+                <button type="button" className="secondary" onClick={() => { setWithdrawing(false); setComment(''); }}>Cancel</button>
+                <button disabled={busy || !comment.trim()}>Withdraw</button>
+              </div>
+            </form>
+          ) : rejecting === 'reject' ? (
             <Feedback verb="Send back" busy={busy} onCancel={() => setRejecting(false)}
               onSend={(tags, text) => fromDeck ? stageBack('reject', { tags, comment: text })
                 : act('review', { id, version: r.version, decision: 'reject', comment: text, tags }, 'Sent back')} />
@@ -155,6 +167,7 @@ export function RecordView({ id }: { id: string }) {
             </div>
           ) : reviewable ? (
             <div className="row">
+              {canWithdraw && <button className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>}
               <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
               {r.kind === 'DEC'
                 ? <button disabled={busy || !picked} onClick={() => act('review', { id, version: r.version, decision: 'approve', option }, `Decided: ${picked!.label}`)}>
@@ -164,10 +177,17 @@ export function RecordView({ id }: { id: string }) {
                     {r.kind === 'CR' ? 'Approve change' : 'Approve'}
                   </button>}
             </div>
+          ) : submittable ? (
+            <div className="row">
+              {canWithdraw && <button type="button" className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>}
+              <button disabled={busy || !r.summary.trim()} onClick={() => act('submit', { id, version: r.version }, 'Sent for review')}>
+                {r.summary.trim() ? 'Send for review' : 'Add a summary first'}
+              </button>
+            </div>
           ) : (
-            <button disabled={busy || !r.summary.trim()} onClick={() => act('submit', { id, version: r.version }, 'Sent for review')}>
-              {r.summary.trim() ? 'Send for review' : 'Add a summary first'}
-            </button>
+            <div className="row">
+              <button type="button" className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>
+            </div>
           )}
         </div>
       )}

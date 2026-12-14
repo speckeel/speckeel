@@ -14,7 +14,7 @@ import { Projects } from './projects.tsx';
 import { SignIn, UseToken } from './account.tsx';
 import { ProjectSettings } from './project-settings.tsx';
 import { CliApprove, Join, NewProject } from './onboard.tsx';
-import { ConnectAgent } from './agents.tsx';
+import { ConnectAgent, Connections } from './agents.tsx';
 import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
@@ -51,6 +51,7 @@ export function App() {
   if (route === 'join') return frame(<Join code={rest[0]} />);
   if (route === 'cli') return frame(<CliApprove id={rest[0]} />);
   if (route === 'connect') return frame(<ConnectAgent id={rest[0]} />);
+  if (route === 'connections') return frame(<Connections />);
   if (route === 'token') return frame(<UseToken />);
   if (!me) return frame(session.login ? <Projects /> : <SignIn />);
   if (route === 'projects' || (!route && saved().length > 1 && !chosen())) return frame(<Projects />, 'projects');

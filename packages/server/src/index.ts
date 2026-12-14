@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, acceptInvite, inviteInfo, isEmail, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
@@ -254,9 +254,14 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   // cross-site page cannot make the browser send a signed-in request without a CORS preflight, which this server never grants.
   app.use('*', async (c, next) => {
     const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '');
-    const project = c.req.header('x-speckeel-project');
-    const login = !token && project ? sessionLogin(c) : null;
-    const actor = token ? authenticate(db, token) : login ? authenticateGithub(db, login, project!) : undefined;
+    const header = c.req.header('x-speckeel-project') || undefined;
+    // A grant lists every project it covers, with no project picked yet.
+    if (token && c.req.method === 'GET' && c.req.path === '/projects') {
+      const list = listProjects(db, token);
+      if (list) return c.json(list);
+    }
+    const login = !token && header ? sessionLogin(c) : null;
+    const actor = token ? resolveActor(db, token, header) : login ? authenticateGithub(db, login, header!) : undefined;
     if (!actor) return c.json({ error: { rule: 'unauthenticated', reason: 'Send a valid bearer token, or sign in with GitHub' } }, 401);
     c.set('actor', actor);
     await next();

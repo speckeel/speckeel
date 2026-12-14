@@ -19,11 +19,12 @@ Hash routes under `/app`. Header and bottom bar appear on every signed-in screen
 | Browse | `#/browse` | Cards by kind, tags | Open a kind | Home |
 | Kind / tag / status list | `#/k/X` `#/t/X` `#/s/X` | Cards in that group | Open a card | Browse |
 | What the cards mean | `#/kinds` | Legend of kinds | none | Map |
-| Card | `#/r/ID` | One record, history, comments | Approve / Decide / Send for review | previous screen or deck |
+| Card | `#/r/ID` | One record, history, comments | Approve / Decide / Send for review / Withdraw | previous screen or deck |
 | Project settings | `#/project/settings` | Repository, Connect an agent, People, Agent tokens, Rules, Learned style | Copy the connect line | Home |
 | Rule | `#/rule[/ID]` | Form: when / then / message | Save rule | Project settings |
 | Use a token | `#/token` | Paste a token (CI, self-hosters), tokens saved here | Add token | Projects |
-| Agent sign-in | `#/connect/ID` | Allow an agent into a project | Allow | none |
+| Agent sign-in | `#/connect/ID` | Check the projects an agent may use | Allow | none |
+| Agent connections | `#/connections` | Add or remove projects on a connection already installed | Save | Projects |
 | Terminal sign-in | `#/cli/ID` | Allow `npx speckeel init` | Connect terminal | none |
 
 ## Navigation
@@ -33,7 +34,7 @@ Hash routes under `/app`. Header and bottom bar appear on every signed-in screen
 - **Main nav, 4 destinations:** Home · Review (badge = cards waiting) · Map · Insights.
   - Desktop (≥ 720px): inline in the header.
   - Mobile: a bottom tab bar, thumb reach. Hidden on a card page that has its own action bar (a pushed screen, like iOS).
-- **Avatar menu:** "Signed in as login" · Your projects · Help & docs · Take the tour · SpecKeel home site · Advanced: Use a token · Sign out.
+- **Avatar menu:** "Signed in as login" · Your projects · Agent connections · Help & docs · Take the tour · SpecKeel home site · Advanced: Use a token · Sign out.
 - Browse lives inside Home ("Browse all"); the kinds legend inside Map and Browse.
 
 ## Where settings live (≤ 2 taps from anywhere)

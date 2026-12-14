@@ -3,8 +3,8 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { createMcpServer } from '@speckeel/mcp';
-import { Refused, authenticate, authenticateGithub, createCore, createIdentity, githubIdentities, revokeToken, type Actor, type DB } from '@speckeel/core';
+import { INSTRUCTIONS, createMcpServer } from '@speckeel/mcp';
+import { Refused, authenticateGithub, createCore, githubIdentities, grantConnections, issueGrant, listProjects, resolveActor, revokeToken, setGrantProjects, type DB } from '@speckeel/core';
 import type { Env, Sync } from './github.ts';
 import { slug } from './onboard.ts';
 import { sealer } from './seal.ts';
@@ -20,7 +20,7 @@ import { sealer } from './seal.ts';
  */
 type Client = { r: string[]; n: string; m: 'none' | 'client_secret_post' | 'client_secret_basic' };
 type Pending = { clientId: string; client: Client; redirectUri: string; state?: string; challenge: string; hint?: string; until: number };
-type Code = Pending & { login: string; project: string };
+type Code = Pending & { login: string; projects: string[] };
 
 export const pending = new Map<string, Pending>();
 export const codes = new Map<string, Code>();
@@ -163,12 +163,13 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
   app.post('/oauth/requests/:id/approve', async (c) => {
     const p = request(c);
     const login = signedIn(c);
-    const { project } = await c.req.json().catch(() => ({})) as { project?: unknown };
-    if (typeof project !== 'string' || !canConnect(db, login, project)) throw new Refused('owner-or-reviewer', 'Only an owner or reviewer of that project can connect an agent to it');
+    const body = await c.req.json().catch(() => ({})) as { project?: unknown; projects?: unknown };
+    const projects = [...new Set((Array.isArray(body.projects) ? body.projects : typeof body.project === 'string' ? [body.project] : []).filter((id): id is string => typeof id === 'string' && id.length > 0))];
+    if (!projects.length || projects.some((project) => !canConnect(db, login, project))) throw new Refused('owner-or-reviewer', 'Only an owner or reviewer of that project can connect an agent to it');
     pending.delete(c.req.param('id') ?? '');
     sweep(codes);
     const code = randomBytes(24).toString('base64url');
-    codes.set(code, { ...p, login, project, until: Date.now() + 5 * 60e3 });
+    codes.set(code, { ...p, login, projects, until: Date.now() + 5 * 60e3 });
     return c.json({ redirect: withParams(p.redirectUri, { code, state: p.state, iss: base(c) }) });
   });
   app.post('/oauth/requests/:id/deny', (c) => {
@@ -196,10 +197,9 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     if (!b.code_verifier || s256(b.code_verifier) !== code.challenge) return oauthError(c, 'invalid_grant', 'PKCE verification failed');
     if (resourceHint(c, b.resource) === false) return oauthError(c, 'invalid_target', `resource must be ${base(c)}/mcp`);
     // The consent may have been given minutes ago: re-check that the user still may connect agents there.
-    if (!canConnect(db, code.login, code.project)) return oauthError(c, 'invalid_grant', 'You can no longer connect agents to that project');
+    if (code.projects.some((project) => !canConnect(db, code.login, project))) return oauthError(c, 'invalid_grant', 'You can no longer connect agents to that project');
     const id = agentId(code.login, client.n, clientId);
-    const { token } = createIdentity(db, code.project, id, 'agent');
-    createCore(db, code.project).external(code.login, 'agent-connected', `${client.n} as ${id}`, { client: client.n, identity: id });
+    const { token } = issueGrant(db, { login: code.login, clientName: client.n, clientId, identityId: id, projects: code.projects });
     return c.json({ access_token: token, token_type: 'Bearer', scope: 'speckeel' }, 200, { 'cache-control': 'no-store', pragma: 'no-cache' });
   });
 
@@ -210,20 +210,38 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     return c.body(null, 200);
   });
 
-  // The MCP endpoint itself. Stateless: each POST gets a fresh server bound to the caller's identity and project.
+  // The same token, edited later: add or remove projects without installing the app again. An empty list disconnects it.
+  app.get('/oauth/connections', (c) => c.json(grantConnections(db, signedIn(c))));
+  app.post('/oauth/connections/:id', async (c) => {
+    const { projects } = await c.req.json().catch(() => ({})) as { projects?: unknown };
+    if (!Array.isArray(projects) || projects.some((p) => typeof p !== 'string')) throw new Refused('invalid-input', 'projects must be a list of project ids', 400);
+    return c.json(setGrantProjects(db, signedIn(c), c.req.param('id'), projects));
+  });
+
+  // The MCP endpoint itself. Stateless: each POST gets a fresh server. A grant names its project on the call.
   const mcp = async (c: Context) => {
     if (c.req.method !== 'POST') return c.json({ jsonrpc: '2.0', error: { code: -32000, message: 'Use POST (stateless Streamable HTTP)' }, id: null }, 405, { allow: 'POST' });
     const token = c.req.header('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    const actor: Actor | undefined = token ? authenticate(db, token) : undefined;
-    if (!actor) {
+    const covered = token ? listProjects(db, token) : undefined;
+    if (!token || !covered?.length) {
       const meta = `${base(c)}/.well-known/oauth-protected-resource${c.req.path}`;
       return c.json({ error: { rule: 'unauthenticated', reason: 'Sign in: connect this server as a remote MCP server and follow the browser sign-in' } }, 401,
         { 'www-authenticate': `Bearer realm="speckeel", resource_metadata="${meta}"${token ? ', error="invalid_token"' : ''}` });
     }
-    const core = createCore(db, actor.project);
+    const instructions = covered.length > 1
+      ? `${INSTRUCTIONS}\n\nThis connection covers these projects: ${covered.map((p) => `${p.name} (${p.project})`).join(', ')}. kb_projects lists them. Every other call passes project with one of those ids.`
+      : undefined;
     const server = createMcpServer(async (op, input) => {
       try {
-        const out = await op.run(core, actor, op.input.parse(input));
+        const asked = typeof input.project === 'string' && input.project ? input.project : undefined;
+        delete input.project;
+        if (op.name === 'projects') {
+          const list = listProjects(db, token);
+          if (!list) throw new Refused('unauthenticated', 'This connection is no longer valid', 401);
+          return list;
+        }
+        const actor = resolveActor(db, token, asked) ?? (() => { throw new Refused('unauthenticated', 'This connection is no longer valid', 401); })();
+        const out = await op.run(createCore(db, actor.project), actor, op.input.parse(input));
         if (op.method !== 'GET') sync.touch(actor.project, false);
         return out;
       } catch (e) {
@@ -232,7 +250,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
         if (e instanceof z.ZodError) throw new Error(`invalid-input: ${z.prettifyError(e)}`);
         throw e;
       }
-    });
+    }, { instructions });
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     return transport.handleRequest(c.req.raw);

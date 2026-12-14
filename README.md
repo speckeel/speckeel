@@ -71,7 +71,7 @@ sk project add other --server … --token $HOME_OWNER   # admin path: project + 
 
 - **Sign-in**: GitHub OAuth (`/auth/github`) maps a GitHub login to the identities that carry it (`identity add ID ROLE --github LOGIN`). Session cookie, signed with `SESSION_SECRET`. Bearer tokens still work everywhere. Env: `SPECKEEL_PUBLIC_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`.
 - **Git sync** (server → repo): through a GitHub App (`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`). Writes are batched for 3 minutes, an approval commits at once; only changed files under `.speckeel/export/` are committed, the message names the records (`approve INV-012, SC-044`), and one rolling PR to the default branch is opened. Records are never read back from git.
-- **Remote MCP** (`/mcp`, Streamable HTTP, stateless): OAuth 2.1 per the MCP authorization spec, SpecKeel as its own authorization server (protected-resource and AS metadata, dynamic client registration, PKCE, `/oauth/revoke`), GitHub sign-in as the login, a consent page at `/app#/connect/<id>` to pick the project. Each person and app gets its own agent identity; existing bearer tokens are accepted. Same OPS-generated tools as stdio, plus server instructions, skills as prompts and resources. Needs `SESSION_SECRET`.
+- **Remote MCP** (`/mcp`, Streamable HTTP, stateless): OAuth 2.1 per the MCP authorization spec, SpecKeel as its own authorization server (protected-resource and AS metadata, dynamic client registration, PKCE, `/oauth/revoke`), GitHub sign-in as the login, a consent page at `/app#/connect/<id>` to check the projects this app may use. One token covers that set. Agent connections (`/app#/connections`) adds or removes projects later without installing again. Each call names the project when the set has more than one. Each person and app gets its own agent identity; existing bearer tokens are accepted. Same OPS-generated tools as stdio, plus server instructions, skills as prompts and resources. Needs `SESSION_SECRET`.
 - **Webhooks** (repo → server): `/webhooks/github`, verified with `GITHUB_WEBHOOK_SECRET`; pushes, PRs and CI results show on the timeline.
 
 ## Web UI
@@ -80,6 +80,6 @@ Open the server URL and sign in with GitHub (a server without GitHub sign-in ask
 
 Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also serves the built UI), `ui` (React + Vite), `mcp` (MCP server for stdio and `/mcp`), `cli` (`speckeel` / `sk`, bundled for npm), `speckeel` (npx wrapper). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
 
-Every row carries `project_id`; a token belongs to one identity in one project, and that project scopes every call. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.
+Every row carries `project_id`. A personal token belongs to one identity in one project, and that project scopes every call. A remote agent token is a grant over the projects the person checked. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.
 
 Brand assets (logo, icons, avatar, social preview) live in `brand/`.
