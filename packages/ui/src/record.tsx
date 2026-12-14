@@ -1,31 +1,9 @@
 import { useState } from 'react';
 import { active, call, type Ev, type Rec } from './api.ts';
-import { FlowDiagram, StateDiagram, fieldDiff } from './diagram.tsx';
-import { Chip, Failed, KIND_LABEL, time, day, useLoad, useRows, verb } from './shared.tsx';
-
-// Plain values read as prose; only nested structures fall back to JSON.
-const show = (v: unknown) =>
-  v === undefined ? <i>none</i> : typeof v === 'string' ? (v || <i>empty</i>) :
-  Array.isArray(v) && v.every((x) => typeof x !== 'object') ? (v.length ? v.join(', ') : <i>empty list</i>) :
-  typeof v !== 'object' || v === null ? String(v) : <pre>{JSON.stringify(v, null, 2)}</pre>;
-
-/** An event's stored {field: [before, after]} as diff rows, body broken out by key. */
-const changeList = (changes: Record<string, [unknown, unknown]> = {}) =>
-  Object.entries(changes).flatMap(([field, [before, after]]) => fieldDiff({ [field]: before }, { [field]: after }));
-
-export function DiffView({ changes }: { changes: { field: string; before: unknown; after: unknown }[] }) {
-  return (
-    <dl className="diff">
-      {changes.map((c) => (
-        <div key={c.field}>
-          <dt>{c.field}</dt>
-          <dd className="before"><span className="sr">Before: </span>{show(c.before)}</dd>
-          <dd className="after"><span className="sr">After: </span>{show(c.after)}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
+import { KindTag } from './kinds.tsx';
+import { Feedback } from './review.tsx';
+import { Chip, Failed, time, day, useLoad, useRows, verb } from './shared.tsx';
 
 export function RecordView({ id }: { id: string }) {
   const me = active()!;
@@ -33,16 +11,10 @@ export function RecordView({ id }: { id: string }) {
   const [rec, reloadRec] = useLoad(() => call<Rec>('get', { id }), [id]);
   const [events, reloadEvents] = useLoad(() => call<Ev[]>('events', { record: id }), [id]);
   const [rows] = useRows();
-  const target = rec.data?.kind === 'CR' ? rec.data.body.target as string : undefined;
-  const [tgt] = useLoad(() => target ? call<Rec>('get', { id: target }) : Promise.resolve(undefined), [target, rec.data?.status]);
-  // Once a CR is applied the target already holds the new values; the apply-change event keeps the before/after.
-  const applied = rec.data?.kind === 'CR' && rec.data.status === 'approved' ? target : undefined;
-  const [applyEv] = useLoad(() => applied ? call<Ev[]>('events', { record: applied }) : Promise.resolve([]), [applied]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
   const [option, setOption] = useState<string>();
-  const [rejecting, setRejecting] = useState(false);
-  const [why, setWhy] = useState('');
+  const [rejecting, setRejecting] = useState<false | 'reject' | 'revisit'>(false);
   const [comment, setComment] = useState('');
 
   if (!rec.data) return <Failed error={rec.error} />;
@@ -70,51 +42,29 @@ export function RecordView({ id }: { id: string }) {
   const reviewable = human && r.status === 'in-review';
   const submittable = r.status === 'draft' && me.role !== 'reader' && (r.kind !== 'RULE' || me.role === 'owner');
   const editable = r.kind === 'RULE' && me.role === 'owner' && r.status !== 'superseded';
-  const options: { id: string; label: string; pros: string[]; cons: string[] }[] = r.kind === 'DEC' ? r.body.options : [];
+  const options: { id: string; label: string }[] = r.kind === 'DEC' ? r.body.options : [];
   const picked = options.find((o) => o.id === option);
 
   return (
     <article className="record">
       <p className="meta">
-        <span>{KIND_LABEL[r.kind]?.replace(/s$/, '')} <span className="rid">{r.id}</span></span>
+        <KindTag kind={r.kind} id={r.id} />
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
       </p>
       <h1>{r.title}</h1>
       <p className="summary">{r.summary || <em>No summary yet. A record needs one before it can be reviewed.</em>}</p>
       {r.explain && <p className="explain">{r.explain}</p>}
-
-      {r.kind === 'SM' && <figure className="figure"><StateDiagram body={r.body as any} /></figure>}
-      {r.kind === 'FLOW' && <figure className="figure"><FlowDiagram body={r.body as any} /></figure>}
-      {r.kind === 'DEC' && (
-        <section aria-labelledby="dec-h">
-          <h2 id="dec-h">{r.body.question}</h2>
-          <div className="options" role={reviewable ? 'radiogroup' : undefined}>
-            {options.map((o) => {
-              const chosen = r.body.chosen === o.id && r.status === 'approved';
-              return (
-                <label key={o.id} className={`option${chosen ? ' chosen' : ''}${option === o.id ? ' picked' : ''}`}>
-                  {reviewable && <input type="radio" name="option" value={o.id} checked={option === o.id} onChange={() => setOption(o.id)} />}
-                  <span className="opt-label">{o.label}{chosen && <span className="chosen-mark">Chosen</span>}</span>
-                  {!!o.pros.length && <ul className="pros">{o.pros.map((p) => <li key={p}>{p}</li>)}</ul>}
-                  {!!o.cons.length && <ul className="cons">{o.cons.map((p) => <li key={p}>{p}</li>)}</ul>}
-                </label>
-              );
-            })}
-          </div>
-          {r.body.reason && r.status === 'approved' && <p className="explain">Why: {r.body.reason}</p>}
-          <p className="note">{r.body.reversible ? 'Can be changed later.' : 'Hard to reverse once made.'}</p>
-        </section>
+      <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
+      {r.status === 'rejected' && human && (
+        <p className="callout">Sent back to the agent. <button className="quiet" disabled={busy} onClick={() => act('reopen', { id, version: r.version }, 'Reopened as a draft')}>Reopen as draft</button></p>
       )}
-      {r.kind === 'CR' && (
-        <section aria-labelledby="cr-h">
-          <h2 id="cr-h">Changes to <a href={`#/r/${target}`}>{tgt.data?.title ?? target}</a></h2>
-          {r.body.reason !== r.summary && <p className="explain">{r.body.reason}</p>}
-          {applied ? <DiffView changes={changeList((applyEv.data ?? []).find((e) => e.data?.change_request === r.id)?.data.changes)} />
-            : tgt.data && <DiffView changes={fieldDiff(tgt.data, r.body.diff)} />}
-          {tgt.data && tgt.data.version !== r.body.base_version && r.status === 'in-review' &&
-            <p className="error">{target} changed since this request was made (now version {tgt.data.version}); approving will be refused.</p>}
-        </section>
+      {r.status === 'approved' && human && r.kind !== 'CR' && !rejecting && (
+        <p className="callout">Approved. <button className="quiet" onClick={() => setRejecting('revisit')}>Changed my mind</button></p>
+      )}
+      {rejecting === 'revisit' && (
+        <Feedback verb="Ask for a change" busy={busy} onCancel={() => setRejecting(false)}
+          onSend={(tags, text) => act('comment', { id, text: text || tags.join(', '), revisit: true, tags }, 'The agent will propose a change')} />
       )}
 
       {!!r.links.length && (
@@ -140,8 +90,9 @@ export function RecordView({ id }: { id: string }) {
           {(events.data ?? []).map((e) => (
             <li key={e.id} className={e.type}>
               <span className="when">{day(e.at)}, {time(e.at)}</span>
-              <span><b>{e.actor}</b> {e.type === 'comment' ? 'said' : verb(e.type)}{e.data?.self_approved ? ' (self-approved, solo mode)' : ''}</span>
-              {e.reason && <q>{e.reason}</q>}
+              <span><b>{e.actor}</b> {e.type === 'comment' ? (e.data?.revisit ? 'changed their mind:' : 'said') : verb(e.type)}{e.data?.self_approved ? ' (self-approved, solo mode)' : ''}</span>
+              {e.reason && e.reason !== e.data?.tags?.join(', ') && <q>{e.reason}</q>}
+              {!!e.data?.tags?.length && <ul className="chips">{e.data.tags.map((t: string) => <li key={t}>{t}</li>)}</ul>}
             </li>
           ))}
         </ul>
@@ -152,10 +103,7 @@ export function RecordView({ id }: { id: string }) {
         </form>
       </section>
 
-      <details className="agent">
-        <summary>Show agent detail</summary>
-        <pre>{JSON.stringify(r.body, null, 2)}</pre>
-      </details>
+      <AllFields r={r} />
 
       <p className="foot">
         {r.source && <>Source {r.source}. </>}Created by {r.created_by}, last changed by {r.updated_by}
@@ -168,18 +116,12 @@ export function RecordView({ id }: { id: string }) {
 
       {(reviewable || submittable) && (
         <div className="actions">
-          {rejecting ? (
-            <form className="reject" onSubmit={(e) => { e.preventDefault(); act('review', { id, version: r.version, decision: 'reject', comment: why }, 'Sent back'); }}>
-              <label className="sr" htmlFor="why">Why send it back?</label>
-              <textarea id="why" rows={2} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Why send it back? (optional)" autoFocus />
-              <div className="row">
-                <button type="button" className="secondary" onClick={() => setRejecting(false)}>Cancel</button>
-                <button className="danger" disabled={busy}>Send back</button>
-              </div>
-            </form>
+          {rejecting === 'reject' ? (
+            <Feedback verb="Send back" busy={busy} onCancel={() => setRejecting(false)}
+              onSend={(tags, text) => act('review', { id, version: r.version, decision: 'reject', comment: text, tags }, 'Sent back')} />
           ) : reviewable ? (
             <div className="row">
-              <button className="secondary" onClick={() => setRejecting(true)} disabled={busy}>Send back</button>
+              <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
               {r.kind === 'DEC'
                 ? <button disabled={busy || !picked} onClick={() => act('review', { id, version: r.version, decision: 'approve', option }, `Decided: ${picked!.label}`)}>
                     {picked ? 'Decide' : 'Pick an option'}

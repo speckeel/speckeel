@@ -77,6 +77,60 @@ submit(draft('GAP', 'No timeout on waiting runs', 'A run can wait for input fore
 }));
 draft('REQ', 'Start latency', 'A queued run starts within two seconds.', { metric: 'p95 queued→running', target: 2, unit: 's', method: 'load test, 200 runs/min' });
 
+// The review deck: at least two cards in review for each main kind, plus one already sent back.
+submit(draft('TERM', 'Retry', 'Starting a failed run again from its first unfinished step.', {
+  definition: 'Re-queues a failed run; finished steps keep their outputs.', avoid: ['rerun', 'restart'], examples: ['POST /runs/8812/retry'],
+}, { tags: ['engine'] }));
+submit(draft('TERM', 'Workflow', 'The saved recipe a run follows.', {
+  definition: 'A versioned graph of steps with inputs and triggers.', avoid: ['pipeline', 'job'], examples: ['nightly-import v14'],
+}, { tags: ['engine'] }));
+submit(draft('INV', 'Finished steps are never re-run', 'A retry never repeats a step that already succeeded.', {
+  statement: 'A succeeded step keeps its output for the life of the run.', condition: 'the workflow version is unchanged', breaks: 'Emails and payments happen twice.',
+}, { tags: ['engine'] }));
+submit(draft('SC', 'Cancel a waiting run', 'Cancelling a run that waits for input ends it for good.', {
+  level: 'user', given: ['run 7 waits for approval'], when: ['the user presses Cancel'], then: ['run 7 is cancelled', 'the approver is told it is no longer needed'], effects: ['notify'],
+}, { tags: ['engine'] }));
+submit(draft('SC', 'Worker crashes mid-step', 'A step whose worker dies is picked up by another worker.', {
+  level: 'engine', given: ['step 2 of run 9 is running on worker A'], when: ['worker A stops sending heartbeats for 30 s'], then: ['step 2 is queued again', 'worker B runs it'], effects: [],
+}));
+submit(draft('SM', 'Step lifecycle', 'How one step moves from waiting to done.', {
+  states: ['pending', 'running', 'done', 'failed'],
+  transitions: [
+    { from: 'pending', to: 'running', event: 'worker picks it up', effects: [] },
+    { from: 'running', to: 'done', event: 'output saved', effects: [] },
+    { from: 'running', to: 'failed', event: 'error', effects: ['notify'] },
+    { from: 'failed', to: 'pending', event: 'retry', effects: [] },
+  ],
+}, { tags: ['engine'] }));
+submit(draft('FLOW', 'Approve a waiting run', 'How a person unblocks a run that waits for them.', {
+  steps: [
+    { actor: 'engine', action: 'Pauses the run and asks the approver' },
+    { actor: 'user', action: 'Opens the request and approves it' },
+    { actor: 'engine', action: 'Moves the run back to running' },
+  ],
+}));
+submit(draft('DEC', 'Who can cancel a run', 'Pick who is allowed to cancel someone else\'s run.', {
+  question: 'Who may cancel a run they did not start?',
+  options: [
+    { id: 'owner', label: 'Only the workflow owner', pros: ['Clear responsibility'], cons: ['Blocked when the owner is away'] },
+    { id: 'team', label: 'Anyone on the team', pros: ['Fast in an incident'], cons: ['Easy to cancel by mistake'] },
+  ],
+  reversible: true,
+}));
+submit(draft('GAP', 'Retries ignore the workflow version', 'A retry runs the newest workflow, not the one the run started with.', {
+  description: 'retry() loads the latest definition instead of the pinned one.', evidence: ['src/engine/retry.ts:48', 'issue #212'], severity: 'high',
+}, { tags: ['engine'] }));
+submit(draft('REQ', 'Retry latency', 'A retried run is queued within one second.', { metric: 'p95 retry→queued', target: 1, unit: 's', method: 'synthetic retries every minute' }));
+submit(draft('REQ', 'Concurrent runs', 'The engine handles 500 runs at once.', { metric: 'concurrent running runs', target: 500, method: 'load test' }));
+submit(draft('MOD', 'Scheduler', 'Decides which queued step runs next and on which worker.', {
+  boundary: 'Owns the step queue and worker leases; never touches step outputs.', owns: [sm.id, 'step queue'], interfaces: ['lease(step) for workers', 'enqueue(run) for the API'],
+}));
+submit(draft('MOD', 'Notifier', 'Sends emails and chat messages about runs.', {
+  boundary: 'Turns run events into messages; has no say in run state.', owns: ['templates'], interfaces: ['on(run event)'],
+}));
+const vague = submit(draft('GAP', 'Things are slow sometimes', 'Some runs feel slow.', { description: 'Slow.', evidence: [], severity: 'low' }));
+c.review(mo, vague.id, vague.version, 'reject', 'Which runs, and how slow?', undefined, ['Too vague']);
+
 const rule = c.create(mo, { kind: 'RULE', title: 'Invariant changes notify', summary: 'Any change to an invariant notifies the owner.', body: { when: { kind: 'INV', op: 'update' }, effect: 'notify', message: 'An invariant changed' } });
 const rs = c.submit(mo, rule.id, rule.version);
 c.review(mo, rs.id, rs.version, 'approve');

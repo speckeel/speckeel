@@ -1,0 +1,207 @@
+// What a record says, drawn per kind. No JSON here: unknown fields fall back to a readable list (Value).
+import { useState } from 'react';
+import { call, type Rec } from './api.ts';
+import { FlowDiagram, StateDiagram, fieldDiff } from './diagram.tsx';
+import { useLoad } from './shared.tsx';
+
+const human = (k: string) => (k.replace(/^body\./, '').replace(/[_.-]/g, ' ').replace(/^\w/, (c) => c.toUpperCase()));
+
+/** Any value as readable text: lists become lists, objects become labelled rows. */
+export function Value({ v }: { v: unknown }) {
+  if (v === undefined || v === null) return <i>none</i>;
+  if (typeof v === 'string') return v ? <>{v}</> : <i>empty</i>;
+  if (typeof v !== 'object') return <>{typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v)}</>;
+  if (Array.isArray(v)) return v.length ? <ul className="vlist">{v.map((x, i) => <li key={i}><Value v={x} /></li>)}</ul> : <i>empty list</i>;
+  return <Fields obj={v as Record<string, unknown>} />;
+}
+
+export const Fields = ({ obj }: { obj: Record<string, unknown> }) => (
+  <dl className="fields">
+    {Object.entries(obj).map(([k, v]) => <div key={k}><dt>{human(k)}</dt><dd><Value v={v} /></dd></div>)}
+  </dl>
+);
+
+const Chips = ({ items, className = '' }: { items: string[]; className?: string }) =>
+  items.length ? <ul className={`chips ${className}`}>{items.map((x) => <li key={x}>{x}</li>)}</ul> : null;
+
+const ref = (s: string) => /^[A-Z]+-\d+$/.test(s) ? <a href={`#/r/${s}`}>{s}</a> : s;
+
+/** The kind's own picture of the body. DEC and CR have interactive or loaded parts, see DecOptions and CrChanges. */
+export function KindBody({ r }: { r: Rec }) {
+  const b = r.body as any;
+  switch (r.kind) {
+    case 'TERM': return (
+      <div className="v-term">
+        <p className="word">{r.title}</p>
+        <p className="definition">{b.definition}</p>
+        {!!b.avoid?.length && <div className="avoid"><span>Don't say</span><Chips items={b.avoid} className="struck" /></div>}
+        {!!b.examples?.length && <div className="examples"><span>For example</span>{b.examples.map((e: string) => <q key={e}>{e}</q>)}</div>}
+      </div>
+    );
+    case 'INV': return (
+      <div className="v-inv">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3.2v5.8c0 5-3.3 8.4-8 10.2-4.7-1.8-8-5.2-8-10.2V5.7z" /></svg>
+        <p className="statement">{b.statement}</p>
+        {b.condition && <p><b>Only when</b> {b.condition}</p>}
+        <p className="breaks"><b>If it ever breaks</b> {b.breaks}</p>
+      </div>
+    );
+    case 'SC': {
+      const panel = (label: string, items: string[], cls: string) => !!items?.length && (
+        <li className={cls}><b>{label}</b><ul>{items.map((x) => <li key={x}>{x}</li>)}</ul></li>
+      );
+      return (
+        <>
+          <ol className="v-sc" aria-label="Story in three panels">
+            {panel('Given', b.given, 'given')}{panel('When', b.when, 'when')}{panel('Then', b.then, 'then')}
+          </ol>
+          {!!b.effects?.length && <p className="note">Also happens: {b.effects.join(', ')}</p>}
+          <p className="note">{b.level === 'engine' ? 'Checked inside the engine.' : 'Seen by a user.'}</p>
+        </>
+      );
+    }
+    case 'SM': return <figure className="figure big"><StateDiagram body={b} /></figure>;
+    case 'FLOW': return <figure className="figure big"><FlowDiagram body={b} /></figure>;
+    case 'MOD': return (
+      <div className="v-mod">
+        <p>{b.boundary}</p>
+        {!!b.owns?.length && <><h3>Owns</h3><ul className="chips">{b.owns.map((x: string) => <li key={x}>{ref(x)}</li>)}</ul></>}
+        {!!b.interfaces?.length && <><h3>Talks to the rest through</h3><ul className="ports">{b.interfaces.map((x: string) => <li key={x}>{x}</li>)}</ul></>}
+      </div>
+    );
+    case 'GAP': {
+      const levels = ['low', 'medium', 'high', 'critical'];
+      const n = levels.indexOf(b.severity) + 1;
+      return (
+        <div className="v-gap">
+          <div className="meter" role="meter" aria-valuemin={1} aria-valuemax={4} aria-valuenow={n} aria-label={`Severity: ${b.severity}`}>
+            {levels.map((l, i) => <span key={l} className={i < n ? 'on' : ''} />)}<b>{b.severity}</b>
+          </div>
+          <p>{b.description}</p>
+          {!!b.evidence?.length && <><h3>Where it shows</h3>{b.evidence.map((e: string) => <blockquote key={e}>{e}</blockquote>)}</>}
+        </div>
+      );
+    }
+    case 'REQ': return (
+      <div className="v-req">
+        <svg viewBox="0 0 120 70" aria-hidden="true">
+          <path d="M10 64a50 50 0 0 1 100 0" className="track" /><path d="M10 64a50 50 0 0 1 85.4-35.4" className="fill" />
+        </svg>
+        <p className="target"><b>{b.target}</b>{b.unit && <span>{b.unit}</span>}</p>
+        <p className="metric">{b.metric}</p>
+        <p className="note">Measured by {b.method}</p>
+      </div>
+    );
+    case 'RULE': {
+      const w = b.when ?? {};
+      const parts = [w.actor_role && `a ${w.actor_role}`, w.op ? `tries to ${w.op}` : 'changes', w.kind ? `a ${w.kind} card` : 'any card',
+        w.status && `that is ${w.status}`, w.tag && `tagged ${w.tag}`, w.field && (w.equals === undefined ? `with ${human(w.field)} set` : `where ${human(w.field)} is ${JSON.stringify(w.equals)}`)].filter(Boolean);
+      const effect = { refuse: 'Stop it', 'require-review': 'Send it to review', notify: 'Tell the owner' }[b.effect as string] ?? b.effect;
+      return (
+        <div className="v-rule">
+          <p><b>When</b> {parts.join(' ')}</p>
+          <p><b>{effect}</b>: {b.message}</p>
+        </div>
+      );
+    }
+    case 'SKILL': return (
+      <div className="v-skill">
+        <p className="rid">{b.name}</p>
+        {!!b.triggers?.length && <><h3>Used when</h3><Chips items={b.triggers} /></>}
+        <p className="instructions">{b.instructions}</p>
+        {!!b.tools?.length && <><h3>Tools</h3><Chips items={b.tools} /></>}
+      </div>
+    );
+    case 'WORK': return (
+      <div className="v-work">
+        <p>{b.task}</p>
+        {b.assignee && <p className="note">For {b.assignee}</p>}
+        {!!b.records?.length && <ul className="chips">{b.records.map((x: string) => <li key={x}>{ref(x)}</li>)}</ul>}
+        {b.pr && <p><a href={b.pr} target="_blank" rel="noreferrer">Pull request</a></p>}
+      </div>
+    );
+    case 'DEC': case 'CR': return null;
+    default: return <Fields obj={b} />;
+  }
+}
+
+type Option = { id: string; label: string; pros: string[]; cons: string[] };
+
+/** Decision options as cards side by side; tap one to choose when `onPick` is given. */
+export function DecOptions({ r, picked, onPick }: { r: Rec; picked?: string; onPick?: (id: string) => void }) {
+  const b = r.body as { question: string; options: Option[]; chosen?: string; reason?: string; reversible: boolean };
+  return (
+    <section className="v-dec" aria-label={b.question}>
+      <p className="question">{b.question}</p>
+      <div className="options" role={onPick ? 'radiogroup' : undefined}>
+        {b.options.map((o) => {
+          const chosen = b.chosen === o.id && r.status === 'approved';
+          return (
+            <label key={o.id} className={`option${chosen ? ' chosen' : ''}${picked === o.id ? ' picked' : ''}`}>
+              {onPick && <input type="radio" name={`opt-${r.id}`} value={o.id} checked={picked === o.id} onChange={() => onPick(o.id)} />}
+              <span className="opt-label">{o.label}{chosen && <span className="chosen-mark">Chosen</span>}</span>
+              {!!o.pros.length && <ul className="pros">{o.pros.map((p) => <li key={p}>{p}</li>)}</ul>}
+              {!!o.cons.length && <ul className="cons">{o.cons.map((p) => <li key={p}>{p}</li>)}</ul>}
+            </label>
+          );
+        })}
+      </div>
+      {b.reason && r.status === 'approved' && <p className="explain">Why: {b.reason}</p>}
+      <p className="note">{b.reversible ? 'Can be changed later.' : 'Hard to reverse once made.'}</p>
+    </section>
+  );
+}
+
+export function DiffView({ changes }: { changes: { field: string; before: unknown; after: unknown }[] }) {
+  return (
+    <dl className="diff">
+      {changes.map((c) => (
+        <div key={c.field}>
+          <dt>{human(c.field)}</dt>
+          <dd className="before"><span className="sr">Before: </span><Value v={c.before} /></dd>
+          <dd className="after"><span className="sr">After: </span><Value v={c.after} /></dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** An event's stored {field: [before, after]} as diff rows, body broken out by key. */
+export const changeList = (changes: Record<string, [unknown, unknown]> = {}) =>
+  Object.entries(changes).flatMap(([field, [before, after]]) => fieldDiff({ [field]: before }, { [field]: after }));
+
+/** A change request: old crossed out, new below. Once applied, the before/after comes from the apply-change event. */
+export function CrChanges({ r }: { r: Rec }) {
+  const target = r.body.target as string;
+  const [tgt] = useLoad(() => call<Rec>('get', { id: target }), [target, r.status]);
+  const applied = r.status === 'approved';
+  const [evs] = useLoad(() => applied ? call<any[]>('events', { record: target }) : Promise.resolve([]), [applied]);
+  return (
+    <section className="v-cr" aria-label="Proposed changes">
+      <p>Changes to <a href={`#/r/${target}`}>{tgt.data?.title ?? target}</a></p>
+      {r.body.reason !== r.summary && <p className="explain">{r.body.reason}</p>}
+      {applied ? <DiffView changes={changeList((evs.data ?? []).find((e) => e.data?.change_request === r.id)?.data.changes)} />
+        : tgt.data && <DiffView changes={fieldDiff(tgt.data, r.body.diff)} />}
+      {tgt.data && tgt.data.version !== r.body.base_version && r.status === 'in-review' &&
+        <p className="error">{target} changed since this edit was proposed (now version {tgt.data.version}); approving will be refused.</p>}
+    </section>
+  );
+}
+
+/** Everything a card says beyond its summary: the kind picture, DEC options, CR changes. */
+export function CardBody({ r, picked, onPick }: { r: Rec; picked?: string; onPick?: (id: string) => void }) {
+  if (r.kind === 'DEC') return <DecOptions r={r} picked={picked} onPick={onPick} />;
+  if (r.kind === 'CR') return <CrChanges r={r} />;
+  return <KindBody r={r} />;
+}
+
+/** Folded "all fields" view for people who want every detail, still without JSON. */
+export function AllFields({ r }: { r: Rec }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="agent" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>Every field the agent sees</summary>
+      {open && <Fields obj={r.body} />}
+    </details>
+  );
+}

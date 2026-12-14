@@ -1,4 +1,5 @@
 import { StrictMode, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/atkinson-hyperlegible-next/400.css';
 import '@fontsource/atkinson-hyperlegible-next/700.css';
@@ -10,12 +11,21 @@ import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
 import { CliApprove, NewProject } from './onboard.tsx';
 import { Access, ConnectAgent, HowToConnect } from './agents.tsx';
-import { Chip, Failed, KIND_LABEL, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
+import { Chip, Failed, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
+import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
+import { Deck } from './review.tsx';
+import { Calm, Tour, toured } from './tour.tsx';
 
 const useHash = () => {
   const [hash, set] = useState(location.hash);
   useEffect(() => {
-    const on = () => { set(location.hash); scrollTo(0, 0); };
+    // Native View Transitions between pages, skipped when the user asks for less motion.
+    const on = () => {
+      document.querySelector<HTMLElement>('#menu:popover-open')?.hidePopover();
+      const swap = () => { flushSync(() => set(location.hash)); scrollTo(0, 0); };
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+      else swap();
+    };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
@@ -24,6 +34,7 @@ const useHash = () => {
 
 export function App() {
   const [route, ...rest] = useHash();
+  const [, rerender] = useState(0);
   const me = active();
   if (route === 'new') return <Shell home={false}><NewProject repo={rest.length === 2 ? rest.join('/') : undefined} /></Shell>;
   if (route === 'cli') return <Shell home={false}><CliApprove id={rest[0]} /></Shell>;
@@ -31,6 +42,8 @@ export function App() {
   if (!me || route === 'settings') return <Shell home={!me}><Settings /></Shell>;
   const [a, b] = rest;
   const page =
+    route === 'review' ? <Deck /> :
+    route === 'kinds' ? <Legend /> :
     route === 'r' && b === 'raw' ? <Raw id={a} /> :
     route === 'r' && b === 'edit' ? <RuleEdit id={a} /> :
     route === 'r' ? <RecordView id={a} /> :
@@ -39,7 +52,13 @@ export function App() {
     route === 'browse' ? <Browse /> :
     <Home />;
   // key: a project switch remounts everything so no data from the other project lingers.
-  return <Shell home={!route} key={me.token}>{page}</Shell>;
+  const tour = route === 'tour' || !toured();
+  return (
+    <Shell home={!route} key={me.token}>
+      {page}
+      {tour && <Tour onDone={() => { if (route === 'tour') location.hash = '#/'; else rerender((n) => n + 1); }} />}
+    </Shell>
+  );
 }
 
 function Shell({ home, children }: { home: boolean; children: React.ReactNode }) {
@@ -57,6 +76,17 @@ function Shell({ home, children }: { home: boolean; children: React.ReactNode })
             </select>
           : <span className="project">{me.project.name}</span>)}
         {me && <a className="who" href="#/settings" aria-label="Tokens and identity">{me.id}<small>{me.role}</small></a>}
+        <button className="menu-btn" popoverTarget="menu" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <nav id="menu" popover="auto" className="menu" aria-label="Menu" onClick={(e) => (e.target as HTMLElement).closest('a') && e.currentTarget.hidePopover()}>
+          {me && <><a href="#/review">Review deck</a><a href="#/browse">Browse all cards</a><a href="#/kinds">What the cards mean</a><a href="#/tour">Take the tour</a><hr /></>}
+          <a href="/docs/day-to-day/">Help and docs</a>
+          <a href="/docs/review-deck/">How the deck works</a>
+          <a href="/">SpecKeel home site</a>
+          <hr />
+          <a href="#/settings">Tokens and settings</a>
+        </nav>
       </header>
       <main>{children}</main>
     </>
@@ -95,8 +125,18 @@ function Home() {
       )}
       <section className="needs" aria-labelledby="needs-h">
         <h1 id="needs-h">{needs.length ? `${needs.length} ${needs.length === 1 ? 'thing needs' : 'things need'} you` : 'Nothing needs you'}</h1>
-        {needs.length ? <NeedsList rows={needs} /> :
-          <p className="empty">{human ? 'No records are waiting for review. Agents send drafts here when they are ready.' : 'None of your records were sent back.'}</p>}
+        {human && needs.length > 0 && (
+          <a className="button deck-cta" href="#/review">
+            <span className="fanned" aria-hidden="true">{[...new Set(needs.map((r) => r.kind))].slice(0, 3).map((k) => <KindIcon key={k} kind={k} size="s" />)}</span>
+            Review {needs.length} {needs.length === 1 ? 'card' : 'cards'}
+          </a>
+        )}
+        {needs.length ? <NeedsList rows={needs} /> : (
+          <div className="empty-state">
+            <Calm />
+            <p className="lede">{human ? 'Calm waters. Agents send cards here when they are ready for you.' : 'None of your records were sent back.'}</p>
+          </div>
+        )}
       </section>
 
       <nav className="health" aria-label="Health">
@@ -138,7 +178,7 @@ function NeedsList({ rows }: { rows: Row[] }) {
       {rows.map((r) => (
         <li key={r.id} className={`k-${r.kind}`}>
           <a href={`#/r/${r.id}`}>
-            <span className="q-kind">{KIND_LABEL[r.kind].replace(/s$/, '')} <span className="rid">{r.id}</span></span>
+            <span className="q-kind"><KindTag kind={r.kind} id={r.id} /></span>
             <span className="q-title">{r.title}</span>
             {r.summary && <span className="q-summary">{r.summary}</span>}
             <span className="q-cta">{r.status === 'rejected' ? 'Rework' : ACTION[r.kind] ?? 'Review'}</span>
@@ -152,20 +192,21 @@ function NeedsList({ rows }: { rows: Row[] }) {
 function Browse() {
   const [rows] = useRows();
   if (!rows.data) return <Failed error={rows.error} />;
-  const kinds = Object.keys(KIND_LABEL).map((k) => ({ k, n: rows.data!.filter((r) => r.kind === k).length })).filter((x) => x.n);
+  const kinds = Object.keys(KIND).map((k) => ({ k, n: rows.data!.filter((r) => r.kind === k).length })).filter((x) => x.n);
   const tags = [...new Set(rows.data.flatMap((r) => r.tags))].sort();
   return (
     <>
-      <h1>Browse</h1>
+      <div className="section-head"><h1>Browse</h1><a href="#/kinds">What do these mean?</a></div>
+      {!kinds.length && <div className="empty-state"><Calm /><p className="lede">No cards yet. Connect an agent and ask it to backfill your repo.</p><a className="button" href="#/settings">Connect an agent</a></div>}
       <ul className="kinds">
-        {kinds.map(({ k, n }) => <li key={k}><a href={`#/k/${k}`}>{KIND_LABEL[k]}<b>{n}</b></a></li>)}
+        {kinds.map(({ k, n }) => <li key={k}><a href={`#/k/${k}`}><KindIcon kind={k} /><span>{KIND[k].plural}<small>{KIND[k].says}</small></span><b>{n}</b></a></li>)}
       </ul>
       {!!tags.length && (<><h2>Tags</h2><p className="tags">{tags.map((t) => <a key={t} href={`#/t/${t}`}>{t}</a>)}</p></>)}
     </>
   );
 }
 
-const BY_LABEL = { k: (v: string) => KIND_LABEL[v] ?? v, t: (v: string) => `Tagged ${v}`, s: (v: string) => ({ draft: 'Drafts', 'in-review': 'In review' }[v] ?? v) };
+const BY_LABEL = { k: (v: string) => kindOf(v).plural, t: (v: string) => `Tagged ${v}`, s: (v: string) => ({ draft: 'Drafts', 'in-review': 'In review' }[v] ?? v) };
 
 function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
   const [rows] = useLoad(() => call<Row[]>('find', { [{ k: 'kind', t: 'tag', s: 'status' }[by]]: value, limit: 2000 }), [by, value]);
@@ -177,7 +218,7 @@ function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
   return (
     <>
       <div className="section-head">
-        <h1>{BY_LABEL[by](value)}</h1>
+        <h1 className="area-h">{by === 'k' && <KindIcon kind={value} size="l" />}{BY_LABEL[by](value)}</h1>
         {by === 'k' && value === 'RULE' && owner && <a className="button small" href="#/new">New rule</a>}
       </div>
       {visual ? (full.data ?? []).map((r) => (

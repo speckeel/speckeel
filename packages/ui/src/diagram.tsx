@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // Diagrams generated from agent bodies (spec: "Generated only in v1"). Small hand-rolled SVG, no diagram library.
 
 type Transition = { from: string; to: string; event: string; guard?: string };
@@ -33,6 +35,9 @@ export function smLayout({ states, transitions }: SmBody) {
 /** Edges carry numbers that match the legend below: labels never collide, and the words stay readable on a phone. */
 export function StateDiagram({ body }: { body: SmBody }) {
   const { pos, height } = smLayout(body);
+  // Tap a state to see only its ways in and out.
+  const [focus, setFocus] = useState<string>();
+  const dim = (t: Transition) => !!focus && t.from !== focus && t.to !== focus;
   const seen = new Map<string, number>();
   const edges = body.transitions.map((t, i) => {
     const a = pos.get(t.from), b = pos.get(t.to);
@@ -58,7 +63,7 @@ export function StateDiagram({ body }: { body: SmBody }) {
       [lx, ly] = [(x1 + 2 * cx + x2) / 4, cy];
     }
     return (
-      <g key={i} className="edge">
+      <g key={i} className={dim(t) ? 'edge dim' : 'edge'}>
         <path d={d} markerEnd="url(#arrow)" />
         <circle cx={lx} cy={ly} r="9" />
         <text x={lx} y={ly} textAnchor="middle" dy="0.35em">{i + 1}</text>
@@ -77,7 +82,9 @@ export function StateDiagram({ body }: { body: SmBody }) {
         {body.states.map((s, i) => {
           const p = pos.get(s)!;
           return (
-            <g key={s} className={i === 0 ? 'state start' : 'state'}>
+            <g key={s} className={`state${i === 0 ? ' start' : ''}${focus === s ? ' focus' : ''}${focus && focus !== s ? ' dim' : ''}`}
+              role="button" tabIndex={0} aria-pressed={focus === s} aria-label={`${s}: show its transitions`}
+              onClick={() => setFocus(focus === s ? undefined : s)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFocus(focus === s ? undefined : s))}>
               <rect x={p.x - p.w / 2} y={p.y} width={p.w} height={NODE_H} rx={NODE_H / 2} />
               <text x={p.x} y={p.y + NODE_H / 2} textAnchor="middle" dy="0.35em">{s}</text>
             </g>
@@ -86,7 +93,7 @@ export function StateDiagram({ body }: { body: SmBody }) {
       </svg>
       <ol className="transitions">
         {body.transitions.map((t, i) => (
-          <li key={i}><b>{t.event}</b> <span>{t.from} to {t.to}{t.guard ? `, only if ${t.guard}` : ''}</span></li>
+          <li key={i} className={dim(t) ? 'dim' : undefined}><b>{t.event}</b> <span>{t.from} to {t.to}{t.guard ? `, only if ${t.guard}` : ''}</span></li>
         ))}
       </ol>
     </>

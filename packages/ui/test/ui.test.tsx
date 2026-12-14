@@ -52,3 +52,38 @@ it('connect screen gives the remote MCP line and npx init, with nothing to clone
   expect(html).not.toMatch(/git clone|node ~/);
   vi.unstubAllGlobals();
 });
+
+describe('review deck staging', async () => {
+  const { stage, unstage, undo, remaining, fresh, tally } = await import('../src/review.tsx');
+  const row = (id: string, version = 1) => ({ id, kind: 'TERM', title: id, summary: '', status: 'in-review' as const, version, tags: [] });
+  const rows = [row('A'), row('B'), row('C')];
+  const d = (id: string, verdict: 'approve' | 'reject' | 'skip', version = 1) => ({ id, version, kind: 'TERM', title: id, verdict });
+
+  it('stages in order, replaces a changed decision, undoes the last and takes back any', () => {
+    let l = stage(stage([], d('A', 'approve')), d('B', 'reject'));
+    expect(remaining(rows, l).map((r) => r.id)).toEqual(['C']);
+    l = stage(l, d('A', 'skip')); // changed my mind on A: moves to the end, still one entry
+    expect(l.map((x) => `${x.id}:${x.verdict}`)).toEqual(['B:reject', 'A:skip']);
+    expect(undo(l).map((x) => x.id)).toEqual(['B']);
+    expect(remaining(rows, unstage(l, 'B')).map((r) => r.id)).toEqual(['B', 'C']); // back in queue order
+    expect(tally(l)).toEqual({ approve: 0, reject: 1, skip: 1 });
+  });
+
+  it('forgets decisions on cards that left review or changed since', () => {
+    const l = [d('A', 'approve'), d('B', 'approve'), d('Z', 'approve')];
+    expect(fresh(l, [row('A'), row('B', 2)]).map((x) => x.id)).toEqual(['A']);
+  });
+});
+
+it('kind pictures show nested bodies as readable text, never JSON', async () => {
+  const { KindBody, Value } = await import('../src/cards.tsx');
+  const rec = (kind: string, body: object) => ({ id: `${kind}-001`, kind, title: 'Run', summary: '', status: 'in-review', version: 1, tags: [], body } as any);
+  const term = renderToString(<KindBody r={rec('TERM', { definition: 'One execution.', avoid: ['job'], examples: ['run 1'] })} />);
+  expect(term).toContain('Don&#x27;t say');
+  expect(term).toContain('job');
+  const gap = renderToString(<KindBody r={rec('GAP', { description: 'd', evidence: ['src/a.ts:1'], severity: 'high' })} />);
+  expect(gap).toContain('aria-valuenow="3"');
+  const nested = renderToString(<Value v={{ when: { kind: 'INV', op: 'update' }, list: [{ a: 1 }] }} />);
+  expect(nested.replace(/<[^>]+>/g, '')).not.toMatch(/[{}"]/);
+  expect(nested).toContain('<dt>Kind</dt>');
+});
