@@ -16,26 +16,43 @@ export function Copy({ text }: { text: string }) {
   );
 }
 
-/** One primary path (Claude Code), the rest folded: claude.ai connector, other MCP clients, `npx speckeel init` in the repo. */
+/** One-click install links: Cursor takes base64 JSON, VS Code URL-encoded JSON. Both open the app, which then asks to sign in. */
+export const cursorLink = (url: string) => `https://cursor.com/en/install-mcp?name=speckeel&config=${btoa(JSON.stringify({ url }))}`;
+export const vscodeLink = (url: string) => `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: 'speckeel', type: 'http', url }))}`;
+
+/** Connect an AI tool: one big button per tool, the plain steps under it, what happens next. Rarer paths folded. */
 export function HowToConnect({ project }: { project: string }) {
   const url = mcpUrl(project);
+  const next = 'The first time your AI uses SpecKeel, a SpecKeel page opens: tap Allow. Then ask it to read your project and draft cards.';
   return (
     <div className="howto">
-      <p className="note">Run this in a terminal with Claude Code. The agent asks you to sign in the first time; approve it and you are done.</p>
-      <Copy text={`claude mcp add --transport http speckeel ${url}`} />
+      <ol className="tools">
+        <li>
+          <a className="button tool" href={cursorLink(url)}><b>Add to Cursor</b><small>Opens Cursor and adds SpecKeel</small></a>
+          <p className="note">In Cursor, press Install. {next}</p>
+        </li>
+        <li>
+          <span className="tool-name"><b>Add to Claude Code</b><small>Paste this in your terminal</small></span>
+          <Copy text={`claude mcp add --transport http speckeel ${url}`} />
+          <p className="note">{next}</p>
+        </li>
+        <li>
+          <span className="tool-name"><b>Add to Claude (web, desktop or phone)</b><small>Works in every Claude app once added</small></span>
+          <p className="note">On claude.ai open Settings, then Connectors, then Add custom connector. Name it SpecKeel and paste this address:</p>
+          <Copy text={url} />
+        </li>
+        <li>
+          <a className="button secondary tool" href={vscodeLink(url)}><b>Add to VS Code</b><small>Opens VS Code and adds SpecKeel</small></a>
+        </li>
+      </ol>
       <details>
-        <summary>Claude on the web, phone or desktop</summary>
-        <p className="note">On claude.ai open Settings, then Connectors, then Add custom connector, and paste this address. It then works in every Claude app.</p>
+        <summary>Another AI tool</summary>
+        <p className="note">Add a remote MCP server (also called HTTP or Streamable HTTP) named speckeel with this address:</p>
         <Copy text={url} />
       </details>
       <details>
-        <summary>Cursor, VS Code and other agents</summary>
-        <p className="note">Add a remote (HTTP) MCP server named speckeel with this address.</p>
-        <Copy text={url} />
-      </details>
-      <details>
-        <summary>For everyone who clones the repo</summary>
-        <p className="note">In a clone, with Node 22.18 or later. It adds the agent skills and a <code>.mcp.json</code>, so every teammate's agent connects.</p>
+        <summary>For everyone who clones the repository</summary>
+        <p className="note">In a clone, with Node 22.18 or later. It adds the agent skills and a <code>.mcp.json</code>, so every teammate's AI connects. Plugins for Cursor, Codex and Claude Code: <a href="https://github.com/speckeel/speckeel-plugins">speckeel-plugins</a>.</p>
         <Copy text="npx speckeel init" />
       </details>
     </div>

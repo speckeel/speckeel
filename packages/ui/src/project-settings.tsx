@@ -1,16 +1,18 @@
 // Project settings: everything about this project, one page, one jump row. Account things live in the avatar menu.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { active, call, type Row } from './api.ts';
 import { HowToConnect } from './agents.tsx';
 import { ROLE, ShareButton } from './share.tsx';
 import { Failed, PageHead, Rows, useLoad } from './shared.tsx';
 
 type Ident = { id: string; role: string; github: string | null; created_at: string; token: boolean };
-const SECTIONS = [['repo', 'Repository'], ['connect', 'Connect an agent'], ['people', 'People'], ['agents', 'Agent tokens'], ['rules', 'Rules'], ['style', 'Learned style']] as const;
+const SECTIONS = [['repo', 'Repository'], ['connect', 'Connect your AI'], ['people', 'People'], ['agents', 'Agent tokens'], ['rules', 'Rules'], ['style', 'Learned style']] as const;
 
 export function ProjectSettings() {
   const me = active()!;
   const owner = me.role === 'owner';
+  // #/project/settings?connect jumps to a section.
+  useEffect(() => { document.getElementById(location.hash.split('?')[1] ?? '')?.scrollIntoView(); }, []);
   if (!owner && me.role !== 'reviewer') return <PageHead back={['#/', 'Home']} title="Project settings" lede="Only the project's owners and reviewers see its settings." />;
   return (
     <div className="settings">
@@ -19,7 +21,7 @@ export function ProjectSettings() {
         {SECTIONS.map(([id, label]) => <button key={id} className="small secondary" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}>{label}</button>)}
       </nav>
       <Section id="repo" title="Repository"><Repository owner={owner} /></Section>
-      <Section id="connect" title="Connect an agent"><HowToConnect project={me.project.id} /></Section>
+      <Section id="connect" title="Connect your AI tool"><HowToConnect project={me.project.id} /></Section>
       {owner ? <Identities /> : (
         <>
           <Section id="people" title="People"><p className="note">The project owner invites people and changes roles. You are a {me.role}.</p></Section>

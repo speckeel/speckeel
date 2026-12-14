@@ -88,7 +88,7 @@ function Account() {
       <nav id="account" popover="auto" className="pop menu" aria-label="Account" onClick={close}>
         {session.login ? <p className="pop-title">Signed in as <b>{session.login}</b></p> : me && <p className="pop-title">Using a token as <b>{me.id}</b></p>}
         {me && <a href="#/project/settings">Project settings</a>}
-        {me && <a href="#/project/settings#connect">Connect an AI tool</a>}
+        {me && <a href="#/project/settings?connect">Connect an AI tool</a>}
         <a href="#/projects">Your projects</a>
         <a href="/docs/day-to-day/">Help and docs</a>
         {me && <a href="#/tour">Take the tour</a>}

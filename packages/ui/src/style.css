@@ -780,3 +780,80 @@ body:has(.signin) .bar { display: none; }
 .welcome .lede { max-width: 38ch; margin: 0 0 8px; }
 .email-signin { width: min(100%, 360px); text-align: left; }
 .email-signin summary { cursor: pointer; color: var(--link); min-height: 44px; display: flex; align-items: center; justify-content: center; }
+/* Connect an AI tool: one big target per tool */
+.tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tools li { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--sheet); }
+.tools .note { margin: 0; }
+.tool { display: grid; justify-items: start; gap: 2px; text-align: left; padding: 12px 16px; min-height: 60px; text-decoration: none; }
+.tool small, .tool-name small { font-weight: 400; font-size: 0.85rem; opacity: 0.85; }
+.tool-name { display: grid; }
+.tool-name b { font-size: 1.05rem; }
+
+/* ---------- Specs: the spec as a document ---------- */
+.banner { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; margin: 14px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--review-bg); color: var(--ink); }
+.banner span { flex: 1 1 240px; }
+.needs.compact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.needs.compact h2 { margin: 0; }
+.spec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; margin-top: 20px; }
+.spec-head h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+.spec-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters { border: 0; padding: 0; margin: 14px 0 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filter { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--sheet); font-weight: 700; cursor: pointer; }
+.filter input { position: absolute; opacity: 0; pointer-events: none; }
+.filter b { color: var(--muted); font-variant-numeric: tabular-nums; }
+.filter:has(:checked) { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.filter:has(:checked) b { color: inherit; opacity: 0.8; }
+.filter:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
+.toc { margin: 18px 0; padding: 12px 16px; border-left: 3px solid var(--line); }
+.toc h2 { margin: 0 0 6px; font-size: 0.95rem; color: var(--muted); }
+.toc ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.toc small { color: var(--muted); }
+.part { margin-top: 34px; scroll-margin-top: 72px; }
+.part > h2 { font-size: 1.45rem; font-weight: 800; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--primary); }
+.part > h2 a, .entry h3 a { color: inherit; text-decoration: none; }
+.entry { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.entry h3 { margin: 6px 0 4px; font-size: 1.1rem; color: var(--ink); }
+.entry-meta { display: flex; gap: 8px; align-items: center; margin: 0; }
+.entry .summary { margin: 0 0 6px; }
+.spec-more { display: flex; gap: 18px; margin-top: 10px; }
+@media (min-width: 720px) { main:has(.spec) { max-width: 760px; } }
+@media print {
+  :root { --paper: #fff; --sheet: #fff; --ink: #111; --muted: #444; --line: #ccc; --primary: #1b2f48; font-size: 12pt; }
+  .bar, .tabbar, .no-print, .banner, .needs, .skip, .toast { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .entry { break-inside: avoid; }
+  .part { break-before: page; }
+  .part:first-of-type { break-before: auto; }
+  a { color: inherit; text-decoration: none; }
+}
+.part-progress { margin: 4px 0 12px; } .part-progress figcaption { display: block; margin-bottom: 6px; } .card .part-progress { padding: 0 18px; }
+
+/* ---------- Kind explainers ---------- */
+.kq { min-height: 0; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--sheet); color: var(--muted); font-weight: 800; font-size: 0.85rem; flex: none; }
+.kq::after { content: ''; position: absolute; inset: -9px; } /* 44px touch target */
+.kq { position: relative; }
+.explainer { text-align: center; }
+.explainer .sheet-title { justify-content: center; font-size: 1.15rem; }
+.ex-art { width: 100%; max-width: 340px; height: auto; max-height: 30dvh; display: block; margin: 0 auto 4px; }
+.explainer p { margin: 6px auto; max-width: 40ch; }
+.ex-art rect, .ex-art .shield, .ex-art .part-box { fill: var(--sheet); stroke: hsl(var(--h) 45% 50%); stroke-width: 2.5; }
+.ex-art .on rect, .ex-art rect.on { fill: hsl(var(--h) 60% var(--pill-bg)); }
+.ex-art text { fill: var(--ink); font: 700 13px var(--sans); text-anchor: middle; }
+.ex-art .strike { stroke: var(--rejected); stroke-width: 3; stroke-linecap: round; }
+.ex-art .tick { fill: none; stroke: var(--approved); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ex-art .arrow, .ex-art .track, .ex-art .post, .ex-art .needle { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.ex-art .needle { stroke: hsl(var(--h) 55% 45%); stroke-width: 4; transform-origin: 120px 110px; }
+.ex-art .hole { stroke: var(--rejected); stroke-width: 3; stroke-dasharray: 4 6; }
+.ex-art .plank { fill: var(--approved); stroke: none; }
+.ex-art .stop, .ex-art .hit { fill: hsl(var(--h) 55% 55%); }
+.ex-art .mini-card { stroke-width: 1.5; }
+.ex-art .mover { fill: var(--signal); display: none; }
+.explainer > button { margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ex-art .beat { animation: ex-beat 7s calc(var(--i) * 1.1s) infinite both; }
+  @keyframes ex-beat { 0% { opacity: 0; transform: translateY(8px); } 9%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+  .ex-art .mover { display: block; animation: ex-move 3.5s 1s ease-in-out infinite alternate; }
+  @keyframes ex-move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .ex-art .needle { animation: ex-needle 3.5s ease-in-out infinite alternate; }
+  @keyframes ex-needle { from { rotate: -100deg; } to { rotate: 0deg; } }
+}

@@ -295,7 +295,7 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, [{ rec: bump(r, null, { status, ...(on ? { approved_by: a.id, approved_at: now() } : {}) }), from: r.version, type: on ? 'approve' : 'reject', reason: on ? 'Style on' : 'Style off' }])[0];
     },
 
-    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves' }) {
+    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves'; full?: boolean }) {
       const text = q.q?.toLowerCase();
       // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
       return db.select().from(records).where(inRecords).all()
@@ -303,7 +303,7 @@ export function createCore(db: DB, project: string) {
           (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
         .sort((x, y) => (q.order === 'leaves' ? leafRank(x.kind) - leafRank(y.kind) : 0) || x.id.localeCompare(y.id, 'en', { numeric: true }))
         .slice(0, q.limit ?? 200)
-        .map(({ id, kind, title, summary, status, version, tags }) => ({ id, kind, title, summary, status, version, tags }));
+        .map(({ project_id, ...r }) => (q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags }));
     },
 
     get(id: string) {

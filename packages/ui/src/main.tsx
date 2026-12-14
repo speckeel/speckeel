@@ -20,6 +20,7 @@ import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
 import { MapPage, ProjectMap } from './graph.tsx';
 import { Insights } from './insights.tsx';
+import { SpecDoc } from './specs.tsx';
 import { Calm, Tour, toured } from './tour.tsx';
 
 const useHash = () => {
@@ -65,6 +66,7 @@ export function App() {
     route === 'r' ? <RecordView id={a} /> :
     route === 'k' || route === 't' || route === 's' ? <Area by={route} value={a} /> :
     route === 'browse' ? <Browse /> :
+    route === 'activity' ? <Activity /> :
     <Home />;
   // key: a project switch remounts everything so no data from the other project lingers.
   const tour = route === 'tour' || !toured();
@@ -80,8 +82,6 @@ function Home() {
   const me = active()!;
   const human = me.role === 'owner' || me.role === 'reviewer';
   const [rows] = useRows();
-  const since = new Date(Date.now() - 7 * 864e5).toISOString();
-  const [events] = useLoad(() => call<Ev[]>('events', { since, limit: 300 }), []);
   const [mine] = useLoad(() => call<{ project: { repo: string | null; connected: boolean } }>('me'), []);
   if (!rows.data) return <Failed error={rows.error} />;
   const all = rows.data;
@@ -94,40 +94,52 @@ function Home() {
     { n: count((r) => r.kind === 'DEC' && open(r) && r.status !== 'approved'), label: 'open decisions', href: '#/k/DEC' },
     { n: count((r) => r.kind === 'GAP' && open(r)), label: 'open gaps', href: '#/k/GAP' },
   ];
-  const titles = new Map(all.map((r) => [r.id, r.title]));
-  const days = new Map<string, Ev[]>();
-  for (const e of events.data ?? []) days.set(day(e.at), [...(days.get(day(e.at)) ?? []), e]);
-
   const lost = mine.data?.project.repo && !mine.data.project.connected ? mine.data.project.repo : null;
+  const unlinked = mine.data && !mine.data.project.repo;
   return (
     <>
       {lost && (
-        <p className="error" role="alert">
-          The SpecKeel app is no longer installed on {lost}, so records are not reaching git. <a href={`#/link/${active()!.project.id}/${lost}`}>Reinstall</a>
+        <p className="banner" role="alert">
+          <span>The SpecKeel app is no longer installed on <b>{lost}</b>, so cards are not reaching git.</span>
+          {me.role === 'owner' && <a className="button small" href={`#/link/${me.project.id}/${lost}`}>Reinstall</a>}
         </p>
       )}
-      <section className="needs" aria-labelledby="needs-h">
-        <h1 id="needs-h">{needs.length ? `${needs.length} ${needs.length === 1 ? 'thing needs' : 'things need'} you` : 'Nothing needs you'}</h1>
-        {human && needs.length > 0 && (
+      {unlinked && (
+        <p className="banner">
+          <span><b>Not linked to a repository.</b> Cards stay in SpecKeel until you link the GitHub repository they describe.</span>
+          {me.role === 'owner' ? <a className="button small" href={`#/link/${me.project.id}`}>Link repository</a> : <a className="button small secondary" href="#/project/settings">Settings</a>}
+        </p>
+      )}
+      {human && needs.length > 0 && (
+        <section className="needs compact" aria-labelledby="needs-h">
+          <h2 id="needs-h">{needs.length} {needs.length === 1 ? 'card waits' : 'cards wait'} for you</h2>
           <a className="button deck-cta" href="#/review">
             <span className="fanned" aria-hidden="true">{[...new Set(needs.map((r) => r.kind))].slice(0, 3).map((k) => <KindIcon key={k} kind={k} size="s" />)}</span>
             Review {needs.length} {needs.length === 1 ? 'card' : 'cards'}
           </a>
-        )}
-        {needs.length ? <NeedsList rows={needs} /> : (
-          <div className="empty-state">
-            <Calm />
-            <p className="lede">{human ? 'Calm waters. Agents send cards here when they are ready for you.' : 'None of your records were sent back.'}</p>
-          </div>
-        )}
-      </section>
-
-      <nav className="health" aria-label="Health">
+        </section>
+      )}
+      {!human && needs.length > 0 && <section className="needs"><h2>Sent back to you</h2><NeedsList rows={needs} /></section>}
+      <SpecDoc />
+      <nav className="health no-print" aria-label="More">
         {health.map((h) => <a key={h.label} href={h.href} className={h.n ? '' : 'zero'}><b>{h.n}</b>{h.label}</a>)}
       </nav>
+      <p className="no-print spec-more"><a href="#/activity">Recent activity</a> <a href="#/browse">Browse all cards</a></p>
+    </>
+  );
+}
 
-      <section className="timeline" aria-labelledby="tl-h">
-        <div className="section-head"><h2 id="tl-h">Last 7 days</h2><a href="#/browse">Browse all</a></div>
+function Activity() {
+  const [rows] = useRows();
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const [events] = useLoad(() => call<Ev[]>('events', { since, limit: 300 }), []);
+  const titles = new Map((rows.data ?? []).map((r) => [r.id, r.title]));
+  const days = new Map<string, Ev[]>();
+  for (const e of events.data ?? []) days.set(day(e.at), [...(days.get(day(e.at)) ?? []), e]);
+  return (
+    <>
+      <PageHead back={['#/', 'Specs']} title="Last 7 days" />
+      <section className="timeline">
         {!days.size && <p className="empty">No activity this week.</p>}
         {[...days].map(([d, evs]) => (
           <div key={d} className="day">
@@ -139,8 +151,8 @@ function Home() {
                   <span>
                     <b>{e.actor}</b> {verb(e.type)}{' '}
                     {e.record_id ? <a href={`#/r/${e.record_id}`}>{titles.get(e.record_id) ?? e.record_id}</a> : null}
-                    {(e.type === 'comment' || e.type === 'log' || e.type === 'reject') && e.reason && <q>{e.reason}</q>}
-                    {(e.type === 'agent-connected' || e.type === 'token-revoked') && e.reason}
+                    {(e.type === 'comment' || e.type === 'log' || e.type === 'reject' || e.type === 'withdraw') && e.reason && <q>{e.reason}</q>}
+                    {(e.type === 'agent-connected' || e.type === 'token-revoked' || e.type === 'invite-accepted' || e.type === 'configure') && ` ${e.reason}`}
                     {e.type.startsWith('git-') && (e.data?.url ? <a href={e.data.url} target="_blank" rel="noreferrer">{e.reason}</a> : e.reason)}
                   </span>
                 </li>

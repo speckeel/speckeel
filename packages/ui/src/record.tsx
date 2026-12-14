@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { active, call, type Ev, type Rec } from './api.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
+import { KindHelp } from './explain.tsx';
 import { KIND, KindTag } from './kinds.tsx';
 import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
 import { Glossed, MapView } from './graph.tsx';
@@ -61,7 +62,7 @@ export function RecordView({ id }: { id: string }) {
         ? <nav className="backbar" aria-label="Review deck"><a href="#/review"><Chevron />Back to deck</a><span>{left} left</span></nav>
         : <button className="quiet back" onClick={back}><Chevron />Back</button>}
       <p className="meta">
-        <KindTag kind={r.kind} id={r.id} />
+        <KindTag kind={r.kind} id={r.id} /><KindHelp kind={r.kind} />
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
       </p>

@@ -6,6 +6,19 @@ import { useLoad } from './shared.tsx';
 
 const human = (k: string) => (k.replace(/^body\./, '').replace(/[_.-]/g, ' ').replace(/^\w/, (c) => c.toUpperCase()));
 
+/** What a part (MOD) holds, by status: "12 inside: 8 approved, 3 waiting, 1 sent back", with a bar. */
+export function PartProgress({ c }: { c: Record<string, number> }) {
+  if (!c.total) return <p className="note">Nothing is linked to this part yet.</p>;
+  const parts = [['approved', 'approved'], ['in-review', 'waiting'], ['draft', 'draft'], ['rejected', 'sent back']].filter(([s]) => c[s]);
+  return (
+    <figure className="statusbar part-progress" aria-label={`${c.total} inside`}>
+      <figcaption><b>{c.total} inside:</b> {parts.map(([s, l]) => `${c[s]} ${l}`).join(', ')}</figcaption>
+      <div>{parts.map(([s]) => <span key={s} className={s} style={{ flexGrow: c[s] }} />)}</div>
+      {!!c['in-review'] && <p className="note">Review what is inside first: approving the part approves its outline, not each card.</p>}
+    </figure>
+  );
+}
+
 /** Any value as readable text: lists become lists, objects become labelled rows. */
 export function Value({ v }: { v: unknown }) {
   if (v === undefined || v === null) return <i>none</i>;
@@ -64,6 +77,7 @@ export function KindBody({ r }: { r: Rec }) {
     case 'FLOW': return <figure className="figure big"><FlowDiagram body={b} /></figure>;
     case 'MOD': return (
       <div className="v-mod">
+        {(r as any).children && <PartProgress c={(r as any).children} />}
         <p>{b.boundary}</p>
         {!!b.owns?.length && <><h3>Owns</h3><ul className="chips">{b.owns.map((x: string) => <li key={x}>{ref(x)}</li>)}</ul></>}
         {!!b.interfaces?.length && <><h3>Talks to the rest through</h3><ul className="ports">{b.interfaces.map((x: string) => <li key={x}>{x}</li>)}</ul></>}

@@ -102,3 +102,15 @@ it('rule form leaves empty choices out and reads "equals" as JSON when it can', 
   expect(ruleBody({ ...w, equals: '3' }, 'notify', 'x').when.equals).toBe(3);
   expect(ruleBody({ ...w, field: '' }, 'notify', 'x').when).toEqual({ kind: 'INV', actor_role: 'agent' });
 });
+
+import { groupByPart, toMarkdown } from '../src/specs.tsx';
+describe('Specs document', () => {
+  const rec = (id: string, kind: string, extra = {}) => ({ id, kind, title: id, summary: '', explain: '', status: 'approved', body: {}, ...extra }) as any;
+  it('puts each card under the first part that holds it, the rest last, and exports Markdown', () => {
+    const recs = [rec('MOD-1', 'MOD'), rec('MOD-2', 'MOD'), rec('TERM-1', 'TERM', { body: { definition: 'A run' } }), rec('INV-1', 'INV')];
+    const edges = [{ from: 'MOD-1', to: 'TERM-1', source: 'body' }, { from: 'MOD-2', to: 'TERM-1', source: 'link' }, { from: 'INV-1', to: 'TERM-1', source: 'term' }] as any;
+    const g = groupByPart(recs, edges);
+    expect(g.map((x) => [x.mod?.id ?? null, x.recs.map((r) => r.id)])).toEqual([['MOD-1', ['TERM-1']], ['MOD-2', []], [null, ['INV-1']]]);
+    expect(toMarkdown('P', g)).toContain('## MOD-1\n\n### TERM-1\n\n*Word TERM-1, approved*\n\n- **definition**: A run');
+  });
+});

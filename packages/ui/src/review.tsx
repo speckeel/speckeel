@@ -1,10 +1,12 @@
 // The review deck: in-review cards one at a time. Swipe right to approve, left to send back, up for later.
 // Decisions are staged in this browser (undo, change any of them) and only sent when you press Send.
 import { useEffect, useRef, useState } from 'react';
-import { active, call, type Row } from './api.ts';
+import { active, call, type Rec, type Row } from './api.ts';
+import { PartProgress } from './cards.tsx';
 import { KindIcon, KindTag, hueStyle } from './kinds.tsx';
 import { Chip, Failed, useLoad } from './shared.tsx';
 import { Calm } from './tour.tsx';
+import { Explainer, KindHelp, firstSighting } from './explain.tsx';
 
 export type Verdict = 'approve' | 'reject' | 'skip';
 export type Staged = {
@@ -87,6 +89,9 @@ export function Deck() {
 
   const left = rows.data ? remaining(rows.data, list) : [];
   const current = left[0];
+  // The first card of a kind this browser has not seen: explain the kind once, before deciding.
+  const [explain, setExplain] = useState<string>();
+  useEffect(() => { if (current && phase === 'deck' && firstSighting(current.kind)) setExplain(current.kind); }, [current?.kind, phase]);
   const decide = (r: Row, verdict: Verdict, extra: Partial<Staged> = {}) => {
     buzz();
     save(stage(list, { id: r.id, version: r.version, kind: r.kind, title: r.title, verdict, ...extra }));
@@ -94,7 +99,7 @@ export function Deck() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (phase !== 'deck' || feedbackFor || (e.target as HTMLElement).closest('input, textarea, select, dialog')) return;
+      if (phase !== 'deck' || feedbackFor || explain || (e.target as HTMLElement).closest('input, textarea, select, dialog')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); save(undo(list)); return; }
       if (!current) return;
       if (e.key === 'ArrowRight' && current.kind !== 'DEC') decide(current, 'approve');
@@ -183,7 +188,7 @@ export function Deck() {
         <button className="round later" onClick={() => decide(current, 'skip')} aria-label="Later"><Glyph d="M6 15l6-6 6 6" /><span>Later</span></button>
         {current.kind === 'DEC'
           ? <a className="button round yes" href={`#/r/${current.id}?from=review`} aria-label="Decide in the details"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>Decide</span></a>
-          : <button className="round yes" onClick={() => decide(current, 'approve')} aria-label="Approve"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>Approve</span></button>}
+          : <button className="round yes" onClick={() => decide(current, 'approve')} aria-label={current.kind === 'MOD' ? "Approve this module's outline" : 'Approve'}><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>{current.kind === 'MOD' ? 'Approve outline' : 'Approve'}</span></button>}
       </div>
       {!!list.length && (
         <>
@@ -191,6 +196,7 @@ export function Deck() {
           <button className="send-bar" onClick={() => setPhase('summary')}>Review and send {sendable.length || ''}</button>
         </>
       )}
+      {explain && <Explainer kind={explain} onClose={() => setExplain(undefined)} />}
       {feedbackFor && (
         <Sheet label="Send back" onClose={() => setFeedbackFor(undefined)}>
           <p className="sheet-title"><KindTag kind={feedbackFor.kind} /> {feedbackFor.title}</p>
@@ -227,11 +233,16 @@ function Trail({ list, onPick, long }: { list: Staged[]; onPick: (id: string) =>
 
 const CardHead = ({ row }: { row: Row }) => (
   <header className="card-head">
-    <span className="card-meta"><KindTag kind={row.kind} id={row.id} /><Chip status={row.status} /></span>
+    <span className="card-meta"><KindTag kind={row.kind} id={row.id} /><KindHelp kind={row.kind} /><Chip status={row.status} /></span>
     <h2>{row.title}</h2>
     {row.summary && <p className="summary">{row.summary}</p>}
   </header>
 );
+
+const ModInside = ({ id }: { id: string }) => {
+  const [r] = useLoad(() => call<Rec & { children?: Record<string, number> }>('get', { id }), [id]);
+  return r.data?.children ? <PartProgress c={r.data.children} /> : null;
+};
 
 const T = 96; // px past which a drag counts as a swipe
 
@@ -280,6 +291,7 @@ function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict) => vo
       <span className="stamp no" style={{ opacity: p(-drag.x) }} aria-hidden="true">Send back</span>
       <span className="stamp later" style={{ opacity: p(-drag.y) * (Math.abs(drag.x) < T ? 1 : 0) }} aria-hidden="true">Later</span>
       <CardHead row={row} />
+      {row.kind === 'MOD' && <ModInside id={row.id} />}
       <div className="card-foot">
         {dec && <p className="note">A choice: open the details to pick an option.</p>}
         <a className="button secondary open-details" href={details}>Open details</a>
