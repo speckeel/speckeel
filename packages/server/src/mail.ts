@@ -13,13 +13,15 @@ export const canMail = (env: Env) => !!env.SMTP_HOST;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** One branded email: a line of who and what, one big button, the link spelled out for clients that hide buttons. */
+/** One branded email: the logo, a line of who and what, one big button, the link spelled out for clients that hide buttons. */
 export function letter(o: { subject: string; lines: string[]; button: string; url: string; foot: string }): Omit<Mail, 'to'> {
+  // Mail clients fetch images by absolute URL. The logo is the one already published with the site.
+  const logo = `${new URL(o.url).origin}/docs/assets/logo-512.png`;
   const html = `<!doctype html><html><body style="margin:0;background:#f6efe3;font-family:'Atkinson Hyperlegible Next',Verdana,sans-serif;color:#1b2f48">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:520px;background:#fffaf2;border-radius:14px" cellpadding="0" cellspacing="0">
-<tr><td style="background:#233d5d;border-radius:14px 14px 0 0;padding:18px 24px;color:#fbe9cf;font-size:20px;font-weight:800">SpecKeel</td></tr>
-<tr><td style="padding:24px;font-size:17px;line-height:1.5">
+<tr><td align="center" style="padding:28px 24px 0"><img src="${esc(logo)}" width="96" height="96" alt="SpecKeel logo: a galleon with SK on its sail" style="display:block;border:0;outline:none;text-decoration:none"><p style="margin:12px 0 0;color:#233d5d;font-size:20px;font-weight:800">SpecKeel</p></td></tr>
+<tr><td style="padding:20px 24px 24px;font-size:17px;line-height:1.5">
 ${o.lines.map((l, i) => `<p style="margin:0 0 14px;${i === 0 ? 'font-size:20px;font-weight:700' : ''}">${esc(l)}</p>`).join('')}
 <p style="margin:22px 0"><a href="${esc(o.url)}" style="display:inline-block;background:#233d5d;color:#fffaf2;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:12px">${esc(o.button)}</a></p>
 <p style="margin:0;font-size:13px;color:#5a6677">Button not working? Open this link: <a href="${esc(o.url)}" style="color:#22689f;word-break:break-all">${esc(o.url)}</a></p>

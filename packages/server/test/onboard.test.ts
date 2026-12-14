@@ -224,6 +224,7 @@ describe('self-serve onboarding', () => {
     expect(inv).toMatchObject({ email: 'ivy@example.com', mailed: true });
     expect(mails[0]).toMatchObject({ to: 'ivy@example.com', subject: 'alice invited you to review repo on SpecKeel' });
     expect(mails[0].html).toContain(`/app#/join/${inv.code}`);
+    expect(mails[0].html).toContain('https://sk.example/docs/assets/logo-512.png');
     // Resend: a new code, the old one dies.
     const again = await (await op(`/invites/${inv.id}/resend`, {})).json();
     expect((await smtp.request(`/join/${inv.code}`)).status).toBe(404);
