@@ -270,3 +270,11 @@ form.comment { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-i
 .hero h1 { font-size: 2.4rem; font-weight: 800; margin: 4px 0 0; color: var(--primary); }
 .hero p { margin: 0; font-size: 1.1rem; max-width: 34ch; }
 @media (max-width: 420px) { .bar:has(.project) .word { display: none; } }
+
+/* Connect an agent: copyable commands */
+.howto h3 { color: var(--ink); margin-top: 18px; }
+.howto .note { margin: 4px 0 8px; }
+.copy { display: flex; align-items: center; gap: 8px; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 6px 8px 12px; }
+.copy pre { flex: 1; min-width: 0; }
+fieldset.options { border: 0; padding: 0; margin: 14px 0; }
+.option small { color: var(--muted); font-weight: 400; }

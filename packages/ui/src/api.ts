@@ -24,8 +24,8 @@ export async function loadSession() {
   session = await fetch('/auth/session').then((r) => r.json()).catch(() => session);
 }
 /** Session-only server routes (onboarding), outside the op list. */
-export async function web<T>(method: string, path: string): Promise<T> {
-  const res = await fetch(path, { method });
+export async function web<T>(method: string, path: string, body?: object): Promise<T> {
+  const res = await fetch(path, { method, ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error?.reason ?? `Request failed (${res.status})`), data.error);
   return data;

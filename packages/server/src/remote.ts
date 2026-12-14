@@ -24,7 +24,7 @@ type Code = Pending & { login: string; project: string };
 
 export const pending = new Map<string, Pending>();
 export const codes = new Map<string, Code>();
-const TEN_MIN = 10 * 60e3;
+const PENDING = 30 * 60e3; // long enough to create a project (and install the GitHub App) mid-sign-in
 const sweep = <T extends { until: number }>(m: Map<string, T>) => { for (const [k, v] of m) if (v.until < Date.now()) m.delete(k); };
 const take = <T extends { until: number }>(m: Map<string, T>, k: string) => { const v = m.get(k); m.delete(k); return v && v.until > Date.now() ? v : undefined; };
 
@@ -143,7 +143,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     if (hint === false) return back({ error: 'invalid_target', error_description: `resource must be ${base(c)}/mcp` });
     sweep(pending);
     const id = randomBytes(12).toString('base64url');
-    pending.set(id, { clientId: q.client_id!, client, redirectUri, state: q.state, challenge: q.code_challenge, hint, until: Date.now() + TEN_MIN });
+    pending.set(id, { clientId: q.client_id!, client, redirectUri, state: q.state, challenge: q.code_challenge, hint, until: Date.now() + PENDING });
     return c.redirect(`/app#/connect/${id}`);
   });
 

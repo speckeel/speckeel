@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { session, use, web } from './api.ts';
+import { loadSession, session, use, web } from './api.ts';
+import { HowToConnect, clearConnectReturn, connectReturn } from './agents.tsx';
 import { Failed, useLoad } from './shared.tsx';
 
 type Status = { repo: string; installed: boolean; installUrl: string; project: string | null; code?: string; label?: string };
@@ -51,15 +52,21 @@ function Connect({ statusPath, connectPath, cli }: { statusPath: string; connect
   const connect = async () => {
     try { setDone((await web<{ project: string }>('POST', connectPath)).project); } catch (e: any) { setError(e.reason ?? e.message); }
   };
-  if (done) return (
-    <>
-      <h1>{cli ? 'Terminal connected' : 'Project ready'}</h1>
-      {cli
-        ? <p className="lede">Your terminal now has an agent token for <b>{done}</b>. You can close this tab.</p>
-        : <><p className="lede">Project <b>{done}</b> is linked to {s.repo}. In a clone of the repo, run SpecKeel's init (<a href="/docs/quick-start/">one-time setup</a>; <code>npx speckeel init</code> is coming soon):</p><pre>node ~/speckeel/packages/cli/src/main.ts init</pre></>}
-      <p><a className="button" href="#/" onClick={() => { use(`gh:${done}`); setTimeout(() => location.reload()); }}>Open {done}</a></p>
-    </>
-  );
+  if (done) {
+    const back = !cli && connectReturn();
+    return (
+      <>
+        <h1>{cli ? 'Terminal connected' : 'Project ready'}</h1>
+        {cli
+          ? <p className="lede">Your terminal now has an agent token for <b>{done}</b>. You can close this tab.</p>
+          : <p className="lede">Project <b>{done}</b> is linked to {s.repo}.</p>}
+        {back
+          ? <p><button onClick={() => { clearConnectReturn(); loadSession().then(() => { location.hash = back; }); }}>Continue connecting your agent</button></p>
+          : <p><a className="button" href="#/" onClick={() => { use(`gh:${done}`); setTimeout(() => location.reload()); }}>Open {done}</a></p>}
+        {!cli && <HowToConnect project={done} />}
+      </>
+    );
+  }
   return (
     <>
       <h1>{s.repo}</h1>

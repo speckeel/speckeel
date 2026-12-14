@@ -41,3 +41,14 @@ it('change-request diff lists replaced fields and only the body keys that change
     { field: 'body.avoid', before: ['job'], after: ['job', 'task'] },
   ]);
 });
+
+it('connect screen gives the remote MCP line and npx init, with nothing to clone', async () => {
+  const { vi } = await import('vitest');
+  vi.stubGlobal('location', { origin: 'https://keel.example' });
+  const { HowToConnect } = await import('../src/agents.tsx');
+  const html = renderToString(<HowToConnect project="acme" />);
+  expect(html).toContain('claude mcp add --transport http speckeel https://keel.example/mcp/acme');
+  expect(html).toContain('npx speckeel init');
+  expect(html).not.toMatch(/git clone|node ~/);
+  vi.unstubAllGlobals();
+});

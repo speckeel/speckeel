@@ -9,6 +9,7 @@ import { active, addToken, call, forget, loadSession, saved, session, signOut, u
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
 import { CliApprove, NewProject } from './onboard.tsx';
+import { Access, ConnectAgent, HowToConnect } from './agents.tsx';
 import { Chip, Failed, KIND_LABEL, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 
 const useHash = () => {
@@ -26,6 +27,7 @@ export function App() {
   const me = active();
   if (route === 'new') return <Shell home={false}><NewProject repo={rest.length === 2 ? rest.join('/') : undefined} /></Shell>;
   if (route === 'cli') return <Shell home={false}><CliApprove id={rest[0]} /></Shell>;
+  if (route === 'connect') return <Shell home={false}><ConnectAgent id={rest[0]} /></Shell>;
   if (!me || route === 'settings') return <Shell home={!me}><Settings /></Shell>;
   const [a, b] = rest;
   const page =
@@ -238,6 +240,8 @@ function Settings() {
           ))}
         </ul>
       )}
+      {me && <HowToConnect project={me.project.id} />}
+      {me?.role === 'owner' && <Access />}
     </>
   );
 }
