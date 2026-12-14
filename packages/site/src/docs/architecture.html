@@ -1,0 +1,83 @@
+<!-- title: Architecture and data model -->
+<!-- description: One server, one guarded core, SQLite, and thin HTTP, MCP, CLI and web layers. The record model and its tables. -->
+<h1>Architecture and data model</h1>
+<p class="intro">One server is primary. Every client, person or agent, calls the same operations, and every write passes through one core that validates, guards and logs it before it reaches the database.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 680 400" role="img" aria-labelledby="arch-t">
+  <title id="arch-t">Web UI, CLI and MCP agents call the HTTP API. The API calls one core that runs schema checks, guards and rules, and writes SQLite plus the event log. The core exports to the GitHub repo through the GitHub App; GitHub webhooks come back as timeline events.</title>
+  <rect class="d-box" x="20" y="16" width="190" height="56" rx="12"/><text class="d-t" x="115" y="36">Web UI</text><text class="d-s" x="115" y="56">people, phone first</text>
+  <rect class="d-box" x="245" y="16" width="190" height="56" rx="12"/><text class="d-t" x="340" y="36">CLI  sk</text><text class="d-s" x="340" y="56">people and scripts</text>
+  <rect class="d-box" x="470" y="16" width="190" height="56" rx="12"/><text class="d-t" x="565" y="36">MCP server</text><text class="d-s" x="565" y="56">coding agents</text>
+  <path class="d-line" d="M115,72 V104"/><path class="d-line" d="M340,72 V104"/><path class="d-line" d="M565,72 V104"/>
+  <rect class="d-soft" x="20" y="104" width="640" height="46" rx="10"/><text class="d-t" x="340" y="127">HTTP API: generated from one operation list (OPS)</text>
+  <path class="d-line" d="M340,150 V176"/><polygon class="d-arrow" points="340,184 335,174 345,174"/>
+  <rect class="d-core" x="120" y="184" width="440" height="84" rx="14"/>
+  <text class="d-t d-on" x="340" y="210">Core</text>
+  <text class="d-s d-on" x="340" y="236">schema check → built-in guards → RULE records</text>
+  <text class="d-s d-on" x="340" y="254">→ write + event, in one transaction</text>
+  <path class="d-line" d="M240,268 V306"/><polygon class="d-arrow" points="240,314 235,304 245,304"/>
+  <rect class="d-box" x="130" y="314" width="220" height="64" rx="12"/><text class="d-t" x="240" y="336">SQLite (WAL)</text><text class="d-s" x="240" y="358">records, links, events, runs</text>
+  <path class="d-line" d="M460,268 V306"/><polygon class="d-arrow" points="460,314 455,304 465,304"/>
+  <rect class="d-box" x="380" y="314" width="240" height="64" rx="12"/><text class="d-t" x="500" y="336">Your GitHub repo</text><text class="d-s" x="500" y="358">.speckeel/export/ via the app</text>
+  <path class="d-line d-dash" d="M620,346 H650 V226 H568"/><polygon class="d-arrow" points="560,226 570,221 570,231"/>
+  <text class="d-s" x="640" y="290" transform="rotate(-90 640 290)">webhooks</text>
+</svg>
+</figure>
+
+<h2>Principles</h2>
+<ul>
+  <li><b>Structured, not prose.</b> Every item is a typed record with a stable id, a status and links.</li>
+  <li><b>Approval gates truth.</b> Only approved records reach agents' briefings.</li>
+  <li><b>Rules enforced in code.</b> Guards live in the core, not in prompts an agent can ignore.</li>
+  <li><b>Git is the memory.</b> The database can always be rebuilt from the repo.</li>
+</ul>
+
+<h2>Stack</h2>
+<p>TypeScript on Node 22.18+ (run directly through type stripping), Hono for HTTP, Drizzle over better-sqlite3, React and Vite for the UI, the official MCP SDK over stdio. One process serves many projects.</p>
+
+<h2>Records</h2>
+<p>Everything is a record: one table of shared fields plus a typed <code>body</code> per kind. One shape means one API, one list, one approval flow and one export format.</p>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td><code>id</code></td><td>Stable id with a kind prefix: <code>INV-012</code>, <code>SC-044</code></td></tr>
+  <tr><td><code>kind</code></td><td>TERM, INV, SM, SC, FLOW, REQ, DEC, CR, GAP, MOD, SKILL, RULE, WORK</td></tr>
+  <tr><td><code>title</code></td><td>Short name, at most 80 characters</td></tr>
+  <tr><td><code>summary</code>, <code>explain</code></td><td>Human layer: one sentence; up to five more</td></tr>
+  <tr><td><code>body</code></td><td>Agent layer: JSON, validated against the kind's schema on every write</td></tr>
+  <tr><td><code>status</code></td><td>draft, in-review, approved, superseded, rejected</td></tr>
+  <tr><td><code>version</code></td><td>Bumped on every change; writes must send the version they read</td></tr>
+  <tr><td><code>scope</code>, <code>source</code>, <code>tags</code></td><td>v1 or later; where it came from (file:line, human, agent); labels</td></tr>
+  <tr><td><code>created_by</code>, <code>updated_by</code>, <code>approved_by</code>, timestamps</td><td>Who and when</td></tr>
+</table>
+
+<h3>Supporting tables</h3>
+<ul>
+  <li><b>links</b>: typed edges: implements, verifies, depends-on, supersedes, derived-from, contradicts.</li>
+  <li><b>events</b>: append-only log of every change with actor, record and field-level before/after. The audit trail and timeline. Comments are events.</li>
+  <li><b>identities</b>: people and agents with a role, a hashed token and an optional GitHub login.</li>
+  <li><b>runs</b>: scenario results per target (old, new) per commit.</li>
+</ul>
+<p>Every row carries a <code>project_id</code>. A token belongs to one identity in one project, and that project scopes every call.</p>
+
+<h2>Agent body by kind</h2>
+<table>
+  <tr><th>Kind</th><th>Body holds</th></tr>
+  <tr><td>TERM</td><td><code>definition</code>, <code>avoid[]</code>, <code>examples[]</code></td></tr>
+  <tr><td>INV</td><td><code>statement</code>, <code>condition?</code>, <code>breaks</code></td></tr>
+  <tr><td>SM</td><td><code>states[]</code>, <code>transitions[{from, to, event, guard?, effects[]}]</code></td></tr>
+  <tr><td>SC</td><td><code>level</code> engine|user, <code>given[]</code>, <code>when[]</code>, <code>then[]</code>, <code>effects[]</code></td></tr>
+  <tr><td>FLOW</td><td><code>steps[{actor, action, scenario?}]</code></td></tr>
+  <tr><td>REQ</td><td><code>metric</code>, <code>target</code>, <code>unit?</code>, <code>method</code></td></tr>
+  <tr><td>DEC</td><td><code>question</code>, <code>options[{id, label, pros[], cons[]}]</code> (2+), <code>chosen?</code>, <code>reason?</code>, <code>reversible</code></td></tr>
+  <tr><td>CR</td><td><code>target</code>, <code>base_version</code>, <code>diff</code> (whole fields), <code>reason</code></td></tr>
+  <tr><td>GAP</td><td><code>description</code>, <code>evidence[]</code>, <code>severity</code> low…critical</td></tr>
+  <tr><td>MOD</td><td><code>boundary</code>, <code>owns[]</code>, <code>interfaces[]</code></td></tr>
+  <tr><td>SKILL</td><td><code>name</code>, <code>instructions</code>, <code>triggers[]</code>, <code>tools[]</code></td></tr>
+  <tr><td>RULE</td><td><code>when{op?, kind?, status?, tag?, actor_role?, field?, equals?}</code>, <code>effect</code>, <code>message</code></td></tr>
+  <tr><td>WORK</td><td><code>task</code>, <code>assignee?</code>, <code>records[]</code>, <code>pr?</code></td></tr>
+</table>
+<p>Bodies are strict: unknown keys are refused.</p>
+
+<h2>Briefings</h2>
+<p><code>kb_briefing</code> returns, for a task: every approved RULE and SKILL, plus approved records whose text matches the task, in the agent layer only, within a character budget (24,000 by default). Agents start every task with it instead of reading files.</p>

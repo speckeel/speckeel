@@ -1,0 +1,35 @@
+<!-- title: Add SpecKeel to an existing repo -->
+<!-- description: Initialise in a repo that already has code, backfill records in reviewed passes, and configure the project. -->
+<h1>Add SpecKeel to an existing repo</h1>
+<p class="intro">Existing code already encodes many decisions. SpecKeel helps an agent write them down, and you decide which ones are actually true.</p>
+
+<h2>1. Initialise</h2>
+<pre><code>cd your-repo
+npx speckeel init</code></pre>
+<p>It reads the GitHub remote of the folder to find the repository. If that's ambiguous, name it: <code>npx speckeel init --repo owner/name</code>. In CI or anywhere without a browser, pass an agent token: <code>npx speckeel init --token $SPECKEEL_AGENT_TOKEN</code>.</p>
+
+<h2>2. Backfill in passes</h2>
+<p>Ask your agent to run the <b>sk-backfill</b> skill, one pass at a time. Each pass is a batch you review before the next:</p>
+<ol>
+  <li><b>Modules and glossary</b>, from folder structure and names.</li>
+  <li><b>Entry points and state machines</b>, from routes, handlers and status fields.</li>
+  <li><b>Scenarios</b>, from existing tests (as evidence, not as truth) and code paths.</li>
+  <li><b>Gaps and decisions</b>, wherever code, tests and docs disagree.</li>
+</ol>
+<p>Every backfilled record is a draft whose <code>source</code> names the file and line it came from, such as <code>prisma/models/run.prisma:12</code>. Nothing becomes truth until you approve it.</p>
+<div class="plain"><span class="callout-label">In plain words</span>
+<p>The agent writes down what the code seems to do. You confirm what it <i>should</i> do. Where they differ, you get a gap or a decision, not a silent guess.</p></div>
+
+<h2>Project config</h2>
+<p><code>.speckeel/config.json</code>, written by init and committed:</p>
+<pre><code>{
+  "export": { "branch": "speckeel/records", "dir": ".speckeel/export" },
+  "project": "your-repo",
+  "server": "https://speckeel.trugraph.io"
+}</code></pre>
+<p>Owners change the project name, linked repo or sync branch with:</p>
+<pre><code>sk project config --name "Workflow engine" --branch speckeel/records</code></pre>
+<p>Set <code>--branch</code> to your default branch to commit records there directly instead of through one rolling pull request.</p>
+
+<h2>Trying it without a server</h2>
+<p>For a local trial, <code>init --local</code> creates a SQLite database in <code>.speckeel/</code> with an owner and an agent token, and <code>speckeel serve</code> runs the web UI on <code>http://localhost:4545</code>.</p>

@@ -1,0 +1,47 @@
+<!-- title: Security model -->
+<!-- description: Who can read and write what, how sessions and tokens work, what GitHub access SpecKeel holds, and what isn't covered yet. -->
+<h1>Security model</h1>
+<p class="intro">Short version: each project is closed to everyone you didn't add, agents can never approve, every change is logged, and your records live in your own repo.</p>
+
+<h2>Identities and scope</h2>
+<ul>
+  <li>Every identity belongs to <b>one project</b> and has one role. Every row in the database carries a <code>project_id</code>, and the caller's project scopes every query.</li>
+  <li>People sign in with GitHub; a GitHub login maps to the identities that carry it, across projects.</li>
+  <li>Agents and scripts use bearer tokens: random 192-bit values (<code>sk_…</code>), stored only as SHA-256 hashes and shown once.</li>
+  <li>Each machine that runs <code>init</code> gets its own agent token, kept in the git-ignored <code>.speckeel/.secrets.json</code>.</li>
+</ul>
+
+<h2>Web sessions</h2>
+<ul>
+  <li>GitHub OAuth with no scopes. The resulting user token is used only to list repositories you can write to.</li>
+  <li>The session cookie is sealed with AES-256-GCM (key derived from <code>SESSION_SECRET</code>): it can't be read or forged by the browser. It's <code>HttpOnly</code>, <code>Secure</code> on HTTPS, <code>SameSite=Lax</code>, and lasts 30 days.</li>
+  <li>Cookie-authenticated API calls must also send an <code>x-speckeel-project</code> header, which a cross-site form can't set: that's the CSRF guard.</li>
+  <li>After sign-in, the redirect target is limited to the app's own routes.</li>
+  <li>Terminal sign-in (<code>init</code>) shows a short code in both the terminal and the browser so you can confirm you're approving your own terminal.</li>
+</ul>
+
+<h2>GitHub access</h2>
+<ul>
+  <li>Write access comes only from the <a href="/docs/github-app/">speckeel-sync app</a>, on repositories you select. Installation tokens are short-lived and minted per repository from the app's private key.</li>
+  <li>Commits are limited to <code>.speckeel/export/</code> by SpecKeel's code (GitHub has no per-folder permission). No force pushes; nothing is merged for you.</li>
+  <li>Webhooks are verified with HMAC-SHA256 against <code>GITHUB_WEBHOOK_SECRET</code> and only ever add timeline events.</li>
+</ul>
+
+<h2>Integrity</h2>
+<ul>
+  <li>All writes go through one core: schema validation, <a href="/docs/guards/">guards</a> and your rules run before anything is stored, whatever the interface.</li>
+  <li>Approval is human-only and four-eyes when there's more than one human; solo self-approvals are marked.</li>
+  <li>The event log is append-only and records field-level before and after values. It's exported to git, so history survives the server.</li>
+  <li>Optimistic versioning: a write based on an outdated read is refused, never merged silently.</li>
+</ul>
+
+<h2>What isn't covered yet</h2>
+<div class="warn">
+<ul>
+  <li>The hosted server is one SQLite database for all projects; isolation is by <code>project_id</code> in code, not separate databases.</li>
+  <li>No token expiry or rotation screen yet; replace a token by re-adding the identity.</li>
+  <li>Exports include identity names and roles and the event log, so anyone who can read your repo can read your records' history.</li>
+  <li>Local Claude Code hooks that stop agents writing <code>.speckeel/export/</code> directly, and a CI check for hand edits, aren't generated yet.</li>
+</ul>
+</div>
+<p>If you need full control of where data lives, <a href="/docs/self-hosting/">self-host</a>.</p>

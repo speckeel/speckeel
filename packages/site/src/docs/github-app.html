@@ -1,0 +1,41 @@
+<!-- title: The GitHub App -->
+<!-- description: What the speckeel-sync GitHub App can and can't do, the permissions it asks for, and the events it listens to. -->
+<h1>The GitHub App</h1>
+<p class="intro">SpecKeel writes your approved records into your repository through a GitHub App called <b>speckeel-sync</b>. You choose which repositories it can see.</p>
+
+<div class="plain"><span class="callout-label">In plain words</span>
+<p>The app saves SpecKeel's records into one folder of your repo, on its own branch, and opens a pull request you can merge. It doesn't touch your code and doesn't read your code for SpecKeel.</p></div>
+
+<h2>What it does</h2>
+<ul>
+  <li>Commits changed files under <code>.speckeel/export/</code> only, with messages that name the records, like <code>approve INV-012, SC-044</code>.</li>
+  <li>Pushes to the <code>speckeel/records</code> branch (created from your default branch if missing) and keeps <b>one</b> rolling pull request open to your default branch.</li>
+  <li>Batches writes for up to 3 minutes; an approval commits at once.</li>
+  <li>Shows pushes, pull requests and CI results from the repo on your SpecKeel timeline.</li>
+</ul>
+
+<h2>What it doesn't do</h2>
+<ul>
+  <li>It never writes outside <code>.speckeel/export/</code>, never force-pushes, and never merges its own pull request.</li>
+  <li>It never reads records back from git. The server is the source; git is the history and the backup.</li>
+  <li>It can't see repositories you didn't select when installing.</li>
+</ul>
+
+<h2>Permissions</h2>
+<table>
+  <tr><th>Permission</th><th>Access</th><th>Why</th></tr>
+  <tr><td>Contents</td><td>Read and write</td><td>Create the branch and commit the export folder</td></tr>
+  <tr><td>Pull requests</td><td>Read and write</td><td>Open and update the one rolling pull request</td></tr>
+  <tr><td>Metadata</td><td>Read</td><td>Required by GitHub for every app</td></tr>
+  <tr><td>Actions, Checks</td><td>Read</td><td>Show CI results on the timeline</td></tr>
+</table>
+<p>Webhook events: <code>push</code>, <code>pull_request</code>, <code>workflow_run</code>, <code>check_suite</code>.</p>
+
+<div class="depth"><span class="callout-label">Depth: the limit is in code, not in GitHub</span>
+<p>GitHub's Contents permission is repository-wide; there's no per-folder grant. The export-folder limit is enforced by SpecKeel's sync code, which builds each commit from the export only. If that isn't enough for you, use the default rolling pull request (nothing reaches your default branch without your merge), protect your default branch, or <a href="/docs/self-hosting/">self-host</a> with your own app.</p></div>
+
+<h2>Sign-in is separate</h2>
+<p>"Sign in with GitHub" is an OAuth login that asks for no scopes. It tells SpecKeel your GitHub name and lets it list the repositories you can write to, so you can pick one. It grants no write access; that comes only from installing the app.</p>
+
+<h2>Removing it</h2>
+<p>Uninstall the app from GitHub under Settings, Applications. Your records stay in SpecKeel and everything already committed stays in your repo.</p>

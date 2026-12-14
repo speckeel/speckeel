@@ -1,0 +1,48 @@
+<!-- title: CLI reference -->
+<!-- description: Every speckeel / sk command, generated from the same operation list as the HTTP API and MCP tools. -->
+<h1>CLI reference</h1>
+<p class="intro">The CLI is <code>speckeel</code>, alias <code>sk</code>. Its commands, the HTTP routes and the MCP tools are generated from one operation list, so they never disagree.</p>
+
+<p>Commands use the token in <code>.speckeel/.secrets.json</code> and the server in <code>.speckeel/config.json</code>. Override with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code>, or <code>--server URL --token T</code> on any command. Fields are passed as <code>--field value</code>; JSON values are parsed.</p>
+
+<h2>Setup and server</h2>
+<table>
+  <tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>init [--repo owner/name] [--token T] [--server URL]</code></td><td>Link this repo (browser sign-in by default) and write config, <code>.mcp.json</code> and skills</td></tr>
+  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and tokens in <code>.speckeel/</code></td></tr>
+  <tr><td><code>serve [--db PATH] [--port N]</code></td><td>Run the server and web UI (default port 4545)</td></tr>
+  <tr><td><code>mcp</code></td><td>Run the MCP server over stdio</td></tr>
+  <tr><td><code>export [--out DIR]</code></td><td>Write the deterministic export (default <code>.speckeel/export</code>)</td></tr>
+  <tr><td><code>rebuild --from DIR --db PATH</code></td><td>Rebuild a database from an export</td></tr>
+  <tr><td><code>project add ID</code></td><td>Create a project with owner and agent tokens (server admin)</td></tr>
+  <tr><td><code>project config</code></td><td>Set name, repo, branch (owner)</td></tr>
+</table>
+
+<h2>Records</h2>
+<table>
+  <tr><th>Command</th><th>HTTP</th><th>Does</th></tr>
+  <tr><td><code>sk find [--kind K] [--status S] [--tag T] [--q text]</code></td><td><code>GET /records</code></td><td>Find records</td></tr>
+  <tr><td><code>sk show ID</code></td><td><code>GET /records/:id</code></td><td>One record with links</td></tr>
+  <tr><td><code>sk new KIND --title … --summary … --body '{…}'</code></td><td><code>POST /records</code></td><td>Create a draft</td></tr>
+  <tr><td><code>sk edit ID --version N …</code></td><td><code>PATCH /records/:id</code></td><td>Edit a draft</td></tr>
+  <tr><td><code>sk propose ID --version N --diff '{…}' --reason …</code></td><td><code>POST /records/:id/change-requests</code></td><td>Propose a change to an approved record</td></tr>
+  <tr><td><code>sk submit ID --version N</code></td><td><code>POST /records/:id/submit</code></td><td>Send for review</td></tr>
+  <tr><td><code>sk review ID approve|reject --version N [--option O] [--comment …]</code></td><td><code>POST /records/:id/review</code></td><td>Humans only; <code>--option</code> decides a DEC</td></tr>
+  <tr><td><code>sk link A REL B</code></td><td><code>POST /links</code></td><td>Link two records</td></tr>
+  <tr><td><code>sk comment ID TEXT</code></td><td><code>POST /records/:id/comments</code></td><td>Comment (any role)</td></tr>
+</table>
+
+<h2>Work and context</h2>
+<table>
+  <tr><th>Command</th><th>HTTP</th><th>Does</th></tr>
+  <tr><td><code>sk brief TASK</code></td><td><code>GET /briefing</code></td><td>Agent briefing for a task</td></tr>
+  <tr><td><code>sk log MESSAGE [--record ID]</code></td><td><code>POST /events</code></td><td>Log work</td></tr>
+  <tr><td><code>sk run report SC --target new --result pass --commit SHA</code></td><td><code>POST /runs</code></td><td>Report a scenario run</td></tr>
+  <tr><td><code>sk events [--record ID] [--since ISO]</code></td><td><code>GET /events</code></td><td>Event log, newest first</td></tr>
+  <tr><td><code>sk whoami</code></td><td><code>GET /me</code></td><td>Identity, role, project</td></tr>
+  <tr><td><code>sk identity add ID ROLE [--github LOGIN]</code></td><td><code>POST /identities</code></td><td>Add a person or agent (owner)</td></tr>
+</table>
+<p>Run <code>sk</code> with no arguments for the list with every operation's description.</p>
+
+<div class="depth"><span class="callout-label">Depth: before the npm release</span>
+<p>Until <code>speckeel</code> is published to npm, run it from a checkout on Node 22.18 or newer: <code>node path/to/speckeel/packages/cli/src/main.ts &lt;command&gt;</code>. It runs TypeScript directly, with no build step.</p></div>

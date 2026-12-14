@@ -1,0 +1,30 @@
+<!-- title: SpecKeel docs -->
+<!-- description: Start with three steps, or go as deep as you need: daily use, developer setup, architecture and security. -->
+<h1>SpecKeel docs</h1>
+<p class="intro">SpecKeel holds the short, approved facts your coding agents build from. These docs start plain and go deeper as you scroll the menu. Read only as far as you need.</p>
+
+<div class="paths">
+  <a href="/docs/quick-start/"><strong>I just want it working</strong><span>Three steps, about five minutes, no jargon.</span></a>
+  <a href="/docs/day-to-day/"><strong>I review and decide</strong><span>What "needs you" means and how to approve from your phone.</span></a>
+  <a href="/docs/agents/"><strong>I set up the tools</strong><span>MCP for Claude Code and other agents, the CLI, existing repos, the GitHub App.</span></a>
+  <a href="/docs/architecture/"><strong>I need to vet it</strong><span>Architecture, data model, guards, export format, security, self-hosting.</span></a>
+</div>
+
+<h2>SpecKeel in one picture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 640 230" role="img" aria-labelledby="one-t">
+  <title id="one-t">Agents write drafts into SpecKeel. You approve or decide. Approved records go back to agents as briefings and into your git repo.</title>
+  <rect class="d-box" x="10" y="80" width="150" height="70" rx="12"/><text class="d-t" x="85" y="105">Coding agents</text><text class="d-s" x="85" y="128">draft and build</text>
+  <rect class="d-core" x="245" y="70" width="150" height="90" rx="14"/><text class="d-t d-on" x="320" y="102">SpecKeel</text><text class="d-s d-on" x="320" y="128">approved truth</text>
+  <rect class="d-box" x="480" y="10" width="150" height="70" rx="12"/><text class="d-t" x="555" y="35">You</text><text class="d-s" x="555" y="58">approve on phone</text>
+  <rect class="d-box" x="480" y="150" width="150" height="70" rx="12"/><text class="d-t" x="555" y="175">Your repo</text><text class="d-s" x="555" y="198">history in git</text>
+  <path class="d-line" d="M160,102 H237"/><polygon class="d-arrow" points="245,102 235,97 235,107"/>
+  <path class="d-line d-dash" d="M245,130 H168"/><polygon class="d-arrow" points="160,130 170,125 170,135"/>
+  <text class="d-s" x="202" y="88">drafts</text><text class="d-s" x="202" y="146">briefings</text>
+  <path class="d-line" d="M395,95 L472,55"/><polygon class="d-arrow" points="480,50 469,51 474,60"/>
+  <path class="d-line" d="M395,140 L472,178"/><polygon class="d-arrow" points="480,182 474,173 469,182"/>
+</svg>
+</figure>
+
+<div class="plain"><span class="callout-label">In plain words</span>
+<p>An agent can only follow what it is told. SpecKeel is where you tell it, one checked sentence at a time, and where it has to look before it builds.</p></div>

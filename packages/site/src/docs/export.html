@@ -1,0 +1,53 @@
+<!-- title: Git export format -->
+<!-- description: The deterministic JSON export SpecKeel commits to your repo, and how to rebuild a server from it. -->
+<h1>Git export format</h1>
+<p class="intro">The server owns the live database; git holds the history and the backup. The export is deterministic: the same database gives the same bytes, so diffs show only real changes.</p>
+
+<h2>Layout</h2>
+<pre><code>.speckeel/export/
+  project.json                       { id, name }
+  TERM/TERM-001.json                 one file per record, by kind
+  INV/INV-012.json
+  DEC/DEC-007.json
+  links/SC-044.verifies.INV-012.json one file per link
+  identities/builder.json            no tokens, ever
+  events/2026-12.jsonl               append-only, one line per event, per month
+  runs/2026-12-14.json               daily summaries only</code></pre>
+<p>JSON files have sorted keys and two-space indents. Each record file holds every shared field and the body, without <code>project_id</code>.</p>
+
+<h2>A record file</h2>
+<pre><code>{
+  "approved_at": "2026-12-12T19:51:00.000Z",
+  "approved_by": "mo",
+  "body": {
+    "avoid": ["job", "instance", "execution"],
+    "definition": "One execution of a workflow, from queued to a final state.",
+    "examples": []
+  },
+  "created_at": "2026-12-10T08:02:11.000Z",
+  "created_by": "builder",
+  "explain": "",
+  "id": "TERM-001",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "prisma/models/run.prisma:3",
+  "status": "approved",
+  "summary": "One execution of a workflow, from queued to a final state.",
+  "tags": ["engine"],
+  "title": "Run",
+  "updated_at": "2026-12-12T19:51:00.000Z",
+  "updated_by": "builder",
+  "version": 2
+}</code></pre>
+
+<h2>Sync rules</h2>
+<ul>
+  <li>Writes start a 3-minute batch; an approval commits at once. Commit messages name the records.</li>
+  <li>Only changed files are committed (compared by git blob hash); files for records that no longer exist are removed.</li>
+  <li>Edits made to the export in git are <b>not</b> read back. Change records through SpecKeel.</li>
+</ul>
+
+<h2>Rebuild</h2>
+<p>A new server rebuilds a project from its export:</p>
+<pre><code>sk rebuild --from .speckeel/export --db speckeel.db</code></pre>
+<p>Agent tokens aren't exported, so issue new ones after a rebuild. Individual test runs are kept only as daily summaries. The repo link isn't in <code>project.json</code>; set it again with <code>sk project config --repo owner/name</code>.</p>

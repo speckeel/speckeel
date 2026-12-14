@@ -1,0 +1,41 @@
+<!-- title: Quick start in 3 steps -->
+<!-- description: Sign in with GitHub, pick your repository, connect your agent. About five minutes. -->
+<h1>Quick start in 3 steps</h1>
+<p class="intro">You need a GitHub account and a repository for your project. That's it. No server, no settings files.</p>
+
+<ol class="steps">
+  <li>
+    <h3>Sign in with GitHub</h3>
+    <p>Go to <a href="/auth/github?next=%2F%23%2Fnew">Sign in with GitHub</a> and approve. SpecKeel only learns your GitHub name and which repositories you can write to.</p>
+  </li>
+  <li>
+    <h3>Pick your repo and install the app</h3>
+    <p>Tap <b>New project</b>, choose your repository, then <b>Install on GitHub</b>. GitHub shows you what the app may do and brings you back. Tap <b>Create project</b>.</p>
+  </li>
+  <li>
+    <h3>Connect your agent</h3>
+    <p>SpecKeel shows you one command. Open your project folder in a terminal and run it, or paste it to Claude Code and ask it to run it:</p>
+    <pre><code>npx speckeel init</code></pre>
+    <p>A browser tab opens with a short code. Check it matches the one in your terminal, tap <b>Connect terminal</b>, and you're done.</p>
+  </li>
+</ol>
+
+<h2>What happens next</h2>
+<p>Ask your agent to do something, for example "describe how sign-up works in this app". It starts by asking SpecKeel what's already approved, then writes what it learned as short <b>draft</b> records. Those show up on your phone:</p>
+<div class="shots">
+  <figure><picture><source srcset="/docs/assets/shots/needs-you-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="Home screen: four things need you, each with a Review or Decide button" loading="lazy"></picture><figcaption>Home shows only what needs you.</figcaption></figure>
+  <figure><img src="/docs/assets/shots/change-dark.jpg" width="282" height="610" alt="A change request showing the old sentence crossed out and the new one below, with Send back and Approve change buttons" loading="lazy"><figcaption>Each item is a sentence or two. Approve or send it back.</figcaption></figure>
+</div>
+<p>Read the sentence. If it's right, tap <b>Approve</b>. If it's wrong, tap <b>Send back</b> and say why. From then on, every agent working on your project builds from what you approved.</p>
+
+<div class="plain"><span class="callout-label">Tip: add it to your home screen</span>
+<p>On your phone, open SpecKeel and choose "Add to Home Screen" from the browser's share menu. It opens like an app.</p></div>
+
+<h2>Stuck?</h2>
+<table>
+  <tr><th>You see</th><th>Do this</th></tr>
+  <tr><td>Your repo isn't in the list</td><td>You need write access to it on GitHub. Ask its owner to add you, or type its name as <code>owner/name</code>.</td></tr>
+  <tr><td>"The SpecKeel app is not installed"</td><td>Tap <b>Install on GitHub</b> and choose that repository. GitHub brings you back.</td></tr>
+  <tr><td><code>npx</code> is not found</td><td>Install Node.js 22 or newer from nodejs.org, then open a new terminal.</td></tr>
+  <tr><td>"already initialised"</td><td>This folder is set up already. Your agent can use SpecKeel now.</td></tr>
+</table>

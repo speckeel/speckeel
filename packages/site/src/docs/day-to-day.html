@@ -1,0 +1,37 @@
+<!-- title: Approve and decide from your phone -->
+<!-- description: What the needs-you queue holds, and what Approve, Send back and Decide do. -->
+<h1>Approve and decide from your phone</h1>
+<p class="intro">Open SpecKeel and you see one list: <b>what needs you</b>. Clear it, and your agents have what they need. Everything else is one tap deeper, for when you're curious.</p>
+
+<h2>The "needs you" queue</h2>
+<p>Something lands in your queue when an agent (or a teammate) is waiting on a person:</p>
+<table>
+  <tr><th>You see</th><th>It means</th><th>You tap</th></tr>
+  <tr><td><b>Review</b></td><td>A new record is ready: a term, a rule, a scenario. Read the sentence.</td><td>Approve, or Send back</td></tr>
+  <tr><td><b>Decide</b></td><td>An agent hit a judgement call and listed the options instead of guessing.</td><td>Pick one, then Decide</td></tr>
+  <tr><td><b>Review change</b></td><td>Someone wants to change something already approved. Old and new are shown side by side.</td><td>Approve change, or Send back</td></tr>
+  <tr><td>Your own sent-back items</td><td>Something you wrote was sent back, with a reason.</td><td>Read the comment</td></tr>
+</table>
+<p>Below the queue, a strip counts drafts, items in review, open decisions and open gaps, and a timeline shows the last seven days: approvals, pushes, pull requests and CI results from GitHub.</p>
+
+<h2>What each button does</h2>
+<h3>Approve</h3>
+<p>The record becomes truth. Agents receive it in their next briefing, and it's committed to your repo within moments. After this it's frozen: changing it takes a change request.</p>
+<h3>Send back</h3>
+<p>The record returns to its author with your comment. Nothing reaches agents. Say what's wrong in plain words; the agent reads your comment and tries again.</p>
+<h3>Decide</h3>
+<p>For decisions, each option shows its pros and cons. Pick one and tap Decide. The choice and reason are recorded, so the question doesn't get re-opened by the next agent session.</p>
+
+<div class="plain"><span class="callout-label">What to look for</span>
+<p>You don't need to judge code. Ask one thing: <i>is this sentence true for my project?</i> If you're unsure, Send back with your question. An agent can't approve its own work, so a draft you never approve never becomes truth.</p></div>
+
+<h2>Going deeper, when you want to</h2>
+<ul>
+  <li><b>Browse</b> by kind or area. State machines and flows are drawn as diagrams from the agent detail.</li>
+  <li>On any record, <b>Show agent detail</b> reveals the exact data agents read.</li>
+  <li><b>History</b> shows every version, who changed what, and comments.</li>
+  <li>Owners can edit <a href="/docs/guards/">rules</a> right on the phone.</li>
+</ul>
+
+<h2>Working alone</h2>
+<p>Normally the person who last changed a record can't approve it. If you're the only person on the project (no other owner or reviewer), SpecKeel lets you approve your own work and marks it as a self-approval in the history. Add a reviewer and the four-eyes rule switches on.</p>

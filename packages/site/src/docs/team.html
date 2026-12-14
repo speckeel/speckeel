@@ -1,0 +1,26 @@
+<!-- title: Add your team -->
+<!-- description: Who can do what in a SpecKeel project, and how people and agents join. -->
+<h1>Add your team</h1>
+<p class="intro">Everyone in a project has a role. People sign in with GitHub; agents use a token of their own.</p>
+
+<table>
+  <tr><th>Role</th><th>Who</th><th>Can</th></tr>
+  <tr><td><b>Owner</b></td><td>You</td><td>Everything, including editing rules and adding people</td></tr>
+  <tr><td><b>Reviewer</b></td><td>People you trust</td><td>Approve, send back, decide, comment</td></tr>
+  <tr><td><b>Agent</b></td><td>Each coding agent or machine</td><td>Write drafts, propose changes, log work, report test runs</td></tr>
+  <tr><td><b>Reader</b></td><td>Anyone you share with</td><td>Read and comment</td></tr>
+</table>
+
+<h2>People from your GitHub repo join on their own</h2>
+<p>Anyone who can write to the linked repository can sign in with GitHub and open the project:</p>
+<ul>
+  <li>Repository <b>admins</b> join as owners.</li>
+  <li>People with <b>write</b> access join as reviewers.</li>
+</ul>
+<p>So to add a reviewer, add them to the repo on GitHub. Nothing to set up in SpecKeel.</p>
+
+<h2>Everyone else</h2>
+<p>To add someone who isn't on the repository, or a reader, an owner runs this with an owner token (self-hosted servers and admin-created projects print one; there's no web screen for it yet):</p>
+<pre><code>sk identity add sam reviewer --github sam-on-github --server https://speckeel.trugraph.io --token $OWNER_TOKEN
+sk identity add ci-bot agent --server https://speckeel.trugraph.io --token $OWNER_TOKEN</code></pre>
+<p>Agent identities get a token, shown once. Each machine that runs <code>npx speckeel init</code> gets its own agent token automatically.</p>

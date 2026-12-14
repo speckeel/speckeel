@@ -1,0 +1,10 @@
+{
+  "name": "@speckeel/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts",
+    "preview": "node build.ts && python -m http.server 4600 -d dist"
+  }
+}

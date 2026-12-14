@@ -1,0 +1,54 @@
+<!-- title: Self-hosting -->
+<!-- description: Run SpecKeel on your own server with Docker, Coolify or any VPS: environment variables, GitHub setup and backups. -->
+<h1>Self-hosting</h1>
+<p class="intro">SpecKeel is one Node process and one SQLite file. Anything that runs a Docker image with a persistent volume can host it.</p>
+
+<h2>Docker</h2>
+<pre><code>git clone https://github.com/speckeel/speckeel && cd speckeel
+docker build -t speckeel .
+docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
+  -e SPECKEEL_PUBLIC_URL=https://specs.example.com \
+  -e SESSION_SECRET=$(openssl rand -hex 32) \
+  speckeel</code></pre>
+<p>The database lives at <code>/data/speckeel.db</code>. Put HTTPS in front (Caddy, Traefik, nginx). Health check: <code>GET /health</code>.</p>
+
+<h2>Coolify</h2>
+<ol>
+  <li>New resource from the Git repository, build pack <b>Dockerfile</b>, port 4545.</li>
+  <li>Add a persistent volume mounted at <code>/data</code>.</li>
+  <li>Set the domain, and the environment variables below.</li>
+  <li>Health check path <code>/health</code> (the image includes <code>curl</code>).</li>
+</ol>
+<p>Any VPS works the same way with Docker, or without it: Node 22.18+, <code>pnpm install &amp;&amp; pnpm build</code>, then <code>node packages/cli/src/main.ts serve --db /var/lib/speckeel/speckeel.db</code> under systemd.</p>
+
+<h2>Environment</h2>
+<table>
+  <tr><th>Variable</th><th>Needed for</th></tr>
+  <tr><td><code>SPECKEEL_PUBLIC_URL</code></td><td>Its public HTTPS address, no trailing slash. Used for OAuth callbacks and secure cookies.</td></tr>
+  <tr><td><code>SESSION_SECRET</code></td><td>Seals session cookies. Long and random; changing it signs everyone out.</td></tr>
+  <tr><td><code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code></td><td>Sign in with GitHub (OAuth app or the GitHub App's OAuth credentials)</td></tr>
+  <tr><td><code>GITHUB_APP_ID</code>, <code>GITHUB_APP_PRIVATE_KEY</code></td><td>Committing the export to repositories</td></tr>
+  <tr><td><code>GITHUB_APP_SLUG</code></td><td>Your app's URL name, if not <code>speckeel-sync</code></td></tr>
+  <tr><td><code>GITHUB_WEBHOOK_SECRET</code></td><td>Verifying webhooks</td></tr>
+  <tr><td><code>SPECKEEL_PROJECT</code>, <code>SPECKEEL_OWNER_TOKEN</code>, <code>SPECKEEL_AGENT_TOKEN</code></td><td>Optional: a home project bootstrapped on start with these tokens. Its owners are server admins.</td></tr>
+  <tr><td><code>SPECKEEL_OWNER_GITHUB</code></td><td>Optional: the GitHub login of the home project's owner</td></tr>
+</table>
+<p>Without the GitHub variables the server still works with tokens only; sign-in and git sync switch on when they're set.</p>
+
+<h2>Your own GitHub App</h2>
+<p>Create one under GitHub Settings, Developer settings, GitHub Apps:</p>
+<table>
+  <tr><th>Setting</th><th>Value</th></tr>
+  <tr><td>Callback URL</td><td><code>https://specs.example.com/auth/github/callback</code></td></tr>
+  <tr><td>Setup URL (after install)</td><td><code>https://specs.example.com/github/installed</code></td></tr>
+  <tr><td>Webhook URL</td><td><code>https://specs.example.com/webhooks/github</code>, with your webhook secret</td></tr>
+  <tr><td>Permissions</td><td>Contents read/write, Pull requests read/write, Metadata read, Actions read, Checks read</td></tr>
+  <tr><td>Events</td><td>Push, Pull request, Workflow run, Check suite</td></tr>
+</table>
+<p>Generate a private key and paste the PEM into <code>GITHUB_APP_PRIVATE_KEY</code>.</p>
+
+<h2>Point your repos at it</h2>
+<pre><code>npx speckeel init --server https://specs.example.com</code></pre>
+
+<h2>Backups and recovery</h2>
+<p>Every project's records are already in its repo. To recover, start a fresh server and rebuild each project from its export (<a href="/docs/export/">export format</a>). For events and runs between commits, back up <code>/data</code> too: Litestream, or a nightly <code>sqlite3 speckeel.db ".backup …"</code>.</p>

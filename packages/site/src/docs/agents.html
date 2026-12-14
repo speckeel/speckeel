@@ -1,0 +1,65 @@
+<!-- title: Connect Claude Code and other agents -->
+<!-- description: SpecKeel's MCP server, the tools it gives agents, and how to set it up for Claude Code, Cursor and any MCP client. -->
+<h1>Connect Claude Code and other agents</h1>
+<p class="intro">Agents talk to SpecKeel through an MCP server (Model Context Protocol). <code>npx speckeel init</code> sets it up for Claude Code; any other MCP client takes the same three lines.</p>
+
+<h2>Claude Code</h2>
+<p>In your repository:</p>
+<pre><code>npx speckeel init</code></pre>
+<p>It signs you in through the browser, links the repo, and writes:</p>
+<table>
+  <tr><th>File</th><th>What it is</th><th>Commit it?</th></tr>
+  <tr><td><code>.speckeel/config.json</code></td><td>Server URL, project id, export settings</td><td>Yes</td></tr>
+  <tr><td><code>.speckeel/.secrets.json</code></td><td>This machine's agent token</td><td>No (git-ignored for you)</td></tr>
+  <tr><td><code>.speckeel/export/</code></td><td>Where approved records land in git</td><td>Yes, written by SpecKeel only</td></tr>
+  <tr><td><code>.mcp.json</code></td><td>The <code>speckeel</code> MCP server entry</td><td>Yes</td></tr>
+  <tr><td><code>.claude/skills/sk-*/SKILL.md</code></td><td>Skills that teach the workflow</td><td>Yes</td></tr>
+</table>
+<p>Restart Claude Code in that folder and approve the <code>speckeel</code> server when asked. Then try: <i>"Get a SpecKeel briefing for adding password reset, then draft the scenarios."</i></p>
+
+<h2>Other MCP clients</h2>
+<p>Cursor, Windsurf, Codex, Zed and others take a stdio server with two environment variables. Use the command and path that <code>init</code> wrote into <code>.mcp.json</code>:</p>
+<pre><code>{
+  "mcpServers": {
+    "speckeel": {
+      "command": "node",
+      "args": ["&lt;path from .mcp.json&gt;/packages/mcp/src/main.ts"],
+      "env": {
+        "SPECKEEL_URL": "https://speckeel.trugraph.io",
+        "SPECKEEL_TOKEN": "&lt;agent token&gt;"
+      }
+    }
+  }
+}</code></pre>
+<p>Leave <code>SPECKEEL_TOKEN</code> empty to read it from <code>.speckeel/.secrets.json</code>. In CI, set <code>SPECKEEL_AGENT_TOKEN</code> instead of using the file.</p>
+<div class="depth"><span class="callout-label">Depth: the published package</span>
+<p>Until <code>@speckeel/mcp</code> is on npm, <code>.mcp.json</code> points at a SpecKeel checkout. Once it's published the entry becomes <code>"command": "npx", "args": ["-y", "@speckeel/mcp"]</code> with the same env.</p></div>
+
+<h2>The tools agents get</h2>
+<table>
+  <tr><th>Tool</th><th>What it does</th></tr>
+  <tr><td><code>kb_briefing</code></td><td><b>Start every task here.</b> Approved records, rules and skills relevant to the task, agent layer only, sized to fit the context.</td></tr>
+  <tr><td><code>kb_search</code></td><td>Find records by kind, status, tag or text</td></tr>
+  <tr><td><code>kb_get</code></td><td>Read one record with its links</td></tr>
+  <tr><td><code>kb_create</code></td><td>Create a draft; the body must match its kind's schema</td></tr>
+  <tr><td><code>kb_update</code></td><td>Edit a draft (a body change needs an updated or confirmed summary)</td></tr>
+  <tr><td><code>kb_propose_change</code></td><td>Propose a change to an approved record</td></tr>
+  <tr><td><code>kb_submit</code></td><td>Send a draft for human review</td></tr>
+  <tr><td><code>kb_link</code></td><td>Link records: implements, verifies, depends-on, supersedes, derived-from, contradicts</td></tr>
+  <tr><td><code>kb_log</code></td><td>Log work to the timeline</td></tr>
+  <tr><td><code>kb_record_run</code></td><td>Report a scenario test result for a commit</td></tr>
+</table>
+<p>There is no approve tool. Approving, sending back and deciding are human-only, enforced by the server.</p>
+
+<h2>When a write is refused</h2>
+<p>Every refusal names the rule and says how to fix it, so agents correct themselves:</p>
+<pre><code>{ "error": { "rule": "stale-version", "reason": "SC-044 is at version 4, you sent 3; re-read it and retry" } }</code></pre>
+<p>All rules are listed in <a href="/docs/guards/">Guards, roles and rules</a>.</p>
+
+<h2>Skills</h2>
+<p><code>init</code> installs two skills into <code>.claude/skills/</code>:</p>
+<ul>
+  <li><b>sk-workflow</b>: start with a briefing, work only from approved records, log work, submit for review.</li>
+  <li><b>sk-backfill</b>: read an existing repo and draft records from it, citing file and line.</li>
+</ul>
+<p>Your own skills are <code>SKILL</code> records, reviewed like anything else.</p>

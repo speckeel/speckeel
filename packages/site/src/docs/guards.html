@@ -1,0 +1,68 @@
+<!-- title: Guards, roles and rules -->
+<!-- description: The built-in guards every write passes, the four roles, and custom RULE records. -->
+<h1>Guards, roles and rules</h1>
+<p class="intro">Every write passes through one guard function in the core, whichever interface it came from. A refused write returns the rule id and a plain reason, so an agent can correct itself.</p>
+
+<h2>Order of checks</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 120" role="img" aria-labelledby="g-t">
+  <title id="g-t">A write is checked in order: role, version, schema, built-in guards, then custom rules. Only then is it stored with an event.</title>
+  <g class="d-t">
+  <rect class="d-box" x="4" y="30" width="110" height="56" rx="10"/><text class="d-t" x="59" y="58">Role</text>
+  <rect class="d-box" x="138" y="30" width="110" height="56" rx="10"/><text class="d-t" x="193" y="58">Version</text>
+  <rect class="d-box" x="272" y="30" width="110" height="56" rx="10"/><text class="d-t" x="327" y="58">Schema</text>
+  <rect class="d-box" x="406" y="30" width="110" height="56" rx="10"/><text class="d-t" x="461" y="58">Guards</text>
+  <rect class="d-core" x="540" y="30" width="136" height="56" rx="10"/><text class="d-t d-on" x="608" y="50">RULE records</text><text class="d-s d-on" x="608" y="70">then store + event</text>
+  </g>
+  <path class="d-line" d="M114,58 H130"/><polygon class="d-arrow" points="138,58 129,53 129,63"/>
+  <path class="d-line" d="M248,58 H264"/><polygon class="d-arrow" points="272,58 263,53 263,63"/>
+  <path class="d-line" d="M382,58 H398"/><polygon class="d-arrow" points="406,58 397,53 397,63"/>
+  <path class="d-line" d="M516,58 H532"/><polygon class="d-arrow" points="540,58 531,53 531,63"/>
+  <text class="d-s" x="340" y="110">any failure: refused with { rule, reason }, nothing written</text>
+</svg>
+</figure>
+
+<h2>Roles</h2>
+<table>
+  <tr><th>Role</th><th>Can</th><th>Can't</th></tr>
+  <tr><td>Owner</td><td>Everything: edit rules, configure the project, add identities, approve</td><td>Approve their own change while another human reviewer exists</td></tr>
+  <tr><td>Reviewer</td><td>Approve, send back, decide, comment, write</td><td>Edit RULE records</td></tr>
+  <tr><td>Agent</td><td>Create drafts, edit drafts, propose changes, submit, link, log, report runs</td><td>Approve, send back or decide anything</td></tr>
+  <tr><td>Reader</td><td>Read and comment</td><td>Write</td></tr>
+</table>
+
+<h2>Built-in guards</h2>
+<p>Always on. The first column is the <code>rule</code> a refusal carries.</p>
+<table>
+  <tr><th>Rule id</th><th>Refuses</th></tr>
+  <tr><td><code>agents-cannot-approve</code></td><td>Approve, reject or decide by an agent</td></tr>
+  <tr><td><code>no-self-approval</code></td><td>Approval by the identity that last changed the record. Solo mode: an owner with no other owner or reviewer may approve, logged with <code>self_approved: true</code></td></tr>
+  <tr><td><code>approved-frozen</code></td><td>Direct edits to approved or superseded records; use a change request</td></tr>
+  <tr><td><code>schema-valid</code></td><td>A body that doesn't match its kind's schema</td></tr>
+  <tr><td><code>summary-stale</code></td><td>A body change without an updated summary or <code>summary_confirmed: true</code></td></tr>
+  <tr><td><code>human-layer-present</code></td><td>Submitting a record without a summary</td></tr>
+  <tr><td><code>links-resolve</code></td><td>Links to records that don't exist</td></tr>
+  <tr><td><code>stale-version</code></td><td>A write that sent an older version than the current one (HTTP 409); also a change request whose target moved</td></tr>
+  <tr><td><code>decision-needs-option</code></td><td>Approving a DEC without choosing one of its options</td></tr>
+  <tr><td><code>rules-owner-only</code></td><td>RULE edits by anyone but an owner</td></tr>
+  <tr><td><code>readers-read-only</code></td><td>Writes by readers</td></tr>
+  <tr><td><code>use-propose</code></td><td>Creating a CR directly instead of proposing a change</td></tr>
+</table>
+
+<h2>Change requests</h2>
+<p>A change request replaces whole fields of its target, goes straight to in-review, and is refused if the target's version moved after the request was made. On approval the target keeps its id and gets version + 1.</p>
+
+<h2>Custom rules</h2>
+<p>Owners add guards as RULE records: a condition and an effect. They're evaluated in the core and logged when they fire.</p>
+<pre><code>{
+  "when": { "actor_role": "agent", "tag": "security" },
+  "effect": "refuse",
+  "message": "Agents can't change security records; ask the owner."
+}</code></pre>
+<table>
+  <tr><th>Effect</th><th>What happens</th></tr>
+  <tr><td><code>refuse</code></td><td>The write is refused with the rule's id and message</td></tr>
+  <tr><td><code>require-review</code></td><td>A matching draft goes straight to in-review</td></tr>
+  <tr><td><code>notify</code></td><td>The write goes through and the firing is logged on the timeline</td></tr>
+</table>
+<p>Conditions match on <code>op</code> (create, update, propose, submit, review, link), <code>kind</code>, <code>status</code>, <code>tag</code>, <code>actor_role</code>, and a dotted <code>field</code> with <code>equals</code>, such as <code>body.severity</code> equals <code>critical</code>.</p>
