@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { Refused, createCore, createIdentity, createProject, githubIdentities, type DB } from '@speckeel/core';
 import { projects } from '@speckeel/core/schema';
-import { findInstallation, installationApi, installUrl, projectsForRepo, restApi, type Env } from './github.ts';
+import { findInstallation, installationApi, installUrl, projectsForRepo, restApi, type Api, type Env } from './github.ts';
 
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 export const validRepo = (r: unknown): r is string => typeof r === 'string' && REPO.test(r);
@@ -62,10 +62,39 @@ export function mintAgent(db: DB, project: string, login: string, label: string)
   return createIdentity(db, project, `agent-${slug(`${login}-${label}`)}`, 'agent');
 }
 
-/** Repos the user can write to, via their OAuth token (no scope: public repos; others can be typed in). */
-export async function userRepos(token: string) {
-  const all = await restApi(token)('GET', '/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
-  return (all as any[]).filter((r) => r.permissions?.admin || r.permissions?.push).map((r) => ({ repo: r.full_name as string, private: !!r.private }));
+export type ListedRepo = { repo: string; private: boolean; installed: boolean };
+
+/**
+ * Repos to pick from. The sign-in token has no repo scope, so `/user/repos` hides private repos.
+ * Repos the SpecKeel app is already installed on come from the user's installations and are listed first.
+ */
+export async function userRepos(token: string): Promise<ListedRepo[]> {
+  const api = restApi(token);
+  const all = await api('GET', '/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
+  const writable = (all as any[]).filter((r) => r.permissions?.admin || r.permissions?.push);
+  const installed = await installationRepos(api);
+  const out: ListedRepo[] = [];
+  const add = (repo: string, priv: boolean, inst: boolean) => {
+    const row = out.find((r) => r.repo.toLowerCase() === repo.toLowerCase());
+    if (row) { row.installed ||= inst; return; }
+    out.push({ repo, private: priv, installed: inst });
+  };
+  for (const r of installed) add(r.full_name, !!r.private, true);
+  for (const r of writable) add(r.full_name, !!r.private, false);
+  return out;
+}
+
+/** Repos this user can open through the SpecKeel app. A non-401 failure just means the token cannot list installations. */
+async function installationRepos(api: Api) {
+  // ponytail: first 100 installations, 100 repos each. Page these if one account installs the app more widely.
+  const tolerate = (e: { status?: number }) => (e.status === 401 ? Promise.reject(e) : null);
+  const page = await api('GET', '/user/installations?per_page=100').catch(tolerate);
+  const repos: { full_name: string; private?: boolean }[] = [];
+  for (const i of page?.installations ?? []) {
+    const r = await api('GET', `/user/installations/${i.id}/repositories?per_page=100`).catch(tolerate);
+    repos.push(...(r?.repositories ?? []));
+  }
+  return repos;
 }
 
 /** installation / installation_repositories webhooks: mark projects disconnected or connected again, on their timelines. */

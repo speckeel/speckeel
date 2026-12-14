@@ -106,8 +106,8 @@ function Home() {
       )}
       {unlinked && (
         <p className="banner">
-          <span><b>Not linked to a repository.</b> Cards stay in SpecKeel until you link the GitHub repository they describe.</span>
-          {me.role === 'owner' ? <a className="button small" href={`#/link/${me.project.id}`}>Link repository</a> : <a className="button small secondary" href="#/project/settings">Settings</a>}
+          <span><b>Cards are not saved to GitHub yet.</b> Installing the app only gives SpecKeel permission. Choose the repository this project should save its cards to.</span>
+          {me.role === 'owner' ? <a className="button small" href={`#/link/${me.project.id}`}>Choose repository</a> : <a className="button small secondary" href="#/project/settings">Settings</a>}
         </p>
       )}
       {human && needs.length > 0 && (

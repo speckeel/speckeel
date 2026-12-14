@@ -19,7 +19,10 @@ const ENV = {
 const noSync = { run: async () => {}, touch: () => {} };
 
 /** Fake GitHub: which repos have the app, and each user's permission per repo. */
-const gh = { installed: new Set<string>(), perms: {} as Record<string, string>, loginFor: '', expired: false, down: false };
+const gh = {
+  installed: new Set<string>(), perms: {} as Record<string, string>, loginFor: '', expired: false, down: false,
+  installations: [] as { id: number; repos: { full_name: string; private?: boolean }[] }[],
+};
 const json = (v: unknown, status = 200) => Response.json(v, { status });
 const realFetch = globalThis.fetch;
 vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
@@ -35,6 +38,10 @@ vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
     { full_name: 'org/repo', private: true, permissions: { admin: true, push: true } },
     { full_name: 'other/readonly', private: false, permissions: { admin: false, push: false } },
   ]);
+  if (u.pathname === '/user/installations') return json({ installations: gh.installations.map((i) => ({ id: i.id })) });
+  if ((m = u.pathname.match(/^\/user\/installations\/(\d+)\/repositories$/))) {
+    return json({ repositories: gh.installations.find((i) => String(i.id) === m![1])?.repos ?? [] });
+  }
   if ((m = u.pathname.match(/^\/repos\/([^/]+\/[^/]+)\/installation$/))) {
     expect(auth).toMatch(/^Bearer eyJ/); // app JWT
     return gh.installed.has(m[1]) ? json({ id: 42 }) : json({ message: 'Not Found' }, 404);
@@ -59,7 +66,7 @@ async function signIn(login: string) {
 const as = (cookie: string, path: string, method = 'GET') => app.request(path, { method, headers: { cookie } });
 
 describe('self-serve onboarding', () => {
-  beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; });
+  beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; gh.installations = []; });
   it('reports install status for a repo, with an install URL that round-trips state', async () => {
     const alice = await signIn('alice');
     expect((await app.request('/github/repos/org/repo/status')).status).toBe(401);
@@ -69,8 +76,14 @@ describe('self-serve onboarding', () => {
     expect((await (await as(alice, '/github/repos/org/repo/status')).json()).installed).toBe(true);
   });
 
-  it('lists only repos the user can write to', async () => {
-    expect(await (await as(await signIn('alice'), '/github/repos')).json()).toEqual([{ repo: 'org/repo', private: true }]);
+  it('lists writable repos, and a private repo the app is already installed on even when the token cannot see it', async () => {
+    const alice = await signIn('alice');
+    expect(await (await as(alice, '/github/repos')).json()).toEqual([{ repo: 'org/repo', private: true, installed: false }]);
+    gh.installations = [{ id: 7, repos: [{ full_name: 'erin/private', private: true }, { full_name: 'Org/Repo', private: true }] }];
+    expect(await (await as(alice, '/github/repos')).json()).toEqual([
+      { repo: 'erin/private', private: true, installed: true },
+      { repo: 'Org/Repo', private: true, installed: true },
+    ]);
   });
 
   it('creates the project for a repo once the app is installed; admins own, writers review, readers are refused', async () => {

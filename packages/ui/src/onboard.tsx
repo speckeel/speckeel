@@ -4,6 +4,8 @@ import { HowToConnect, clearConnectReturn, connectReturn } from './agents.tsx';
 import { Failed, PageHead, useLoad } from './shared.tsx';
 
 type Status = { repo: string; installed: boolean; installUrl: string; project: string | null; code?: string; label?: string };
+type Repo = { repo: string; private: boolean; installed?: boolean };
+const REPO = /^[\w.-]+\/[\w.-]+$/;
 
 const SignIn = ({ why }: { why: string }) => (
   <>
@@ -19,26 +21,33 @@ const SignIn = ({ why }: { why: string }) => (
  */
 export function NewProject({ repo, link }: { repo?: string; link?: string }) {
   const [typed, setTyped] = useState('');
-  const [repos] = useLoad(() => (session.login ? web<{ repo: string; private: boolean }[]>('GET', '/github/repos') : Promise.resolve([])), []);
+  const [repos] = useLoad(() => (session.login ? web<Repo[]>('GET', '/github/repos') : Promise.resolve([])), []);
   if (!session.login) return <SignIn why="Sign in to connect a GitHub repository to SpecKeel." />;
   const base = link ? `#/link/${link}` : '#/new';
   if (repo) return link
     ? <Connect statusPath={`/projects/${link}/repo/${repo}/status`} connectPath={`/projects/${link}/repo`} body={{ repo }} linking />
     : <Connect statusPath={`/github/repos/${repo}/status`} connectPath={`/github/repos/${repo}/project`} />;
+  const q = typed.trim().toLowerCase();
+  const list = (repos.data ?? []).filter((r) => r.repo.toLowerCase().includes(q));
+  const typedRepo = REPO.test(typed.trim()) ? typed.trim() : '';
+  const onlyInstalled = (repos.data ?? []).filter((r) => r.installed);
   return (
     <>
       {link
-        ? <PageHead back={['#/project/settings', 'Project settings']} title="Link a repository" lede="Pick the GitHub repository this project's specs belong to. SpecKeel saves its cards there on a branch and opens one pull request you merge when you like." />
-        : <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel commits its cards there on a branch and opens one rolling pull request." />}
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); location.hash = `${base}/${typed.trim()}`; }}>
-        <label>Repository<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="owner/name…" autoComplete="off" pattern="[\w.\-]+/[\w.\-]+" required spellCheck={false} /></label>
-        <button type="submit">Next</button>
+        ? <PageHead back={['#/project/settings', 'Project settings']} title="Choose a repository" lede="Installing the SpecKeel app only gives it permission on a repository. Choosing one here is what saves this project's cards there, on a branch, as one pull request. Cards you already have stay as they are." />
+        : <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel saves its cards there on a branch and opens one pull request." />}
+      {link && onlyInstalled.length === 1 && !q && <p><a className="button" href={`${base}/${onlyInstalled[0].repo}`}>Save cards to {onlyInstalled[0].repo}</a></p>}
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); if (typedRepo) location.hash = `${base}/${typedRepo}`; }}>
+        <label>Find a repository<input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="name or owner/name…" autoComplete="off" spellCheck={false} /></label>
       </form>
       <Failed error={repos.error} />
-      {!!repos.data?.length && (
+      {!!list.length && (
         <ul className="rows tokens">
-          {repos.data.map((r) => <li key={r.repo}><a href={`${base}/${r.repo}`}>{r.repo}</a>{r.private && <small> private</small>}</li>)}
+          {list.map((r) => <li key={r.repo}><a href={`${base}/${r.repo}`}>{r.repo}{r.installed && <small> app installed</small>}{r.private && <small> private</small>}</a></li>)}
         </ul>
+      )}
+      {!!q && !list.length && (
+        <p className="empty">{typedRepo ? <a href={`${base}/${typedRepo}`}>Use {typedRepo}</a> : 'Nothing matches. Type the repository as owner/name.'}</p>
       )}
     </>
   );
@@ -61,8 +70,8 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
   };
   if (done && linking) return (
     <>
-      <h1>Linked</h1>
-      <p className="lede">This project now saves its cards to <b>{s.repo}</b>. After the next change, a pull request named “SpecKeel records” appears there.</p>
+      <h1>Saving to {s.repo}</h1>
+      <p className="lede">This project now saves its cards there. After the next change, a pull request named “SpecKeel records” appears in that repository.</p>
       <p><a className="button" href="#/" onClick={() => setTimeout(() => location.reload())}>Back to the project</a></p>
     </>
   );
@@ -92,8 +101,8 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
         </>
       ) : (
         <>
-          <p className="lede">{linking ? 'The app is installed. Link this project to the repository.' : s.project ? `You are in project ${s.project}.` : 'The app is installed. Create the project for this repository.'}</p>
-          <button onClick={connect}>{linking ? 'Link repository' : cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
+          <p className="lede">{linking ? 'The app already has permission here. Saving chooses this repository as where the project’s cards go. It does not import or replace the cards you already have.' : s.project ? `You are in project ${s.project}.` : 'The app is installed. Create the project for this repository.'}</p>
+          <button onClick={connect}>{linking ? 'Save cards here' : cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
         </>
       )}
       <Failed error={error} />

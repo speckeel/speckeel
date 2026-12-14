@@ -24,7 +24,7 @@ export function Projects() {
           <li key={s.token}>
             <button className="pcard" onClick={() => openProject(s)} aria-current={s.token === me?.token || undefined}>
               <ProjectTile name={s.project.name} />
-              <span className="pname"><b>{s.project.name}</b><small>{s.project.repo ?? 'No repository linked'}</small><small className="role">{s.role}{s.token === me?.token && ', open now'}</small></span>
+              <span className="pname"><b>{s.project.name}</b><small>{s.project.repo ?? 'Not saving to GitHub'}</small><small className="role">{s.role}{s.token === me?.token && ', open now'}</small></span>
               {canSettle(s) && (s.pending ? <Waiting n={s.pending} label /> : <span className="note">All reviewed</span>)}
             </button>
           </li>
