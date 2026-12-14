@@ -70,13 +70,23 @@ describe('GitHub sign-in', () => {
     expect(await (await app.request('/auth/session', { headers: { cookie } })).json())
       .toMatchObject({ login: 'bazokhan', identities: [{ project: 'p', id: 'mo', role: 'owner' }] });
     // A tampered cookie is not a session.
-    expect((await app.request('/me', { headers: { cookie: cookie.replace('bazokhan', 'someone'), 'x-speckeel-project': 'p' } })).status).toBe(401);
+    const flipped = cookie.slice(0, -3) + (cookie.at(-3) === 'A' ? 'B' : 'A') + cookie.slice(-2);
+    expect((await app.request('/me', { headers: { cookie: flipped, 'x-speckeel-project': 'p' } })).status).toBe(401);
+    expect(cookie).not.toContain('bazokhan'); // sealed, not just signed: the login and OAuth token are not readable
   });
 
-  it('refuses a GitHub user with no identity', async () => {
-    const res = await signIn('stranger');
-    expect(res.status).toBe(403);
-    expect(cookies(res).some((c) => c.startsWith('sk_session=') && !c.startsWith('sk_session=;'))).toBe(false);
+  it('signs in any GitHub user (self-serve) but shows them only their own projects, and returns to `next`', async () => {
+    const start = await app.request('/auth/github?next=' + encodeURIComponent('/#/cli/abc'));
+    const state = new URL(start.headers.get('location')!).searchParams.get('state')!;
+    github('stranger');
+    const res = await app.request(`/auth/github/callback?code=the-code&state=${state}`, { headers: { cookie: `sk_oauth=${state}|/#/cli/abc` } });
+    expect(res.headers.get('location')).toBe('/#/cli/abc');
+    const cookie = cookies(res).find((c) => c.startsWith('sk_session='))!.split(';')[0];
+    expect(await (await app.request('/auth/session', { headers: { cookie } })).json()).toMatchObject({ login: 'stranger', identities: [] });
+    expect((await app.request('/me', { headers: { cookie, 'x-speckeel-project': 'p' } })).status).toBe(401);
+    // next must be a UI route on this site
+    const evil = await app.request('/auth/github?next=' + encodeURIComponent('https://evil.example'));
+    expect(cookies(evil)[0]).toMatch(/^sk_oauth=[^%;]+%7C%2F;/);
   });
 });
 

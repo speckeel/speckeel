@@ -8,6 +8,7 @@ import './style.css';
 import { active, addToken, call, forget, loadSession, saved, session, signOut, use, type Ev, type Rec, type Row } from './api.ts';
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
+import { CliApprove, NewProject } from './onboard.tsx';
 import { Chip, Failed, KIND_LABEL, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 
 const useHash = () => {
@@ -23,6 +24,8 @@ const useHash = () => {
 export function App() {
   const [route, ...rest] = useHash();
   const me = active();
+  if (route === 'new') return <Shell home={false}><NewProject repo={rest.length === 2 ? rest.join('/') : undefined} /></Shell>;
+  if (route === 'cli') return <Shell home={false}><CliApprove id={rest[0]} /></Shell>;
   if (!me || route === 'settings') return <Shell home={!me}><Settings /></Shell>;
   const [a, b] = rest;
   const page =
@@ -64,6 +67,7 @@ function Home() {
   const [rows] = useRows();
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const [events] = useLoad(() => call<Ev[]>('events', { since, limit: 300 }), []);
+  const [mine] = useLoad(() => call<{ project: { repo: string | null; connected: boolean } }>('me'), []);
   if (!rows.data) return <Failed error={rows.error} />;
   const all = rows.data;
   const needs = all.filter((r) => human ? r.status === 'in-review' : r.status === 'rejected');
@@ -79,8 +83,14 @@ function Home() {
   const days = new Map<string, Ev[]>();
   for (const e of events.data ?? []) days.set(day(e.at), [...(days.get(day(e.at)) ?? []), e]);
 
+  const lost = mine.data?.project.repo && !mine.data.project.connected ? mine.data.project.repo : null;
   return (
     <>
+      {lost && (
+        <p className="error" role="alert">
+          The SpecKeel app is no longer installed on {lost}, so records are not reaching git. <a href={`#/new/${lost}`}>Reinstall</a>
+        </p>
+      )}
       <section className="needs" aria-labelledby="needs-h">
         <h1 id="needs-h">{needs.length ? `${needs.length} ${needs.length === 1 ? 'thing needs' : 'things need'} you` : 'Nothing needs you'}</h1>
         {needs.length ? <NeedsList rows={needs} /> :
@@ -209,7 +219,7 @@ function Settings() {
         </div>
       )}
       {session.login
-        ? <p className="lede">Signed in with GitHub as <b>{session.login}</b>. <button className="quiet" onClick={signOut}>Sign out</button></p>
+        ? <p className="lede">Signed in with GitHub as <b>{session.login}</b>. <a href="#/new">New project</a> <button className="quiet" onClick={signOut}>Sign out</button></p>
         : session.github && <p><a className="button" href="/auth/github">Sign in with GitHub</a></p>}
       <p className="lede">{session.github ? 'Or paste' : 'Paste'} the token for your identity. It is kept in this browser only.</p>
       <form onSubmit={add} className="stack">

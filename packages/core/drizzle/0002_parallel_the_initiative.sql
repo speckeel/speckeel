@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `connected` integer DEFAULT true NOT NULL;

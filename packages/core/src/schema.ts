@@ -11,6 +11,8 @@ export const projects = sqliteTable('projects', {
   repo: text('repo'),
   branch: text('branch').notNull().default('speckeel/records'),
   synced_event: integer('synced_event').notNull().default(0),
+  // False once the GitHub App is uninstalled from the repo (or the repo removed from the installation).
+  connected: integer('connected', { mode: 'boolean' }).notNull().default(true),
 });
 
 export const records = sqliteTable('records', {

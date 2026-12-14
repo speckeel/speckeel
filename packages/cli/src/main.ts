@@ -1,11 +1,15 @@
 #!/usr/bin/env node
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, stableJson, type DB } from '@speckeel/core';
 import { SKILLS } from './skills.ts';
 
 const DEFAULT_PORT = 4545;
+const HOSTED = 'https://speckeel.trugraph.io';
 const positionals: string[] = [];
 const values: Record<string, unknown> = {};
 for (let i = 0, a = process.argv.slice(2); i < a.length; i++) {
@@ -18,16 +22,54 @@ const db = () => flag('db') ?? join('.speckeel', 'speckeel.db');
 const parse = (v: unknown) => { try { return JSON.parse(String(v)); } catch { return v; } };
 const print = (v: unknown) => console.log(JSON.stringify(v, null, 2));
 
+const openBrowser = (url: string) => {
+  if (flag('no-open')) return;
+  const [cmd, ...args] = process.platform === 'win32' ? ['rundll32', 'url.dll,FileProtocolHandler', url] : [process.platform === 'darwin' ? 'open' : 'xdg-open', url];
+  spawn(cmd, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+};
+
+/** owner/name of this checkout's GitHub remote (origin). */
+function githubRepo() {
+  const url = (() => { try { return execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim(); } catch { return ''; } })();
+  const m = url.match(/github\.com[:/]([\w.-]+)\/([\w.-]+?)(?:\.git)?$/);
+  if (!m) throw new Error('No GitHub remote "origin" here; pass --repo owner/name');
+  return `${m[1]}/${m[2]}`;
+}
+
 /**
- * Local mode (no --token): creates a database with the project, an owner and an agent. Hosted mode (--server URL --token T):
- * asks the server who the token is, takes its project, and creates no database. Tokens stay in the untracked secrets file.
+ * Browser sign-in: the server opens a link request for this repo, the user approves it on the web (signing in with GitHub,
+ * installing the app if needed), and the server hands this process a fresh agent token for the repo's project.
+ */
+async function linkViaBrowser(server: string) {
+  const repo = flag('repo') ?? githubRepo();
+  const res = await fetch(`${server}/cli/links`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ repo, label: hostname() }) });
+  if (!res.ok) throw new Error(`${server} refused: ${(await res.json().catch(() => ({}))).error?.reason ?? res.status}`);
+  const link = await res.json() as { id: string; secret: string; code: string; url: string; installUrl: string };
+  console.log(`Connect ${repo} to SpecKeel in your browser: ${link.url}\nConfirm the code there matches: ${link.code}`);
+  for (let opened = false; ; await sleep(Number(flag('poll-ms') ?? 2000))) {
+    const r = await fetch(`${server}/cli/links/${link.id}?secret=${encodeURIComponent(link.secret)}`);
+    const s = await r.json() as { status?: string; project?: string; token?: string; error?: { reason: string } };
+    if (!r.ok) throw new Error(s.error?.reason ?? `link failed (${r.status})`);
+    if (s.status === 'done') return { token: s.token!, me: { role: 'agent', project: { id: s.project! } } };
+    if (opened) continue;
+    opened = true;
+    if (s.status === 'needs-install') console.log(`The SpecKeel app is not installed on ${repo}. Install it: ${link.installUrl}`);
+    openBrowser(s.status === 'needs-install' ? link.installUrl : link.url);
+  }
+}
+
+/**
+ * Hosted (default): signs in through the browser and writes config for the server; no database here. --token T skips the
+ * browser (CI). --local creates a local database with the project, an owner and an agent. Tokens stay in the untracked secrets file.
  */
 async function init() {
   const dir = '.speckeel';
-  const token = flag('token');
-  const server = (flag('server') ?? `http://localhost:${DEFAULT_PORT}`).replace(/\/$/, '');
+  const local = !!flag('local');
+  const server = (flag('server') ?? (local ? `http://localhost:${DEFAULT_PORT}` : HOSTED)).replace(/\/$/, '');
   if (existsSync(join(dir, 'config.json'))) throw new Error('.speckeel/config.json exists; already initialised');
-  const me = token ? await callOp(OPS.find((o) => o.name === 'me')!, {}, { url: server, token }) as { role: string; project: { id: string } } : null;
+  let token = flag('token');
+  let me = token ? await callOp(OPS.find((o) => o.name === 'me')!, {}, { url: server, token }) as { role: string; project: { id: string } } : null;
+  if (!me && !local) ({ token, me } = await linkViaBrowser(server));
   const name = me?.project.id ?? flag('name') ?? basename(process.cwd());
   mkdirSync(join(dir, 'export'), { recursive: true });
   writeFileSync(join(dir, 'config.json'), stableJson({ project: name, server, export: { dir: '.speckeel/export', branch: 'speckeel/records' } }));
@@ -101,7 +143,7 @@ async function runOp() {
   const [cmd] = positionals;
   const op = OPS.find((o) => (positionals.join(' ') + ' ').startsWith(o.cli + ' '));
   if (!op) {
-    console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--name N] [--server URL] [--token T]   (--token: use a hosted server, no local db)', '  serve [--db PATH] [--port N]',
+    console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--server URL] [--repo owner/name] [--token T] [--local [--name N]]   (hosted by default, browser sign-in)', '  serve [--db PATH] [--port N]',
       '  export [--db PATH] [--out DIR] [--project ID]', '  rebuild [--from DIR] [--db PATH] [--project ID]', '  project add ID --db PATH   (local db; without --db it calls the server)', '  mcp',
       ...OPS.map((o) => `  ${[o.cli, ...(o.args ?? []).map((a) => a.toUpperCase())].join(' ')} [--field value]   ${o.description}`)].join('\n'));
     process.exitCode = cmd ? 1 : 0;

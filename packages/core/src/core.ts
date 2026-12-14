@@ -59,7 +59,7 @@ export function createIdentity(db: DB, project: string, id: string, role: Role, 
 
 /** The identities a GitHub login maps to: at most one per project. */
 export function githubIdentities(db: DB, login: string) {
-  return db.select({ project: identities.project_id, id: identities.id, role: identities.role, name: projects.name })
+  return db.select({ project: identities.project_id, id: identities.id, role: identities.role, name: projects.name, repo: projects.repo, connected: projects.connected })
     .from(identities).innerJoin(projects, eq(projects.id, identities.project_id))
     .where(eq(identities.github_login, login.toLowerCase())).all();
 }
@@ -339,7 +339,7 @@ export function createCore(db: DB, project: string) {
 
     me(a: Actor) {
       const p = db.select().from(projects).where(eq(projects.id, project)).get()!;
-      return { id: a.id, role: a.role, project: { id: p.id, name: p.name, repo: p.repo, branch: p.branch } };
+      return { id: a.id, role: a.role, project: { id: p.id, name: p.name, repo: p.repo, branch: p.branch, connected: p.connected } };
     },
 
     /** Git sync target for this project (owner only): GitHub repo as owner/name, and the branch to commit the export to. */

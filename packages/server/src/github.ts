@@ -31,12 +31,23 @@ export function appJwt(appId: string, privateKey: string, nowSec = Math.floor(Da
   return `${head}.${body}.${b64url(sig)}`;
 }
 
+const appApi = (env: Env) => restApi(appJwt(env.GITHUB_APP_ID!, env.GITHUB_APP_PRIVATE_KEY!));
+
+/** The app's installation id on `repo`, or null when the app is not installed there. */
+export async function findInstallation(env: Env, repo: string): Promise<number | null> {
+  return appApi(env)('GET', `/repos/${repo}/installation`).then((i) => i.id, (e) => (e.status === 404 ? null : Promise.reject(e)));
+}
+
+/** Where a user installs the app on a repo; GitHub sends `state` back to the Setup URL (/github/installed). */
+export const installUrl = (env: Env, state: string) =>
+  `https://github.com/apps/${env.GITHUB_APP_SLUG ?? 'speckeel-sync'}/installations/new?state=${encodeURIComponent(state)}`;
+
 const tokens = new Map<string, { token: string; until: number }>();
 /** An installation token for the app's installation on `repo`, cached until five minutes before it expires. */
 export async function installationApi(env: Env, repo: string): Promise<Api> {
   const hit = tokens.get(repo);
   if (hit && hit.until > Date.now()) return restApi(hit.token);
-  const app = restApi(appJwt(env.GITHUB_APP_ID!, env.GITHUB_APP_PRIVATE_KEY!));
+  const app = appApi(env);
   const { id } = await app('GET', `/repos/${repo}/installation`);
   const { token, expires_at } = await app('POST', `/app/installations/${id}/access_tokens`);
   tokens.set(repo, { token, until: Date.parse(expires_at) - 5 * 60e3 });

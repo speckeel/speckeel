@@ -48,7 +48,7 @@ describe('HTTP API', () => {
 
   it('serves me, comments and the event log the UI reads', async () => {
     const reader = createIdentity(db, 'p', 'ann', 'reader').token;
-    expect(await (await call(reader, 'GET', '/me')).json()).toEqual({ id: 'ann', role: 'reader', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records' } });
+    expect(await (await call(reader, 'GET', '/me')).json()).toEqual({ id: 'ann', role: 'reader', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records', connected: true } });
     expect((await call(reader, 'POST', '/records/TERM-001/comments', { text: 'Looks right' })).status).toBe(200);
     const [last] = await (await call(reader, 'GET', '/events?record=TERM-001')).json();
     expect(last).toMatchObject({ type: 'comment', actor: 'ann', reason: 'Looks right' });

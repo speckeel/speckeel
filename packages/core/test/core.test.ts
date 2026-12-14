@@ -195,7 +195,7 @@ describe('history, comments, me', () => {
   });
 
   it('me names the identity, role and project', () => {
-    expect(c.me(rev)).toEqual({ id: 'rev', role: 'reviewer', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records' } });
+    expect(c.me(rev)).toEqual({ id: 'rev', role: 'reviewer', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records', connected: true } });
   });
 });
 

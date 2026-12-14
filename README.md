@@ -29,7 +29,7 @@ Phase 1 runs from source on Node ≥ 22.18 (native type stripping, no build step
 pnpm install
 pnpm test                      # guards + export round-trip
 cd ../your-repo
-node ../speckeel/packages/cli/src/main.ts init     # .speckeel/, skills, .mcp.json, local db + tokens
+node ../speckeel/packages/cli/src/main.ts init --local   # .speckeel/, skills, .mcp.json, local db + tokens
 node ../speckeel/packages/cli/src/main.ts serve    # http://localhost:4545
 node ../speckeel/packages/cli/src/main.ts find --kind TERM
 node ../speckeel/packages/cli/src/main.ts export   # .speckeel/export/<KIND>/<id>.json, events/<YYYY-MM>.jsonl
@@ -41,10 +41,13 @@ node ../speckeel/packages/cli/src/main.ts project add other --db server.db   # o
 
 The hosted server (Coolify, `Dockerfile`) bootstraps its home project from env: `SPECKEEL_PROJECT`, `SPECKEEL_OWNER_TOKEN`, `SPECKEEL_AGENT_TOKEN`, `SPECKEEL_OWNER_GITHUB`. Owners of the home project are server admins.
 
+Self-serve: anyone signs in with GitHub, picks a repo they can write to (web UI "New project", or `speckeel init` in a clone), installs the `speckeel-sync` GitHub App on it if needed, and gets a project linked to that repo. The creator owns it; other repo admins join as owners, writers as reviewers. A GitHub login can be in many projects.
+
 ```sh
-sk project add my-repo --server https://speckeel.trugraph.io --token $OWNER   # admin: new project, prints owner + agent tokens once
-cd my-repo && sk init --server https://speckeel.trugraph.io --token $AGENT    # config + .mcp.json pointing at the server; no local db
-sk project config --repo org/my-repo --server … --token $PROJECT_OWNER         # git sync target (branch default speckeel/records)
+cd my-repo && speckeel init          # hosted by default: opens the browser to approve (code shown in both), installs the app if needed,
+                                     # mints a per-machine agent token; writes config + .mcp.json, no local db
+speckeel init --token $AGENT         # non-interactive (CI)
+sk project add other --server … --token $HOME_OWNER   # admin path: project + tokens without GitHub
 ```
 
 - **Sign-in**: GitHub OAuth (`/auth/github`) maps a GitHub login to the identities that carry it (`identity add ID ROLE --github LOGIN`). Session cookie, signed with `SESSION_SECRET`. Bearer tokens still work everywhere. Env: `SPECKEEL_PUBLIC_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET`.
