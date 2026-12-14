@@ -13,6 +13,9 @@
 <h2>Claude on the web, phone and desktop</h2>
 <p>On claude.ai, open Settings, then Connectors, then <b>Add custom connector</b>, and paste the address. The connector then works in the Claude apps too. See <a href="/docs/phone/">Use SpecKeel from your phone</a>.</p>
 
+<h2>Cursor</h2>
+<p><a href="https://cursor.com/en/install-mcp?name=speckeel&amp;config=eyJ1cmwiOiJodHRwczovL3NwZWNrZWVsLnRydWdyYXBoLmlvL21jcCJ9"><b>Add SpecKeel to Cursor</b></a>. The link opens Cursor and adds the server; the first time an agent uses it, the SpecKeel sign-in page opens. The plugin for Cursor, Codex and Claude Code is in <a href="https://github.com/speckeel/speckeel-plugins">speckeel/speckeel-plugins</a>.</p>
+
 <h2>Cursor, VS Code and other MCP clients</h2>
 <p>Add a remote MCP server named <code>speckeel</code> with the address above, as HTTP (also called Streamable HTTP). Clients that support MCP sign-in open the SpecKeel page the first time. For example, in Cursor's <code>.cursor/mcp.json</code>:</p>
 <pre><code>{ "mcpServers": { "speckeel": { "url": "https://speckeel.trugraph.io/mcp" } } }</code></pre>
