@@ -33,6 +33,12 @@ const optional = z.object(fields).partial();
 
 export const OPS: OpDef[] = [
   {
+    name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
+    description: 'Call this first, at the start of every task: the workflow plus the approved records, rules and skills relevant to the task (agent layer only).',
+    input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
+    run: (c, _a, i) => c.briefing(i.task, i.max_chars),
+  },
+  {
     name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
     description: 'Find records by kind, status, tag or text. Returns one-line summaries.',
     input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional() }),
@@ -93,12 +99,6 @@ export const OPS: OpDef[] = [
     run: (c, a, i) => c.recordRun(a, i),
   },
   {
-    name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
-    description: 'Start every task here: approved records, rules and skills relevant to the task, agent layer only.',
-    input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
-    run: (c, _a, i) => c.briefing(i.task, i.max_chars),
-  },
-  {
     name: 'me', method: 'GET', path: '/me', cli: 'whoami',
     description: 'Who this token is: identity, role and project.',
     input: z.object({}),
@@ -121,6 +121,18 @@ export const OPS: OpDef[] = [
     description: 'Create an identity and return its token once (owner only).',
     input: z.object({ id: z.string().min(1), role: z.enum(ROLES), github: z.string().optional().describe('GitHub login that signs in as this identity') }),
     run: (c, a, i) => c.createIdentity(a, i.id, i.role, i.github),
+  },
+  {
+    name: 'identities', method: 'GET', path: '/identities', cli: 'identity list',
+    description: 'List identities in the project, agents included, and whether each still has a working token (owner only).',
+    input: z.object({}),
+    run: (c, a) => c.identities(a),
+  },
+  {
+    name: 'identity_revoke', method: 'POST', path: '/identities/:id/revoke', cli: 'identity revoke', args: ['id'],
+    description: 'Revoke an identity\'s token, e.g. a connected agent (owner only). It stops working at once.',
+    input: z.object({ id: z.string().min(1) }),
+    run: (c, a, i) => c.revokeIdentity(a, i.id),
   },
   {
     name: 'configure', method: 'PATCH', path: '/project', cli: 'project config',

@@ -4,11 +4,13 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { and, desc, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
 import { projects, records, links, events, identities, runs } from './schema.ts';
 import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
+import { WORKFLOW } from './skills.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
 export type Rec = typeof records.$inferSelect;
@@ -30,7 +32,9 @@ export function openDb(path = ':memory:'): DB {
   const sqlite = new Database(path);
   sqlite.pragma('journal_mode = WAL');
   const db = drizzle(sqlite, { schema });
-  migrate(db, { migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)) });
+  // ../drizzle from src/ in the repo; ./drizzle next to the bundled CLI (dist/main.js).
+  const migrationsFolder = ['../drizzle', './drizzle'].map((p) => fileURLToPath(new URL(p, import.meta.url))).find((p) => existsSync(p))!;
+  migrate(db, { migrationsFolder });
   return db;
 }
 
@@ -74,6 +78,11 @@ export function authenticateGithub(db: DB, login: string, project: string): Acto
 const isAdmin = (a: Actor) => a.role === 'owner' && !!process.env.SPECKEEL_PROJECT && a.project === process.env.SPECKEEL_PROJECT;
 
 /** A token belongs to exactly one identity in one project; that project scopes every call it makes. */
+/** Revokes the identity a token belongs to (its token stops working; GitHub sign-in is unaffected). Returns whether one matched. */
+export function revokeToken(db: DB, token: string) {
+  return db.update(identities).set({ token_hash: null }).where(eq(identities.token_hash, hashToken(token))).run().changes > 0;
+}
+
 export function authenticate(db: DB, token: string): Actor | undefined {
   const row = db.select().from(identities).where(eq(identities.token_hash, hashToken(token))).get();
   return row && { id: row.id, role: row.role as Role, project: row.project_id };
@@ -334,7 +343,10 @@ export function createCore(db: DB, project: string) {
         used += size;
         out.push(item);
       }
-      return { task, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length };
+      return {
+        task, workflow: WORKFLOW, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
+        ...(approved.length ? {} : { note: 'No approved records yet. Draft what you learn (sk-backfill) and ask a human to approve it on the SpecKeel site.' }),
+      };
     },
 
     me(a: Actor) {
@@ -382,6 +394,23 @@ export function createCore(db: DB, project: string) {
     createIdentity(a: Actor, id: string, role: Role, github?: string) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
       return createIdentity(db, project, id, role, undefined, github);
+    },
+
+    /** Who can act in this project (owner only): agents connected over MCP show up here as agent-<login>-<client>. */
+    identities(a: Actor) {
+      if (a.role !== 'owner') refuse('owner-only', 'Only the owner lists identities');
+      return db.select().from(identities).where(eq(identities.project_id, project)).orderBy(desc(identities.created_at)).all()
+        .map((i) => ({ id: i.id, role: i.role, github: i.github_login, created_at: i.created_at, token: i.token_hash !== null }));
+    },
+
+    /** Owner only: the identity's token stops working at once (other identities and GitHub sign-in are unaffected). */
+    revokeIdentity(a: Actor, id: string) {
+      if (a.role !== 'owner') refuse('owner-only', 'Only the owner revokes tokens');
+      if (id === a.id) refuse('not-yourself', 'You cannot revoke the token you are using', 400);
+      const done = db.update(identities).set({ token_hash: null }).where(and(eq(identities.project_id, project), eq(identities.id, id))).run().changes;
+      if (!done) refuse('not-found', `${id} does not exist`, 404);
+      event(db, { actor: a.id, type: 'token-revoked', reason: id, data: null });
+      return { id, token: false };
     },
   };
 }

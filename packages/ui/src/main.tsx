@@ -115,6 +115,7 @@ function Home() {
                     <b>{e.actor}</b> {verb(e.type)}{' '}
                     {e.record_id ? <a href={`#/r/${e.record_id}`}>{titles.get(e.record_id) ?? e.record_id}</a> : null}
                     {(e.type === 'comment' || e.type === 'log' || e.type === 'reject') && e.reason && <q>{e.reason}</q>}
+                    {(e.type === 'agent-connected' || e.type === 'token-revoked') && e.reason}
                     {e.type.startsWith('git-') && (e.data?.url ? <a href={e.data.url} target="_blank" rel="noreferrer">{e.reason}</a> : e.reason)}
                   </span>
                 </li>

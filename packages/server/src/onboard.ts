@@ -6,7 +6,7 @@ import { findInstallation, installationApi, installUrl, projectsForRepo, restApi
 
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 export const validRepo = (r: unknown): r is string => typeof r === 'string' && REPO.test(r);
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'project';
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'project';
 
 /** The repo's GitHub App status for a signed-in user: installed?, where to install, and their project for it if any. */
 export async function repoStatus(db: DB, env: Env, login: string, repo: string, state = repo) {

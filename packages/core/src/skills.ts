@@ -1,3 +1,4 @@
+/** Starter skills. `init` writes them as files for agents that read skill files; the MCP server serves them as prompts and resources. */
 export const SKILLS: Record<string, string> = {
   'sk-workflow': `---
 name: sk-workflow
@@ -39,3 +40,14 @@ Rules for every record:
 - Leave records as drafts. Submit only when the human asks. End each pass with \`kb_log\` listing the ids you created.
 `,
 };
+
+/** What every agent must do, in a few lines: sent as MCP server instructions and returned by every briefing. */
+export const WORKFLOW = [
+  'Call kb_briefing with the task in one sentence before anything else. Approved records it returns are the truth for this task.',
+  'No approved record covers what you need? Do not guess: draft a DEC (a choice, with options) or a GAP with kb_create and tell the human.',
+  'Edit drafts with kb_update; change approved records only with kb_propose_change and a reason. Always send the version you read.',
+  'When body changes, send a new summary (one plain sentence) or summary_confirmed: true.',
+  'Submit finished drafts with kb_submit. Only humans approve, on the SpecKeel site. Log meaningful work with kb_log.',
+  'A refused call names the rule and the reason: fix the cause, never work around a rule.',
+  'Empty project? Use the sk-backfill prompt to draft records from the codebase in reviewed passes.',
+];

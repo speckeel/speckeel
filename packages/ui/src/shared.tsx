@@ -44,6 +44,7 @@ const VERB: Record<string, string> = {
   create: 'drafted', update: 'edited', submit: 'sent for review', approve: 'approved', reject: 'sent back', propose: 'proposed',
   'apply-change': 'applied a change to', link: 'linked', log: 'logged', run: 'ran', comment: 'commented on', 'rule-fired': 'tripped a rule on',
   'git-push': 'pushed', 'git-pr': 'on GitHub:', 'git-ci': 'CI:', 'git-sync-failed': 'could not sync to git:', configure: 'configured the project',
+  'agent-connected': 'connected an agent:', 'token-revoked': 'revoked the token of',
 };
 export const verb = (type: string) => VERB[type] ?? type;
 

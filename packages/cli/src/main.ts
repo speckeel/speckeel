@@ -5,8 +5,8 @@ import { hostname } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, stableJson, type DB } from '@speckeel/core';
-import { SKILLS } from './skills.ts';
+import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, SKILLS, stableJson, type DB } from '@speckeel/core';
+
 
 const DEFAULT_PORT = 4545;
 const HOSTED = 'https://speckeel.trugraph.io';
@@ -112,7 +112,7 @@ const local: Record<string, () => unknown> = {
   },
   // With --db: add a project straight to a server database. Without: the project_add / configure ops against the server.
   project: () => flag('db') && positionals[1] === 'add' && positionals[2] ? print(addProject(openDb(db()), positionals[2])) : runOp(),
-  mcp: () => import('@speckeel/mcp/main'),
+  mcp: () => import('@speckeel/mcp').then((m) => m.runStdio()),
 };
 
 // Hosted bootstrap: SPECKEEL_PROJECT plus owner/agent tokens from env (set as secrets in the host). Re-applied on every

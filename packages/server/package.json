@@ -1,1 +1,15 @@
-{"name":"@speckeel/server","version":"0.1.0","type":"module","exports":"./src/index.ts","dependencies":{"@hono/node-server":"^2.1.11","@speckeel/core":"workspace:^","drizzle-orm":"^0.45.4","hono":"^5.0.2","zod":"^4.6.7"},"devDependencies":{"@speckeel/mcp":"workspace:^"}}
+{
+  "name": "@speckeel/server",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@speckeel/core": "workspace:^",
+    "@speckeel/mcp": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.2",
+    "zod": "^4.6.7"
+  }
+}

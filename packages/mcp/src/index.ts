@@ -1,18 +1,44 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { OPS, callOp } from '@speckeel/core';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { OPS, SKILLS, VERSION, WORKFLOW, callOp, localConn, type OpDef } from '@speckeel/core';
 
-/** MCP tools generated from the shared op list; each call goes to the HTTP API with the agent's token. */
-export function createMcpServer(conn: { url: string; token: string }) {
-  const server = new McpServer({ name: 'speckeel', version: '0.1.0' });
+/** Runs one op for the connected agent: over HTTP (stdio bridge) or straight on the core (remote /mcp). Throws "rule: reason". */
+export type Call = (op: OpDef, input: Record<string, unknown>) => unknown;
+
+export const INSTRUCTIONS = `SpecKeel holds this project's reviewed specs: terms, rules, state machines, scenarios and decisions a human approved.
+Build only from approved records. How to work:
+${WORKFLOW.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+The sk-workflow and sk-backfill prompts (also resources speckeel://skills/...) have the full steps.`;
+
+const frontmatter = /^---\n[\s\S]*?\n---\n+/;
+
+/**
+ * The MCP server agents see, the same over stdio and HTTP: tools generated from the shared op list (kb_briefing first),
+ * the starter skills as prompts and resources, and the workflow as server instructions.
+ */
+export function createMcpServer(target: Call | { url: string; token: string }) {
+  const call: Call = typeof target === 'function' ? target : (op, input) => callOp(op, input, target);
+  const server = new McpServer({ name: 'speckeel', title: 'SpecKeel', version: VERSION }, { instructions: INSTRUCTIONS });
   for (const op of OPS) {
     if (!op.mcp) continue;
     server.registerTool(op.mcp, { description: op.description, inputSchema: op.input.shape }, async (input: Record<string, unknown>) => {
       try {
-        return { content: [{ type: 'text' as const, text: JSON.stringify(await callOp(op, input, conn), null, 2) }] };
+        return { content: [{ type: 'text' as const, text: JSON.stringify(await call(op, input), null, 2) }] };
       } catch (e) {
         return { isError: true, content: [{ type: 'text' as const, text: (e as Error).message }] };
       }
     });
   }
+  for (const [name, text] of Object.entries(SKILLS)) {
+    const description = text.match(/^description: (.*)$/m)?.[1] ?? name;
+    server.registerPrompt(name, { title: name, description }, () => ({
+      messages: [{ role: 'user' as const, content: { type: 'text' as const, text: text.replace(frontmatter, '') } }],
+    }));
+    server.registerResource(name, `speckeel://skills/${name}`, { title: name, description, mimeType: 'text/markdown' },
+      (uri) => ({ contents: [{ uri: uri.href, mimeType: 'text/markdown', text }] }));
+  }
   return server;
 }
+
+/** The local stdio bridge: tools call the HTTP API with the agent token from env or .speckeel/. */
+export const runStdio = () => createMcpServer(localConn('agent')).connect(new StdioServerTransport());

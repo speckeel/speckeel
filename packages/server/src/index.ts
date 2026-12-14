@@ -2,12 +2,14 @@ import { Hono, type Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { serve } from '@hono/node-server';
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OPS, Refused, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
+import { mountRemote } from './remote.ts';
+import { sealer } from './seal.ts';
 import { cliLinks, ensureProject, installationChange, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
 const UI_DIST = fileURLToPath(new URL('../../ui/dist', import.meta.url));
@@ -51,23 +53,12 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
 
   // GitHub OAuth sign-in for the web UI. The session cookie is sealed (AES-256-GCM, key from SESSION_SECRET): the GitHub login,
   // an expiry, and the user's OAuth token (no scopes; used only to list their repos), unreadable and unforgeable by the client.
-  const key = () => createHash('sha256').update(env.SESSION_SECRET!).digest();
-  const seal = (v: object) => {
-    const iv = randomBytes(12);
-    const ci = createCipheriv('aes-256-gcm', key(), iv);
-    const enc = Buffer.concat([ci.update(JSON.stringify(v)), ci.final()]);
-    return Buffer.concat([iv, ci.getAuthTag(), enc]).toString('base64url');
-  };
+  const sealed = () => sealer(env.SESSION_SECRET!);
+  const seal = (v: object) => sealed().seal(v);
   const session = (c: Context): { login: string; token: string } | null => {
     const raw = env.SESSION_SECRET && getCookie(c, 'sk_session');
-    if (!raw) return null;
-    try {
-      const b = Buffer.from(raw, 'base64url');
-      const de = createDecipheriv('aes-256-gcm', key(), b.subarray(0, 12));
-      de.setAuthTag(b.subarray(12, 28));
-      const v = JSON.parse(Buffer.concat([de.update(b.subarray(28)), de.final()]).toString());
-      return v.e > Date.now() ? { login: v.l, token: v.t } : null;
-    } catch { return null; }
+    const v = raw ? sealed().open<{ l: string; e: number; t: string }>(raw) : null;
+    return v && v.e > Date.now() ? { login: v.l, token: v.t } : null;
   };
   const sessionLogin = (c: Context) => session(c)?.login ?? null;
   const signedIn = (c: Context) => session(c) ?? refuse401();
@@ -172,6 +163,9 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     for (const p of ids) createCore(db, p).external(`github:${payload.sender?.login ?? 'unknown'}`, ev!.type, ev!.reason, ev!.data);
     return c.json({ ok: true, projects: ids.length });
   });
+
+  // Remote MCP at /mcp with its own OAuth 2.1 authorization server (GitHub sign-in is the login step).
+  mountRemote(app, { db, env, sync, publicUrl, login: sessionLogin });
 
   // Bearer token first (agents, CLI). Without one, the session cookie plus x-speckeel-project; the custom header also means a
   // cross-site page cannot make the browser send a signed-in request without a CORS preflight, which this server never grants.
