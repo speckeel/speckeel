@@ -1,6 +1,7 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
-RUN corepack enable
+# curl: Coolify's health check runs it inside the container.
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile && pnpm build
 ENV NODE_ENV=production
