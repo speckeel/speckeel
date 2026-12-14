@@ -1,5 +1,6 @@
 // One visual language for record kinds: a drawn icon, a hue, a plain name and a one-line metaphor.
 // Every screen that names a kind goes through here, so a TERM always looks like a TERM.
+import { PageHead } from './shared.tsx';
 
 type KindInfo = { name: string; plural: string; says: string; example: string; hue: number; icon: React.ReactNode };
 
@@ -94,8 +95,7 @@ export const KindTag = ({ kind, id }: { kind: string; id?: string }) => (
 export function Legend() {
   return (
     <>
-      <h1>What the cards mean</h1>
-      <p className="lede">Agents write everything they learn about your app as cards. Each kind of card has its own picture.</p>
+      <PageHead back={['#/map', 'Map']} title="What the cards mean" lede="Agents write everything they learn about your app as cards. Each kind of card has its own picture." />
       <ul className="legend">
         {Object.entries(KIND).map(([k, v]) => (
           <li key={k}>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { call, type Row } from './api.ts';
 import { KindIcon, KindTag, kindOf } from './kinds.tsx';
-import { Chip, Failed, useLoad } from './shared.tsx';
+import { Chip, Failed, PageHead, useLoad } from './shared.tsx';
 
 type Node = { id: string; kind: string; title: string; status: string };
 type Edge = { from: string; rel: string; to: string; source: 'link' | 'body' | 'term' };
@@ -111,8 +111,7 @@ export function ProjectMap() {
   const chip = (n: Node) => <li key={n.id}><a href={`#/map/${n.id}`}><KindIcon kind={n.kind} size="s" />{n.title}</a></li>;
   return (
     <>
-      <h1>Map</h1>
-      <p className="lede">How your cards connect. Each part of the app with what belongs to it. Tap a card to see its own map.</p>
+      <PageHead title="Map" lede={<>How your cards connect: each part of the app with what belongs to it. Tap a card to see its own map. <a href="#/kinds">What the cards mean</a></>} />
       {!nodes.length && <p className="empty">No cards yet.</p>}
       <div className="clusters">
         {mods.map((m) => {

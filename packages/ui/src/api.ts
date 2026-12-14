@@ -11,14 +11,14 @@ export type Ev = {
   id: number; at: string; actor: string; type: string; record_id: string | null;
   from_version: number | null; to_version: number | null; reason: string; data: any;
 };
-export type Me = { id: string; role: 'owner' | 'reviewer' | 'agent' | 'reader'; project: { id: string; name: string; repo?: string | null; connected?: boolean } };
+export type Me = { id: string; role: 'owner' | 'reviewer' | 'agent' | 'reader'; project: { id: string; name: string; repo?: string | null; connected?: boolean }; pending?: number };
 export type Saved = Me & { token: string };
 
 // Two ways in: GitHub sign-in (a session cookie; its identities are loaded once at start) and pasted tokens in localStorage.
 // One entry = one identity in one project. A session entry's token is `gh:<project>`: no secret, just the project to send.
 const KEY = 'speckeel.tokens';
 const ACTIVE = 'speckeel.active';
-export type Session = { login: string | null; github: boolean; identities: { project: string; id: string; role: Me['role']; name: string; repo: string | null; connected: boolean }[] };
+export type Session = { login: string | null; github: boolean; identities: { project: string; id: string; role: Me['role']; name: string; repo: string | null; connected: boolean; pending: number }[] };
 export let session: Session = { login: null, github: false, identities: [] };
 export async function loadSession() {
   session = await fetch('/auth/session').then((r) => r.json()).catch(() => session);
@@ -31,9 +31,11 @@ export async function web<T>(method: string, path: string, body?: object): Promi
   return data;
 }
 export const signOut = () => fetch('/auth/logout', { method: 'POST' }).then(() => location.reload());
-const sessionEntries = (): Saved[] => session.identities.map((i) => ({ id: i.id, role: i.role, project: { id: i.project, name: i.name }, token: `gh:${i.project}` }));
+const sessionEntries = (): Saved[] => session.identities.map((i) => ({ id: i.id, role: i.role, token: `gh:${i.project}`, pending: i.pending, project: { id: i.project, name: i.name, repo: i.repo, connected: i.connected } }));
 export const saved = (): Saved[] => [...sessionEntries(), ...JSON.parse(localStorage.getItem(KEY) ?? '[]')];
 export const active = (): Saved | undefined => saved().find((s) => s.token === localStorage.getItem(ACTIVE)) ?? saved()[0];
+/** True once this browser picked a project; until then a signed-in user with several lands on Projects. */
+export const chosen = () => !!localStorage.getItem(ACTIVE);
 export const use = (token: string) => localStorage.setItem(ACTIVE, token);
 export const forget = (token: string) => localStorage.setItem(KEY, JSON.stringify(saved().filter((s) => !s.token.startsWith('gh:') && s.token !== token)));
 

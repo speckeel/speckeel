@@ -46,3 +46,16 @@ export const verb = (type: string) => VERB[type] ?? type;
 
 export const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 export const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+export const Chevron = () => <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+
+/** Every page opens the same way: an up link on sub-pages, the title, one line on what it is for, and its one primary action. */
+export function PageHead({ title, lede, action, back }: { title: React.ReactNode; lede?: React.ReactNode; action?: React.ReactNode; back?: [href: string, label: string] }) {
+  return (
+    <div className="page-head">
+      {back && <a className="back" href={back[0]}><Chevron />{back[1]}</a>}
+      <div className="section-head"><h1>{title}</h1>{action}</div>
+      {lede && <p className="lede">{lede}</p>}
+    </div>
+  );
+}

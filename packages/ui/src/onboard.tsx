@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { loadSession, session, use, web } from './api.ts';
 import { HowToConnect, clearConnectReturn, connectReturn } from './agents.tsx';
-import { Failed, useLoad } from './shared.tsx';
+import { Failed, PageHead, useLoad } from './shared.tsx';
 
 type Status = { repo: string; installed: boolean; installUrl: string; project: string | null; code?: string; label?: string };
 
@@ -21,10 +21,9 @@ export function NewProject({ repo }: { repo?: string }) {
   if (repo) return <Connect statusPath={`/github/repos/${repo}/status`} connectPath={`/github/repos/${repo}/project`} />;
   return (
     <>
-      <h1>New project</h1>
-      <p className="lede">Pick a repository you can write to. SpecKeel commits its records there on a branch and opens one rolling pull request.</p>
+      <PageHead back={['#/projects', 'Projects']} title="New project" lede="Pick a repository you can write to. SpecKeel commits its cards there on a branch and opens one rolling pull request." />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); location.hash = `#/new/${typed.trim()}`; }}>
-        <label>Repository<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="owner/name" pattern="[\w.\-]+/[\w.\-]+" required spellCheck={false} /></label>
+        <label>Repository<input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="owner/name…" autoComplete="off" pattern="[\w.\-]+/[\w.\-]+" required spellCheck={false} /></label>
         <button type="submit">Next</button>
       </form>
       <Failed error={repos.error} />

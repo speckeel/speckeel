@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { active, call, type Ev, type Rec } from './api.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
-import { KindTag } from './kinds.tsx';
+import { KIND, KindTag } from './kinds.tsx';
 import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
 import { Glossed, MapView } from './graph.tsx';
-import { Chip, Failed, time, day, useLoad, useRows, verb } from './shared.tsx';
+import { Chevron, Chip, Failed, PageHead, time, day, useLoad, useRows, verb } from './shared.tsx';
 
 export function RecordView({ id }: { id: string }) {
   const me = active()!;
@@ -128,7 +128,7 @@ export function RecordView({ id }: { id: string }) {
         {r.source && <>Source {r.source}. </>}Created by {r.created_by}, last changed by {r.updated_by}
         {r.approved_by && <>, approved by {r.approved_by}</>}.{' '}
         <a href={`#/r/${r.id}/raw`}>Raw</a>
-        {editable && <> <a href={`#/r/${r.id}/edit`}>Edit rule</a></>}
+        {editable && <> <a href={`#/rule/${r.id}`}>Edit rule</a></>}
       </p>
 
       {notice && (
@@ -174,8 +174,6 @@ export function RecordView({ id }: { id: string }) {
   );
 }
 
-const Chevron = () => <svg className="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
-
 export function Raw({ id }: { id: string }) {
   const [rec] = useLoad(() => call<Rec>('get', { id }), [id]);
   const [events] = useLoad(() => call<Ev[]>('events', { record: id }), [id]);
@@ -200,7 +198,21 @@ export function Raw({ id }: { id: string }) {
   );
 }
 
-const NEW_RULE = { when: { kind: 'INV' }, effect: 'notify', message: 'Any change to an invariant notifies the owner' };
+type When = { op?: string; kind?: string; status?: string; tag?: string; actor_role?: string; field?: string; equals?: unknown };
+type RuleBody = { when: When; effect: 'refuse' | 'require-review' | 'notify'; message: string };
+const NEW_RULE: RuleBody = { when: { kind: 'INV' }, effect: 'notify', message: '' };
+const OPS = { create: 'drafts', update: 'edits', propose: 'proposes a change to', submit: 'sends for review', review: 'reviews', link: 'links' };
+const STATUSES = { draft: 'a draft', 'in-review': 'in review', approved: 'approved', rejected: 'sent back', superseded: 'superseded' };
+const ROLES = { agent: 'an agent', reviewer: 'a reviewer', owner: 'the owner', reader: 'a reader' };
+export const EFFECTS = { refuse: ['Block it', 'The action fails with your message.'], 'require-review': ['Ask for a review', 'It goes to the deck even if it would not.'], notify: ['Just note it', 'It shows on the timeline.'] } as const;
+
+/** Form fields to the strict rule body: empty choices are left out, "equals" is JSON when it parses, text otherwise. */
+export function ruleBody(w: Record<keyof When, string>, effect: RuleBody['effect'], message: string): RuleBody {
+  const when: When = {};
+  for (const k of ['op', 'kind', 'status', 'tag', 'actor_role', 'field'] as const) if (w[k].trim()) when[k] = w[k].trim();
+  if (when.field && w.equals.trim()) { try { when.equals = JSON.parse(w.equals); } catch { when.equals = w.equals.trim(); } }
+  return { when, effect, message: message.trim() };
+}
 
 /** Owner-only RULE editing: drafts are edited in place, approved rules change through a change request. */
 export function RuleEdit({ id }: { id?: string }) {
@@ -209,28 +221,42 @@ export function RuleEdit({ id }: { id?: string }) {
   return <RuleForm rec={rec.data} key={rec.data?.version} />;
 }
 
+function Pick({ label, value, set, options, any }: { label: string; value: string; set: (v: string) => void; options: Record<string, string>; any: string }) {
+  return (
+    <label>{label}
+      <select value={value} onChange={(e) => set(e.target.value)}>
+        <option value="">{any}</option>
+        {Object.entries(options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+      </select>
+    </label>
+  );
+}
+
 function RuleForm({ rec }: { rec?: Rec }) {
-  const [f, setF] = useState({ title: rec?.title ?? '', summary: rec?.summary ?? '', explain: rec?.explain ?? '', body: JSON.stringify(rec?.body ?? NEW_RULE, null, 2), reason: '' });
+  const b: RuleBody = (rec?.body as RuleBody) ?? NEW_RULE;
+  const str = (v: unknown) => v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v);
+  const [w, setW] = useState(Object.fromEntries((['op', 'kind', 'status', 'tag', 'actor_role', 'field', 'equals'] as const).map((k) => [k, str(b.when[k])])) as Record<keyof When, string>);
+  const [effect, setEffect] = useState(b.effect);
+  const [f, setF] = useState({ title: rec?.title ?? '', summary: rec?.summary ?? '', message: b.message, reason: '' });
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  if (active()!.role !== 'owner') return <p className="error">Only the owner edits rules.</p>;
+  if (active()!.role !== 'owner') return <p className="error">Only the project owner edits rules.</p>;
   const approved = rec?.status === 'approved';
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const long = f.summary.length > 160 || (f.summary.match(/[.!?](\s|$)/g)?.length ?? 0) > 1;
+  const setWhen = (k: keyof When) => (v: string) => setW({ ...w, [k]: v });
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(undefined);
-    let body: Record<string, unknown>;
-    try { body = JSON.parse(f.body); } catch { return setError('The rule body is not valid JSON.'); }
-    const fields = { title: f.title, summary: f.summary, explain: f.explain, body };
+    const body = ruleBody(w, effect, f.message);
+    const fields = { title: f.title, summary: f.summary || f.message, body };
     setBusy(true);
     try {
       let out: Rec;
       if (!rec) out = await call<Rec>('create', { kind: 'RULE', ...fields });
       else if (approved) {
         const diff = Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify((rec as any)[k])));
-        if (!Object.keys(diff).length) throw new Error('Nothing changed.');
+        if (!Object.keys(diff).length) throw new Error('Nothing changed yet. Change a field, then propose.');
         out = await call<Rec>('propose', { id: rec.id, version: rec.version, diff, reason: f.reason });
       } else out = await call<Rec>('update', { id: rec.id, version: rec.version, ...fields });
       location.hash = `#/r/${out.id}`;
@@ -242,17 +268,37 @@ function RuleForm({ rec }: { rec?: Rec }) {
 
   return (
     <form className="stack edit" onSubmit={save}>
-      <h1>{rec ? `Edit ${rec.id}` : 'New rule'}</h1>
-      {approved && <p className="lede">This rule is approved, so saving creates a change request. The rule changes once it is approved.</p>}
-      {rec?.status === 'in-review' && <p className="lede">Saving sends this rule back to draft.</p>}
-      <label>Title<input value={f.title} onChange={set('title')} maxLength={80} required /></label>
-      <label>Summary<textarea rows={2} value={f.summary} onChange={set('summary')} />
-        <small className={long ? 'warn' : ''}>{long ? 'Keep it to one plain sentence.' : 'One plain sentence.'} {f.summary.length} characters</small></label>
-      <label>Explain<textarea rows={3} value={f.explain} onChange={set('explain')} /></label>
-      <label>Rule (when, effect, message)<textarea className="code" rows={10} value={f.body} onChange={set('body')} spellCheck={false} /></label>
-      {approved && <label>Why change it?<input value={f.reason} onChange={set('reason')} required /></label>}
+      <PageHead back={['#/project/settings', 'Project settings']} title={rec ? `Edit ${rec.title}` : 'New rule'}
+        lede={approved ? 'This rule is approved, so saving proposes a change. It applies once approved.' : rec?.status === 'in-review' ? 'Saving sends this rule back to draft.' : 'Rules check what agents and people do, every time.'} />
+      <label>Name<input name="title" value={f.title} onChange={set('title')} maxLength={80} required placeholder="Invariants need the owner…" autoComplete="off" /></label>
+      <fieldset className="rule-part">
+        <legend>When</legend>
+        <Pick label="Someone" value={w.op} set={setWhen('op')} options={OPS} any="does anything to" />
+        <Pick label="A card of kind" value={w.kind} set={setWhen('kind')} options={Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, v.name]))} any="any kind" />
+        <details open={!!(w.status || w.tag || w.actor_role || w.field)}>
+          <summary>Only if…</summary>
+          <div className="stack">
+            <Pick label="The card is" value={w.status} set={setWhen('status')} options={STATUSES} any="in any state" />
+            <Pick label="Done by" value={w.actor_role} set={setWhen('actor_role')} options={ROLES} any="anyone" />
+            <label>Tagged<input value={w.tag} onChange={(e) => setWhen('tag')(e.target.value)} placeholder="security…" autoComplete="off" spellCheck={false} /></label>
+            <label>Field<input value={w.field} onChange={(e) => setWhen('field')(e.target.value)} placeholder="body.severity…" autoComplete="off" spellCheck={false} /><small>A path into the card. Empty: any.</small></label>
+            {w.field && <label>Equals<input value={w.equals} onChange={(e) => setWhen('equals')(e.target.value)} placeholder="high…" autoComplete="off" spellCheck={false} /><small>Empty: the field just has to be there.</small></label>}
+          </div>
+        </details>
+      </fieldset>
+      <fieldset className="rule-part options">
+        <legend>Then</legend>
+        {Object.entries(EFFECTS).map(([k, [label, says]]) => (
+          <label key={k} className={`option${effect === k ? ' picked' : ''}`}>
+            <input type="radio" name="effect" checked={effect === k} onChange={() => setEffect(k as RuleBody['effect'])} />
+            <span className="opt-label">{label}</span><small>{says}</small>
+          </label>
+        ))}
+      </fieldset>
+      <label>Message<input name="message" value={f.message} onChange={set('message')} required placeholder="Only the owner changes invariants…" autoComplete="off" /><small>What people and agents see when it fires.</small></label>
+      {approved && <label>Why change it?<input value={f.reason} onChange={set('reason')} required autoComplete="off" /></label>}
       <Failed error={error} />
-      <button disabled={busy}>{approved ? 'Propose change' : rec ? 'Save' : 'Create draft'}</button>
+      <button disabled={busy}>{busy ? 'Saving…' : approved ? 'Propose change' : rec ? 'Save rule' : 'Create rule'}</button>
     </form>
   );
 }

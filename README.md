@@ -70,7 +70,7 @@ sk project add other --server … --token $HOME_OWNER   # admin path: project + 
 
 ## Web UI
 
-Open the server URL and sign in with GitHub, or paste a token (kept in this browser's localStorage). Several tokens give a project switcher. Home shows what needs you, a health strip and the last 7 days; areas, records (state machines and flows drawn from their bodies) and a raw view sit one tap deeper. Owners and reviewers approve, send back, decide and review change requests one-handed; owners edit rules. `pnpm --filter @speckeel/ui dev` runs Vite against a server on 4545.
+Open the server URL and sign in with GitHub (a server without GitHub sign-in asks for a token; otherwise tokens live under the avatar menu, Advanced). The structure is mapped in `packages/ui/IA.md`: a project switcher in the header, four tabs (Home, Review, Map, Insights; bottom bar on phones), an avatar menu, a Projects page and one Project settings page. Home shows what needs you, a health strip and the last 7 days; areas, records (state machines and flows drawn from their bodies) and a raw view sit one tap deeper. Owners and reviewers approve, send back, decide and review change requests one-handed; owners edit rules with a form. `pnpm --filter @speckeel/ui dev` runs Vite against a server on 4545.
 
 Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also serves the built UI), `ui` (React + Vite), `mcp` (MCP server for stdio and `/mcp`), `cli` (`speckeel` / `sk`, bundled for npm), `speckeel` (npx wrapper). HTTP routes, MCP tools and CLI commands are all generated from `OPS` in `packages/core/src/ops.ts`.
 

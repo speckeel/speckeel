@@ -94,3 +94,11 @@ it('glossary words in text link to their map, longest word first, plurals includ
   expect(html).toMatch(/href="#\/map\/TERM-1"[^>]*>runs<\/a>/);
   expect(html).toMatch(/href="#\/map\/TERM-2"[^>]*>run step<\/a>/);
 });
+
+it('rule form leaves empty choices out and reads "equals" as JSON when it can', async () => {
+  const { ruleBody } = await import('../src/record.tsx');
+  const w = { op: '', kind: 'INV', status: '', tag: ' ', actor_role: 'agent', field: 'body.severity', equals: 'high' };
+  expect(ruleBody(w, 'refuse', ' No. ')).toEqual({ when: { kind: 'INV', actor_role: 'agent', field: 'body.severity', equals: 'high' }, effect: 'refuse', message: 'No.' });
+  expect(ruleBody({ ...w, equals: '3' }, 'notify', 'x').when.equals).toBe(3);
+  expect(ruleBody({ ...w, field: '' }, 'notify', 'x').when).toEqual({ kind: 'INV', actor_role: 'agent' });
+});

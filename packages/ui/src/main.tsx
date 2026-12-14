@@ -6,12 +6,16 @@ import '@fontsource/atkinson-hyperlegible-next/700.css';
 import '@fontsource/atkinson-hyperlegible-next/800.css';
 import '@fontsource/atkinson-hyperlegible-mono/400.css';
 import './style.css';
-import { active, addToken, call, forget, loadSession, saved, session, signOut, use, type Ev, type Rec, type Row } from './api.ts';
+import { active, call, chosen, loadSession, saved, session, type Ev, type Rec, type Row } from './api.ts';
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
+import { Shell } from './nav.tsx';
+import { Projects } from './projects.tsx';
+import { SignIn, UseToken } from './account.tsx';
+import { ProjectSettings } from './project-settings.tsx';
 import { CliApprove, NewProject } from './onboard.tsx';
-import { Access, ConnectAgent, HowToConnect } from './agents.tsx';
-import { Chip, Failed, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
+import { ConnectAgent } from './agents.tsx';
+import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
 import { MapPage, ProjectMap } from './graph.tsx';
@@ -23,7 +27,7 @@ const useHash = () => {
   useEffect(() => {
     // Native View Transitions between pages, skipped when the user asks for less motion.
     const on = () => {
-      document.querySelector<HTMLElement>('#menu:popover-open')?.hidePopover();
+      document.querySelectorAll<HTMLElement>('[popover]:popover-open').forEach((p) => p.hidePopover());
       const swap = () => { flushSync(() => set(location.hash)); scrollTo(0, 0); };
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
       else swap();
@@ -37,65 +41,36 @@ const useHash = () => {
 export function App() {
   const [route, ...rest] = useHash();
   const [, rerender] = useState(0);
+  // Waiting counts (Review badge, switcher) come from the session: refresh it on each move.
+  useEffect(() => { if (session.login) loadSession().then(() => rerender((n) => n + 1)); }, [location.hash]);
   const me = active();
-  if (route === 'new') return <Shell home={false}><NewProject repo={rest.length === 2 ? rest.join('/') : undefined} /></Shell>;
-  if (route === 'cli') return <Shell home={false}><CliApprove id={rest[0]} /></Shell>;
-  if (route === 'connect') return <Shell home={false}><ConnectAgent id={rest[0]} /></Shell>;
-  if (!me || route === 'settings') return <Shell home={!me}><Settings /></Shell>;
+  const frame = (page: React.ReactNode, at = route) => <Shell route={at}>{page}</Shell>;
+  if (route === 'new') return frame(<NewProject repo={rest.length === 2 ? rest.join('/') : undefined} />);
+  if (route === 'cli') return frame(<CliApprove id={rest[0]} />);
+  if (route === 'connect') return frame(<ConnectAgent id={rest[0]} />);
+  if (route === 'token') return frame(<UseToken />);
+  if (!me) return frame(session.login ? <Projects /> : <SignIn />);
+  if (route === 'projects' || (!route && saved().length > 1 && !chosen())) return frame(<Projects />, 'projects');
   const [a, b] = rest;
   const page =
     route === 'review' ? <Deck /> :
     route === 'kinds' ? <Legend /> :
     route === 'map' ? (a ? <MapPage id={a} /> : <ProjectMap />) :
     route === 'insights' ? <Insights /> :
+    route === 'project' ? <ProjectSettings /> :
+    route === 'rule' ? <RuleEdit id={a} /> :
     route === 'r' && b === 'raw' ? <Raw id={a} /> :
-    route === 'r' && b === 'edit' ? <RuleEdit id={a} /> :
     route === 'r' ? <RecordView id={a} /> :
-    route === 'new' ? <RuleEdit /> :
     route === 'k' || route === 't' || route === 's' ? <Area by={route} value={a} /> :
     route === 'browse' ? <Browse /> :
     <Home />;
   // key: a project switch remounts everything so no data from the other project lingers.
   const tour = route === 'tour' || !toured();
   return (
-    <Shell home={!route} key={me.token}>
+    <Shell route={route} key={me.token}>
       {page}
       {tour && <Tour onDone={() => { if (route === 'tour') location.hash = '#/'; else rerender((n) => n + 1); }} />}
     </Shell>
-  );
-}
-
-function Shell({ home, children }: { home: boolean; children: React.ReactNode }) {
-  const me = active();
-  const all = saved();
-  return (
-    <>
-      <header className="bar">
-        <a className="mark" href="#/" aria-label={home ? 'SpecKeel' : 'SpecKeel, back to home'}>
-          <img src="/assets/brand/mark-128.webp" alt="" width="36" height="36" /><span className="word">SpecKeel</span>
-        </a>
-        {me && (all.length > 1
-          ? <select className="project" aria-label="Project" value={me.token} onChange={(e) => { use(e.target.value); location.hash = '#/'; location.reload(); }}>
-              {all.map((s) => <option key={s.token} value={s.token}>{s.project.name} as {s.id}</option>)}
-            </select>
-          : <span className="project">{me.project.name}</span>)}
-        {me && <a className="who" href="#/settings" aria-label="Tokens and identity">{me.id}<small>{me.role}</small></a>}
-        <button className="menu-btn" popoverTarget="menu" aria-label="Menu">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        </button>
-        <nav id="menu" popover="auto" className="menu" aria-label="Menu" onClick={(e) => (e.target as HTMLElement).closest('a') && e.currentTarget.hidePopover()}>
-          {me && <><a href="#/review">Review deck</a><a href="#/browse">Browse all cards</a><a href="#/map">Map</a><a href="#/insights">Insights</a><a href="#/kinds">What the cards mean</a><a href="#/tour">Take the tour</a><hr /></>}
-          <a href="/docs/day-to-day/">Help and docs</a>
-          <a href="/docs/review-deck/">How the deck works</a>
-          <a href="/docs/map/">See how things connect</a>
-          <a href="/docs/learning/">How agents learn your style</a>
-          <a href="/">SpecKeel home site</a>
-          <hr />
-          <a href="#/settings">Tokens and settings</a>
-        </nav>
-      </header>
-      <main>{children}</main>
-    </>
   );
 }
 
@@ -202,8 +177,8 @@ function Browse() {
   const tags = [...new Set(rows.data.flatMap((r) => r.tags))].sort();
   return (
     <>
-      <div className="section-head"><h1>Browse</h1><a href="#/kinds">What do these mean?</a></div>
-      {!kinds.length && <div className="empty-state"><Calm /><p className="lede">No cards yet. Connect an agent and ask it to backfill your repo.</p><a className="button" href="#/settings">Connect an agent</a></div>}
+      <PageHead back={['#/', 'Home']} title="Browse" lede={<>Every card, by kind and tag. <a href="#/kinds">What the kinds mean</a></>} />
+      {!kinds.length && <div className="empty-state"><Calm /><p className="lede">No cards yet. Connect an agent and ask it to backfill your repo.</p><a className="button" href="#/project/settings">Connect an agent</a></div>}
       <ul className="kinds">
         {kinds.map(({ k, n }) => <li key={k}><a href={`#/k/${k}`}><KindIcon kind={k} /><span>{KIND[k].plural}<small>{KIND[k].says}</small></span><b>{n}</b></a></li>)}
       </ul>
@@ -223,10 +198,8 @@ function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
   const owner = active()!.role === 'owner';
   return (
     <>
-      <div className="section-head">
-        <h1 className="area-h">{by === 'k' && <KindIcon kind={value} size="l" />}{BY_LABEL[by](value)}</h1>
-        {by === 'k' && value === 'RULE' && owner && <a className="button small" href="#/new">New rule</a>}
-      </div>
+      <PageHead back={['#/browse', 'Browse']} title={<span className="area-h">{by === 'k' && <KindIcon kind={value} size="l" />}{BY_LABEL[by](value)}</span>}
+        action={by === 'k' && value === 'RULE' && owner && <a className="button small" href="#/rule">New rule</a>} />
       {visual ? (full.data ?? []).map((r) => (
         <figure key={r.id} className="figure">
           <figcaption><a href={`#/r/${r.id}`}>{r.title}</a> <Chip status={r.status} /></figcaption>
@@ -248,48 +221,6 @@ function StatusBar({ rows }: { rows: Row[] }) {
       <div>{parts.map((p) => <span key={p.s} className={p.s} style={{ flexGrow: p.n }} />)}</div>
       <figcaption>{parts.map((p) => <span key={p.s}><i className={p.s} />{p.n} {p.s.replace('-', ' ')}</span>)}</figcaption>
     </figure>
-  );
-}
-
-function Settings() {
-  const [token, setToken] = useState('');
-  const [error, setError] = useState<string>();
-  const me = active();
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try { await addToken(token.trim()); location.hash = '#/'; location.reload(); } catch (err: any) { setError(err.reason ?? err.message); }
-  };
-  return (
-    <>
-      {me ? <h1>Tokens</h1> : (
-        <div className="hero">
-          <img src="/assets/brand/logo-320.webp" alt="SpecKeel logo: a galleon with SK on its sail" width="132" height="132" />
-          <h1>SpecKeel</h1>
-          <p>Approve the specs and decisions your agents build from.</p>
-        </div>
-      )}
-      {session.login
-        ? <p className="lede">Signed in with GitHub as <b>{session.login}</b>. <a href="#/new">New project</a> <button className="quiet" onClick={signOut}>Sign out</button></p>
-        : session.github && <p><a className="button" href="/auth/github">Sign in with GitHub</a></p>}
-      <p className="lede">{session.github ? 'Or paste' : 'Paste'} the token for your identity. It is kept in this browser only.</p>
-      <form onSubmit={add} className="stack">
-        <label>Token<input value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} placeholder="sk_…" required /></label>
-        <button type="submit">Connect</button>
-        <Failed error={error} />
-      </form>
-      {saved().length > 0 && (
-        <ul className="rows tokens">
-          {saved().map((s) => (
-            <li key={s.token}>
-              <span><b>{s.id}</b> {s.role} in {s.project.name}{s.token === me?.token && ' (active)'}</span>
-              {!s.token.startsWith('gh:') && <button className="quiet" onClick={() => { forget(s.token); location.reload(); }}>Remove</button>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {me && <HowToConnect project={me.project.id} />}
-      {me?.role === 'owner' && <Access />}
-    </>
   );
 }
 
