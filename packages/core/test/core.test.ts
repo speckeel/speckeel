@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { createCore, createIdentity, createProject, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
+import { createCore, createIdentity, createProject, githubIdentities, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events } from '../src/schema.ts';
 
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -387,4 +387,12 @@ describe('reviewer preferences', () => {
     expect(learned().length).toBe(1);
     expect(c.setLearned(owner, skill.id, true).status).toBe('approved');
   });
+});
+
+it('a signed-in user sees each of their projects with its count of cards waiting for review', () => {
+  createIdentity(db, 'p', 'octo', 'reviewer', undefined, 'Octo');
+  const d = draft();
+  c.submit(agent, d.id, d.version);
+  draft();
+  expect(githubIdentities(db, 'octo')).toMatchObject([{ project: 'p', role: 'reviewer', pending: 1 }]);
 });

@@ -64,7 +64,8 @@ export function createIdentity(db: DB, project: string, id: string, role: Role, 
 
 /** The identities a GitHub login maps to: at most one per project. */
 export function githubIdentities(db: DB, login: string) {
-  return db.select({ project: identities.project_id, id: identities.id, role: identities.role, name: projects.name, repo: projects.repo, connected: projects.connected })
+  return db.select({ project: identities.project_id, id: identities.id, role: identities.role, name: projects.name, repo: projects.repo, connected: projects.connected,
+    pending: sql<number>`(select count(*) from records r where r.project_id = ${identities.project_id} and r.status = 'in-review')` })
     .from(identities).innerJoin(projects, eq(projects.id, identities.project_id))
     .where(eq(identities.github_login, login.toLowerCase())).all();
 }
