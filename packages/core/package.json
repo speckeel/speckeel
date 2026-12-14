@@ -1,1 +1,1 @@
-{"name":"@speckeel/core","version":"0.1.0","type":"module","exports":"./src/index.ts","dependencies":{"better-sqlite3":"12","drizzle-orm":"^0.45.4","zod":"^4.6.7"}}
+{"name": "@speckeel/core", "version": "0.1.0", "type": "module", "exports": {".": "./src/index.ts", "./ops": "./src/ops.ts", "./kinds": "./src/kinds.ts"}, "dependencies": {"better-sqlite3": "12", "drizzle-orm": "^0.45.4", "zod": "^4.6.7"}}

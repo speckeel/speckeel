@@ -1,4 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createIdentity, createProject, openDb, OPS } from '@speckeel/core';
 import { createApp } from '../src/index.ts';
 import { createMcpServer } from '@speckeel/mcp';
@@ -41,6 +44,26 @@ describe('HTTP API', () => {
     const q = await (await call(otherAgent, 'GET', '/records')).json();
     expect(p).toEqual([]);
     expect(q.map((x: { title: string }) => x.title)).toEqual(['Q only']);
+  });
+
+  it('serves me, comments and the event log the UI reads', async () => {
+    const reader = createIdentity(db, 'p', 'ann', 'reader').token;
+    expect(await (await call(reader, 'GET', '/me')).json()).toEqual({ id: 'ann', role: 'reader', project: { id: 'p', name: 'p' } });
+    expect((await call(reader, 'POST', '/records/TERM-001/comments', { text: 'Looks right' })).status).toBe(200);
+    const [last] = await (await call(reader, 'GET', '/events?record=TERM-001')).json();
+    expect(last).toMatchObject({ type: 'comment', actor: 'ann', reason: 'Looks right' });
+  });
+
+  it('serves the UI index and assets without a token, and nothing outside the build', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-'));
+    mkdirSync(join(dir, 'assets'));
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>SpecKeel</title>');
+    writeFileSync(join(dir, 'assets', 'a.js'), 'x');
+    const ui = createApp(db, dir);
+    expect((await ui.request('/')).headers.get('content-type')).toContain('text/html');
+    expect((await ui.request('/assets/a.js')).headers.get('content-type')).toBe('text/javascript');
+    expect((await ui.request('/assets/..%2f..%2fpackage.json')).status).not.toBe(200);
+    expect((await ui.request('/records')).status).toBe(401);
   });
 
   it('rejects invalid input', async () => {

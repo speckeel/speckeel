@@ -154,7 +154,7 @@ describe('solo mode', () => {
     const cr = s.proposeChange(me, a.id, a.version, { title: 'r2' }, 'rename');
     s.review(me, cr.id, cr.version, 'approve');
     expect(s.get(a.id).title).toBe('r2');
-    expect(db.select().from(events).all().find((e) => e.type === 'apply-change')!.data).toEqual({ change_request: cr.id, self_approved: true });
+    expect(db.select().from(events).all().find((e) => e.type === 'apply-change')!.data).toEqual({ change_request: cr.id, self_approved: true, changes: { title: ['r', 'r2'] } });
   });
 
   it('ends once a second human reviewer exists', () => {
@@ -172,6 +172,30 @@ describe('solo mode', () => {
     const sub = s.submit(ag, d.id, 1);
     expect(refusedBy(() => s.review(ag, sub.id, sub.version, 'approve'))).toBe('agents-cannot-approve');
     expect(s.review(me, sub.id, sub.version, 'approve').status).toBe('approved');
+  });
+});
+
+describe('history, comments, me', () => {
+  it('events carry field before/after, newest first, filterable by record', () => {
+    const d = draft();
+    c.update(agent, d.id, 1, { title: 'Run v2' });
+    const [last] = c.events({ record: d.id });
+    expect(last.type).toBe('update');
+    expect(last.data).toEqual({ changes: { title: ['Run', 'Run v2'] } });
+    expect(c.events({ record: 'none' })).toEqual([]);
+    expect(c.events({ since: '2999-01-01' })).toEqual([]);
+  });
+
+  it('any role, readers included, may comment; comments do not change the record', () => {
+    const d = draft();
+    c.comment(reader, d.id, 'Is this the same as a job?');
+    expect(c.events({ record: d.id })[0]).toMatchObject({ type: 'comment', actor: 'reader', reason: 'Is this the same as a job?' });
+    expect(c.get(d.id).version).toBe(1);
+    expect(refusedBy(() => c.comment(reader, 'TERM-999', 'x'))).toBe('not-found');
+  });
+
+  it('me names the identity, role and project', () => {
+    expect(c.me(rev)).toEqual({ id: 'rev', role: 'reviewer', project: { id: 'p', name: 'p' } });
   });
 });
 

@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { and, eq, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -117,6 +117,8 @@ export function createCore(db: DB, project: string) {
     });
     db.transaction((tx) => {
       for (const p of plans) {
+        const changes = p.isNew ? null : fieldChanges(must(p.rec.id), p.rec);
+        if (changes) p.data = { ...(p.data as object), changes };
         if (p.isNew) tx.insert(records).values(p.rec).run();
         else tx.update(records).set(p.rec).where(and(inRecords, eq(records.id, p.rec.id))).run();
         event(tx as DB, {
@@ -137,6 +139,13 @@ export function createCore(db: DB, project: string) {
       .reduce((m, r) => Math.max(m, Number(r.id.split('-').pop())), 0);
     return `${kind}-${String(n + 1).padStart(3, '0')}`;
   }
+
+  // Before/after of the content fields an update touched, kept in the event so history can show a version diff.
+  const fieldChanges = (before: Rec, after: Rec) => {
+    const changes = Object.fromEntries((['title', 'summary', 'explain', 'body', 'scope', 'source', 'tags'] as const)
+      .filter((k) => !isDeepStrictEqual(before[k], after[k])).map((k) => [k, [before[k], after[k]]]));
+    return Object.keys(changes).length ? changes : null;
+  };
 
   const bump = (r: Rec, a: Actor | null, patch: Partial<Rec>): Rec =>
     ({ ...r, ...patch, version: r.version + 1, updated_at: now(), ...(a ? { updated_by: a.id } : {}) });
@@ -310,6 +319,25 @@ export function createCore(db: DB, project: string) {
         out.push(item);
       }
       return { task, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length };
+    },
+
+    me(a: Actor) {
+      const p = db.select().from(projects).where(eq(projects.id, project)).get()!;
+      return { id: a.id, role: a.role, project: { id: p.id, name: p.name } };
+    },
+
+    /** Event log, newest first, optionally for one record or since a time. */
+    events(q: { record?: string; since?: string; limit?: number }) {
+      return db.select().from(events).where(and(eq(events.project_id, project),
+        q.record ? eq(events.record_id, q.record) : undefined, q.since ? gte(events.at, q.since) : undefined))
+        .orderBy(desc(events.id)).limit(q.limit ?? 200).all().map(({ project_id, ...e }) => e);
+    },
+
+    // Comments are events: every role may comment, readers included; they never change a record.
+    comment(a: Actor, id: string, text: string) {
+      must(id);
+      event(db, { actor: a.id, type: 'comment', record_id: id, reason: text });
+      return { ok: true };
     },
 
     createIdentity(a: Actor, id: string, role: Role) {

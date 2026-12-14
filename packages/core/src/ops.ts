@@ -99,6 +99,24 @@ export const OPS: OpDef[] = [
     run: (c, _a, i) => c.briefing(i.task, i.max_chars),
   },
   {
+    name: 'me', method: 'GET', path: '/me', cli: 'whoami',
+    description: 'Who this token is: identity, role and project.',
+    input: z.object({}),
+    run: (c, a) => c.me(a),
+  },
+  {
+    name: 'events', method: 'GET', path: '/events', cli: 'events',
+    description: 'Event log, newest first; filter by record or since (ISO time).',
+    input: z.object({ record: z.string().optional(), since: z.string().optional(), limit: z.coerce.number().int().optional() }),
+    run: (c, _a, i) => c.events(i),
+  },
+  {
+    name: 'comment', method: 'POST', path: '/records/:id/comments', cli: 'comment', args: ['id', 'text'],
+    description: 'Comment on a record (any role, readers included). Stored as an event.',
+    input: z.object({ id, text: z.string().min(1).max(2000) }),
+    run: (c, a, i) => c.comment(a, i.id, i.text),
+  },
+  {
     name: 'identity_add', method: 'POST', path: '/identities', cli: 'identity add', args: ['id', 'role'],
     description: 'Create an identity and return its token once (owner only).',
     input: z.object({ id: z.string().min(1), role: z.enum(ROLES) }),
