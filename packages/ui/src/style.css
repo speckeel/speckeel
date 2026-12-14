@@ -608,6 +608,12 @@ main:focus { outline: none; }
 .switcher .pname small { color: var(--bar-muted); }
 .chev.down { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
 .nav-top { display: none; }
+.share-btn { margin-left: auto; }
+.share-btn + .gear { margin-left: 0; }
+.gear { flex: none; margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--bar-muted); }
+.gear:hover, .gear:focus-visible { color: var(--bar-ink); background: #ffffff1f; }
+.gear svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gear + .avatar-btn { margin-left: 0; }
 .avatar-btn { flex: none; margin-left: auto; min-height: 44px; width: 44px; padding: 0; border: 0; background: none; border-radius: 50%; }
 .avatar-btn img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--bar-accent); display: block; }
 .avatar-btn .ptile { width: 34px; height: 34px; border-radius: 50%; }
@@ -738,3 +744,39 @@ fieldset.rule-part { border: 1.5px solid var(--line); border-radius: var(--radiu
 body:has(.signin) .bar { display: none; }
 .pop .button { color: var(--on-primary); }
 @media (min-width: 720px) { .jump { flex-wrap: wrap; margin: 10px 0 0; padding: 4px 0; } }
+
+/* ---------- Share ---------- */
+.share-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 12px; background: var(--bar-accent); color: #13233a; font-weight: 800; }
+.share-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.share-inline svg { display: none; }
+@media (max-width: 719px) { .bar .share-btn span { display: none; } .bar .share-btn { background: none; color: var(--bar-muted); } }
+.share-head { display: flex; justify-content: space-between; align-items: center; }
+.share-head h2 { margin: 0; font-size: 1.3rem; }
+.share { display: grid; gap: 10px; max-height: 84dvh; overflow: auto; }
+.share-form { display: grid; gap: 12px; }
+.share-form input[type=search] { font-size: 1.05rem; min-height: 52px; }
+.found, .access { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.found .note { padding: 6px 4px; }
+.person { width: 100%; display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); text-align: left; }
+.person img, .access img { border-radius: 50%; }
+.person span { color: var(--link); font-size: 0.9rem; }
+.roles { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.roles legend { font-weight: 700; padding: 0 0 6px; }
+.role-pick { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); cursor: pointer; }
+.role-pick input { grid-row: span 2; width: 20px; height: 20px; accent-color: var(--primary); }
+.role-pick small { color: var(--muted); font-weight: 400; }
+.role-pick:has(:checked) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+@media (min-width: 560px) { .roles { grid-template-columns: repeat(3, 1fr); } .role-pick { grid-template-columns: auto 1fr; } }
+.share-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.access li { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.access .who { display: grid; min-width: 0; }
+.access .who b { overflow: hidden; text-overflow: ellipsis; }
+.access .who small { color: var(--muted); font-size: 0.8rem; }
+.access select { min-height: 40px; }
+.access .ptile { width: 32px; height: 32px; border-radius: 50%; }
+.access .row { display: flex; gap: 2px; }
+.welcome { display: grid; justify-items: center; text-align: center; gap: 12px; padding-top: 24px; }
+.welcome h1 { font-size: 1.8rem; font-weight: 800; max-width: 22ch; margin: 8px 0 0; text-wrap: balance; }
+.welcome .lede { max-width: 38ch; margin: 0 0 8px; }
+.email-signin { width: min(100%, 360px); text-align: left; }
+.email-signin summary { cursor: pointer; color: var(--link); min-height: 44px; display: flex; align-items: center; justify-content: center; }

@@ -1,6 +1,6 @@
 // Signed-out screen, and the advanced token page (CI and self-hosted servers without GitHub sign-in).
 import { useState } from 'react';
-import { addToken, forget, saved, session } from './api.ts';
+import { addToken, forget, saved, session, web } from './api.ts';
 import { Failed, PageHead } from './shared.tsx';
 
 export function SignIn() {
@@ -12,8 +12,31 @@ export function SignIn() {
       {session.github
         ? <a className="button" href={`/auth/github?next=${encodeURIComponent('/app' + location.hash)}`}>Sign in with GitHub</a>
         : <TokenForm />}
+      {session.email && <EmailLink />}
       <a href="/">What is SpecKeel?</a>
     </div>
+  );
+}
+
+/** For people invited by email (no GitHub): a sign-in link to their inbox. */
+function EmailLink() {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string>();
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    web('POST', '/auth/email', { email: email.trim() }).then(() => setSent(true), (err) => setError(err.reason ?? err.message));
+  };
+  if (sent) return <p className="notice" role="status">If {email} was invited to a project, a sign-in link is on its way. Check your inbox.</p>;
+  return (
+    <details className="email-signin">
+      <summary>Invited by email? Get a sign-in link</summary>
+      <form onSubmit={send} className="stack">
+        <label>Your email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.com…" /></label>
+        <button className="secondary">Email me a sign-in link</button>
+        <Failed error={error} />
+      </form>
+    </details>
   );
 }
 

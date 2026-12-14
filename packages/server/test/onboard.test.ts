@@ -9,6 +9,7 @@ import { serve } from '@hono/node-server';
 import { authenticate, authenticateGithub, createCore, createProject, openDb } from '@speckeel/core';
 import { createApp } from '../src/index.ts';
 import { cliLinks } from '../src/onboard.ts';
+import { mailer } from '../src/mail.ts';
 
 const key = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
 const ENV = {
@@ -193,10 +194,56 @@ describe('self-serve onboarding', () => {
   it('an invite link adds the GitHub user who opens it, once', async () => {
     const { code } = createCore(db, 'org-repo').invite({ id: 'alice', role: 'owner', project: 'org-repo' }, 'reviewer');
     const gus = await signIn('gus');
-    expect((await app.request(`/invites/${code}`)).status).toBe(401);
-    expect(await (await as(gus, `/invites/${code}`)).json()).toMatchObject({ project: 'org-repo', role: 'reviewer' });
-    expect(await (await as(gus, `/invites/${code}/accept`, 'POST')).json()).toEqual({ project: 'org-repo', role: 'reviewer' });
+    expect(await (await app.request(`/join/${code}`)).json()).toMatchObject({ name: 'repo', role: 'reviewer', invited_by: 'alice' });
+    expect((await app.request(`/join/${code}`, { method: 'POST' })).status).toBe(401); // a link invite needs GitHub sign-in
+    expect(await (await as(gus, `/join/${code}`, 'POST')).json()).toEqual({ project: 'org-repo', role: 'reviewer' });
     expect(authenticateGithub(db, 'gus', 'org-repo')).toMatchObject({ role: 'reviewer' });
-    expect((await as(await signIn('hal'), `/invites/${code}/accept`, 'POST')).status).toBe(404);
+    expect((await as(await signIn('hal'), `/join/${code}`, 'POST')).status).toBe(404);
+  });
+
+  it('Share: an email invite is mailed, signs the invitee in by email, and later sign-in links go only to invited emails', async () => {
+    const mails: any[] = [];
+    mailer.send = async (_env, m) => { mails.push(m); };
+    const smtp = createApp(db, undefined, { ...ENV, SMTP_HOST: 'smtp.test' }, noSync);
+    const alice = await signIn('alice');
+    const op = (path: string, body: object) => smtp.request(path, { method: 'POST', headers: { cookie: alice, 'x-speckeel-project': 'org-repo', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const inv = await (await op('/invites', { role: 'reviewer', email: 'Ivy@Example.com' })).json();
+    expect(inv).toMatchObject({ email: 'ivy@example.com', mailed: true });
+    expect(mails[0]).toMatchObject({ to: 'ivy@example.com', subject: 'alice invited you to review repo on SpecKeel' });
+    expect(mails[0].html).toContain(`/app#/join/${inv.code}`);
+    // Resend: a new code, the old one dies.
+    const again = await (await op(`/invites/${inv.id}/resend`, {})).json();
+    expect((await smtp.request(`/join/${inv.code}`)).status).toBe(404);
+    const joined = await smtp.request(`/join/${again.code}`, { method: 'POST' });
+    expect(await joined.json()).toEqual({ project: 'org-repo', role: 'reviewer' });
+    const ivy = joined.headers.getSetCookie().find((c) => c.startsWith('sk_session='))!.split(';')[0];
+    expect((await (await smtp.request('/auth/session', { headers: { cookie: ivy } })).json()).identities).toMatchObject([{ project: 'org-repo', role: 'reviewer' }]);
+    expect((await smtp.request('/github/repos', { headers: { cookie: ivy } })).status).toBe(403);
+    // Email sign-in later: mailed to members only, same answer for strangers.
+    mails.length = 0;
+    const ask = (email: string) => smtp.request('/auth/email', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': email }, body: JSON.stringify({ email }) });
+    expect((await ask('stranger@example.com')).status).toBe(200);
+    expect(mails).toEqual([]);
+    expect((await ask('ivy@example.com')).status).toBe(200);
+    expect((await ask('ivy@example.com')).status).toBe(429);
+    const link = new URL(mails[0].text.match(/https:\/\/\S+/)[0]);
+    const back = await smtp.request(link.pathname);
+    expect([back.status, back.headers.get('location')]).toEqual([302, '/app#/']);
+    expect((await smtp.request('/auth/email/garbage')).status).toBe(400);
+    // Revoke.
+    const third = await (await op('/invites', { role: 'reader' })).json();
+    await op(`/invites/${third.id}/revoke`, {});
+    expect((await smtp.request(`/join/${third.code}`)).status).toBe(404);
+  });
+
+  it('owners change roles and remove people; the last owner stays', async () => {
+    const c = createCore(db, 'org-repo');
+    const alice = { id: 'alice', role: 'owner' as const, project: 'org-repo' };
+    expect(c.member(alice, 'gus', 'reader')).toEqual({ id: 'gus', role: 'reader' });
+    expect(() => c.member({ ...alice, id: 'gus', role: 'reader' }, 'alice', 'remove')).toThrow(/owner/);
+    for (const o of c.identities(alice).filter((i) => i.role === 'owner' && i.id !== 'alice')) c.member(alice, o.id, 'reviewer');
+    expect(() => c.member(alice, 'alice', 'reviewer')).toThrow(/needs an owner/);
+    c.member(alice, 'gus', 'remove');
+    expect(authenticateGithub(db, 'gus', 'org-repo')).toBeUndefined();
   });
 });

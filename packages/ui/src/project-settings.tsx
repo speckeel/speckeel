@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { active, call, type Row } from './api.ts';
 import { HowToConnect } from './agents.tsx';
+import { ROLE, ShareButton } from './share.tsx';
 import { Failed, PageHead, Rows, useLoad } from './shared.tsx';
 
 type Ident = { id: string; role: string; github: string | null; created_at: string; token: boolean };
@@ -21,8 +22,8 @@ export function ProjectSettings() {
       <Section id="connect" title="Connect an agent"><HowToConnect project={me.project.id} /></Section>
       {owner ? <Identities /> : (
         <>
-          <Section id="people" title="People"><p className="note">The project owner adds people and changes roles. You are a {me.role}.</p></Section>
-          <Section id="agents" title="Agent tokens"><p className="note">The project owner sees and revokes agent tokens.</p></Section>
+          <Section id="people" title="People"><p className="note">The project owner invites people and changes roles. You are a {me.role}.</p></Section>
+      <Section id="agents" title="Agent tokens"><p className="note">The project owner sees and revokes agent tokens.</p></Section>
         </>
       )}
       <Section id="rules" title="Rules" action={owner && <a className="button small" href="#/rule">New rule</a>}><RuleList /></Section>
@@ -57,16 +58,9 @@ function Identities() {
   const me = active()!;
   const [ids, reload] = useLoad(() => call<Ident[]>('identities'), []);
   const [error, setError] = useState<string>();
-  const [login, setLogin] = useState('');
-  const [role, setRole] = useState('reviewer');
-  const revoke = (i: Ident) => confirm(`Remove ${i.id}? Their access stops at once.`) && call('identity_revoke', { id: i.id }).then(reload, (e) => setError(e.reason ?? e.message));
-  const invite = (e: React.FormEvent) => {
-    e.preventDefault();
-    const l = login.trim().replace(/^@/, '').toLowerCase();
-    call('identity_add', { id: l, role, github: l }).then(() => { setLogin(''); reload(); }, (err) => setError(err.reason ?? err.message));
-  };
+  const revoke = (i: Ident) => confirm(`Revoke ${i.id}? It stops working at once.`) && call('identity_revoke', { id: i.id }).then(reload, (e) => setError(e.reason ?? e.message));
   const list = ids.data ?? [];
-  const people = list.filter((i) => i.role !== 'agent' && i.token);
+  const people = list.filter((i) => i.role !== 'agent');
   const agents = list.filter((i) => i.role === 'agent' && i.token);
   const row = (i: Ident, verb: string) => (
     <li key={i.id}>
@@ -76,14 +70,9 @@ function Identities() {
   );
   return (
     <>
-      <Section id="people" title="People">
-        <p className="note">Reviewers approve cards; readers only look. They sign in with GitHub.</p>
-        {!ids.data ? <Failed error={ids.error} /> : <ul className="rows tokens">{people.map((i) => row(i, 'Remove'))}</ul>}
-        <form className="invite" onSubmit={invite}>
-          <label>GitHub login<input name="login" value={login} onChange={(e) => setLogin(e.target.value)} placeholder="octocat…" required autoComplete="off" spellCheck={false} /></label>
-          <label>Role<select value={role} onChange={(e) => setRole(e.target.value)}><option value="reviewer">Reviewer</option><option value="reader">Reader</option><option value="owner">Owner</option></select></label>
-          <button className="secondary">Add person</button>
-        </form>
+      <Section id="people" title="People" action={<ShareButton className="button small share-inline" />}>
+        <p className="note">{people.length} {people.length === 1 ? 'person has' : 'people have'} access. Use Share to invite someone by GitHub username or email, or to change roles.</p>
+        {!ids.data ? <Failed error={ids.error} /> : <ul className="rows tokens">{people.map((i) => <li key={i.id}><span><b>{i.github ?? i.id}</b> {ROLE[i.role as keyof typeof ROLE]?.label ?? i.role}</span></li>)}</ul>}
       </Section>
       <Section id="agents" title="Agent tokens">
         <p className="note">Each connected agent has its own token. Revoking one stops it at once; it can sign in again only if you approve.</p>

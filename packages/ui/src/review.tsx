@@ -58,7 +58,7 @@ export function Feedback({ verb, busy, onSend, onCancel, initial }: {
 }
 
 /** A modal bottom sheet on the native dialog element: focus trap and Escape for free. */
-function Sheet({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+export function Sheet({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className="sheet" aria-label={label} onCancel={(e) => { e.preventDefault(); onClose(); }}>{children}</dialog>;

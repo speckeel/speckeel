@@ -1,6 +1,7 @@
 // The frame of every signed-in screen: header (logo, project switcher, main nav on desktop, account), and the bottom tab bar on phones.
 import { useState } from 'react';
 import { active, saved, session, signOut, use, type Saved } from './api.ts';
+import { ShareButton } from './share.tsx';
 
 /** Opens a project: the app remounts on the new token, so nothing from the last project lingers. */
 export const openProject = (s: Saved) => { use(s.token); location.hash = '#/'; location.reload(); };
@@ -13,13 +14,14 @@ export const ProjectTile = ({ name }: { name: string }) => (
 export const Waiting = ({ n, label }: { n?: number; label?: boolean }) => n ? <span className="waiting" aria-label={label ? undefined : `${n} waiting`}>{n}{label && ' waiting'}</span> : null;
 
 const ICON: Record<string, string> = {
-  home: 'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z',
+  specs: 'M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM14 3v5h5M9 13h7M9 17h5',
   review: 'M8 4h10a1 1 0 011 1v13M5 7h10a1 1 0 011 1v11a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1z',
   map: 'M6 6a2 2 0 100 .1M18 18a2 2 0 100 .1M18 6a2 2 0 100 .1M8 6h8M18 8v8M7.5 7.5l9 9',
   insights: 'M5 20V12M12 20V5M19 20v-6',
 };
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-const TABS = [['', 'Home', 'home'], ['review', 'Review', 'review'], ['map', 'Map', 'map'], ['insights', 'Insights', 'insights']] as const;
+const TABS = [['review', 'Review', 'review'], ['', 'Specs', 'specs'], ['map', 'Map', 'map'], ['insights', 'Insights', 'insights']] as const;
+const GEAR = 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z';
 
 /** The four destinations. Rendered twice (header and bottom bar); CSS shows one per screen size. */
 function MainNav({ route, className }: { route: string; className: string }) {
@@ -27,7 +29,7 @@ function MainNav({ route, className }: { route: string; className: string }) {
   return (
     <nav className={className} aria-label="Main">
       {TABS.map(([to, label, icon]) => {
-        const here = route === to || (to === 'map' && route === 'kinds') || (to === '' && ['browse', 'k', 't', 's'].includes(route));
+        const here = route === to || (to === 'map' && route === 'kinds') || (to === '' && ['specs', 'browse', 'k', 't', 's'].includes(route));
         return (
           <a key={to} href={`#/${to}`} aria-current={here ? 'page' : undefined}>
             <Icon d={ICON[icon]} /><span>{label}</span>{to === 'review' && canSettle(me) && <Waiting n={me.pending} />}
@@ -76,13 +78,17 @@ function Account() {
   const close = (e: React.MouseEvent<HTMLElement>) => (e.target as HTMLElement).closest('a') && e.currentTarget.hidePopover();
   return (
     <>
+      {me && <ShareButton />}
+      {me && <a className="gear" href="#/project/settings" aria-label="Project settings" title="Project settings"><Icon d={GEAR} /></a>}
       <button className="avatar-btn" popoverTarget="account" aria-label="Account">
-        {session.login
+        {session.login && !session.login.includes('@')
           ? <img src={`https://github.com/${encodeURIComponent(session.login)}.png?size=64`} alt="" width="32" height="32" />
           : <span className="ptile" aria-hidden="true">{name.slice(0, 1).toUpperCase() || '?'}</span>}
       </button>
       <nav id="account" popover="auto" className="pop menu" aria-label="Account" onClick={close}>
         {session.login ? <p className="pop-title">Signed in as <b>{session.login}</b></p> : me && <p className="pop-title">Using a token as <b>{me.id}</b></p>}
+        {me && <a href="#/project/settings">Project settings</a>}
+        {me && <a href="#/project/settings#connect">Connect an AI tool</a>}
         <a href="#/projects">Your projects</a>
         <a href="/docs/day-to-day/">Help and docs</a>
         {me && <a href="#/tour">Take the tour</a>}

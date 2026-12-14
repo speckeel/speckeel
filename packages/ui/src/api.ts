@@ -18,7 +18,7 @@ export type Saved = Me & { token: string };
 // One entry = one identity in one project. A session entry's token is `gh:<project>`: no secret, just the project to send.
 const KEY = 'speckeel.tokens';
 const ACTIVE = 'speckeel.active';
-export type Session = { login: string | null; github: boolean; identities: { project: string; id: string; role: Me['role']; name: string; repo: string | null; connected: boolean; pending: number }[] };
+export type Session = { login: string | null; github: boolean; email?: boolean; identities: { project: string; id: string; role: Me['role']; name: string; repo: string | null; connected: boolean; pending: number }[] };
 export let session: Session = { login: null, github: false, identities: [] };
 export async function loadSession() {
   session = await fetch('/auth/session').then((r) => r.json()).catch(() => session);

@@ -6,10 +6,13 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, acceptInvite, inviteInfo, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, acceptInvite, inviteInfo, isEmail, authenticate, authenticateGithub, createCore, githubIdentities, openDb, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
+import { canMail, inviteLetter, mailer, signInLetter } from './mail.ts';
+import { projects } from '@speckeel/core/schema';
+import { eq } from 'drizzle-orm';
 import { cliLinks, ensureProject, installationChange, linkRepo, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
 // From source: the sibling packages' builds. In the published CLI bundle: ui/ next to dist/main.js (no site there).
@@ -65,6 +68,14 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return v && v.e > Date.now() ? { login: v.l, token: v.t } : null;
   };
   const sessionLogin = (c: Context) => session(c)?.login ?? null;
+  const startSession = (c: Context, login: string, token = '') =>
+    setCookie(c, 'sk_session', seal({ l: login, e: Date.now() + SESSION_DAYS * 864e5, t: token }), { ...cookie, path: '/', maxAge: SESSION_DAYS * 86400 });
+  /** GitHub-only routes: people who signed in with an email link have no GitHub token. */
+  const githubUser = (c: Context) => {
+    const s = signedIn(c);
+    if (isEmail(s.login)) throw new Refused('github-only', 'Sign in with GitHub for this. You are signed in with your email.', 403);
+    return s;
+  };
   const signedIn = (c: Context) => session(c) ?? refuse401();
   const refuse401 = (): never => { throw new Refused('unauthenticated', 'Sign in with GitHub first', 401); };
 
@@ -97,12 +108,12 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     const login = String(user.login ?? '').toLowerCase();
     // Any GitHub user may sign in (self-serve); what they see is limited to the projects their login has an identity in.
     if (!login) return c.text('GitHub did not return a user. Try again.', 400);
-    setCookie(c, 'sk_session', seal({ l: login, e: Date.now() + SESSION_DAYS * 864e5, t: res.access_token }), { ...cookie, path: '/', maxAge: SESSION_DAYS * 86400 });
+    startSession(c, login, res.access_token);
     return c.redirect(next);
   });
   app.get('/auth/session', (c) => {
     const login = sessionLogin(c);
-    return c.json({ login, identities: login ? githubIdentities(db, login) : [], github: !!env.GITHUB_CLIENT_ID });
+    return c.json({ login, identities: login ? githubIdentities(db, login) : [], github: !!env.GITHUB_CLIENT_ID, email: canMail(env) });
   });
   app.post('/auth/logout', (c) => {
     deleteCookie(c, 'sk_session', { path: '/' });
@@ -115,7 +126,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return validRepo(repo) ? repo : (() => { throw new Refused('invalid-input', 'repo must be owner/name', 400); })();
   };
   // The user's GitHub token can expire before our session does (GitHub App user tokens last 8 hours): ask them to sign in again.
-  app.get('/github/repos', async (c) => c.json(await userRepos(signedIn(c).token).catch((e) => {
+  app.get('/github/repos', async (c) => c.json(await userRepos(githubUser(c).token).catch((e) => {
     throw e.status === 401 ? new Refused('github-signin-expired', 'Your GitHub sign-in expired. Sign in again to see your repositories.', 401) : e;
   })));
   app.get('/github/repos/:owner/:repo/status', async (c) => c.json(await repoStatus(db, env, signedIn(c).login, repoParam(c))));
@@ -131,9 +142,61 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   });
   app.get('/projects/:id/repo/:owner/:repo/status', async (c) =>
     c.json(await repoStatus(db, env, signedIn(c).login, repoParam(c), `link:${c.req.param('id')}:${repoParam(c)}`)));
-  // Invite links: anyone signed in may look at one and accept it; accepting spends it.
-  app.get('/invites/:code', (c) => { signedIn(c); return c.json(inviteInfo(db, c.req.param('code'))); });
-  app.post('/invites/:code/accept', (c) => c.json(acceptInvite(db, c.req.param('code'), signedIn(c).login)));
+  // People search for the Share dialog, with the user's own GitHub token (GitHub's search, as they would see it).
+  app.get('/github/users', async (c) => {
+    const q = (c.req.query('q') ?? '').trim();
+    const s = session(c) ?? refuse401();
+    if (q.length < 2 || isEmail(s.login) || isEmail(q)) return c.json([]);
+    const res = await fetch(`https://api.github.com/search/users?per_page=8&q=${encodeURIComponent(`${q} in:login in:name`)}`, {
+      headers: { authorization: `Bearer ${s.token}`, accept: 'application/vnd.github+json', 'user-agent': 'speckeel' },
+    });
+    if (res.status === 401) throw new Refused('github-signin-expired', 'Your GitHub sign-in expired. Sign in again.', 401);
+    if (!res.ok) return c.json([]); // rate limited or down: the dialog still takes a login or an email as typed
+    const { items = [] } = await res.json() as { items?: { login: string; avatar_url: string }[] };
+    return c.json(items.map((u) => ({ login: u.login.toLowerCase(), avatar: u.avatar_url })));
+  });
+
+  // Invites: anyone with the link sees who invited them to what; opening it signs an email invitee in (the link was mailed to
+  // them, so holding it is the proof), or uses the signed-in GitHub user. Accepting spends it.
+  app.get('/join/:code', (c) => c.json(inviteInfo(db, c.req.param('code'))));
+  app.post('/join/:code', (c) => {
+    const code = c.req.param('code');
+    const i = inviteInfo(db, code);
+    const login = sessionLogin(c) ?? i.email;
+    if (!login) throw new Refused('unauthenticated', 'Sign in with GitHub to accept this invite', 401);
+    if (!sessionLogin(c) && !env.SESSION_SECRET) throw new Refused('unauthenticated', 'This server has no sign-in set up (SESSION_SECRET)', 503);
+    const out = acceptInvite(db, code, login);
+    if (!sessionLogin(c)) startSession(c, login);
+    return c.json(out);
+  });
+
+  // Email sign-in for people invited by email: a link valid 15 minutes, sent only to emails that are in a project.
+  // ponytail: in-memory rate limit (one mail a minute per address, 20 an hour per IP); per-instance, fine for one server.
+  const sent = new Map<string, number[]>();
+  const limited = (key: string, max: number, ms: number) => {
+    const t = (sent.get(key) ?? []).filter((x) => x > Date.now() - ms);
+    sent.set(key, [...t, Date.now()]);
+    return t.length >= max;
+  };
+  app.post('/auth/email', async (c) => {
+    const { email } = await c.req.json().catch(() => ({})) as { email?: unknown };
+    const to = String(email ?? '').trim().toLowerCase();
+    if (!isEmail(to) || !canMail(env) || !env.SESSION_SECRET) throw new Refused('invalid-input', 'Type the email your invite was sent to', 400);
+    const ip = c.req.header('x-forwarded-for')?.split(',')[0] ?? 'ip';
+    if (limited(`ip:${ip}`, 20, 3600e3) || limited(to, 1, 60e3)) throw new Refused('slow-down', 'A link was just sent. Check your inbox, or try again in a minute.', 429);
+    // Same answer whether or not the email is in a project, so the form tells nobody who uses SpecKeel.
+    if (githubIdentities(db, to).length) {
+      const url = `${publicUrl}/auth/email/${seal({ m: to, x: Date.now() + 15 * 60e3 })}`;
+      await mailer.send(env, { to, ...signInLetter(url) });
+    }
+    return c.json({ ok: true });
+  });
+  app.get('/auth/email/:token', (c) => {
+    const v = sealed().open<{ m: string; x: number }>(c.req.param('token'));
+    if (!v || v.x < Date.now()) return c.text('This sign-in link expired. Ask for a new one on the sign-in page.', 400);
+    startSession(c, v.m);
+    return c.redirect('/app#/');
+  });
   // The app's Setup URL: GitHub sends the user here after installing (or changing) the app, with the state the flow started with.
   app.get('/github/installed', (c) => {
     const state = c.req.query('state') ?? '';
@@ -204,7 +267,13 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
       const raw = { ...(op.method === 'GET' ? c.req.query() : (await c.req.json().catch(() => ({})) as object)), ...c.req.param() };
       const actor = c.get('actor');
       const input = op.input.parse(raw);
-      const out = await op.run(createCore(db, actor.project), actor, input);
+      const out = await op.run(createCore(db, actor.project), actor, input) as any;
+      // An email invite (new or resent) goes out by mail; the code still comes back once for "Copy link".
+      if (out?.code && out.email && canMail(env)) {
+        const project = db.select().from(projects).where(eq(projects.id, actor.project)).get()!.name;
+        out.mailed = await mailer.send(env, { to: out.email, ...inviteLetter({ by: actor.id, project, role: out.role, url: `${publicUrl}/app#/join/${out.code}` }) })
+          .then(() => true, (e) => { console.error('invite mail:', e.message); return false; });
+      }
       // Writes reach git in batches; an approval goes at once.
       if (op.method !== 'GET') sync.touch(actor.project, op.name === 'review' && input.decision === 'approve');
       return c.json(out as object);

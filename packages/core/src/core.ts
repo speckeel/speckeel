@@ -79,20 +79,26 @@ export function authenticateGithub(db: DB, login: string, project: string): Acto
   return row && { id: row.id, role: row.role as Role, project: row.project };
 }
 
-/** An invite link's project and role, if the code is live (unused, not expired). */
+/**
+ * People sign in with GitHub or, when invited by email, with that email. Either way the identity's github_login column holds
+ * what they sign in as: a GitHub login, or an email (GitHub logins never contain "@").
+ */
+export const isEmail = (login: string) => login.includes('@');
+
+/** An invite's project, role and who sent it, if the code is live (unused, not expired). */
 export function inviteInfo(db: DB, code: string) {
-  const i = db.select({ project: invites.project_id, role: invites.role, used_by: invites.used_by, expires_at: invites.expires_at, name: projects.name })
-    .from(invites).innerJoin(projects, eq(projects.id, invites.project_id)).where(eq(invites.code, code)).get();
-  if (!i || i.used_by || i.expires_at < now()) refuse('invite-expired', 'This invite link was used or has expired. Ask the project owner for a new one.', 404);
-  return { project: i!.project, name: i!.name, role: i!.role as Role };
+  const i = db.select().from(invites).where(eq(invites.code, hashToken(code))).get();
+  if (!i || i.used_by || i.expires_at < now()) refuse('invite-expired', 'This invite was used or has expired. Ask the person who sent it for a new one.', 404);
+  const p = db.select().from(projects).where(eq(projects.id, i!.project_id)).get()!;
+  return { project: p.id, name: p.name, role: i!.role as Role, invited_by: i!.created_by, email: i!.email };
 }
 
-/** A GitHub user opens an invite: they join the project with its role (a member keeps their role) and the code is spent. */
+/** Someone opens an invite: they join the project with its role (a member keeps their role) and the code is spent. */
 export function acceptInvite(db: DB, code: string, login: string) {
   const i = inviteInfo(db, code);
   const user = login.toLowerCase();
   db.transaction((tx) => {
-    tx.update(invites).set({ used_by: user }).where(eq(invites.code, code)).run();
+    tx.update(invites).set({ used_by: user, used_at: now() }).where(eq(invites.code, hashToken(code))).run();
     if (!githubIdentities(tx as DB, user).some((m) => m.project === i.project)) createIdentity(tx as DB, i.project, user, i.role, undefined, user);
   });
   createCore(db, i.project).external(user, 'invite-accepted', `${user} joined as ${i.role}`, null);
@@ -120,6 +126,7 @@ export function createCore(db: DB, project: string) {
   const get = (id: string) => db.select().from(records).where(and(inRecords, eq(records.id, id))).get();
   const must = (id: string) => get(id) ?? refuse('not-found', `${id} does not exist`, 404);
 
+  const ownerOnly = (a: Actor, what: string) => a.role !== 'owner' && refuse('owner-only', `Only an owner ${what}`);
   const canWrite = (a: Actor) => a.role === 'reader' && refuse('readers-read-only', 'Readers can read and comment only');
   const rulesOwnerOnly = (a: Actor, kind: string) =>
     kind === 'RULE' && a.role !== 'owner' && refuse('rules-owner-only', 'Only the owner edits RULE records');
@@ -451,15 +458,47 @@ export function createCore(db: DB, project: string) {
       return commit('update', a, [{ rec: bump(r, a, { status: 'rejected', tags }), from: r.version, type: 'withdraw', reason }])[0];
     },
 
-    /** Owner: a single-use link for someone to join with a role, valid 7 days. */
-    invite(a: Actor, role: Role) {
-      if (a.role !== 'owner') refuse('owner-only', 'Only the owner invites people');
+    /** Owner: a single-use invite for a role, valid 7 days: to an email (the server mails it), or a link to share. The code is returned once. */
+    invite(a: Actor, role: Role, email?: string) {
+      ownerOnly(a, 'invites people');
       if (role === 'agent') refuse('invalid-input', 'Agents connect with a token, not an invite', 400);
       const code = randomBytes(12).toString('base64url');
-      const expires_at = new Date(Date.now() + 7 * 864e5).toISOString();
-      db.insert(invites).values({ code, project_id: project, role, created_by: a.id, created_at: now(), expires_at }).run();
-      event(db, { actor: a.id, type: 'invite', reason: role, data: null });
-      return { code, role, expires_at };
+      const to = email?.trim().toLowerCase() || null;
+      const row = { code: hashToken(code), project_id: project, role, email: to, created_by: a.id, created_at: now(), expires_at: new Date(Date.now() + 7 * 864e5).toISOString() };
+      db.insert(invites).values(row).run();
+      event(db, { actor: a.id, type: 'invite', reason: to ? `${to} as ${role}` : `link as ${role}`, data: null });
+      return { id: row.code, code, role, email: to, expires_at: row.expires_at };
+    },
+
+    /** Owner: invites nobody has opened yet. id is the code's hash, safe to show. */
+    invites(a: Actor) {
+      ownerOnly(a, 'sees invites');
+      return db.select().from(invites).where(and(eq(invites.project_id, project), sql`${invites.used_by} is null`, gte(invites.expires_at, now()))).all()
+        .map((i) => ({ id: i.code, role: i.role, email: i.email, invited_by: i.created_by, expires_at: i.expires_at }));
+    },
+
+    /** Owner: cancel an invite, or send it again (a new code, 7 more days; the old link stops working). */
+    inviteChange(a: Actor, id: string, action: 'revoke' | 'resend') {
+      ownerOnly(a, 'changes invites');
+      const i = db.select().from(invites).where(and(eq(invites.project_id, project), eq(invites.code, id), sql`${invites.used_by} is null`)).get()
+        ?? refuse('not-found', 'No such open invite', 404);
+      db.delete(invites).where(eq(invites.code, id)).run();
+      if (action === 'revoke') { event(db, { actor: a.id, type: 'invite-revoked', reason: i.email ?? 'link', data: null }); return { id, revoked: true }; }
+      return this.invite(a, i.role as Role, i.email ?? undefined);
+    },
+
+    /** Owner: change a person's role or remove them. The last owner stays. */
+    member(a: Actor, id: string, role: Role | 'remove') {
+      ownerOnly(a, 'changes people');
+      const m = db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.id, id))).get() ?? refuse('not-found', `${id} is not in this project`, 404);
+      if (role === 'agent' || m!.role === 'agent') refuse('invalid-input', 'Agents are managed under Agent tokens', 400);
+      const owners = db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.role, 'owner'))).all().length;
+      if (m!.role === 'owner' && role !== 'owner' && owners <= 1) refuse('last-owner', 'A project needs an owner. Make someone else owner first.', 409);
+      const where = and(eq(identities.project_id, project), eq(identities.id, id));
+      if (role === 'remove') db.delete(identities).where(where).run();
+      else db.update(identities).set({ role }).where(where).run();
+      event(db, { actor: a.id, type: 'member', reason: `${id}: ${role}`, data: null });
+      return { id, role };
     },
 
     log(a: Actor, message: string, record?: string) {

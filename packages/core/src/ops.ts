@@ -124,9 +124,27 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'invite', method: 'POST', path: '/invites', cli: 'invite', args: ['role'],
-    description: 'Make a single-use invite link for a role, valid 7 days (owner only). Open it at /app#/join/<code>.',
-    input: z.object({ role: z.enum(ROLES) }),
-    run: (c, a, i) => c.invite(a, i.role),
+    description: 'Invite someone for a role, single use, valid 7 days (owner only): with email the server mails it; the link is /app#/join/<code>.',
+    input: z.object({ role: z.enum(ROLES), email: z.email().optional() }),
+    run: (c, a, i) => c.invite(a, i.role, i.email),
+  },
+  {
+    name: 'invites', method: 'GET', path: '/invites', cli: 'invite list',
+    description: 'Open invites nobody has used yet (owner only).',
+    input: z.object({}),
+    run: (c, a) => c.invites(a),
+  },
+  {
+    name: 'invite_change', method: 'POST', path: '/invites/:id/:action', cli: 'invite change', args: ['id', 'action'],
+    description: 'Revoke an open invite, or resend it with a fresh code (owner only).',
+    input: z.object({ id: z.string(), action: z.enum(['revoke', 'resend']) }),
+    run: (c, a, i) => c.inviteChange(a, i.id, i.action),
+  },
+  {
+    name: 'member', method: 'POST', path: '/identities/:id/role', cli: 'member', args: ['id', 'role'],
+    description: 'Change a person\'s role, or remove them with role "remove" (owner only). The last owner cannot be removed.',
+    input: z.object({ id: z.string(), role: z.enum(['owner', 'reviewer', 'reader', 'remove']) }),
+    run: (c, a, i) => c.member(a, i.id, i.role),
   },
   {
     name: 'log', method: 'POST', path: '/events', mcp: 'kb_log', cli: 'log', args: ['message'],

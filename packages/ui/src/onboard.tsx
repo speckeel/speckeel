@@ -101,20 +101,31 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
   );
 }
 
-/** #/join/<code>: an invite link. Sign in with GitHub, see which project and role, join. */
+/** #/join/<code>: the invitee's first screen. Who invited them to what and what they will do, then one tap in. */
 export function Join({ code }: { code: string }) {
-  const [info] = useLoad(() => (session.login ? web<{ project: string; name: string; role: string }>('GET', `/invites/${code}`) : Promise.resolve(null)), [code]);
+  const [info] = useLoad(() => web<{ project: string; name: string; role: string; invited_by: string; email: string | null }>('GET', `/join/${code}`), [code]);
   const [error, setError] = useState<string>();
-  if (!session.login) return <SignIn why="You were invited to review specs in SpecKeel. Sign in with GitHub to accept." />;
-  if (!info.data) return <><h1>Invite</h1><Failed error={info.error} /></>;
-  const { project, name, role } = info.data;
-  const join = () => web('POST', `/invites/${code}/accept`).then(() => loadSession()).then(() => { use(`gh:${project}`); location.hash = '#/'; location.reload(); }, (e) => setError(e.reason ?? e.message));
+  if (!info.data) return <div className="welcome"><h1>Invite</h1><Failed error={info.error} /></div>;
+  const { project, name, role, invited_by, email } = info.data;
+  const as = { reader: 'read', reviewer: 'review', owner: 'co-own' }[role] ?? 'join';
+  const join = () => web('POST', `/join/${code}`).then(() => loadSession()).then(() => {
+    use(`gh:${project}`);
+    location.hash = role === 'reader' ? '#/' : '#/review'; // the tour opens first for anyone who has not seen it
+    location.reload();
+  }, (e) => setError(e.reason ?? e.message));
+  const canJoin = session.login || email;
   return (
-    <>
-      <h1>Join {name}</h1>
-      <p className="lede">You are invited as a <b>{role}</b>. {role === 'reader' ? 'You can read the specs and comment.' : 'You will review the cards AI agents write about this project: approve them, or send them back with a reason.'}</p>
-      <button onClick={join}>Join {name}</button>
+    <div className="welcome">
+      <img src="/assets/brand/logo-320.webp" alt="" width="112" height="112" />
+      <h1>{invited_by} invited you to {as} {name}</h1>
+      <p className="lede">{role === 'reader'
+        ? 'You can read the approved spec of this app and see how its parts fit together.'
+        : 'AI agents write down how this app works as short cards. You approve each one, or send it back with a reason. One swipe each.'}</p>
+      {canJoin
+        ? <button onClick={join}>{session.login ? `Join as ${session.login}` : 'Accept invite'}</button>
+        : <a className="button" href={`/auth/github?next=${encodeURIComponent('/app' + location.hash)}`}>Sign in with GitHub to accept</a>}
+      {!session.login && email && <p className="note">No account needed: this signs you in as {email}.</p>}
       <Failed error={error} />
-    </>
+    </div>
   );
 }

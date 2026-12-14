@@ -4,12 +4,25 @@
   "description": "SpecKeel: one approved, human-readable source of truth for specs that your coding agents read and draft into.",
   "license": "UNLICENSED",
   "homepage": "https://speckeel.trugraph.io",
-  "repository": { "type": "git", "url": "git+https://github.com/speckeel/speckeel.git", "directory": "packages/cli" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/speckeel/speckeel.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
-  "engines": { "node": ">=22" },
-  "bin": { "speckeel": "./dist/main.js", "sk": "./dist/main.js" },
-  "exports": { ".": "./dist/main.js" },
-  "files": ["dist"],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "speckeel": "./dist/main.js",
+    "sk": "./dist/main.js"
+  },
+  "exports": {
+    ".": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "node build.ts",
     "prepublishOnly": "node build.ts"
@@ -20,6 +33,7 @@
     "better-sqlite3": "12",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.2",
+    "nodemailer": "^10.6.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {

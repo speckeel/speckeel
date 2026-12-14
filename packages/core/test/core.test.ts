@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { acceptInvite, createCore, createIdentity, createProject, githubIdentities, inviteInfo, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
+import { acceptInvite, hashToken, createCore, createIdentity, createProject, githubIdentities, inviteInfo, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events } from '../src/schema.ts';
 
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -432,7 +432,7 @@ describe('unlink, withdraw, invites, deck order', () => {
     acceptInvite(db, c.invite(owner, 'reader').code, 'boss');
     expect(githubIdentities(db, 'boss')[0].role).toBe('owner');
     const old = c.invite(owner, 'reader').code;
-    (db as any).$client.prepare("update invites set expires_at = '2000-01-01' where code = ?").run(old);
+    (db as any).$client.prepare("update invites set expires_at = '2000-01-01' where code = ?").run(hashToken(old));
     expect(refusedBy(() => inviteInfo(db, old))).toBe('invite-expired');
   });
 
