@@ -2,6 +2,7 @@
 // Third-party packages stay external and must be listed in this package's dependencies. Tests pass --no-ui and --out DIR.
 import { build } from 'esbuild';
 import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '@speckeel/core';
 
@@ -20,8 +21,9 @@ await build({
   bundle: true, platform: 'node', format: 'esm', target: 'node22', logLevel: 'warning',
   plugins: [{
     name: 'external-deps',
-    setup: (b) => b.onResolve({ filter: /^[^./]/ }, ({ path }) => {
-      if (path.startsWith('@speckeel/') || path.startsWith('node:')) return undefined;
+    setup: (b) => b.onResolve({ filter: /^[^./]/ }, ({ path, kind }) => {
+      // On Windows the entry point is an absolute path like D:\..., which this filter would otherwise mark external.
+      if (kind === 'entry-point' || isAbsolute(path) || path.startsWith('@speckeel/') || path.startsWith('node:')) return undefined;
       const name = path.split('/').slice(0, path.startsWith('@') ? 2 : 1).join('/');
       if (!deps.includes(name)) missing.add(name);
       return { external: true };
