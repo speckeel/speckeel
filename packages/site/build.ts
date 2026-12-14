@@ -60,6 +60,13 @@ const page = (title: string, description: string, body: string, bodyClass: strin
 ${header}
 ${body}
 ${footer}
+<script>
+  // Signed in? Sign-in buttons become "Open app" (the landing page stays visible to everyone).
+  fetch('/auth/session').then((r) => r.ok ? r.json() : null).then((s) => {
+    if (!s || !s.login) return;
+    for (const a of document.querySelectorAll('a[href^="/auth/github"]')) { a.href = '/app'; a.textContent = 'Open app'; }
+  }).catch(() => {});
+</script>
 </body>
 </html>
 `;

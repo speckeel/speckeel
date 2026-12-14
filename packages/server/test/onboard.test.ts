@@ -92,8 +92,9 @@ describe('self-serve onboarding', () => {
     expect((await (await as(alice, '/auth/session')).json()).identities.map((i: any) => i.project).sort()).toEqual(['org-repo', 'two']);
   });
 
-  it('sends signed-in visitors of / to the app', async () => {
-    expect((await as(await signIn('alice'), '/')).headers.get('location')).toBe('/app');
+  it('shows the landing page at / to signed-in visitors too', async () => {
+    const res = await as(await signIn('alice'), '/');
+    expect(res.headers.get('location')).toBeNull();
   });
 
   it('sends the app Setup URL back into the right UI flow', async () => {

@@ -67,7 +67,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const refuse401 = (): never => { throw new Refused('unauthenticated', 'Sign in with GitHub first', 401); };
 
   // Signed in: straight to the app (a 302 keeps any #/ route). Signed out: the landing page, which forwards #/ routes to /app.
-  app.get('/', (c) => (session(c) ? c.redirect('/app') : siteFile('index.html') ?? appIndex()));
+  app.get('/', () => siteFile('index.html') ?? appIndex());
 
   // After sign-in, back to `next` (a UI hash route only, never another site).
   app.get('/auth/github', (c) => {
