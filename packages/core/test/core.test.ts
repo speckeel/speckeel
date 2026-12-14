@@ -250,6 +250,48 @@ describe('briefing', () => {
   });
 });
 
+describe('send back, reopen and feedback', () => {
+  const sentBack = () => {
+    const d = draft();
+    const s = c.submit(agent, d.id, d.version);
+    return c.review(rev, s.id, s.version, 'reject', '', undefined, ['Too vague', 'Split this up']);
+  };
+
+  it('reject stores preset tags; reopen takes a rejected record back to draft, humans only', () => {
+    const r = sentBack();
+    const ev = c.events({ record: r.id })[0];
+    expect([ev.type, ev.reason, ev.data]).toEqual(['reject', 'Too vague, Split this up', { tags: ['Too vague', 'Split this up'] }]);
+    expect(refusedBy(() => c.reopen(agent, r.id, r.version))).toBe('humans-only');
+    expect(refusedBy(() => c.reopen(owner, r.id, r.version - 1))).toBe('stale-version');
+    const o = c.reopen(owner, r.id, r.version, 'Fine, give it another go');
+    expect(o.status).toBe('draft');
+    expect(c.events({ record: r.id })[0].type).toBe('reopen');
+    expect(refusedBy(() => c.reopen(owner, o.id, o.version))).toBe('not-rejected');
+  });
+
+  it('briefing lists feedback on sent-back records until they are resubmitted', () => {
+    const r = sentBack();
+    c.comment(owner, r.id, 'Say which runs this covers');
+    let f = c.briefing('anything').feedback;
+    expect(f.map((x) => x.id)).toEqual([r.id]);
+    expect(f[0].feedback.map((x) => x.said)).toEqual(['Too vague, Split this up', 'Say which runs this covers']);
+    expect(f[0].feedback[0].tags).toEqual(['Too vague', 'Split this up']);
+    const u = c.update(agent, r.id, r.version, { summary: 'One execution of a workflow, from queued to done.' });
+    expect(c.briefing('anything').feedback.length).toBe(1); // revised but not resubmitted yet
+    c.submit(agent, u.id, u.version);
+    expect(c.briefing('anything').feedback).toEqual([]);
+  });
+
+  it('changed my mind on an approved record waits in the briefing until a change request answers it', () => {
+    const a = approved();
+    c.comment(owner, a.id, 'Runs can also be paused', true, ['Missing a case']);
+    const f = c.briefing('anything').feedback;
+    expect([f[0].id, f[0].status, f[0].feedback[0].tags]).toEqual([a.id, 'approved', ['Missing a case']]);
+    c.proposeChange(agent, a.id, a.version, { summary: 'One execution of a workflow, which can pause.' }, 'Add paused');
+    expect(c.briefing('anything').feedback).toEqual([]);
+  });
+});
+
 describe('export', () => {
   const files = (dir: string): Record<string, string> => {
     const out: Record<string, string> = {};

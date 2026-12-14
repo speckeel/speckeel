@@ -34,7 +34,7 @@ const optional = z.object(fields).partial();
 export const OPS: OpDef[] = [
   {
     name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
-    description: 'Call this first, at the start of every task: the workflow plus the approved records, rules and skills relevant to the task (agent layer only).',
+    description: 'Call this first, at the start of every task: the workflow, feedback humans left on your records (handle it first), plus the approved records, rules and skills relevant to the task (agent layer only).',
     input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
     run: (c, _a, i) => c.briefing(i.task, i.max_chars),
   },
@@ -77,8 +77,14 @@ export const OPS: OpDef[] = [
   {
     name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
     description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option.',
-    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional() }),
-    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option),
+    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"') }),
+    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags),
+  },
+  {
+    name: 'reopen', method: 'POST', path: '/records/:id/reopen', cli: 'reopen', args: ['id'],
+    description: 'Take back a send-back: a rejected record returns to draft so the agent can revise it (humans only).',
+    input: z.object({ id, version, comment: z.string().optional() }),
+    run: (c, a, i) => c.reopen(a, i.id, i.version, i.comment),
   },
   {
     name: 'link', method: 'POST', path: '/links', mcp: 'kb_link', cli: 'link', args: ['from', 'rel', 'to'],
@@ -113,8 +119,8 @@ export const OPS: OpDef[] = [
   {
     name: 'comment', method: 'POST', path: '/records/:id/comments', cli: 'comment', args: ['id', 'text'],
     description: 'Comment on a record (any role, readers included). Stored as an event.',
-    input: z.object({ id, text: z.string().min(1).max(2000) }),
-    run: (c, a, i) => c.comment(a, i.id, i.text),
+    input: z.object({ id, text: z.string().min(1).max(2000), revisit: z.boolean().optional().describe('Changed my mind: ask the agent to propose a change to this approved record'), tags: z.array(z.string().max(40)).max(10).optional() }),
+    run: (c, a, i) => c.comment(a, i.id, i.text, i.revisit, i.tags),
   },
   {
     name: 'identity_add', method: 'POST', path: '/identities', cli: 'identity add', args: ['id', 'role'],

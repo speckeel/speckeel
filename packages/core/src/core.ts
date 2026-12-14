@@ -175,6 +175,36 @@ export function createCore(db: DB, project: string) {
   const bump = (r: Rec, a: Actor | null, patch: Partial<Rec>): Rec =>
     ({ ...r, ...patch, version: r.version + 1, updated_at: now(), ...(a ? { updated_by: a.id } : {}) });
 
+  /**
+   * What humans asked agents to redo: records sent back (or reopened) since their last submit, with the reasons and comments,
+   * and approved records a human flagged "changed my mind" on that no change request has answered yet.
+   */
+  function feedback() {
+    const evs = db.select().from(events).where(and(eq(events.project_id, project), sql`${events.record_id} is not null`)).orderBy(events.id).all();
+    const recs = db.select().from(records).where(and(inRecords, inArray(records.status, ['rejected', 'draft', 'approved']))).all();
+    const crs = db.select().from(records).where(and(inRecords, eq(records.kind, 'CR'))).all();
+    const said = (e: typeof evs[number]) => ({ at: e.at, by: e.actor, said: e.reason, tags: (e.data as any)?.tags ?? [] });
+    const out = [];
+    for (const r of recs) {
+      const mine = evs.filter((e) => e.record_id === r.id);
+      if (r.status === 'approved') {
+        const since = mine.findLastIndex((e) => e.type === 'approve' || e.type === 'apply-change');
+        const asks = mine.slice(since + 1).filter((e) => e.type === 'comment' && (e.data as any)?.revisit)
+          .filter((e) => !crs.some((cr) => (cr.body as any).target === r.id && cr.created_at >= e.at));
+        if (asks.length) out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: asks.map(said),
+          next: 'A human changed their mind on this approved record: propose a change with kb_propose_change.' });
+        continue;
+      }
+      const since = mine.findLastIndex((e) => e.type === 'submit');
+      const after = mine.slice(since + 1);
+      if (!after.some((e) => e.type === 'reject')) continue;
+      out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version,
+        feedback: after.filter((e) => e.type === 'reject' || e.type === 'comment' || e.type === 'reopen').filter((e) => e.reason || (e.data as any)?.tags).map(said),
+        next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.' });
+    }
+    return out;
+  }
+
   return {
     db,
 
@@ -252,14 +282,14 @@ export function createCore(db: DB, project: string) {
       return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
     },
 
-    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string) {
+    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = []) {
       const r = must(id);
       if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
       canWrite(a);
       if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
       checkVersion(r, version);
       if (decision === 'reject')
-        return commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment }])[0];
+        return commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data: tags.length ? { tags } : null }])[0];
 
       // Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work, flagged in the log.
       let self_approved = false;
@@ -294,6 +324,15 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, saves)[0];
     },
 
+    /** A human takes back a send-back: rejected goes to draft so the agent revises it (the feedback stays in the briefing). */
+    reopen(a: Actor, id: string, version: number, comment = '') {
+      const r = must(id);
+      if (a.role !== 'owner' && a.role !== 'reviewer') refuse('humans-only', 'Only owners and reviewers reopen records');
+      if (r.status !== 'rejected') refuse('not-rejected', `${id} is ${r.status}; only rejected records reopen`, 400);
+      checkVersion(r, version);
+      return commit('review', a, [{ rec: bump(r, null, { status: 'draft' }), from: r.version, type: 'reopen', reason: comment }])[0];
+    },
+
     link(a: Actor, from: string, rel: string, to: string) {
       canWrite(a);
       for (const id of [from, to]) if (!get(id)) refuse('links-resolve', `Cannot link: ${id} does not exist`, 400);
@@ -322,6 +361,7 @@ export function createCore(db: DB, project: string) {
     },
 
     // Approved truth for a task, agent layer only, sized to a character budget.
+    feedback,
     briefing(task: string, maxChars = 24_000) {
       const words = [...new Set(task.toLowerCase().match(/[a-z0-9_-]{3,}/g) ?? [])];
       const approved = db.select().from(records).where(and(inRecords, eq(records.status, 'approved'))).all();
@@ -344,7 +384,7 @@ export function createCore(db: DB, project: string) {
         out.push(item);
       }
       return {
-        task, workflow: WORKFLOW, records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
+        task, workflow: WORKFLOW, feedback: feedback(), records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
         ...(approved.length ? {} : { note: 'No approved records yet. Draft what you learn (sk-backfill) and ask a human to approve it on the SpecKeel site.' }),
       };
     },
@@ -385,9 +425,11 @@ export function createCore(db: DB, project: string) {
     },
 
     // Comments are events: every role may comment, readers included; they never change a record.
-    comment(a: Actor, id: string, text: string) {
+    // revisit: a human's "changed my mind" on an approved record; it waits in the briefing until a change request answers it.
+    comment(a: Actor, id: string, text: string, revisit = false, tags: string[] = []) {
       must(id);
-      event(db, { actor: a.id, type: 'comment', record_id: id, reason: text });
+      const data = revisit || tags.length ? { ...(revisit && { revisit }), ...(tags.length && { tags }) } : null;
+      event(db, { actor: a.id, type: 'comment', record_id: id, reason: text, data });
       return { ok: true };
     },
 
