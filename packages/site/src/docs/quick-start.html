@@ -6,32 +6,25 @@
 <ol class="steps">
   <li>
     <h3>Sign in with GitHub</h3>
-    <p>Go to <a href="/auth/github?next=%2Fapp%23%2Fnew">Sign in with GitHub</a> and approve. SpecKeel only learns your GitHub name and which repositories you can write to.</p>
+    <p>Tap <a href="/auth/github?next=%2Fapp%23%2Fnew">Sign in with GitHub</a> and approve. SpecKeel only learns your GitHub name and which repositories you can change.</p>
   </li>
   <li>
-    <h3>Pick your repo and install the app</h3>
-    <p>Tap <b>New project</b>, choose your repository, then <b>Install on GitHub</b>. GitHub shows you what the app may do and brings you back. Tap <b>Create project</b>.</p>
+    <h3>Pick your app's repository</h3>
+    <p>Choose the GitHub repository your app lives in. If SpecKeel asks, tap <b>Install on GitHub</b>: GitHub shows what SpecKeel may do and brings you back. Tap <b>Create project</b>.</p>
   </li>
   <li>
-    <h3>Connect your agent</h3>
-    <p>The next screen shows how, ready to copy. Pick the one you use:</p>
-    <ul>
-      <li><b>Claude app or claude.ai</b> (web, phone, desktop): open Settings, then Connectors, then <b>Add custom connector</b>, and paste <code>https://speckeel.trugraph.io/mcp</code>.</li>
-      <li><b>Claude Code</b>: run this once, then type <code>/mcp</code> in Claude Code and choose <b>speckeel</b> to sign in.
-        <pre><code>claude mcp add --transport http speckeel https://speckeel.trugraph.io/mcp</code></pre></li>
-      <li><b>Cursor, VS Code and other agents</b>: add a remote MCP server with the same address. See <a href="/docs/agents/">Connect agents</a>.</li>
-    </ul>
-    <p>The first time your agent uses SpecKeel, a SpecKeel page opens. Pick your project and tap <b>Allow</b>. There's no token to copy.</p>
+    <h3>Connect your AI tool</h3>
+    <p>Tap <b>Add to Cursor</b>, copy the line for Claude Code, or follow the three taps for Claude. Step by step: <a href="/docs/connect-ai/">Connect your AI tool in one click</a>. The first time your AI uses SpecKeel, tap <b>Allow</b>. There is nothing to copy or keep secret.</p>
   </li>
 </ol>
 
 <h2>What happens next</h2>
-<p>Ask your agent to do something, for example "describe how sign-up works in this app". It starts by asking SpecKeel what's already approved, then writes what it learned as short <b>draft</b> records. Those show up on your phone:</p>
+<p>Ask your AI tool to do something, for example "describe how sign-up works in this app". It starts by asking SpecKeel what's already approved, then writes what it learned as short cards for you to check. Those show up on your phone:</p>
 <div class="shots">
-  <figure><picture><source srcset="/docs/assets/shots/needs-you-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="Home screen: 20 things need you, each with a Review or Decide button, and the Home, Review, Map and Insights tabs at the bottom" loading="lazy"></picture><figcaption>Home shows only what needs you.</figcaption></figure>
-  <figure><img src="/docs/assets/shots/change-dark.jpg" width="375" height="812" alt="A change request showing the old sentence crossed out and the new one below, with Send back and Approve change buttons" loading="lazy"><figcaption>Each item is a sentence or two. Approve or send it back.</figcaption></figure>
+  <figure><picture><source srcset="/docs/assets/shots/needs-you-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="The Specs tab: a Review 19 cards button, then the approved spec, with the Review, Specs, Map and Insights tabs at the bottom" loading="lazy"></picture><figcaption>The Specs tab: what waits for you, then your spec.</figcaption></figure>
+  <figure><picture><source srcset="/docs/assets/shots/change-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/docs/assets/shots/change-light.jpg" width="375" height="812" alt="A change request showing the old sentence crossed out and the new one below, with Send back and Approve change buttons" loading="lazy"></picture><figcaption>Each item is a sentence or two. Approve or send it back.</figcaption></figure>
 </div>
-<p>Read the sentence. If it's right, tap <b>Approve</b>. If it's wrong, tap <b>Send back</b> and say why. From then on, every agent working on your project builds from what you approved.</p>
+<p>Read the sentence. If it's right, tap <b>Approve</b>. If it's wrong, tap <b>Send back</b> and say why. From then on, every AI tool working on your project builds from what you approved. Want help checking? <a href="/docs/invite/">Invite someone to review</a>.</p>
 
 <div class="plain"><span class="callout-label">Tip: add it to your home screen</span>
 <p>On your phone, open SpecKeel and choose "Add to Home Screen" from the browser's share menu. It opens like an app.</p></div>

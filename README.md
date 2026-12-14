@@ -11,6 +11,12 @@
 
 <p align="center"><a href="https://speckeel.trugraph.io">speckeel.trugraph.io</a></p>
 
+<p align="center">
+  <a href="https://cursor.com/en/install-mcp?name=speckeel&config=eyJ1cmwiOiJodHRwczovL3NwZWNrZWVsLnRydWdyYXBoLmlvL21jcCJ9"><img alt="Add to Cursor" src="https://img.shields.io/badge/Add_to-Cursor-233d5d?style=for-the-badge"></a>
+  <a href="https://vscode.dev/redirect/mcp/install?name=speckeel&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fspeckeel.trugraph.io%2Fmcp%22%7D"><img alt="Add to VS Code" src="https://img.shields.io/badge/Add_to-VS_Code-22689f?style=for-the-badge"></a>
+  <a href="https://speckeel.trugraph.io/docs/connect-ai/"><img alt="Add to Claude" src="https://img.shields.io/badge/Add_to-Claude-af3936?style=for-the-badge"></a>
+</p>
+
 ## Quick start
 
 Nothing to install. Sign in at [speckeel.trugraph.io](https://speckeel.trugraph.io), pick a repo, then connect any agent by one address; it signs in through the browser:

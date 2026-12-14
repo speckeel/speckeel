@@ -760,7 +760,7 @@ body:has(.signin) .bar { display: none; }
 .person { width: 100%; display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); text-align: left; }
 .person img, .access img { border-radius: 50%; }
 .person span { color: var(--link); font-size: 0.9rem; }
-.roles { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.roles { min-width: 0; border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
 .roles legend { font-weight: 700; padding: 0 0 6px; }
 .role-pick { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--sheet); cursor: pointer; }
 .role-pick input { grid-row: span 2; width: 20px; height: 20px; accent-color: var(--primary); }
@@ -784,7 +784,7 @@ body:has(.signin) .bar { display: none; }
 .tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .tools li { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--sheet); }
 .tools .note { margin: 0; }
-.tool { display: grid; justify-items: start; gap: 2px; text-align: left; padding: 12px 16px; min-height: 60px; text-decoration: none; }
+.tool { display: grid; justify-items: start; justify-content: start; gap: 2px; text-align: left; padding: 12px 16px; min-height: 60px; text-decoration: none; }
 .tool small, .tool-name small { font-weight: 400; font-size: 0.85rem; opacity: 0.85; }
 .tool-name { display: grid; }
 .tool-name b { font-size: 1.05rem; }
@@ -797,7 +797,7 @@ body:has(.signin) .bar { display: none; }
 .spec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; margin-top: 20px; }
 .spec-head h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
 .spec-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters { border: 0; padding: 0; margin: 14px 0 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filters { min-width: 0; border: 0; padding: 0; margin: 14px 0 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .filter { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--sheet); font-weight: 700; cursor: pointer; }
 .filter input { position: absolute; opacity: 0; pointer-events: none; }
 .filter b { color: var(--muted); font-variant-numeric: tabular-nums; }

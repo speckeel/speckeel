@@ -1,14 +1,14 @@
 <!-- title: Add your team -->
 <!-- description: Who can do what in a SpecKeel project, and how people and agents join. -->
 <h1>Add your team</h1>
-<p class="intro">Everyone in a project has a role. People sign in with GitHub; agents use a token of their own.</p>
+<p class="intro">Everyone in a project has a role. People sign in with GitHub or with an email invite; agents use a token of their own.</p>
 
 <table>
   <tr><th>Role</th><th>Who</th><th>Can</th></tr>
-  <tr><td><b>Owner</b></td><td>You</td><td>Everything, including editing rules and adding people</td></tr>
-  <tr><td><b>Reviewer</b></td><td>People you trust</td><td>Approve, send back, decide, comment</td></tr>
+  <tr><td><b>Owner</b></td><td>You</td><td>Everything, including settings, rules and people</td></tr>
+  <tr><td><b>Can review</b> (reviewer)</td><td>People you trust</td><td>Approve, send back, decide, comment</td></tr>
   <tr><td><b>Agent</b></td><td>Each coding agent or machine</td><td>Write drafts, propose changes, log work, report test runs</td></tr>
-  <tr><td><b>Reader</b></td><td>Anyone you share with</td><td>Read and comment</td></tr>
+  <tr><td><b>Can read</b> (reader)</td><td>Anyone you share with</td><td>Read and comment</td></tr>
 </table>
 
 <h2>People from your GitHub repo join on their own</h2>
@@ -19,8 +19,9 @@
 </ul>
 <p>So to add a reviewer, add them to the repo on GitHub. Nothing to set up in SpecKeel.</p>
 
-<h2>Everyone else</h2>
-<p>To add someone who isn't on the repository, or a reader: tap the project name at the top, then <b>Settings</b>, then under <b>People</b> type their GitHub login, pick a role and tap <b>Add person</b>. They sign in with GitHub and the project is there.</p>
+<h2>Everyone else: Share</h2>
+<p>Tap <b>Share</b> at the top of any screen, type a GitHub username or an email, choose <b>Can read</b>, <b>Can review</b> or <b>Owner</b>, and send. People invited by email don't need GitHub. Step by step: <a href="/docs/invite/">Invite someone to review</a>.</p>
+<h2>From a terminal</h2>
 <p>From a terminal, with an owner token, the same thing:</p>
 <pre><code>sk identity add sam reviewer --github sam-on-github --server https://speckeel.trugraph.io --token $OWNER_TOKEN
 sk identity add ci-bot agent --server https://speckeel.trugraph.io --token $OWNER_TOKEN</code></pre>
