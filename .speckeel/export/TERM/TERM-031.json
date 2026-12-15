@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:04.878Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "test run (too general)",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:645",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A run is the recorded result of checking one scenario card against the old or new code at a given commit, such as 'pass' or 'fail', logged by an agent or a person.",
   "tags": [
     "records"
   ],
   "title": "Run (scenario run)",
-  "updated_at": "2026-12-15T08:22:04.100Z",
+  "updated_at": "2026-12-15T10:13:04.878Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

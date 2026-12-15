@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:03.677Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "error (too general)",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:21",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A refusal is SpecKeel saying no to a write, always with a short rule name and a plain reason, such as approved-frozen or stale-version, so the caller can fix the cause.",
   "tags": [
     "rules"
   ],
   "title": "Refusal",
-  "updated_at": "2026-12-15T08:22:02.543Z",
+  "updated_at": "2026-12-15T10:13:03.677Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

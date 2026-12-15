@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:01.991Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "delete",
@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:585",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Withdrawing is the author taking back their own card before it is approved, for example a duplicate: it becomes rejected, tagged withdrawn, with the reason kept on the timeline.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Withdraw",
-  "updated_at": "2026-12-15T08:22:00.411Z",
+  "updated_at": "2026-12-15T10:13:01.991Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

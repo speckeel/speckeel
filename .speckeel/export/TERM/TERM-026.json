@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:04.129Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "spec branch",
@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The records branch is the git branch, speckeel/records by default, where SpecKeel writes a file copy of the project's cards, with one open pull request named 'SpecKeel records' that people can merge when they like.",
   "tags": [
     "git"
   ],
   "title": "Records branch (git export)",
-  "updated_at": "2026-12-15T08:22:03.138Z",
+  "updated_at": "2026-12-15T10:13:04.129Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

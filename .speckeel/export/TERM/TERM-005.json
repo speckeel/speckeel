@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:00.944Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "revision",
@@ -26,13 +26,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:253",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A card's version is a number that goes up by one on every change, and every write must say which version it read, so nobody overwrites a change they have not seen.",
   "tags": [
     "records"
   ],
   "title": "Version",
-  "updated_at": "2026-12-15T08:21:59.059Z",
+  "updated_at": "2026-12-15T10:13:00.944Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

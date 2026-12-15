@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:01.400Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "reject (in screen text)",
@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:510",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Sending a card back is a reviewer saying 'not yet': the card becomes rejected, carries the chosen reasons and note, and shows up as feedback in the agent's next briefing.",
   "tags": [
     "review"
   ],
   "title": "Send back",
-  "updated_at": "2026-12-15T08:21:59.651Z",
+  "updated_at": "2026-12-15T10:13:01.400Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

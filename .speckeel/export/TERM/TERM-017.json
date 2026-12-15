@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:02.589Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "permission",
@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/schema.ts:50",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A role is what someone may do in one project: owner, reviewer, agent or reader.",
   "tags": [
     "access"
   ],
   "title": "Role",
-  "updated_at": "2026-12-15T08:22:01.417Z",
+  "updated_at": "2026-12-15T10:13:02.589Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

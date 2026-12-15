@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:02.438Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "context",
@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:657",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The briefing is what an agent reads at the start of every task: the workflow steps, feedback people left on its cards, the reviewers' preferences, and the approved cards that match the task.",
   "tags": [
     "agents"
   ],
   "title": "Briefing",
-  "updated_at": "2026-12-15T08:22:01.024Z",
+  "updated_at": "2026-12-15T10:13:02.438Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

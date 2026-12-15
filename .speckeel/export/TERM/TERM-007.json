@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:01.256Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "edit request",
@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:476",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A change request (CR card, shown as Edit) is the only way to change an approved card: it holds the new field values and a reason, and the approved card changes only when a person approves it.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change request",
-  "updated_at": "2026-12-15T08:21:59.445Z",
+  "updated_at": "2026-12-15T10:13:01.256Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

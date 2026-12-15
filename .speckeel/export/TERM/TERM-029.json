@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:04.576Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "detail level",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/ui/src/specs.tsx:19",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An export level is how much of each card goes into a PDF or Markdown copy of the Specs page: titles only, titles and summaries, standard, or everything.",
   "tags": [
     "ui"
   ],
   "title": "Export level",
-  "updated_at": "2026-12-15T08:22:03.713Z",
+  "updated_at": "2026-12-15T10:13:04.576Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

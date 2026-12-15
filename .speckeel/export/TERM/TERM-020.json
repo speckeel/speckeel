@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:03.231Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "single-user mode",
@@ -19,14 +19,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:520",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Solo mode is when a project has exactly one person who can review, its only owner, so that owner may approve cards they wrote themselves; each such approval is marked as self-approved.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Solo mode",
-  "updated_at": "2026-12-15T08:22:01.966Z",
+  "updated_at": "2026-12-15T10:13:03.231Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

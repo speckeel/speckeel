@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:05.027Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "contradiction link (the old 'contradicts' link between two cards is a different, unused thing)",
@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A conflict (CONFLICT card) records that two or more approved cards say things that cannot all be true, with an exact quote from each side and a plain explanation of where they disagree.",
   "tags": [
     "conflicts"
   ],
   "title": "Conflict",
-  "updated_at": "2026-12-15T09:39:23.501Z",
+  "updated_at": "2026-12-15T10:13:05.027Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

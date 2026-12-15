@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:01.549Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "label",
@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/ui/src/review.tsx:33",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A preset reason is one of eight ready-made labels a reviewer can tick when sending a card back, such as 'Too vague' or 'Split this up', so agents and SpecKeel can count what keeps going wrong.",
   "tags": [
     "review",
     "insight"
   ],
   "title": "Preset reason",
-  "updated_at": "2026-12-15T08:21:59.846Z",
+  "updated_at": "2026-12-15T10:13:01.549Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

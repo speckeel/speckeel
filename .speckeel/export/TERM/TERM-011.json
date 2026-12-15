@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:01.845Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "glossary (in screen text)",
@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/kinds.ts:12",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Words explained is a list on a card of terms with a plain explanation each, written by agents to answer what a reviewer asked about.",
   "tags": [
     "review",
     "records"
   ],
   "title": "Words explained (glossary)",
-  "updated_at": "2026-12-15T08:22:00.234Z",
+  "updated_at": "2026-12-15T10:13:01.845Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

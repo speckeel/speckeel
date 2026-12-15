@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:03.061Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "invitation token",
@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:596",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An invite is a single-use link an owner makes to bring a person into a project as owner, reviewer or reader, sent by email or shared by hand, and valid for 7 days.",
   "tags": [
     "access"
   ],
   "title": "Invite",
-  "updated_at": "2026-12-15T08:22:01.794Z",
+  "updated_at": "2026-12-15T10:13:03.061Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

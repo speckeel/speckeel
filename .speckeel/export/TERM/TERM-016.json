@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:02.744Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "comments",
@@ -19,14 +19,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:340",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Feedback is the list in a briefing of cards people sent back since their last submit, and approved cards someone changed their mind on, each with what was said and what the agent should do next.",
   "tags": [
     "agents",
     "review"
   ],
   "title": "Feedback (in the briefing)",
-  "updated_at": "2026-12-15T08:22:01.208Z",
+  "updated_at": "2026-12-15T10:13:02.744Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

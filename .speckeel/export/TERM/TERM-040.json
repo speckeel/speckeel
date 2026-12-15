@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:05.177Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "evidence link",
@@ -18,13 +18,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A clash point is one side of a conflict: which card, at which version, which field, and the exact words that disagree with the other side.",
   "tags": [
     "conflicts"
   ],
   "title": "Clash point",
-  "updated_at": "2026-12-15T09:39:23.744Z",
+  "updated_at": "2026-12-15T10:13:05.177Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

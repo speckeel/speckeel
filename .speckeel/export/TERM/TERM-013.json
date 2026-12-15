@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:02.137Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "undo",
@@ -19,14 +19,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:553",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Reopening is a person taking back a send-back: the rejected card goes back to draft so an agent can revise it, and the earlier feedback stays in the briefing.",
   "tags": [
     "review",
     "lifecycle"
   ],
   "title": "Reopen",
-  "updated_at": "2026-12-15T08:22:00.610Z",
+  "updated_at": "2026-12-15T10:13:02.137Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

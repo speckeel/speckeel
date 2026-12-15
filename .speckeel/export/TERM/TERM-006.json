@@ -20,14 +20,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/kinds.ts:7",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "A card's status says where it is in review: draft, in review, approved, rejected (shown as Sent back) or superseded.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Status",
-  "updated_at": "2026-12-15T08:21:59.254Z",
+  "updated_at": "2026-12-15T10:13:01.091Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

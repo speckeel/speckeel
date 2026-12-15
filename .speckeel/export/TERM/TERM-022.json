@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:03.529Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "guard (that is built in)",
@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:275",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A custom rule is an approved RULE card an owner writes to refuse, warn about or force review of certain writes, such as 'agents may not touch cards tagged security'.",
   "tags": [
     "rules"
   ],
   "title": "Custom rule",
-  "updated_at": "2026-12-15T08:22:02.347Z",
+  "updated_at": "2026-12-15T10:13:03.529Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
