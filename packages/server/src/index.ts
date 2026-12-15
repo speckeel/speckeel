@@ -23,6 +23,11 @@ const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
 };
+// TruGraph (Umami). Inserted only when this process is serving the hosted site, so a self-hosted server never loads them.
+// The recorder (heatmaps and replays) is public pages only: the app holds other people's records.
+const HOSTED_HOST = 'speckeel.trugraph.io';
+const TRACKER = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
+const RECORDER = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
 const SESSION_DAYS = 30;
 
 /** One process, many projects: the bearer token (or the signed-in GitHub user plus a project header) picks the identity and project. */
@@ -44,17 +49,24 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
 
   // The web UI (built by `pnpm build`) at /app: hash-routed, so only the index and hashed assets are served, without a token.
   // The landing page and docs (packages/site) at / and /docs/.
-  const serveFrom = (root: string) => (rel: string) => {
+  const hostName = (h: string | undefined) => (h ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
+  const isHosted = (c: Context) => [c.req.header('x-forwarded-host'), c.req.header('host')].some((h) => hostName(h) === HOSTED_HOST);
+  const serveFrom = (root: string, replay: boolean) => (rel: string, inject = false) => {
     const path = normalize(join(root, rel.endsWith('/') ? rel + 'index.html' : rel));
     if (!path.startsWith(normalize(root)) || !existsSync(path)) return null;
-    return new Response(readFileSync(path), { headers: { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' } });
+    const type = TYPES[extname(path)] ?? 'application/octet-stream';
+    if (!inject || extname(path) !== '.html') return new Response(readFileSync(path), { headers: { 'content-type': type } });
+    const tags = replay ? `${TRACKER}\n${RECORDER}` : TRACKER;
+    let html = readFileSync(path, 'utf8');
+    html = html.includes('</head>') ? html.replace('</head>', `${tags}\n</head>`) : `${tags}\n${html}`;
+    return new Response(html, { headers: { 'content-type': type } });
   };
-  const file = serveFrom(ui);
-  const siteFile = serveFrom(site);
-  const appIndex = () => file('index.html') ?? new Response('UI not built: run `pnpm build`', { status: 404 });
-  app.get('/app', () => appIndex());
+  const file = serveFrom(ui, false);
+  const siteFile = serveFrom(site, true);
+  const missing = () => new Response('UI not built: run `pnpm build`', { status: 404 });
+  app.get('/app', (c) => file('index.html', isHosted(c)) ?? missing());
   app.get('/docs', (c) => c.redirect('/docs/'));
-  app.get('/docs/*', (c) => siteFile(c.req.path) ?? c.notFound());
+  app.get('/docs/*', (c) => siteFile(c.req.path, isHosted(c)) ?? c.notFound());
   app.get('/assets/*', (c) => file(c.req.path) ?? c.notFound());
   app.get('/favicon.ico', (c) => file('favicon.ico') ?? c.notFound());
 
@@ -80,7 +92,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const refuse401 = (): never => { throw new Refused('unauthenticated', 'Sign in with GitHub first', 401); };
 
   // Signed in: straight to the app (a 302 keeps any #/ route). Signed out: the landing page, which forwards #/ routes to /app.
-  app.get('/', () => siteFile('index.html') ?? appIndex());
+  app.get('/', (c) => siteFile('index.html', isHosted(c)) ?? file('index.html', isHosted(c)) ?? missing());
 
   // After sign-in, back to `next` (a UI hash route only, never another site).
   app.get('/auth/github', (c) => {

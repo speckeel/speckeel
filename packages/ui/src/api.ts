@@ -1,4 +1,5 @@
 import { OPS, callOp } from '@speckeel/core/ops';
+import { track } from './track.ts';
 
 export type Status = 'draft' | 'in-review' | 'approved' | 'rejected';
 export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[] };
@@ -33,7 +34,7 @@ export async function web<T>(method: string, path: string, body?: object): Promi
   if (!res.ok) throw Object.assign(new Error(data.error?.reason ?? `Request failed (${res.status})`), data.error);
   return data;
 }
-export const signOut = () => fetch('/auth/logout', { method: 'POST' }).then(() => location.reload());
+export const signOut = () => { track('sign-out'); return fetch('/auth/logout', { method: 'POST' }).then(() => location.reload()); };
 const sessionEntries = (): Saved[] => session.identities.map((i) => ({ id: i.id, role: i.role, token: `gh:${i.project}`, pending: i.pending, project: { id: i.project, name: i.name, repo: i.repo, connected: i.connected } }));
 export const saved = (): Saved[] => [...sessionEntries(), ...JSON.parse(localStorage.getItem(KEY) ?? '[]')];
 export const active = (): Saved | undefined => saved().find((s) => s.token === localStorage.getItem(ACTIVE)) ?? saved()[0];

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { session, web } from './api.ts';
+import { track } from './track.ts';
 import { Failed, PageHead, useLoad } from './shared.tsx';
 
 /** The remote MCP address for a project: /mcp works too; the project in the path only preselects it at sign-in. */
@@ -79,6 +80,7 @@ export function ConnectAgent({ id }: { id: string }) {
   const answer = async (verb: 'approve' | 'deny') => {
     try {
       const { redirect } = await web<{ redirect: string }>('POST', `/oauth/requests/${id}/${verb}`, verb === 'approve' ? { projects: chosen } : undefined);
+      if (verb === 'approve') track('agent-connected');
       setSent(verb);
       location.href = redirect;
     } catch (e: any) { setError(e.reason ?? e.message); }

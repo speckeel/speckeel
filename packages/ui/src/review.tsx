@@ -2,6 +2,7 @@
 // Decisions are staged in this browser (undo, change any of them) and only sent when you press Send.
 import { useEffect, useRef, useState } from 'react';
 import { active, call, type Rec, type Row } from './api.ts';
+import { track } from './track.ts';
 import { PartProgress } from './cards.tsx';
 import { KindIcon, KindTag, hueStyle } from './kinds.tsx';
 import { Chip, Failed, useLoad } from './shared.tsx';
@@ -150,7 +151,9 @@ export function Deck() {
       save(l);
     }
     const failed = l.filter((d) => d.error);
-    setSent({ ...tally(sendable.filter((d) => !failed.some((f) => f.id === d.id))), skip: 0 });
+    const sentTally = tally(sendable.filter((d) => !failed.some((f) => f.id === d.id)));
+    if (sentTally.approve || sentTally.reject) track('review-sent', { approved: String(sentTally.approve), sent_back: String(sentTally.reject) });
+    setSent({ ...sentTally, skip: 0 });
     if (!failed.length) save([]); // skipped cards come back next time
     reload();
     setPhase(failed.length ? 'summary' : 'done');

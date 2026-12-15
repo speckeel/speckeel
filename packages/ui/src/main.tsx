@@ -8,6 +8,7 @@ import '@fontsource/atkinson-hyperlegible-mono/400.css';
 import './style.css';
 import { Appearance, applyTheme, loadTheme } from './theme.tsx';
 import { active, call, chosen, loadSession, saved, session, type Ev, type Rec, type Row } from './api.ts';
+import { noteSession, rememberSignInClicks, trackPage, watchCrashes } from './track.ts';
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
 import { Shell } from './nav.tsx';
@@ -44,6 +45,7 @@ const useHash = () => {
 
 export function App() {
   const [route, ...rest] = useHash();
+  useEffect(() => { trackPage(); }, [location.hash]);
   const [, rerender] = useState(0);
   // Waiting counts (Review badge, switcher) come from the session: refresh it on each move.
   useEffect(() => { if (session.login) loadSession().then(() => rerender((n) => n + 1)); }, [location.hash]);
@@ -244,4 +246,9 @@ function StatusBar({ rows }: { rows: Row[] }) {
 }
 
 const root = document.getElementById('root');
-if (root) loadSession().then(() => createRoot(root).render(<StrictMode><App /></StrictMode>));
+watchCrashes();
+rememberSignInClicks();
+if (root) loadSession().then(() => {
+  noteSession(session.login ?? active()?.id ?? null);
+  createRoot(root).render(<StrictMode><App /></StrictMode>);
+});

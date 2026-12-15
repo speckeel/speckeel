@@ -82,6 +82,28 @@ describe('HTTP API', () => {
     expect(await (await createApp(db, dir, {}, undefined, join(site, 'missing')).request('/')).text()).toBe('app');
   });
 
+  it('adds the tracker on the hosted site, and heatmaps only on public pages', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-')), site = mkdtempSync(join(tmpdir(), 'site-'));
+    writeFileSync(join(dir, 'index.html'), '<head></head>app');
+    mkdirSync(join(site, 'docs', 'cli'), { recursive: true });
+    writeFileSync(join(site, 'index.html'), '<head></head>landing');
+    writeFileSync(join(site, 'docs', 'cli', 'index.html'), '<head></head>docs');
+    const web = createApp(db, dir, {}, undefined, site);
+    const tracker = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
+    const recorder = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
+    const hosted = (path: string) => web.request(path, { headers: { 'x-forwarded-host': 'speckeel.trugraph.io' } });
+    const landing = await (await hosted('/')).text();
+    expect(landing).toContain(tracker);
+    expect(landing).toContain(recorder);
+    expect(landing.indexOf(tracker)).toBeLessThan(landing.indexOf('</head>'));
+    expect(await (await hosted('/docs/cli/')).text()).toContain(recorder);
+    const appHtml = await (await hosted('/app')).text();
+    expect(appHtml).toContain(tracker);
+    expect(appHtml).not.toContain('recorder.js');
+    expect(await (await web.request('/')).text()).toBe('<head></head>landing');
+    expect(await (await web.request('/app', { headers: { host: 'specs.example.com' } })).text()).toBe('<head></head>app');
+  });
+
   it('rejects invalid input', async () => {
     expect((await call(agent, 'POST', '/records', { kind: 'NOPE', title: 'x', body: {} })).status).toBe(400);
   });

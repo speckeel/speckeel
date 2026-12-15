@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadSession, session, use, web } from './api.ts';
+import { track } from './track.ts';
 import { HowToConnect, clearConnectReturn, connectReturn } from './agents.tsx';
 import { Failed, PageHead, useLoad } from './shared.tsx';
 
@@ -80,7 +81,10 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
   const s = status.data;
   if (!s) return <Failed error={status.error} />;
   const connect = async () => {
-    try { setDone((await web<{ project: string }>('POST', connectPath, body)).project); } catch (e: any) { setError(e.reason ?? e.message); }
+    try {
+      setDone((await web<{ project: string }>('POST', connectPath, body)).project);
+      track(cli ? 'terminal-connected' : linking ? 'repo-linked' : 'project-created');
+    } catch (e: any) { setError(e.reason ?? e.message); }
   };
   if (done && linking) return (
     <>
@@ -132,6 +136,7 @@ export function Join({ code }: { code: string }) {
   const { project, name, role, invited_by, email } = info.data;
   const as = { reader: 'read', reviewer: 'review', owner: 'co-own' }[role] ?? 'join';
   const join = () => web('POST', `/join/${code}`).then(() => loadSession()).then(() => {
+    track('invite-accepted', { role });
     use(`gh:${project}`);
     location.hash = role === 'reader' ? '#/' : '#/review'; // the tour opens first for anyone who has not seen it
     location.reload();

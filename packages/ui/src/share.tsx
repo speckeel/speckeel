@@ -2,6 +2,7 @@
 // and everyone who has access, with their role changeable in place. Owners only.
 import { useEffect, useState } from 'react';
 import { active, call, session, web } from './api.ts';
+import { track } from './track.ts';
 import { Sheet } from './review.tsx';
 import { Failed } from './shared.tsx';
 
@@ -58,17 +59,18 @@ export function Share({ onClose }: { onClose: () => void }) {
   const results = found.filter((u) => !memberIds.has(u.login));
 
   const done = (msg: string) => { setSaid(msg); setQ(''); setBusy(false); setError(undefined); reload(); };
-  const add = (login: string) => { setBusy(true); call('identity_add', { id: login, role, github: login }).then(() => done(`${login} can now ${ROLE[role].label.toLowerCase().replace('can ', '')} ${me.project.name}. They see it next time they sign in with GitHub.`), fail); };
+  const sent = (how: 'github' | 'email' | 'link', msg: string) => { track('invite-sent', { role, how }); done(msg); };
+  const add = (login: string) => { setBusy(true); call('identity_add', { id: login, role, github: login }).then(() => sent('github', `${login} can now ${ROLE[role].label.toLowerCase().replace('can ', '')} ${me.project.name}. They see it next time they sign in with GitHub.`), fail); };
   const mail = (email: string) => {
     setBusy(true);
     call<{ code: string; mailed?: boolean }>('invite', { role, email }).then((r) => r.mailed
-      ? done(`Invite sent to ${email}.`)
-      : navigator.clipboard?.writeText(joinUrl(r.code)).then(() => done(`Email isn't set up on this server, so the invite link is copied: send it to ${email} yourself.`)), fail);
+      ? sent('email', `Invite sent to ${email}.`)
+      : navigator.clipboard?.writeText(joinUrl(r.code)).then(() => sent('email', `Email isn't set up on this server, so the invite link is copied: send it to ${email} yourself.`)), fail);
   };
   const copyLink = () => {
     setBusy(true);
     call<{ code: string }>('invite', { role }).then((r) => navigator.clipboard.writeText(joinUrl(r.code)))
-      .then(() => done(`Link copied. It works once, for 7 days, and lets one person ${ROLE[role].label.toLowerCase().replace('can ', '')}.`), fail);
+      .then(() => sent('link', `Link copied. It works once, for 7 days, and lets one person ${ROLE[role].label.toLowerCase().replace('can ', '')}.`), fail);
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,7 @@
 // Signed-out screen, and the advanced token page (CI and self-hosted servers without GitHub sign-in).
 import { useState } from 'react';
 import { addToken, forget, saved, session, web } from './api.ts';
+import { expectSignIn } from './track.ts';
 import { Failed, PageHead } from './shared.tsx';
 
 export function SignIn() {
@@ -25,7 +26,7 @@ function EmailLink() {
   const [error, setError] = useState<string>();
   const send = (e: React.FormEvent) => {
     e.preventDefault();
-    web('POST', '/auth/email', { email: email.trim() }).then(() => setSent(true), (err) => setError(err.reason ?? err.message));
+    web('POST', '/auth/email', { email: email.trim() }).then(() => { expectSignIn('email'); setSent(true); }, (err) => setError(err.reason ?? err.message));
   };
   if (sent) return <p className="notice" role="status">If {email} was invited to a project, a sign-in link is on its way. Check your inbox.</p>;
   return (
@@ -45,7 +46,7 @@ function TokenForm() {
   const [error, setError] = useState<string>();
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
-    try { await addToken(token.trim()); location.hash = '#/'; location.reload(); } catch (err: any) { setError(err.reason ?? err.message); }
+    try { await addToken(token.trim()); expectSignIn('token'); location.hash = '#/'; location.reload(); } catch (err: any) { setError(err.reason ?? err.message); }
   };
   return (
     <form onSubmit={add} className="stack token-form">
