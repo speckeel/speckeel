@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { FlowDiagram, StateDiagram, fieldDiff, smLayout } from '../src/diagram.tsx';
+import { pageUrl } from '../src/track.ts';
 
 const sm = {
   states: ['queued', 'running', 'done', 'orphan'],
@@ -10,6 +11,21 @@ const sm = {
     { from: 'running', to: 'queued', event: 'retry' },
   ],
 };
+
+describe('analytics page names', () => {
+  it('keeps the screen and drops invite codes, repos and card ids', () => {
+    expect(pageUrl('/app', '#/review')).toBe('/app#/review');
+    expect(pageUrl('/app', '#/')).toBe('/app#/');
+    expect(pageUrl('/app', '#/r/TERM-001')).toBe('/app#/r');
+    expect(pageUrl('/app', '#/r/TERM-001/raw')).toBe('/app#/r/raw');
+    expect(pageUrl('/app', '#/k/DEC')).toBe('/app#/k/DEC');
+    expect(pageUrl('/app', '#/join/secret-code')).toBe('/app#/join');
+    expect(pageUrl('/app', '#/new/acme/app')).toBe('/app#/new');
+    expect(pageUrl('/app', '#/link/proj/acme/app')).toBe('/app#/link');
+    expect(pageUrl('/app', '#/connect/req-id')).toBe('/app#/connect');
+    expect(pageUrl('/app', '#/project/settings?connect')).toBe('/app#/project/settings');
+  });
+});
 
 describe('state diagram', () => {
   it('layers states by distance from the first; unreachable states go last', () => {
@@ -104,6 +120,8 @@ it('rule form leaves empty choices out and reads "equals" as JSON when it can', 
 });
 
 import { groupByPart, toMarkdown } from '../src/specs.tsx';
+import { renderToString as posterHtml } from 'react-dom/server';
+import { POSTER_SAMPLES, figureSize, posterFileName, posterHero, posterLines, posterMeasure, titleSize, CardPoster } from '../src/poster.tsx';
 describe('Specs document', () => {
   const rec = (id: string, kind: string, extra = {}) => ({ id, kind, title: id, summary: '', explain: '', status: 'approved', body: {}, ...extra }) as any;
   it('puts each card under the first part that holds it, the rest last, and exports Markdown', () => {
@@ -192,5 +210,57 @@ describe('Need more info, review views and export levels', async () => {
       expect(html).toMatch(/Chose.*<b>Redis<\/b>/);
       expect(renderToString(<SpecEntry r={open} level={level} byId={new Map()} />)).toContain('Not decided yet');
     }
+  });
+});
+
+describe('share image', () => {
+  const card = (over: Partial<(typeof POSTER_SAMPLES)[number]['card']> & { kind: string; title: string }) =>
+    ({ id: 'X-1', summary: '', status: 'approved', body: {}, ...over });
+
+  it('gives a choice a question mark, a short target its number, and a word its icon', () => {
+    expect(posterHero(card({ kind: 'DEC', title: 'Which?' }))).toEqual({ type: 'ask' });
+    expect(posterHero(card({ kind: 'REQ', title: 'Fast', body: { target: '2', unit: 'seconds' } }))).toEqual({ type: 'figure', value: '2', unit: 'seconds' });
+    expect(posterHero(card({ kind: 'REQ', title: 'Fast', body: { target: 'under two seconds on a phone' } })).type).toBe('icon');
+    expect(posterHero(card({ kind: 'TERM', title: 'Run' })).type).toBe('icon');
+  });
+
+  it('shrinks a long title and a long number, and keeps the detail to a few lines', () => {
+    expect(titleSize('Run')).toBeGreaterThan(titleSize('A run still waiting on a person, or on another system, before it can finish'));
+    const short = posterMeasure(POSTER_SAMPLES[0].card);
+    const long = posterMeasure(POSTER_SAMPLES[1].card);
+    expect(short.mark).toBeGreaterThanOrEqual(long.mark);
+    expect(long.hero).toBeGreaterThan(200);
+    expect(short.hero).toBeLessThanOrEqual(500);
+    expect(figureSize('2')).toBeGreaterThan(figureSize('200 ms'));
+    const lines = posterLines(card({
+      kind: 'TERM', title: 'Run',
+      body: { definition: 'One try.', avoid: ['job'] },
+    }));
+    expect(lines.map((l) => l.label ?? l.text)).toEqual(['One try.', "Don't say"]);
+    const decided = posterLines(card({
+      kind: 'DEC', title: 'Retry?', status: 'approved',
+      body: { question: 'Retry?', chosen: 'ask', options: [{ id: 'ask', label: 'Ask first' }, { id: 'no', label: 'Never' }] },
+    }));
+    expect(decided.find((l) => l.text === 'Ask first')?.tone).toBe('chosen');
+    expect(decided.find((l) => l.text === 'Never')?.label).toBeUndefined();
+    const story = posterLines(card({
+      kind: 'SC', title: 'Retry',
+      body: { given: ['a failed run', 'you are signed in'], when: ['you press Retry'], then: ['it starts again'] },
+    }));
+    expect(story[0].text).toBe('a failed run; you are signed in');
+  });
+
+  it('draws a light poster with the kind name, the title and the mark', () => {
+    const html = posterHtml(<CardPoster card={POSTER_SAMPLES[0].card} project="Workflow engine" />);
+    expect(html).toContain('background:#f6efe3');
+    expect(html).toContain('>Word<');
+    expect(html).toContain('>Run<');
+    expect(html).toContain('Workflow engine');
+    expect(html).not.toContain('>?');
+    const choice = posterHtml(<CardPoster card={POSTER_SAMPLES[2].card} project="speckeel" />);
+    expect(choice).toContain('>?');
+    expect(choice).toContain('>Chosen<');
+    expect(choice).not.toContain('Workflow engine');
+    expect(posterFileName('TERM-014', 'Run')).toBe('TERM-014-run.png');
   });
 });

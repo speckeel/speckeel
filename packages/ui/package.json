@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "build": "vite build", "dev": "vite" },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "@speckeel/core": "workspace:^",
+    "html-to-image": "^1.11.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { active, call, type Ev, type Rec } from './api.ts';
+import { track } from './track.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
 import { KindHelp } from './explain.tsx';
 import { KIND, KindTag } from './kinds.tsx';
+import { ShareImage } from './poster.tsx';
 import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
 import { Glossed, MapView } from './graph.tsx';
 import { Chevron, Chip, Failed, PageHead, time, day, useLoad, useRows, verb } from './shared.tsx';
@@ -30,6 +32,8 @@ export function RecordView({ id }: { id: string }) {
     setNotice(undefined);
     try {
       await call(op, input);
+      if (op === 'review' && (input.decision === 'approve' || input.decision === 'reject')) track('review', { decision: input.decision });
+      else if (op === 'submit' || op === 'withdraw') track(op);
       setNotice({ ok: true, text: done, next: op === 'review' });
       setTimeout(() => setNotice((n) => n?.text === done ? undefined : n), 4000);
       setRejecting(false);
@@ -69,6 +73,7 @@ export function RecordView({ id }: { id: string }) {
         <KindTag kind={r.kind} id={r.id} /><KindHelp kind={r.kind} />
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
+        <ShareImage card={r} project={me.project.name} onDone={(text) => { setNotice({ ok: !/could not/i.test(text), text }); setTimeout(() => setNotice((n) => n?.text === text ? undefined : n), 4000); }} />
       </p>
       <h1>{r.title}</h1>
       <p className="summary">{r.summary ? <Glossed text={r.summary} terms={terms} /> : <em>No summary yet. A record needs one before it can be reviewed.</em>}</p>

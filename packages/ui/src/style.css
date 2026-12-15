@@ -815,9 +815,42 @@ body:has(.signin) .bar { display: none; }
 .entry .summary { margin: 0 0 6px; }
 .spec-more { display: flex; gap: 18px; margin-top: 10px; }
 @media (min-width: 720px) { main:has(.spec) { max-width: 760px; } }
+/* Share image: a fixed light poster. Colours are written out so dark mode cannot tint it. */
+.share-image { margin-left: auto; }
+.poster-off { position: fixed; left: -12000px; top: 0; pointer-events: none; }
+.card-poster {
+  box-sizing: border-box; display: flex; flex-direction: column; padding: 78px 84px 68px; overflow: hidden;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; color-scheme: light; position: relative;
+}
+.card-poster * { box-sizing: border-box; }
+.poster-frame { position: absolute; inset: 28px; border: 3px solid #1b2f48; pointer-events: none; }
+.poster-frame i { position: absolute; inset: 8px; border: 1px solid #1b2f48; }
+.poster-head, .poster-hero, .card-poster h1, .poster-detail, .poster-foot { position: relative; z-index: 1; }
+.poster-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.poster-kind { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #1b2f48; }
+.poster-kind i { display: block; width: 64px; height: 7px; border-radius: 99px; }
+.poster-id { font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace; font-size: 24px; font-weight: 400; color: #4a5c72; padding-top: 8px; }
+.poster-hero { display: grid; place-items: center; }
+.poster-ask { font-weight: 800; line-height: 0.78; letter-spacing: -0.05em; }
+.poster-figure { display: flex; flex-direction: column; align-items: center; font-weight: 800; line-height: 0.84; letter-spacing: -0.04em; text-align: center; }
+.poster-figure small { font-size: 0.28em; font-weight: 700; letter-spacing: 0; margin-top: 0.12em; }
+.card-poster h1 { margin: 4px 0 0; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; color: #1b2f48; overflow-wrap: break-word; }
+.poster-detail { margin-top: 26px; color: #243648; font-size: 32px; line-height: 1.35; font-weight: 400; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; }
+.poster-detail p { margin: 0 0 8px; color: #243648; }
+.poster-detail b { font-weight: 700; margin-right: 12px; color: #1b2f48; }
+.poster-detail b.chosen { color: #1f6b45; }
+.poster-foot { margin-top: auto; padding-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-top: 2px solid #d9cbb3; }
+.poster-brand { display: flex; align-items: center; gap: 14px; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; color: #1b2f48; }
+.poster-brand img { width: 52px; height: 52px; display: block; border-radius: 50%; }
+.poster-brand small { display: block; font-size: 22px; font-weight: 400; color: #4a5c72; margin-top: 1px; }
+.poster-status { font-size: 24px; font-weight: 700; color: #4a5c72; }
+.poster-status.approved { color: #1f6b45; }
+.poster-status.in-review { color: #8a5a0b; }
+.poster-status.rejected { color: #a5372f; }
+
 @media print {
   :root { --paper: #fff; --sheet: #fff; --ink: #111; --muted: #444; --line: #ccc; --primary: #1b2f48; font-size: 12pt; }
-  .bar, .tabbar, .no-print, .banner, .needs, .skip, .toast { display: none !important; }
+  .bar, .tabbar, .no-print, .banner, .needs, .skip, .toast, .poster-off { display: none !important; }
   main { max-width: none; padding: 0; }
   .entry { break-inside: avoid; }
   .part { break-before: page; }
