@@ -1,8 +1,8 @@
 {
   "name": "speckeel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "SpecKeel CLI. Same as @speckeel/cli, so that `npx speckeel init` works.",
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-only",
   "homepage": "https://speckeel.trugraph.io",
   "repository": { "type": "git", "url": "git+https://github.com/speckeel/speckeel.git", "directory": "packages/speckeel" },
   "type": "module",

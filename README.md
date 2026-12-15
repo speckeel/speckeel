@@ -83,3 +83,9 @@ Packages: `core` (schema, guards, export, shared op list), `server` (Hono; also 
 Every row carries `project_id`. A personal token belongs to one identity in one project, and that project scopes every call. A remote agent token is a grant over the projects the person checked. Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work; the event is logged with `self_approved: true`.
 
 Brand assets (logo, icons, avatar, social preview) live in `brand/`.
+
+## License
+
+SpecKeel is released under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only).
+
+Self-hosting is allowed under it: run your own instance, including as a network service, and share the source of any changes you make under the same licence.
