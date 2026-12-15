@@ -7,11 +7,12 @@ import { KindIcon, KindTag, hueStyle } from './kinds.tsx';
 import { Chip, Failed, useLoad } from './shared.tsx';
 import { Calm } from './tour.tsx';
 import { Explainer, KindHelp, firstSighting } from './explain.tsx';
+import { ListViews, ViewPick, loadView, saveView, type View } from './review-views.tsx';
 
 export type Verdict = 'approve' | 'reject' | 'skip';
 export type Staged = {
   id: string; version: number; kind: string; title: string; verdict: Verdict;
-  option?: string; tags?: string[]; comment?: string; error?: string;
+  option?: string; tags?: string[]; comment?: string; asks?: string[]; error?: string;
 };
 
 // Pure staging rules, kept apart from the screen so they can be tested.
@@ -28,19 +29,28 @@ export const tally = (list: Staged[]) => ({
   skip: list.filter((d) => d.verdict === 'skip').length,
 });
 
-export const PRESETS = ['Too vague', 'Wrong', 'Split this up', 'Missing a case', 'Confusing words', 'Duplicate', 'Not now (later)'];
+export const NEED_INFO = 'Need more info';
+export const PRESETS = ['Too vague', 'Wrong', 'Split this up', 'Missing a case', 'Confusing words', NEED_INFO, 'Duplicate', 'Not now (later)'];
+/** One ask per line, blanks dropped: "What is OIDC?" */
+export const splitAsks = (text: string) => text.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 10);
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = () => navigator.vibrate?.(12);
 
-/** Preset reasons plus an optional note. Used by the deck, the record page and "changed my mind". */
+/**
+ * Preset reasons plus an optional note. Used by the deck, the record page and "changed my mind".
+ * "Need more info" opens a box for what to explain (one per line); the agent answers in the card's glossary.
+ */
 export function Feedback({ verb, busy, onSend, onCancel, initial }: {
-  verb: string; busy?: boolean; onSend: (tags: string[], text: string) => void; onCancel: () => void; initial?: Staged;
+  verb: string; busy?: boolean; onSend: (tags: string[], text: string, asks: string[]) => void; onCancel: () => void; initial?: Staged;
 }) {
   const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [text, setText] = useState(initial?.comment ?? '');
+  const [askText, setAskText] = useState((initial?.asks ?? []).join('\n'));
   const flip = (t: string) => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t]);
+  const needInfo = tags.includes(NEED_INFO);
+  const asks = needInfo ? splitAsks(askText) : [];
   return (
-    <form className="feedback" onSubmit={(e) => { e.preventDefault(); onSend(tags, text.trim()); }}>
+    <form className="feedback" onSubmit={(e) => { e.preventDefault(); onSend(tags, text.trim(), asks); }}>
       <fieldset>
         <legend>What should the agent fix?</legend>
         <div className="presets">
@@ -49,11 +59,17 @@ export function Feedback({ verb, busy, onSend, onCancel, initial }: {
           ))}
         </div>
       </fieldset>
+      {needInfo && (
+        <label className="asks">What should the agent explain?
+          <textarea rows={2} value={askText} onChange={(e) => setAskText(e.target.value)} placeholder={'What is OIDC?\nWhat does "idempotent" mean here?'} autoFocus />
+          <small>One per line. The agent adds a plain explanation to the card, under Words explained.</small>
+        </label>
+      )}
       <label className="sr" htmlFor="fb-text">Anything else</label>
       <textarea id="fb-text" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Anything else? (optional)" />
       <div className="row">
         <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
-        <button className="danger" disabled={busy || (!tags.length && !text.trim())}>{verb}</button>
+        <button className="danger" disabled={busy || (!tags.length && !text.trim()) || (needInfo && !asks.length && !text.trim())}>{verb}</button>
       </div>
     </form>
   );
@@ -82,6 +98,8 @@ export function Deck() {
   const [feedbackFor, setFeedbackFor] = useState<Row>();
   const [phase, setPhase] = useState<'deck' | 'summary' | 'sending' | 'done'>('deck');
   const [sent, setSent] = useState<ReturnType<typeof tally>>();
+  const [view, setView] = useState<View>(loadView);
+  const pickView = (v: View) => { setView(v); saveView(v); };
   const save = (l: Staged[]) => { setList(l); saveStaged(l); };
 
   // Once the queue is known, forget decisions on cards that moved on without us.
@@ -91,7 +109,7 @@ export function Deck() {
   const current = left[0];
   // The first card of a kind this browser has not seen: explain the kind once, before deciding.
   const [explain, setExplain] = useState<string>();
-  useEffect(() => { if (current && phase === 'deck' && firstSighting(current.kind)) setExplain(current.kind); }, [current?.kind, phase]);
+  useEffect(() => { if (current && phase === 'deck' && view === 'swipe' && firstSighting(current.kind)) setExplain(current.kind); }, [current?.kind, phase, view]);
   const decide = (r: Row, verdict: Verdict, extra: Partial<Staged> = {}) => {
     buzz();
     save(stage(list, { id: r.id, version: r.version, kind: r.kind, title: r.title, verdict, ...extra }));
@@ -99,7 +117,7 @@ export function Deck() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (phase !== 'deck' || feedbackFor || explain || (e.target as HTMLElement).closest('input, textarea, select, dialog')) return;
+      if (phase !== 'deck' || view !== 'swipe' || feedbackFor || explain || (e.target as HTMLElement).closest('input, textarea, select, dialog')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); save(undo(list)); return; }
       if (!current) return;
       if (e.key === 'ArrowRight' && current.kind !== 'DEC') decide(current, 'approve');
@@ -124,7 +142,7 @@ export function Deck() {
       try {
         await call('review', d.verdict === 'approve'
           ? { id: d.id, version: d.version, decision: 'approve', option: d.option }
-          : { id: d.id, version: d.version, decision: 'reject', comment: d.comment ?? '', tags: d.tags ?? [] });
+          : { id: d.id, version: d.version, decision: 'reject', comment: d.comment ?? '', tags: d.tags ?? [], ...(d.asks?.length && { asks: d.asks }) });
         l = unstage(l, d.id);
       } catch (e: any) {
         l = stage(l, { ...d, error: e.reason ?? e.message });
@@ -148,6 +166,29 @@ export function Deck() {
     </section>
   );
 
+  const sendBackSheet = feedbackFor && (
+    <Sheet label="Send back" onClose={() => setFeedbackFor(undefined)}>
+      <p className="sheet-title"><KindTag kind={feedbackFor.kind} /> {feedbackFor.title}</p>
+      <Feedback verb="Send back" onCancel={() => setFeedbackFor(undefined)} initial={list.find((d) => d.id === feedbackFor.id && d.verdict === 'reject')}
+        onSend={(tags, comment, asks) => { decide(feedbackFor, 'reject', { tags, comment, asks }); setFeedbackFor(undefined); }} />
+    </Sheet>
+  );
+
+  // List and table: the same queue and staged decisions, all cards at once, with search and filters.
+  if (phase === 'deck' && view !== 'swipe' && total) return (
+    <section className="review-list" aria-label="Review list">
+      <div className="deck-top list-top">
+        <h1>Review</h1>
+        <span className="count">{list.length} of {total} decided</span>
+        <ViewPick view={view} onPick={pickView} />
+      </div>
+      <ListViews view={view} rows={rows.data} list={list} onSendBack={setFeedbackFor}
+        onDecide={(r, v) => decide(r, v)} onUndecide={(id) => save(unstage(list, id))} />
+      {!!list.length && <button className="send-bar sticky" onClick={() => setPhase('summary')}>Review and send {sendable.length || ''}</button>}
+      {sendBackSheet}
+    </section>
+  );
+
   if (phase !== 'deck' || !current) return (
     <section className="deck-summary">
       {!total && !list.length ? (
@@ -159,7 +200,7 @@ export function Deck() {
           <p className="lede">Tap any card to change your mind before sending.</p>
           <Trail list={list} onPick={(id) => { save(unstage(list, id)); setPhase('deck'); }} long />
           <div className="actions"><div className="row">
-            {current && <button className="secondary" onClick={() => setPhase('deck')}>Back to cards</button>}
+            {(current || view !== 'swipe') && <button className="secondary" onClick={() => setPhase('deck')}>Back to cards</button>}
             <button disabled={!sendable.length || phase === 'sending'} onClick={send}>
               {phase === 'sending' ? 'Sending' : `Send ${sendable.length || ''}`.trim()}
             </button>
@@ -178,6 +219,7 @@ export function Deck() {
         </div>
         <span className="count">{list.length + 1} of {total}</span>
         <button className="quiet" disabled={!list.length} onClick={() => save(undo(list))}>Undo</button>
+        <ViewPick view={view} onPick={pickView} compact />
       </div>
       <div className="pile">
         {next && <div className="card behind" style={hueStyle(next.kind)} aria-hidden="true"><CardHead row={next} /></div>}
@@ -197,13 +239,7 @@ export function Deck() {
         </>
       )}
       {explain && <Explainer kind={explain} onClose={() => setExplain(undefined)} />}
-      {feedbackFor && (
-        <Sheet label="Send back" onClose={() => setFeedbackFor(undefined)}>
-          <p className="sheet-title"><KindTag kind={feedbackFor.kind} /> {feedbackFor.title}</p>
-          <Feedback verb="Send back" onCancel={() => setFeedbackFor(undefined)}
-            onSend={(tags, comment) => { decide(feedbackFor, 'reject', { tags, comment }); setFeedbackFor(undefined); }} />
-        </Sheet>
-      )}
+      {sendBackSheet}
     </section>
   );
 }
@@ -222,7 +258,7 @@ function Trail({ list, onPick, long }: { list: Staged[]; onPick: (id: string) =>
             <KindIcon kind={d.kind} size="s" />
             <span className="t-title">{d.title}</span>
             <span className="t-mark">{MARK[d.verdict]}</span>
-            {long && !!(d.tags?.length || d.comment) && <span className="t-why">{[...(d.tags ?? []), d.comment].filter(Boolean).join(', ')}</span>}
+            {long && !!(d.tags?.length || d.comment || d.asks?.length) && <span className="t-why">{[...(d.tags ?? []).map((t) => t === NEED_INFO && d.asks?.length ? `${t}: ${d.asks.join('; ')}` : t), d.comment].filter(Boolean).join(', ')}</span>}
             {d.error && <span className="error t-why">{d.error}</span>}
           </button>
         </li>

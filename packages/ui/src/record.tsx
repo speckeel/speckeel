@@ -80,6 +80,7 @@ export function RecordView({ id }: { id: string }) {
         {r.explain && <p className="explain"><Glossed text={r.explain} terms={terms} /></p>}
         <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
       </>}
+      {tab === 'card' && <Glossary items={r.glossary} />}
       {r.status === 'rejected' && human && (
         <p className="callout">Sent back to the agent. <button className="quiet" disabled={busy} onClick={() => act('reopen', { id, version: r.version }, 'Reopened as a draft')}>Reopen as draft</button></p>
       )}
@@ -88,7 +89,7 @@ export function RecordView({ id }: { id: string }) {
       )}
       {rejecting === 'revisit' && (
         <Feedback verb="Ask for a change" busy={busy} onCancel={() => setRejecting(false)}
-          onSend={(tags, text) => act('comment', { id, text: text || tags.join(', '), revisit: true, tags }, 'The agent will propose a change')} />
+          onSend={(tags, text, asks) => act('comment', { id, text: text || [...tags, ...asks].join(', '), revisit: true, tags, asks }, 'The agent will propose a change')} />
       )}
 
       {!!r.links.length && (
@@ -117,6 +118,7 @@ export function RecordView({ id }: { id: string }) {
               <span><b>{e.actor}</b> {e.type === 'comment' ? (e.data?.revisit ? 'changed their mind:' : 'said') : verb(e.type)}{e.data?.self_approved ? ' (self-approved, solo mode)' : ''}</span>
               {e.reason && e.reason !== e.data?.tags?.join(', ') && <q>{e.reason}</q>}
               {!!e.data?.tags?.length && <ul className="chips">{e.data.tags.map((t: string) => <li key={t}>{t}</li>)}</ul>}
+              {!!e.data?.asks?.length && <ul className="asked">{e.data.asks.map((q: string) => <li key={q}>{q}</li>)}</ul>}
             </li>
           ))}
         </ul>
@@ -155,8 +157,8 @@ export function RecordView({ id }: { id: string }) {
             </form>
           ) : rejecting === 'reject' ? (
             <Feedback verb="Send back" busy={busy} onCancel={() => setRejecting(false)}
-              onSend={(tags, text) => fromDeck ? stageBack('reject', { tags, comment: text })
-                : act('review', { id, version: r.version, decision: 'reject', comment: text, tags }, 'Sent back')} />
+              onSend={(tags, text, asks) => fromDeck ? stageBack('reject', { tags, comment: text, asks })
+                : act('review', { id, version: r.version, decision: 'reject', comment: text, tags, asks }, 'Sent back')} />
           ) : fromDeck ? (
             <div className="row three">
               <button className="secondary" onClick={() => setRejecting('reject')}>Send back</button>
@@ -192,6 +194,17 @@ export function RecordView({ id }: { id: string }) {
         </div>
       )}
     </article>
+  );
+}
+
+/** Terms the reviewer asked about ("Need more info"), explained by the agent in plain words. */
+export function Glossary({ items }: { items?: Rec['glossary'] }) {
+  if (!items?.length) return null;
+  return (
+    <section className="glossary" aria-labelledby="gloss-h">
+      <h2 id="gloss-h">Words explained</h2>
+      <dl>{items.map((g) => <div key={g.term}><dt>{g.term}</dt><dd>{g.explanation}</dd></div>)}</dl>
+    </section>
   );
 }
 

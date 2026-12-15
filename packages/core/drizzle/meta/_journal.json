@@ -43,6 +43,13 @@
       "when": 1797280904195,
       "tag": "0005_little_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797320635240,
+      "tag": "0006_wakeful_annihilus",
+      "breakpoints": true
     }
   ]
 }

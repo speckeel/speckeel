@@ -114,3 +114,63 @@ describe('Specs document', () => {
     expect(toMarkdown('P', g)).toContain('## MOD-1\n\n### TERM-1\n\n*Word TERM-1, approved*\n\n- **definition**: A run');
   });
 });
+
+describe('Need more info, review views and export levels', async () => {
+  const { splitAsks } = await import('../src/review.tsx');
+  const { filterRows, ListViews, NO_FILTER } = await import('../src/review-views.tsx');
+  const { Glossary } = await import('../src/record.tsx');
+  const row = (id: string, kind: string, title: string, summary = '', tags: string[] = []) => ({ id, kind, title, summary, status: 'in-review' as const, version: 1, tags });
+  const rows = [row('TERM-1', 'TERM', 'Run', 'One execution'), row('INV-1', 'INV', 'Ends once', 'A run ends exactly once', ['engine']), row('DEC-1', 'DEC', 'Queue choice')];
+  const staged = [{ id: 'INV-1', version: 1, kind: 'INV', title: 'Ends once', verdict: 'reject' as const, tags: ['Need more info'], asks: ['What is OIDC?'] }];
+
+  it('splits asks one per line, drops blanks and keeps at most ten', () => {
+    expect(splitAsks(' explain OIDC \n\n what is a run?\n')).toEqual(['explain OIDC', 'what is a run?']);
+    expect(splitAsks(Array.from({ length: 12 }, (_, i) => `q${i}`).join('\n'))).toHaveLength(10);
+  });
+
+  it('filters by search, kind and decision, and orders by title', () => {
+    expect(filterRows(rows, staged, { ...NO_FILTER, q: 'exactly' }).map((r) => r.id)).toEqual(['INV-1']);
+    expect(filterRows(rows, staged, { ...NO_FILTER, q: 'engine' }).map((r) => r.id)).toEqual(['INV-1']);
+    expect(filterRows(rows, staged, { ...NO_FILTER, kind: 'DEC' }).map((r) => r.id)).toEqual(['DEC-1']);
+    expect(filterRows(rows, staged, { ...NO_FILTER, decision: 'open' }).map((r) => r.id)).toEqual(['TERM-1', 'DEC-1']);
+    expect(filterRows(rows, staged, { ...NO_FILTER, decision: 'reject' }).map((r) => r.id)).toEqual(['INV-1']);
+    expect(filterRows(rows, staged, { ...NO_FILTER, sort: 'title' }).map((r) => r.title)).toEqual(['Ends once', 'Queue choice', 'Run']);
+  });
+
+  it('list and table show every card with its decision; a DEC links to its options instead of a plain approve', () => {
+    const noop = () => {};
+    const list = renderToString(<ListViews view="list" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} />);
+    expect(list).toContain('3 cards');
+    expect(list).toContain('Need more info: What is OIDC?');
+    expect(list).toMatch(/href="#\/r\/DEC-1\?from=review"[^>]*>Decide</);
+    const table = renderToString(<ListViews view="table" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} />);
+    expect(table).toContain('<table class="rtable">');
+    expect(table).toContain('Decide…');
+    expect((table.match(/<tr class="v-reject"/g) ?? []).length).toBe(1);
+  });
+
+  it('shows the words the agent explained', () => {
+    const html = renderToString(<Glossary items={[{ term: 'OIDC', explanation: 'A standard way to sign in.' }]} />);
+    expect(html).toContain('<dt>OIDC</dt><dd>A standard way to sign in.</dd>');
+    expect(renderToString(<Glossary items={[]} />)).toBe('');
+  });
+
+  it('exports Markdown at four levels of detail', () => {
+    const r = { id: 'TERM-1', kind: 'TERM', title: 'Run', summary: 'One execution.', explain: 'Every start makes one.', status: 'approved', version: 3, tags: ['engine'], source: 'src/run.ts',
+      approved_by: 'mo', approved_at: '2026-12-01T10:00:00Z', body: { definition: 'A run' }, glossary: [{ term: 'OIDC', explanation: 'Sign-in standard.' }], links: [{ from: 'TERM-1', rel: 'depends_on', to: 'INV-1' }] } as any;
+    const g = [{ mod: null, recs: [r] }];
+    const byId = new Map([['INV-1', { id: 'INV-1', title: 'Ends once' } as any]]);
+    expect(toMarkdown('P', g, 'titles')).toBe('# P: spec\n\n## Not in a part yet\n\n- Run (Word TERM-1)\n');
+    const sum = toMarkdown('P', g, 'summaries');
+    expect(sum).toContain('One execution.');
+    expect(sum).not.toContain('Every start');
+    const std = toMarkdown('P', g, 'standard', byId);
+    expect(std).toContain('Every start makes one.');
+    expect(std).not.toContain('OIDC');
+    const full = toMarkdown('P', g, 'full', byId);
+    expect(full).toContain('- **OIDC**: Sign-in standard.');
+    expect(full).toContain('- depends on: Ends once (INV-1)');
+    expect(full).toContain('approved by mo 2026-12-01');
+    expect(full).toContain('Source: src/run.ts');
+  });
+});

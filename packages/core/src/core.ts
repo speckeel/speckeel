@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
 import { projects, records, links, events, identities, runs, invites, grants, grantProjects } from './schema.ts';
-import { KINDS, type Kind, type Role, ruleBody } from './kinds.ts';
+import { KINDS, NEED_INFO, glossary as glossarySchema, type Kind, type Role, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -48,9 +48,9 @@ const pick = (o: unknown, path: string) => path.split('.').reduce<any>((v, k) =>
 
 export type CreateInput = {
   kind: Kind; title: string; summary?: string; explain?: string; body: Record<string, unknown>;
-  scope?: 'v1' | 'later'; source?: string; tags?: string[];
+  scope?: 'v1' | 'later'; source?: string; tags?: string[]; glossary?: Rec['glossary'];
 };
-export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags'>>;
+export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags' | 'glossary'>>;
 
 export function createProject(db: DB, id: string, name = id) {
   db.insert(projects).values({ id, name, created_at: now() }).onConflictDoNothing().run();
@@ -257,6 +257,12 @@ export function createCore(db: DB, project: string) {
     const r = schemaFor.safeParse(body);
     return r.success ? (r.data as Record<string, unknown>) : refuse('schema-valid', `${kind} body invalid: ${z.prettifyError(r.error)}`, 400);
   };
+  const validGlossary = (g: unknown) => {
+    const r = glossarySchema.safeParse(g);
+    return r.success ? r.data : refuse('schema-valid', `glossary invalid: ${z.prettifyError(r.error)}`, 400);
+  };
+  /** Send-back tags plus "Need more info" asks: a list of asks always carries the Need more info tag. */
+  const askTags = (tags: string[], asks: string[]) => (asks.length && !tags.includes(NEED_INFO) ? [...tags, NEED_INFO] : tags);
   const staleSummary = (a: Actor, f: Fields, confirmed?: boolean) =>
     a.role === 'agent' && f.body !== undefined && f.summary === undefined && !confirmed &&
     refuse('summary-stale', 'You changed body: send an updated summary, or summary_confirmed: true if it still holds');
@@ -319,7 +325,7 @@ export function createCore(db: DB, project: string) {
 
   // Before/after of the content fields an update touched, kept in the event so history can show a version diff.
   const fieldChanges = (before: Rec, after: Rec) => {
-    const changes = Object.fromEntries((['title', 'summary', 'explain', 'body', 'scope', 'source', 'tags'] as const)
+    const changes = Object.fromEntries((['title', 'summary', 'explain', 'body', 'scope', 'source', 'tags', 'glossary'] as const)
       .filter((k) => !isDeepStrictEqual(before[k], after[k])).map((k) => [k, [before[k], after[k]]]));
     return Object.keys(changes).length ? changes : null;
   };
@@ -335,7 +341,10 @@ export function createCore(db: DB, project: string) {
     const evs = db.select().from(events).where(and(eq(events.project_id, project), sql`${events.record_id} is not null`)).orderBy(events.id).all();
     const recs = db.select().from(records).where(and(inRecords, inArray(records.status, ['rejected', 'draft', 'approved']))).all();
     const crs = db.select().from(records).where(and(inRecords, eq(records.kind, 'CR'))).all();
-    const said = (e: typeof evs[number]) => ({ at: e.at, by: e.actor, said: e.reason, tags: (e.data as any)?.tags ?? [] });
+    const said = (e: typeof evs[number]) => ({ at: e.at, by: e.actor, said: e.reason, tags: (e.data as any)?.tags ?? [], ...((e.data as any)?.asks?.length && { asks: (e.data as any).asks as string[] }) });
+    // "Need more info": the reviewer wants terms explained in the record's glossary, not a rewrite of the record.
+    const answer = (items: ReturnType<typeof said>[]) => items.some((x) => x.asks?.length || x.tags.includes(NEED_INFO))
+      ? ' Answer each ask in asks by adding { term, explanation } to the record\'s glossary: a plain explanation a newcomer understands, not a link.' : '';
     const out = [];
     for (const r of recs.filter((r) => r.source !== 'learned')) {
       const mine = evs.filter((e) => e.record_id === r.id);
@@ -344,15 +353,15 @@ export function createCore(db: DB, project: string) {
         const asks = mine.slice(since + 1).filter((e) => e.type === 'comment' && (e.data as any)?.revisit)
           .filter((e) => !crs.some((cr) => (cr.body as any).target === r.id && cr.created_at >= e.at));
         if (asks.length) out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: asks.map(said),
-          next: 'A human changed their mind on this approved record: propose a change with kb_propose_change.' });
+          next: 'A human changed their mind on this approved record: propose a change with kb_propose_change.' + answer(asks.map(said)) });
         continue;
       }
       const since = mine.findLastIndex((e) => e.type === 'submit');
       const after = mine.slice(since + 1);
       if (!after.some((e) => e.type === 'reject')) continue;
-      out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version,
-        feedback: after.filter((e) => e.type === 'reject' || e.type === 'comment' || e.type === 'reopen').filter((e) => e.reason || (e.data as any)?.tags).map(said),
-        next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.' });
+      const items = after.filter((e) => e.type === 'reject' || e.type === 'comment' || e.type === 'reopen').filter((e) => e.reason || (e.data as any)?.tags || (e.data as any)?.asks).map(said);
+      out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: items,
+        next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.' + answer(items) });
     }
     return out;
   }
@@ -384,7 +393,7 @@ export function createCore(db: DB, project: string) {
         project_id: project, id: nextId('SKILL'), kind: 'SKILL', title: `Project style: ${i.pattern.toLowerCase()}`.slice(0, 80),
         summary: ADVICE[i.pattern], explain: `Learned from your reviews (${i.evidence}). Approve it and every agent follows it; turn it down and SpecKeel stops suggesting it.`,
         body: validBody('SKILL', { name: tag.replace(':', '-'), instructions: `${ADVICE[i.pattern]}\n\nWhy: ${i.evidence}.`, triggers: ['drafting or revising records'], tools: ['kb_create', 'kb_update'] }),
-        status: 'in-review', scope: 'v1', source: 'learned', version: 1, tags: ['learned', tag],
+        status: 'in-review', scope: 'v1', source: 'learned', version: 1, tags: ['learned', tag], glossary: [],
         created_by: 'speckeel', updated_by: 'speckeel', approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       commit('create', { id: 'speckeel', role: 'agent', project }, [{ rec, isNew: true, type: 'learn', reason: i.evidence }]);
@@ -445,7 +454,7 @@ export function createCore(db: DB, project: string) {
       const rec: Rec = {
         project_id: project, id: nextId(i.kind), kind: i.kind, title: i.title, summary: i.summary ?? '', explain: i.explain ?? '',
         body: validBody(i.kind, i.body), status: 'draft', scope: i.scope ?? 'v1', source: i.source ?? '', version: 1,
-        tags: i.tags ?? [], created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
+        tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       return commit('create', a, [{ rec, isNew: true }])[0];
     },
@@ -459,6 +468,7 @@ export function createCore(db: DB, project: string) {
       checkVersion(r, version);
       staleSummary(a, f, summary_confirmed);
       if (f.body !== undefined) f.body = validBody(r.kind, f.body);
+      if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
       // Editing anything in review or rejected sends it back to draft.
       return commit('update', a, [{ rec: bump(r, a, { ...f, status: 'draft' }), from: r.version }])[0];
     },
@@ -475,7 +485,7 @@ export function createCore(db: DB, project: string) {
       const rec: Rec = {
         project_id: project, id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
         explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason }), status: 'in-review',
-        scope: r.scope, source: a.id, version: 1, tags: r.tags, created_by: a.id, updated_by: a.id,
+        scope: r.scope, source: a.id, version: 1, tags: r.tags, glossary: [], created_by: a.id, updated_by: a.id,
         approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       return commit('propose', a, [{ rec, isNew: true, reason }])[0];
@@ -491,14 +501,17 @@ export function createCore(db: DB, project: string) {
       return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
     },
 
-    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = []) {
+    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = [], asks: string[] = []) {
       const r = must(id);
       if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
       canWrite(a);
       if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
       checkVersion(r, version);
       if (decision === 'reject') {
-        const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data: tags.length ? { tags } : null }])[0];
+        asks = asks.map((x) => x.trim()).filter(Boolean);
+        tags = askTags(tags, asks);
+        const data = tags.length ? { tags, ...(asks.length && { asks }) } : null;
+        const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data }])[0];
         if (tags.length) learn();
         return out;
       }
@@ -705,9 +718,11 @@ export function createCore(db: DB, project: string) {
 
     // Comments are events: every role may comment, readers included; they never change a record.
     // revisit: a human's "changed my mind" on an approved record; it waits in the briefing until a change request answers it.
-    comment(a: Actor, id: string, text: string, revisit = false, tags: string[] = []) {
+    comment(a: Actor, id: string, text: string, revisit = false, tags: string[] = [], asks: string[] = []) {
       must(id);
-      const data = revisit || tags.length ? { ...(revisit && { revisit }), ...(tags.length && { tags }) } : null;
+      asks = asks.map((x) => x.trim()).filter(Boolean);
+      tags = askTags(tags, asks);
+      const data = revisit || tags.length ? { ...(revisit && { revisit }), ...(tags.length && { tags }), ...(asks.length && { asks }) } : null;
       event(db, { actor: a.id, type: 'comment', record_id: id, reason: text, data });
       return { ok: true };
     },

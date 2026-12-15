@@ -6,6 +6,7 @@ import '@fontsource/atkinson-hyperlegible-next/700.css';
 import '@fontsource/atkinson-hyperlegible-next/800.css';
 import '@fontsource/atkinson-hyperlegible-mono/400.css';
 import './style.css';
+import { Appearance, applyTheme, loadTheme } from './theme.tsx';
 import { active, call, chosen, loadSession, saved, session, type Ev, type Rec, type Row } from './api.ts';
 import { FlowDiagram, StateDiagram } from './diagram.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
@@ -22,6 +23,8 @@ import { MapPage, ProjectMap } from './graph.tsx';
 import { Insights } from './insights.tsx';
 import { SpecDoc } from './specs.tsx';
 import { Calm, Tour, toured } from './tour.tsx';
+
+applyTheme(loadTheme());
 
 const useHash = () => {
   const [hash, set] = useState(location.hash);
@@ -53,6 +56,7 @@ export function App() {
   if (route === 'connect') return frame(<ConnectAgent id={rest[0]} />);
   if (route === 'connections') return frame(<Connections />);
   if (route === 'token') return frame(<UseToken />);
+  if (route === 'appearance') return frame(<Appearance />);
   if (!me) return frame(session.login ? <Projects /> : <SignIn />);
   if (route === 'projects' || (!route && saved().length > 1 && !chosen())) return frame(<Projects />, 'projects');
   const [a, b] = rest;

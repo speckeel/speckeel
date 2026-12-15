@@ -1,0 +1,1 @@
+ALTER TABLE `records` ADD `glossary` text DEFAULT '[]' NOT NULL;

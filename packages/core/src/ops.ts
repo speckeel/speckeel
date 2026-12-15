@@ -28,7 +28,11 @@ const fields = {
   scope: z.enum(['v1', 'later']),
   source: z.string().describe('Where it came from, e.g. src/engine/run.ts:42'),
   tags: z.array(z.string()),
+  glossary: z.array(z.object({ term: z.string().min(1).max(80), explanation: z.string().min(1).max(2000) }).strict()).max(30)
+    .describe('Human layer: plain explanations of terms a reviewer asked about ("Need more info"). Send the whole list; one entry per term.'),
 };
+const asks = z.array(z.string().min(1).max(200)).max(10).optional()
+  .describe('With "Need more info": what the agent should explain, one ask each, e.g. "What is OIDC?"');
 const optional = z.object(fields).partial();
 
 export const OPS: OpDef[] = [
@@ -64,13 +68,13 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'update', method: 'PATCH', path: '/records/:id', mcp: 'kb_update', cli: 'edit', args: ['id'],
-    description: 'Edit a draft. Changing body needs an updated summary or summary_confirmed.',
+    description: 'Edit a draft. Changing body needs an updated summary or summary_confirmed. Answer "Need more info" asks by sending glossary (the whole list) with one { term, explanation } per ask.',
     input: z.object({ id, version, ...optional.shape, summary_confirmed: z.boolean().optional() }),
     run: (c, a, { id, version, summary_confirmed, ...f }) => c.update(a, id, version, f, summary_confirmed),
   },
   {
     name: 'propose', method: 'POST', path: '/records/:id/change-requests', mcp: 'kb_propose_change', cli: 'propose', args: ['id'],
-    description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it.',
+    description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it. To answer "Need more info" on an approved record, put glossary in diff.',
     input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional() }),
     run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed),
   },
@@ -83,8 +87,8 @@ export const OPS: OpDef[] = [
   {
     name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
     description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option.',
-    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"') }),
-    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags),
+    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"'), asks }),
+    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags, i.asks),
   },
   {
     name: 'reopen', method: 'POST', path: '/records/:id/reopen', cli: 'reopen', args: ['id'],
@@ -179,8 +183,8 @@ export const OPS: OpDef[] = [
   {
     name: 'comment', method: 'POST', path: '/records/:id/comments', cli: 'comment', args: ['id', 'text'],
     description: 'Comment on a record (any role, readers included). Stored as an event.',
-    input: z.object({ id, text: z.string().min(1).max(2000), revisit: z.boolean().optional().describe('Changed my mind: ask the agent to propose a change to this approved record'), tags: z.array(z.string().max(40)).max(10).optional() }),
-    run: (c, a, i) => c.comment(a, i.id, i.text, i.revisit, i.tags),
+    input: z.object({ id, text: z.string().min(1).max(2000), revisit: z.boolean().optional().describe('Changed my mind: ask the agent to propose a change to this approved record'), tags: z.array(z.string().max(40)).max(10).optional(), asks }),
+    run: (c, a, i) => c.comment(a, i.id, i.text, i.revisit, i.tags, i.asks),
   },
   {
     name: 'identity_add', method: 'POST', path: '/identities', cli: 'identity add', args: ['id', 'role'],

@@ -28,6 +28,8 @@ export const records = sqliteTable('records', {
   source: text('source').notNull().default(''),
   version: integer('version').notNull(),
   tags: json<string[]>('tags').notNull(),
+  // Plain explanations of terms a reviewer asked about ("Need more info: what is OIDC?"), written by agents.
+  glossary: json<{ term: string; explanation: string }[]>('glossary').notNull().default([]),
   created_by: text('created_by').notNull(),
   updated_by: text('updated_by').notNull(),
   approved_by: text('approved_by'),
