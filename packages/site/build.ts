@@ -11,7 +11,7 @@ const out = join(root, 'dist');
 
 // Docs navigation, layered by audience: plain language first, depth further down.
 const NAV: { group: string; who: string; pages: [slug: string, title: string][] }[] = [
-  { group: 'Start here', who: 'Anyone, no code needed', pages: [['', 'Pick your path'], ['quick-start', 'Quick start in 3 steps'], ['connect-ai', 'Connect your AI tool in one click'], ['link-repo', 'Link your project to GitHub'], ['invite', 'Invite someone to review'], ['read-export', 'Read and export your spec'], ['phone', 'Use SpecKeel from your phone'], ['records', 'What SpecKeel keeps'], ['kinds', 'The kinds of record'], ['change-cycle', 'How an approved card changes']] },
+  { group: 'Start here', who: 'Anyone, no code needed', pages: [['', 'Pick your path'], ['quick-start', 'Quick start in 3 steps'], ['connect-ai', 'Connect your AI tool in one click'], ['link-repo', 'Link your project to GitHub'], ['invite', 'Invite someone to review'], ['read-export', 'Read and export your spec'], ['phone', 'Use SpecKeel from your phone'], ['records', 'What SpecKeel keeps'], ['kinds', 'The kinds of record'], ['change-cycle', 'How an approved card changes'], ['changelog', 'Changelog']] },
   { group: 'Day to day', who: 'Owners and reviewers', pages: [['day-to-day', 'Approve and decide from your phone'], ['review-deck', 'Review with the deck'], ['map', 'See how things connect'], ['learning', 'How agents learn your style'], ['team', 'Roles and your team']] },
   { group: 'For developers', who: 'You run commands and wire up agents', pages: [['agents', 'Connect Claude Code and other agents'], ['existing-repo', 'Add SpecKeel to an existing repo'], ['cli', 'CLI reference'], ['github-app', 'The GitHub App']] },
   { group: 'For experts', who: 'You need to know exactly what you adopt', pages: [['architecture', 'Architecture and data model'], ['guards', 'Guards, roles and rules'], ['export', 'Git export format'], ['security', 'Security model'], ['self-hosting', 'Self-hosting'], ['standards', 'SpecKeel and the standards']] },
@@ -29,13 +29,14 @@ const header = `<header class="bar">
   <a class="brand" href="/"><img src="/docs/assets/mark-128.webp" alt="" width="36" height="36">SpecKeel</a>
   <nav class="bar-links" aria-label="Site">
     <a href="/docs/">Docs</a>
+    <a href="/docs/changelog/">Changelog</a>
     <a class="bar-cta" href="/auth/github?next=%2Fapp%23%2Fnew">Sign in<span class="wide"> with GitHub</span></a>
   </nav>
 </header>`;
 
 const footer = `<footer class="foot">
   <p><img src="/docs/assets/mark-128.webp" alt="" width="28" height="28"> SpecKeel keeps the specs your agents build from.</p>
-  <p><a href="/docs/">Docs</a> <a href="/docs/quick-start/">Quick start</a> <a href="/docs/self-hosting/">Self-hosting</a> <a href="https://github.com/speckeel/speckeel">Source on GitHub</a> <a href="https://www.npmjs.com/package/speckeel">CLI on npm</a></p>
+  <p><a href="/docs/">Docs</a> <a href="/docs/changelog/">Changelog</a> <a href="/docs/quick-start/">Quick start</a> <a href="/docs/self-hosting/">Self-hosting</a> <a href="https://github.com/speckeel/speckeel">Source on GitHub</a> <a href="https://www.npmjs.com/package/speckeel">CLI on npm</a></p>
 </footer>`;
 
 const page = (title: string, description: string, body: string, bodyClass: string) => `<!doctype html>
