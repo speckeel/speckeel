@@ -1000,3 +1000,9 @@ body:has(.signin) .bar { display: none; }
   .tp-classic .tp-row em { background: #f0dfc2; } .tp-classic .tp-row em + em { background: #16243a; border-color: #f0dfc2; }
 }
 @media (min-width: 560px) { .themes { grid-template-columns: 1fr 1fr; } }
+
+.entry-dec { margin: 2px 0 6px; padding: 6px 10px; border-left: 3px solid var(--approved); background: var(--approved-bg); color: var(--ink); }
+.entry-dec .why { color: var(--muted); }
+.entry-dec.open { border-left-color: var(--review); background: var(--review-bg); }
+.entry-line .entry-dec { display: inline; margin: 0 0 0 6px; padding: 0 6px; border-left-width: 2px; font-size: 0.92em; }
+@media print { .entry-dec { background: none; } }

@@ -25,6 +25,14 @@ export const LEVELS: [Level, string, string][] = [
 const LEVEL_KEY = 'speckeel.export.level';
 const loadLevel = (): Level => (LEVELS.find(([l]) => l === localStorage.getItem(LEVEL_KEY))?.[0] ?? 'standard');
 const has = (level: Level, at: Level) => LEVELS.findIndex(([l]) => l === level) >= LEVELS.findIndex(([l]) => l === at);
+/** A choice's outcome, at every export level: the option picked and why, or that it is still open. */
+export function decision(r: Pick<Rec, 'kind' | 'status' | 'body'>): { label: string; reason?: string } | 'open' | null {
+  if (r.kind !== 'DEC') return null;
+  const b = r.body as { options?: { id: string; label: string }[]; chosen?: string; reason?: string };
+  const opt = r.status === 'approved' && b.chosen ? b.options?.find((o) => o.id === b.chosen) : undefined;
+  return opt ? { label: opt.label, reason: b.reason || undefined } : 'open';
+}
+const decisionText = (d: ReturnType<typeof decision>) => (d === 'open' ? 'Not decided yet' : d ? `Chosen: ${d.label}${d.reason ? `. Why: ${d.reason}` : ''}` : '');
 const date = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 const related = (r: Rec, byId: Map<string, Rec>) => r.links.map((l) => {
   const other = l.from === r.id ? l.to : l.from;
@@ -53,10 +61,11 @@ const mdValue = (v: unknown, depth = 0): string => {
 };
 export function toMarkdown(project: string, groups: Group[], level: Level = 'standard', byId = new Map<string, Rec>()) {
   const card = (r: Rec) => {
-    if (level === 'titles') return `- ${r.title} (${kindOf(r.kind).name} ${r.id})`;
+    const dec = decision(r);
+    if (level === 'titles') return `- ${r.title} (${kindOf(r.kind).name} ${r.id})${dec ? `: ${dec === 'open' ? 'not decided yet' : `chose ${dec.label}`}` : ''}`;
     const full = has(level, 'full');
     const meta = [`${kindOf(r.kind).name} ${r.id}`, r.status, ...(full ? [`version ${r.version}`, r.approved_by && `approved by ${r.approved_by} ${date(r.approved_at)}`] : [])].filter(Boolean).join(', ');
-    return [`### ${r.title}`, `*${meta}*`, r.summary,
+    return [`### ${r.title}`, `*${meta}*`, dec ? `**${decisionText(dec)}**` : '', r.summary,
       ...(has(level, 'standard') ? [r.explain, mdValue(r.body).trim()] : []),
       ...(full ? [
         r.glossary?.length ? `**Words explained**\n${r.glossary.map((g) => `- **${g.term}**: ${g.explanation}`).join('\n')}` : '',
@@ -70,15 +79,20 @@ export function toMarkdown(project: string, groups: Group[], level: Level = 'sta
 }
 
 /** One card in the document, at the given level of detail. */
-function Entry({ r, level, byId }: { r: Rec; level: Level; byId: Map<string, Rec> }) {
+export function SpecEntry({ r, level, byId }: { r: Rec; level: Level; byId: Map<string, Rec> }) {
+  const dec = decision(r);
   if (level === 'titles') return (
-    <li className="entry-line"><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}</li>
+    <li className="entry-line"><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}
+      {dec && <span className={`entry-dec${dec === 'open' ? ' open' : ''}`}>{dec === 'open' ? 'Not decided yet' : <>Chose <b>{dec.label}</b></>}</span>}</li>
   );
   const full = level === 'full';
   return (
     <section className="entry">
       <p className="entry-meta"><KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}</p>
       <h3><a href={`#/r/${r.id}`}>{r.title}</a></h3>
+      {dec && (dec === 'open'
+        ? <p className="entry-dec open">Not decided yet</p>
+        : <p className="entry-dec">Chosen: <b>{dec.label}</b>{dec.reason && <> <span className="why">Why: {dec.reason}</span></>}</p>)}
       {r.summary && <p className="summary">{r.summary}</p>}
       {has(level, 'standard') && <>
         {r.explain && <p>{r.explain}</p>}
@@ -183,8 +197,8 @@ export function SpecDoc() {
               <h2>{g.mod ? <a href={`#/r/${g.mod.id}`}>{g.mod.title}</a> : 'Not in a part yet'}</h2>
               {g.mod?.summary && level !== 'titles' && <p className="lede">{g.mod.summary}</p>}
               {level === 'titles'
-                ? <ul className="outline">{g.recs.map((r) => <Entry key={r.id} r={r} level={level} byId={byId} />)}</ul>
-                : g.recs.map((r) => <Entry key={r.id} r={r} level={level} byId={byId} />)}
+                ? <ul className="outline">{g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} />)}</ul>
+                : g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} />)}
               {!g.recs.length && <p className="note">Nothing in this part matches the filter.</p>}
             </section>
           ))}
