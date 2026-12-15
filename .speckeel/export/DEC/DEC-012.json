@@ -1,0 +1,49 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "misses clashes between projects that share words or parts"
+        ],
+        "id": "one-project",
+        "label": "No: each project is scanned on its own",
+        "pros": [
+          "keeps the one-project rule as it is",
+          "each project's reviewers decide their own conflicts"
+        ]
+      },
+      {
+        "cons": [
+          "breaks the one-project rule",
+          "who decides when the projects have different reviewers?"
+        ],
+        "id": "same-people",
+        "label": "Yes, between projects that share an owner",
+        "pros": [
+          "catches clashes between related products"
+        ]
+      }
+    ],
+    "question": "Should a conflict be able to name approved cards from two different projects?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:04.562Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Every call stays inside one project today (INV-005), so cross-project conflicts would be a new kind of reach. They matter when projects share things, such as a product and the engine it runs on. If the projects are unrelated, checking each one alone is enough.",
+  "id": "DEC-012",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "The scan covers all of Baz's projects but checks each one on its own; we need to choose whether a conflict may also name cards from two different projects.",
+  "tags": [
+    "conflicts",
+    "access"
+  ],
+  "title": "Can a conflict span two projects?",
+  "updated_at": "2026-12-15T09:38:04.562Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

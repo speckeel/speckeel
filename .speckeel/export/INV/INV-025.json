@@ -1,0 +1,26 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Refused with agents-cannot-decide.",
+    "statement": "Deciding a conflict's choice, dismissing a conflict and approving its follow-up change requests are refused for the agent role. Agents may create, link, submit and withdraw their own conflicts and propose follow-up changes."
+  },
+  "created_at": "2026-12-15T09:36:45.683Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is the same line as everywhere else in SpecKeel: agents draft and people decide. An agent that found a conflict may be wrong about it, so a person always looks before any card changes.",
+  "id": "INV-025",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "An agent can file a conflict, its choice and the follow-up change requests, but only an owner or reviewer can decide, dismiss or approve anything that closes it.",
+  "tags": [
+    "conflicts",
+    "agents",
+    "access"
+  ],
+  "title": "Agents file conflicts but never decide or close them",
+  "updated_at": "2026-12-15T09:36:45.683Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

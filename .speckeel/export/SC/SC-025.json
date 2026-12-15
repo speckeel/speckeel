@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: conflict decided, follow-up change proposed, conflict resolved"
+    ],
+    "given": [
+      "a reported conflict between the 7-day promise and the day-10 story, with its choice in review"
+    ],
+    "level": "user",
+    "then": [
+      "after the choice is approved the conflict is fixing and the conflict card is approved",
+      "after the change request is approved the story says day 6, its version goes up by one, and the conflict is resolved",
+      "the promise card never changed"
+    ],
+    "when": [
+      "Baz approves the choice with 'Keep the 7-day promise, change the story'",
+      "an agent reads its briefing, which lists the decided conflict and the story as must-change",
+      "the agent proposes a change request on the story naming the conflict",
+      "Baz approves that change request"
+    ]
+  },
+  "created_at": "2026-12-15T09:37:24.944Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-025",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Baz approves the conflict's choice with 'Keep the 7-day promise', the agent proposes a change request on the story, and the conflict is resolved when Baz approves that change.",
+  "tags": [
+    "conflicts",
+    "review"
+  ],
+  "title": "Baz picks a side and the losing card is changed",
+  "updated_at": "2026-12-15T09:37:24.944Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

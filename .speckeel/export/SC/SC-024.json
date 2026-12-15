@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: one kb_log entry with the scan's counts"
+    ],
+    "given": [
+      "approved INV 'An invite is valid for 7 days' at version 3",
+      "approved SC whose then says 'an invite used on day 10 lets the person join' at version 2",
+      "no open or dismissed conflict with the same fingerprint"
+    ],
+    "level": "user",
+    "then": [
+      "the agent files a CONFLICT of type number-clash, severity high, with one clash point per card quoting the exact words at those versions",
+      "the agent files a DEC with options 'Keep the 7-day promise, change the story', 'Keep the story, change the promise' and 'Not a conflict', each listing its must-change cards",
+      "both cards are in review and linked to the two approved cards",
+      "the two approved cards are unchanged and still approved"
+    ],
+    "when": [
+      "Baz asks an agent to scan the project for conflicts"
+    ]
+  },
+  "created_at": "2026-12-15T09:37:24.702Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-024",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "An agent scanning a project finds that an approved promise says invites last 7 days while an approved story says one still works on day 10, and files a conflict with both quotes and a choice for Baz to decide.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "A scan finds two approved cards that disagree and files a conflict",
+  "updated_at": "2026-12-15T09:37:24.702Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

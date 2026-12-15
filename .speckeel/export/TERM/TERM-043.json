@@ -1,0 +1,30 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "hash",
+      "duplicate id"
+    ],
+    "definition": "type + the clash points' (record, field) pairs sorted by record id, ignoring quotes and versions. Stored on the conflict together with the versions it was filed at.",
+    "examples": [
+      "number-clash|INV-100:body.statement|SC-200:body.then (made-up ids)"
+    ]
+  },
+  "created_at": "2026-12-15T09:36:05.149Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Two agents, or the same agent on two days, will often find the same conflict. The fingerprint lets SpecKeel refuse the second one while the first is open. Versions are kept next to it, so a conflict a person dismissed can be filed again only after one of its cards changes.",
+  "id": "TERM-043",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A conflict fingerprint is a short key made from the conflict type and the sorted card ids and fields of its clash points, used to spot the same conflict being filed twice.",
+  "tags": [
+    "conflicts"
+  ],
+  "title": "Conflict fingerprint",
+  "updated_at": "2026-12-15T09:36:13.206Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

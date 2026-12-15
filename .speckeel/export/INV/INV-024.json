@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Refused with duplicate-conflict or dismissed-conflict, naming the existing conflict's id.",
+    "statement": "Creating a CONFLICT is refused when another conflict in the project has the same fingerprint and is reported, outdated or fixing; or is dismissed and every clash point's version equals the version it was dismissed at."
+  },
+  "created_at": "2026-12-15T09:36:45.332Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Scans will run again and again, by several agents, so without this the review list would fill with copies. A dismissal is a person saying 'this is fine', so it is remembered until one of the cards changes and the question becomes new again.",
+  "id": "INV-024",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A new conflict is refused if one with the same fingerprint is still open, or if a person dismissed one with the same fingerprint and none of its cards has changed since.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "The same conflict is never open twice",
+  "updated_at": "2026-12-15T09:36:45.332Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

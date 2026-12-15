@@ -1,0 +1,26 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A named card's version or status changes as a side effect of a conflict operation.",
+    "condition": "Applies to every card named in a conflict, approved or not.",
+    "statement": "No conflict operation (create, link, decide, dismiss, mark outdated, resolve) changes the status, version or content of any card named in its clash points. Those cards change only through approved change requests."
+  },
+  "created_at": "2026-12-15T09:36:45.126Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Approved cards stay frozen, and agents keep building from them while the conflict is worked out. The only way a named card changes is a follow-up change request that a person approves, so the normal review rules still hold.",
+  "id": "INV-023",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Filing, deciding or dismissing a conflict leaves the cards it names exactly as they were: still approved, same version, same content.",
+  "tags": [
+    "conflicts",
+    "records"
+  ],
+  "title": "Filing a conflict never changes the cards it names",
+  "updated_at": "2026-12-15T09:36:45.126Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

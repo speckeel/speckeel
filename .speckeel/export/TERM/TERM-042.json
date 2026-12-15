@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "lint",
+      "check run (a run is a scenario result)"
+    ],
+    "definition": "One run of the sk-conflict-scan skill over one project's approved cards. Output: zero or more CONFLICT cards, each with its DEC, and one kb_log entry with counts (cards read, groups compared, conflicts filed, skipped as duplicates or dismissed).",
+    "examples": [
+      "'Scan speckeel and workflow-engine for conflicts' runs one scan per project"
+    ]
+  },
+  "created_at": "2026-12-15T09:36:04.819Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The scan follows the sk-conflict-scan skill. It compares cards that share a word, a tag, a part or a link rather than every pair, checks open and dismissed conflicts before filing, and ends with one timeline entry saying what it compared and what it filed.",
+  "id": "TERM-042",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A conflict scan is an agent reading a project's approved cards, comparing the ones that talk about the same thing, and filing a conflict for each real disagreement it finds.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "Conflict scan",
+  "updated_at": "2026-12-15T09:36:04.819Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A briefing returns a card named in an open conflict without the warning.",
+    "statement": "For every approved card in a briefing that is named in a reported, outdated or fixing conflict, the briefing includes { conflict id, state, field, other cards } next to that card. Decided conflicts that still need follow-up changes appear in the briefing's feedback list."
+  },
+  "created_at": "2026-12-15T09:36:46.085Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Cards stay approved while a conflict is open, so without a warning an agent would happily build on one side. The warning names only the disputed field, so the rest of the card is still usable.",
+  "id": "INV-027",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Whenever a briefing returns an approved card that is named in an open conflict, it adds a warning with the conflict's id and the clashing field, so agents do not build on the disputed part.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "The briefing warns about cards in an open conflict",
+  "updated_at": "2026-12-15T09:36:46.085Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

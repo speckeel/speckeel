@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "a reported conflict between two approved cards at versions 3 and 2"
+    ],
+    "level": "user",
+    "then": [
+      "the conflict is dismissed: sent back and tagged dismissed",
+      "the second scan's create is refused with dismissed-conflict and the scan counts it as skipped",
+      "the third scan files a new conflict; the dismissed one stays readable"
+    ],
+    "when": [
+      "Baz approves its choice with 'Not a conflict'",
+      "a second scan finds the same disagreement at the same versions",
+      "later one of the two cards changes to version 4 through a change request, and a third scan still finds a disagreement"
+    ]
+  },
+  "created_at": "2026-12-15T09:37:25.198Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-026",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Baz says a reported conflict is not really a conflict; the next scan skips it, but after one of its cards changes, a scan may file it again as a new conflict.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "A dismissed conflict is not filed again until a card changes",
+  "updated_at": "2026-12-15T09:37:25.198Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

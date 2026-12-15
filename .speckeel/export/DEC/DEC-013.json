@@ -1,0 +1,49 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "old links need moving or deleting"
+        ],
+        "id": "retire",
+        "label": "Retire it; conflicts replace it",
+        "pros": [
+          "one way to say two cards disagree",
+          "nothing uses it today"
+        ]
+      },
+      {
+        "cons": [
+          "two ways to say the same thing",
+          "a flag can sit unchecked"
+        ],
+        "id": "flag",
+        "label": "Keep it as a quick flag that the next scan turns into a conflict",
+        "pros": [
+          "a person or agent can mark a suspicion in one step"
+        ]
+      }
+    ],
+    "question": "Once conflict cards exist, what should the existing 'contradicts' link do?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:04.774Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-013",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "SpecKeel already lets anyone link two cards as 'contradicts' but nothing uses that link, so with conflict cards coming we need to choose whether to retire it or keep it as a quick flag.",
+  "tags": [
+    "conflicts",
+    "records"
+  ],
+  "title": "What happens to the old 'contradicts' link?",
+  "updated_at": "2026-12-15T09:38:04.774Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "conflicts sit unnoticed until someone asks"
+        ],
+        "id": "on-demand",
+        "label": "Only when someone asks an agent",
+        "pros": [
+          "nothing new on the server",
+          "fits how agents already work"
+        ]
+      },
+      {
+        "cons": [
+          "needs an agent to pick it up, for example from the briefing ('new approvals to check')"
+        ],
+        "id": "on-approval",
+        "label": "Also check each newly approved card against the rest",
+        "pros": [
+          "catches a conflict the day it is approved",
+          "small: one card against its group"
+        ]
+      },
+      {
+        "cons": [
+          "needs a server-side agent and an AI bill",
+          "more cards to review at once"
+        ],
+        "id": "scheduled",
+        "label": "Also a full scan on a schedule",
+        "pros": [
+          "nothing slips through"
+        ]
+      }
+    ],
+    "question": "Besides scans an agent runs when asked, should SpecKeel check for conflicts at other times?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:04.360Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz's first need is an agent he asks to scan his projects, which every option covers. Checking each newly approved card against the rest catches conflicts the moment they are made and costs little. A schedule catches everything but needs a server-side agent, which SpecKeel does not have today.",
+  "id": "DEC-011",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "We need to choose whether conflict scans run only when someone asks an agent, or also check each card as it is approved, or also run on a schedule.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "When do conflict scans run?",
+  "updated_at": "2026-12-15T09:38:04.360Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
