@@ -37,7 +37,7 @@
   <tr><th>Rule id</th><th>Refuses</th></tr>
   <tr><td><code>agents-cannot-approve</code></td><td>Approve, reject or decide by an agent</td></tr>
   <tr><td><code>no-self-approval</code></td><td>Approval by the identity that last changed the record. Solo mode: an owner with no other owner or reviewer may approve, logged with <code>self_approved: true</code></td></tr>
-  <tr><td><code>approved-frozen</code></td><td>Direct edits to approved or superseded records; use a change request</td></tr>
+  <tr><td><code>approved-frozen</code></td><td>Direct edits to approved records; use a change request</td></tr>
   <tr><td><code>schema-valid</code></td><td>A body that doesn't match its kind's schema</td></tr>
   <tr><td><code>summary-stale</code></td><td>A body change without an updated summary or <code>summary_confirmed: true</code></td></tr>
   <tr><td><code>human-layer-present</code></td><td>Submitting a record without a summary</td></tr>
@@ -47,12 +47,12 @@
   <tr><td><code>rules-owner-only</code></td><td>RULE edits by anyone but an owner</td></tr>
   <tr><td><code>readers-read-only</code></td><td>Writes by readers</td></tr>
   <tr><td><code>not-your-record</code></td><td>Withdraw by someone who neither wrote the card nor owns the project</td></tr>
-  <tr><td><code>not-withdrawable</code></td><td>Withdraw of an approved or superseded card. Approved cards change by a change request</td></tr>
+  <tr><td><code>not-withdrawable</code></td><td>Withdraw of an approved card. Approved cards change by a change request</td></tr>
   <tr><td><code>use-propose</code></td><td>Creating a CR directly instead of proposing a change</td></tr>
 </table>
 
 <h2>Change requests</h2>
-<p>A change request replaces whole fields of its target, goes straight to in-review, and is refused if the target's version moved after the request was made. On approval the target keeps its id and gets version + 1.</p>
+<p>A change request replaces whole fields of its target, goes straight to in-review, and is refused if the target's version moved after the request was made. On approval the target keeps its id and gets version + 1; the old version stays on the timeline. See <a href="/docs/change-cycle/">How an approved card changes</a>.</p>
 
 <h2>Custom rules</h2>
 <p>Owners add guards as RULE records: a condition and an effect. They're evaluated in the core and logged when they fire.</p>

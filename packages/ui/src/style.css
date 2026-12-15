@@ -15,7 +15,6 @@
   --review: #94600e;
   --approved: #2c7350;
   --rejected: #a5372f;
-  --superseded: #8d96a1;
   --review-bg: #fbedd2;
   --approved-bg: #e3f1e5;
   --before-bg: #f8e1dc;
@@ -54,7 +53,6 @@
     --review: #e0a447;
     --approved: #63c494;
     --rejected: #ec7a73;
-    --superseded: #7d8897;
     --review-bg: #3a2e17;
     --approved-bg: #183528;
     --before-bg: #3d2224;
@@ -97,7 +95,6 @@ pre { white-space: pre-wrap; word-break: break-word; margin: 0; }
 .chip.in-review { color: var(--review); background: var(--review-bg); }
 .chip.approved { color: var(--approved); background: var(--approved-bg); }
 .chip.rejected { color: var(--rejected); }
-.chip.superseded { color: var(--superseded); text-decoration: line-through; }
 
 /* Home: needs-you queue */
 .needs h1 { font-weight: 800; font-size: 1.9rem; margin: 18px 0 12px; }
@@ -144,7 +141,7 @@ q { display: block; color: var(--muted); font-style: italic; quotes: '\201C' '\2
 .statusbar figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 .statusbar i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .statusbar .approved { background: var(--approved); } .statusbar .in-review { background: var(--review); }
-.statusbar .draft { background: var(--draft); } .statusbar .rejected { background: var(--rejected); } .statusbar .superseded { background: var(--superseded); }
+.statusbar .draft { background: var(--draft); } .statusbar .rejected { background: var(--rejected); }
 
 /* Diagrams sit on a chart grid */
 .figure {

@@ -92,7 +92,7 @@ function Home() {
   const all = rows.data;
   const needs = all.filter((r) => human ? r.status === 'in-review' : r.status === 'rejected');
   const count = (f: (r: Row) => boolean) => all.filter(f).length;
-  const open = (r: Row) => !['rejected', 'superseded'].includes(r.status);
+  const open = (r: Row) => r.status !== 'rejected';
   const health = [
     { n: count((r) => r.status === 'draft'), label: 'drafts', href: '#/s/draft' },
     { n: count((r) => r.status === 'in-review'), label: 'in review', href: '#/s/in-review' },
@@ -233,7 +233,7 @@ function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
 /** The visual for kinds without a diagram: how much of this area is settled. */
 function StatusBar({ rows }: { rows: Row[] }) {
   if (!rows.length) return null;
-  const order = ['approved', 'in-review', 'draft', 'rejected', 'superseded'] as const;
+  const order = ['approved', 'in-review', 'draft', 'rejected'] as const;
   const parts = order.map((s) => ({ s, n: rows.filter((r) => r.status === s).length })).filter((p) => p.n);
   return (
     <figure className="statusbar" aria-label={parts.map((p) => `${p.n} ${p.s}`).join(', ')}>

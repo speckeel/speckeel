@@ -4,7 +4,8 @@ const s = z.string().min(1);
 const list = z.array(s).default([]);
 
 export const RELS = ['implements', 'verifies', 'depends-on', 'supersedes', 'derived-from', 'contradicts'] as const;
-export const STATUSES = ['draft', 'in-review', 'approved', 'superseded', 'rejected'] as const;
+// No 'superseded' (DEC-001): an approved change request updates the same card in place; older versions live on the timeline.
+export const STATUSES = ['draft', 'in-review', 'approved', 'rejected'] as const;
 export const ROLES = ['owner', 'reviewer', 'agent', 'reader'] as const;
 export type Role = (typeof ROLES)[number];
 

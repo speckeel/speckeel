@@ -30,9 +30,8 @@ export function allEdges(recs: R[], links: L[]): Edge[] {
 
 /** The neighbourhood of one record (both directions, up to depth hops), or the whole project when id is left out. */
 export function buildGraph(recs: R[], links: L[], id?: string, depth = 1) {
-  const live = recs.filter((r) => r.status !== 'superseded');
-  const edges = allEdges(live, links);
-  let keep = new Set(live.map((r) => r.id));
+  const edges = allEdges(recs, links);
+  let keep = new Set(recs.map((r) => r.id));
   if (id) {
     keep = new Set([id]);
     for (let d = 0, frontier = [id]; d < Math.min(2, Math.max(1, depth)) && frontier.length; d++) {
@@ -43,7 +42,7 @@ export function buildGraph(recs: R[], links: L[], id?: string, depth = 1) {
   }
   return {
     center: id ?? null,
-    nodes: live.filter((r) => keep.has(r.id)).map(({ id, kind, title, status }): Node => ({ id, kind, title, status })),
+    nodes: recs.filter((r) => keep.has(r.id)).map(({ id, kind, title, status }): Node => ({ id, kind, title, status })),
     edges: edges.filter((e) => keep.has(e.from) && keep.has(e.to)),
   };
 }

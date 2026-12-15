@@ -21,41 +21,25 @@
 
 <p>Because both layers live in one record, they can't quietly disagree: when an agent changes the detail, it must also update or confirm your sentence.</p>
 
-<h2>The kinds of record</h2>
-<p>The app shows each kind with a picture and a plain name. The technical name, used by agents and the CLI, is in brackets.</p>
-<table>
-  <tr><th>Kind</th><th>What it says</th><th>Example</th></tr>
-  <tr><td>Word (term) <code>TERM</code></td><td>What a word means here</td><td>"A run is one execution of a workflow."</td></tr>
-  <tr><td>Promise (invariant) <code>INV</code></td><td>Something that must always hold</td><td>"Steps run in order."</td></tr>
-  <tr><td>Life cycle (state machine) <code>SM</code></td><td>The states a thing moves through</td><td>A run: queued, running, done, failed</td></tr>
-  <tr><td>Story (scenario) <code>SC</code></td><td>Given / when / then behaviour</td><td>"Given a failed step, when retried, then…"</td></tr>
-  <tr><td>Journey (flow) <code>FLOW</code></td><td>Steps across people and systems</td><td>Sign-up from form to welcome email</td></tr>
-  <tr><td>Target (requirement) <code>REQ</code></td><td>A number to hit, and how to measure it</td><td>"Pages load in under 1 second."</td></tr>
-  <tr><td>Choice (decision) <code>DEC</code></td><td>A question, its options, and the choice</td><td>"How should retries back off?"</td></tr>
-  <tr><td>Edit (change request) <code>CR</code></td><td>A proposed edit to something approved</td><td>"Rename execution to run."</td></tr>
-  <tr><td>Gap <code>GAP</code></td><td>Something missing or broken</td><td>"Nothing cancels a waiting run."</td></tr>
-  <tr><td>Part (module) <code>MOD</code></td><td>A part of the system and what it owns</td><td>Billing</td></tr>
-  <tr><td>Skill <code>SKILL</code></td><td>Instructions agents follow</td><td>"Start every task with a briefing."</td></tr>
-  <tr><td>Rule <code>RULE</code></td><td>A guard you add</td><td>"Agents can't touch records tagged security."</td></tr>
-  <tr><td>Task (work) <code>WORK</code></td><td>A task and what it touches</td><td>"Add retry back-off", PR #42</td></tr>
-</table>
+<h2>Thirteen kinds</h2>
+<p>Every record is one kind: a word, a promise, a life cycle, a story, a journey, a target, a choice, an edit, a gap, a part, a skill, a rule or a task. Each has its own icon and colour in the app. <a href="/docs/kinds/">The kinds of record</a> shows them all, with examples.</p>
 
 <h2>A record's life</h2>
 <figure class="diagram">
 <svg viewBox="0 0 640 200" role="img" aria-labelledby="life-t">
-  <title id="life-t">Draft, then in review, then approved. A reviewer can send it back, which returns it to rejected and then draft after an edit. An approved record changes only through a change request, which creates a new version; replaced records become superseded.</title>
+  <title id="life-t">Draft, then in review, then approved. A reviewer can send it back, which marks it sent back; an edit returns it to draft. An approved record changes only through a change request: once you approve that, the same card gets the next version, and the old version stays on its timeline.</title>
   <rect class="d-box" x="10" y="70" width="120" height="50" rx="25"/><text class="d-t" x="70" y="95">Draft</text>
   <rect class="d-box" x="190" y="70" width="130" height="50" rx="25"/><text class="d-t" x="255" y="95">In review</text>
   <rect class="d-core" x="380" y="70" width="120" height="50" rx="25"/><text class="d-t d-on" x="440" y="95">Approved</text>
   <rect class="d-box" x="190" y="150" width="130" height="44" rx="22"/><text class="d-t" x="255" y="172">Sent back</text>
-  <rect class="d-box" x="530" y="150" width="104" height="44" rx="22"/><text class="d-t" x="582" y="172">Superseded</text>
+  <rect class="d-soft" x="520" y="140" width="112" height="54" rx="12"/><text class="d-t" x="576" y="160">Timeline</text><text class="d-s" x="576" y="180">every old version</text>
   <path class="d-line" d="M130,95 H182"/><polygon class="d-arrow" points="190,95 180,90 180,100"/><text class="d-s" x="160" y="80">submit</text>
   <path class="d-line d-ok" d="M320,95 H372"/><polygon class="d-arrow" points="380,95 370,90 370,100"/><text class="d-s" x="350" y="80">you</text>
   <path class="d-line d-bad" d="M255,120 V142"/><polygon class="d-arrow" points="255,150 250,140 260,140"/>
   <path class="d-line" d="M190,172 H70 V128"/><polygon class="d-arrow" points="70,120 65,130 75,130"/><text class="d-s" x="120" y="186">edit</text>
-  <path class="d-line d-dash" d="M440,70 C440,20 520,20 520,62"/><polygon class="d-arrow" points="500,70 496,60 506,62"/><text class="d-s" x="480" y="18">change request = new version</text>
-  <path class="d-line d-dash" d="M500,108 L560,145"/><polygon class="d-arrow" points="566,150 556,147 561,140"/>
+  <path class="d-line d-dash" d="M420,70 C420,22 480,22 480,62"/><polygon class="d-arrow" points="480,70 475,60 485,60"/><text class="d-s" x="450" y="14">approved change request:</text><text class="d-s" x="450" y="32">same card, next version</text>
+  <path class="d-line d-dash" d="M500,108 L548,138"/><polygon class="d-arrow" points="555,142 545,141 549,133"/>
 </svg>
 </figure>
-<p><b>Approved is frozen.</b> Nobody, agent or person, edits an approved record directly. A change comes in as a change request, which you approve like anything else.</p>
+<p><b>Approved is frozen.</b> Nobody, agent or person, edits an approved record directly. A change comes in as a change request, which you approve like anything else. Approving it updates the same card: it keeps its name, gets the next version number, and the old version stays on its timeline. <a href="/docs/change-cycle/">How an approved card changes</a> walks through it step by step.</p>
 <p>A draft, or a card still in review, can be withdrawn by the person who wrote it or by an owner. It becomes rejected and tagged withdrawn, and the reason stays on the timeline. The card is not deleted.</p>

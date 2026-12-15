@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { call, type Row, type Status } from './api.ts';
 import { KindTag } from './kinds.tsx';
 const STATUS_LABEL: Record<Status, string> = {
-  draft: 'Draft', 'in-review': 'In review', approved: 'Approved', superseded: 'Superseded', rejected: 'Rejected',
+  draft: 'Draft', 'in-review': 'In review', approved: 'Approved', rejected: 'Rejected',
 };
 
 export const Chip = ({ status }: { status: Status }) => <span className={`chip ${status}`}>{STATUS_LABEL[status]}</span>;

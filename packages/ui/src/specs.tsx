@@ -152,9 +152,9 @@ export function SpecDoc() {
   const [data] = useLoad(() => Promise.all([call<Rec[]>('find', { full: true, limit: 5000 }), call<{ edges: Edge[] }>('graph', {})]), []);
   if (!data.data) return <Failed error={data.error} />;
   const [all, { edges }] = data.data;
-  const shown = all.filter((r) => !HIDDEN.has(r.kind) && r.status !== 'superseded' && (filter === 'all' || r.status === filter));
+  const shown = all.filter((r) => !HIDDEN.has(r.kind) && (filter === 'all' || r.status === filter));
   const groups = groupByPart(shown, edges).filter((g) => g.recs.length || g.mod);
-  const count = (f: Filter) => all.filter((r) => !HIDDEN.has(r.kind) && r.status !== 'superseded' && (f === 'all' || r.status === f)).length;
+  const count = (f: Filter) => all.filter((r) => !HIDDEN.has(r.kind) && (f === 'all' || r.status === f)).length;
   const byId = new Map(all.map((r) => [r.id, r]));
   const level: Level = printing ?? 'standard';
   const download = (l: Level) => {

@@ -48,7 +48,7 @@ export function RecordView({ id }: { id: string }) {
   const submittable = r.status === 'draft' && me.role !== 'reader' && (r.kind !== 'RULE' || me.role === 'owner');
   // The author or an owner can take a draft (or a card still in review) back. It stays in the history as rejected.
   const canWithdraw = (r.status === 'draft' || r.status === 'in-review') && me.role !== 'reader' && (me.role === 'owner' || r.created_by === me.id);
-  const editable = r.kind === 'RULE' && me.role === 'owner' && r.status !== 'superseded';
+  const editable = r.kind === 'RULE' && me.role === 'owner';
   const options: { id: string; label: string }[] = r.kind === 'DEC' ? r.body.options : [];
   const picked = options.find((o) => o.id === option);
   // Opened from the deck: decisions stage into the deck and you land back on its next card.
@@ -236,7 +236,7 @@ type When = { op?: string; kind?: string; status?: string; tag?: string; actor_r
 type RuleBody = { when: When; effect: 'refuse' | 'require-review' | 'notify'; message: string };
 const NEW_RULE: RuleBody = { when: { kind: 'INV' }, effect: 'notify', message: '' };
 const OPS = { create: 'drafts', update: 'edits', propose: 'proposes a change to', submit: 'sends for review', review: 'reviews', link: 'links' };
-const STATUSES = { draft: 'a draft', 'in-review': 'in review', approved: 'approved', rejected: 'sent back', superseded: 'superseded' };
+const STATUSES = { draft: 'a draft', 'in-review': 'in review', approved: 'approved', rejected: 'sent back' };
 const ROLES = { agent: 'an agent', reviewer: 'a reviewer', owner: 'the owner', reader: 'a reader' };
 export const EFFECTS = { refuse: ['Block it', 'The action fails with your message.'], 'require-review': ['Ask for a review', 'It goes to the deck even if it would not.'], notify: ['Just note it', 'It shows on the timeline.'] } as const;
 

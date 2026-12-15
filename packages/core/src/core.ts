@@ -370,7 +370,7 @@ export function createCore(db: DB, project: string) {
 
   /** What a module holds: records it links or names, and records that link or name it (not other modules), counted by status. */
   function children(id: string) {
-    const recs = allRecs().filter((r) => r.status !== 'superseded');
+    const recs = allRecs();
     const kind = new Map(recs.map((r) => [r.id, r]));
     const ids = new Set(allEdges(recs, db.select().from(links).where(eq(links.project_id, project)).all())
       .filter((e) => e.source !== 'term' && (e.from === id || e.to === id)).map((e) => (e.from === id ? e.to : e.from))
@@ -463,7 +463,7 @@ export function createCore(db: DB, project: string) {
       const r = must(id);
       canWrite(a);
       rulesOwnerOnly(a, r.kind);
-      if (r.status === 'approved' || r.status === 'superseded')
+      if (r.status === 'approved')
         refuse('approved-frozen', `${id} is ${r.status}; propose a change request instead`);
       checkVersion(r, version);
       staleSummary(a, f, summary_confirmed);

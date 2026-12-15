@@ -91,7 +91,7 @@ function RuleList() {
   return (
     <>
       <p className="note">Rules check every action. They can block it, send it for review, or just note it.</p>
-      <Rows rows={rows.data.filter((r) => r.status !== 'superseded')} empty="No rules yet." />
+      <Rows rows={rows.data} empty="No rules yet." />
     </>
   );
 }

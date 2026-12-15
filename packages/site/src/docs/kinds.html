@@ -1,0 +1,143 @@
+<!-- title: The kinds of record -->
+<!-- description: The thirteen kinds of card SpecKeel keeps, each with the picture the app plays for it, what it says and an example. -->
+<h1>The kinds of record</h1>
+<p class="intro">Every record is one of thirteen kinds. The app shows each kind with a picture, a colour and a plain name; agents and the CLI use the short technical name, like <code>TERM</code>.</p>
+<p>The pictures below are the ones the app plays when you tap the <b>?</b> next to a kind (see <a href="/docs/review-deck/">Review with the deck</a>). The app has no animation yet for an edit, a skill, a rule or a task, so those four are drawn here in the same style.</p>
+
+<h2>What things mean and how they behave</h2>
+<p>The words, promises and behaviour your app must keep.</p>
+<ul class="kinds">
+<li class="kind" id="term" style="--h:212">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="One word, one meaning. Agents use the word you approved and stop using the ones you crossed out."><g class="beat" style="--i:0"><g class="on"><rect x="70" y="20" width="100" height="36" rx="8"/><text x="120" y="43">run</text></g></g><g class="beat" style="--i:1"><g><rect x="20" y="84" width="80" height="30" rx="8"/><text x="60" y="104">job</text></g><path class="strike" d="M24 99h72"/></g><g class="beat" style="--i:2"><g><rect x="140" y="84" width="80" height="30" rx="8"/><text x="180" y="104">execution</text></g><path class="strike" d="M144 99h72"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/><path d="M9 7.5h6M9 11h4"/></svg></span>Word <code>TERM</code></h3>
+    <p>One word, one meaning. Agents use the word you approved and stop using the ones you crossed out.</p>
+    <p class="eg">For example: "Run" means one execution of a workflow, never "job".</p>
+  </div>
+</li>
+<li class="kind" id="inv" style="--h:166">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A promise holds every time, whatever happens. If code ever breaks it, that is a bug."><g class="beat" style="--i:0"><path class="shield" d="M120 14l44 16v32c0 28-19 46-44 56-25-10-44-28-44-56V30z"/></g><g class="beat" style="--i:1"><path class="tick" d="M102 66l12 12 26-28"/></g><g class="beat" style="--i:2"><circle class="hit" cx="40" cy="40" r="7"/><circle class="hit" cx="200" cy="96" r="7"/><circle class="hit" cx="34" cy="104" r="7"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 7.8-7.5 9.5-4.4-1.7-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></svg></span>Promise <code>INV</code></h3>
+    <p>A promise holds every time, whatever happens. If code ever breaks it, that is a bug.</p>
+    <p class="eg">For example: A run ends exactly once.</p>
+  </div>
+</li>
+<li class="kind" id="sm" style="--h:262">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A life cycle: the stages one thing moves through, and what moves it on."><g class="beat" style="--i:0"><g><rect x="10" y="54" width="60" height="30" rx="8"/><text x="40" y="74">placed</text></g></g><g class="beat" style="--i:1"><g class="on"><rect x="90" y="54" width="60" height="30" rx="8"/><text x="120" y="74">paid</text></g></g><g class="beat" style="--i:2"><g><rect x="170" y="54" width="60" height="30" rx="8"/><text x="200" y="74">shipped</text></g></g><path class="arrow" d="M70 69h20M150 69h20"/><circle class="mover" r="6" style="offset-path: path('M40 69 L120 69 L200 69')"/></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6.5h7M16.9 8.8l-3.7 7M7.1 8.8l3.7 7"/></svg></span>Life cycle <code>SM</code></h3>
+    <p>A life cycle: the stages one thing moves through, and what moves it on.</p>
+    <p class="eg">For example: An order goes from placed to paid to shipped.</p>
+  </div>
+</li>
+<li class="kind" id="sc" style="--h:330">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A story: given a situation, when someone acts, then this must happen. Tests check it."><g class="beat" style="--i:0"><g><rect x="8" y="50" width="68" height="40" rx="8"/><text x="42" y="75">Given</text></g></g><g class="beat" style="--i:1"><path class="arrow" d="M80 70h10"/><g class="on"><rect x="94" y="50" width="60" height="40" rx="8"/><text x="124" y="75">When</text></g></g><g class="beat" style="--i:2"><path class="arrow" d="M158 70h10"/><g><rect x="172" y="50" width="60" height="40" rx="8"/><text x="202" y="75">Then</text></g></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10l-.6-3.4L18.8 4l.6 3.4"/><path d="M8.2 5.9l2.4 3.3M13.3 5l2.4 3.4"/></svg></span>Story <code>SC</code></h3>
+    <p>A story: given a situation, when someone acts, then this must happen. Tests check it.</p>
+    <p class="eg">For example: Given a failed run, when you press Retry, then it starts again.</p>
+  </div>
+</li>
+<li class="kind" id="flow" style="--h:190">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A journey: the steps a person takes, in order, across screens and people."><path class="track" d="M20 110 C60 110 60 30 120 30 S180 110 220 110"/><g class="beat" style="--i:0"><circle class="stop" cx="20" cy="110" r="9"/></g><g class="beat" style="--i:1"><circle class="stop" cx="120" cy="30" r="9"/></g><g class="beat" style="--i:2"><circle class="stop" cx="220" cy="110" r="9"/></g><circle class="mover" r="6" style="offset-path: path('M20 110 C60 110 60 30 120 30 S180 110 220 110')"/></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M7.5 18.5h6a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6h6"/></svg></span>Journey <code>FLOW</code></h3>
+    <p>A journey: the steps a person takes, in order, across screens and people.</p>
+    <p class="eg">For example: Sign up, confirm email, pick a plan, land on the dashboard.</p>
+  </div>
+</li>
+<li class="kind" id="req" style="--h:96">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A target: how fast or how much, as a number you can measure."><g class="beat" style="--i:0"><path class="track" d="M50 110a70 70 0 0 1 140 0"/></g><g class="beat" style="--i:1"><path class="needle" d="M120 110l40-48"/></g><g class="beat" style="--i:2"><text x="120" y="134">under 2 s</text></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.8 17.5a8.2 8.2 0 1 1 16.4 0"/><path d="M12 17.5l4.2-5.2"/><circle cx="12" cy="17.5" r="1.4"/><path d="M6.5 11.5l1 .8M12 7.2v1.3M17.5 11.5l-1 .8"/></svg></span>Target <code>REQ</code></h3>
+    <p>A target: how fast or how much, as a number you can measure.</p>
+    <p class="eg">For example: A page loads in under two seconds.</p>
+  </div>
+</li>
+</ul>
+
+<h2>What you decide and change</h2>
+<p>The cards that need your judgement.</p>
+<ul class="kinds">
+<li class="kind" id="dec" style="--h:44">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A choice only you can make. Pick an option; agents build what you chose and remember why."><g class="beat" style="--i:0"><path class="post" d="M120 20v110"/></g><g class="beat" style="--i:1"><g><rect x="40" y="30" width="76" height="30" rx="8"/><text x="78" y="50">Option A</text></g></g><g class="beat" style="--i:2"><g class="on"><rect x="124" y="74" width="76" height="30" rx="8"/><text x="162" y="94">Option B</text></g><path class="tick" d="M206 82l6 6 12-14"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 21h6"/><path d="M5.5 5H17l2.5 2.5L17 10H5.5zM18.5 12.5H7L4.5 15 7 17.5h11.5z"/></svg></span>Choice <code>DEC</code></h3>
+    <p>A choice only you can make. Pick an option; agents build what you chose and remember why.</p>
+    <p class="eg">For example: Retry failed runs automatically, or ask a person first?</p>
+  </div>
+</li>
+<li class="kind" id="cr" style="--h:18">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="An edit to something you approved. You see the old words crossed out and the new ones below; approve it and the card changes in place."><g class="beat" style="--i:0"><g><rect x="30" y="18" width="180" height="34" rx="8"/><text x="120" y="40">old words</text></g><path class="strike" d="M70 35h100"/></g><g class="beat" style="--i:1"><path class="arrow" d="M120 56v12"/><g class="on"><rect x="30" y="72" width="180" height="34" rx="8"/><text x="120" y="94">new words</text></g></g><g class="beat" style="--i:2"><path class="tick" d="M182 118l8 8 16-18"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1.1-4.4L15.8 4.9a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.4 18.9z"/><path d="M14 6.8l3.2 3.2M13 20h7"/></svg></span>Edit <code>CR</code></h3>
+    <p>An edit to something you approved. You see the old words crossed out and the new ones below; approve it and the card changes in place.</p>
+    <p class="eg">For example: Change "run" so it also covers paused runs.</p>
+  </div>
+</li>
+<li class="kind" id="gap" style="--h:4">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A gap: something missing or broken that an agent found. Approve it and it gets fixed."><g class="beat" style="--i:0"><path class="track" d="M10 80h80M150 80h80"/></g><g class="beat" style="--i:1"><path class="hole" d="M96 80h48"/></g><g class="beat" style="--i:2"><rect class="plank" x="96" y="72" width="48" height="16" rx="4"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17.5" rx="8.5" ry="3"/><path d="M12 3.5v7.5M8.8 8l3.2 3.2L15.2 8"/></svg></span>Gap <code>GAP</code></h3>
+    <p>A gap: something missing or broken that an agent found. Approve it and it gets fixed.</p>
+    <p class="eg">For example: Nothing stops a run that waits forever.</p>
+  </div>
+</li>
+</ul>
+
+<h2>How the work is organised</h2>
+<p>Parts of the app, and how agents work on it.</p>
+<ul class="kinds">
+<li class="kind" id="mod" style="--h:28">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A part of the app and what it owns. Review the cards inside it first, then approve its outline."><g class="beat" style="--i:0"><rect class="part-box" x="70" y="40" width="100" height="84" rx="12"/></g><g class="beat" style="--i:1"><rect class="mini-card" x="84" y="56" width="32" height="22" rx="4"/><rect class="mini-card" x="124" y="56" width="32" height="22" rx="4"/></g><g class="beat" style="--i:2"><rect class="mini-card" x="84" y="88" width="32" height="22" rx="4"/><rect class="mini-card on" x="124" y="88" width="32" height="22" rx="4"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4.5h6V7M4 12.5h16M11 12.5v2h2v-2"/></svg></span>Part <code>MOD</code></h3>
+    <p>A part of the app and what it owns. Review the cards inside it first, then approve its outline.</p>
+    <p class="eg">For example: The billing part owns invoices and talks to the payment provider.</p>
+  </div>
+</li>
+<li class="kind" id="skill" style="--h:286">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="How agents should work: instructions they follow, and when to use them."><g class="beat" style="--i:0"><g><rect x="30" y="14" width="180" height="30" rx="8"/><text x="120" y="34">1  Read the briefing</text></g></g><g class="beat" style="--i:1"><g class="on"><rect x="30" y="54" width="180" height="30" rx="8"/><text x="120" y="74">2  Build from approved</text></g></g><g class="beat" style="--i:2"><g><rect x="30" y="94" width="180" height="30" rx="8"/><text x="120" y="114">3  Log the work</text></g></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3.5h10.5a2 2 0 0 1 2 2V7H16.5"/><path d="M16.5 5.5v12.5a2.5 2.5 0 0 1-5 0V17H3.5v1a2.5 2.5 0 0 0 2.5 2.5h8M8 3.5a2 2 0 0 0-2 2V17M9.5 8.5h4M9.5 12h4"/></svg></span>Skill <code>SKILL</code></h3>
+    <p>How agents should work: instructions they follow, and when to use them.</p>
+    <p class="eg">For example: Before writing code, read the approved cards for the task.</p>
+  </div>
+</li>
+<li class="kind" id="rule" style="--h:232">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A rule the server checks on every write. A write that breaks it is refused, sent to review, or logged."><g class="beat" style="--i:0"><g><rect x="10" y="52" width="76" height="34" rx="8"/><text x="48" y="74">a write</text></g></g><g class="beat" style="--i:1"><path class="arrow" d="M90 69h50"/><rect class="gate" x="146" y="30" width="10" height="80" rx="3"/></g><g class="beat" style="--i:2"><path class="stop-x" d="M178 54l30 30M208 54l-30 30"/><text x="193" y="112">refused</text></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7.5h14"/><path d="M5 7.5L2.5 13a2.6 2.6 0 0 0 5 0zM19 7.5L16.5 13a2.6 2.6 0 0 0 5 0z"/></svg></span>Rule <code>RULE</code></h3>
+    <p>A rule the server checks on every write. A write that breaks it is refused, sent to review, or logged.</p>
+    <p class="eg">For example: Changing a promise always tells the owner.</p>
+  </div>
+</li>
+<li class="kind" id="work" style="--h:70">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A piece of work for an agent: what to do, the cards it touches, and its pull request."><g class="beat" style="--i:0"><g class="on"><rect x="70" y="10" width="100" height="32" rx="8"/><text x="120" y="31">Task</text></g></g><g class="beat" style="--i:1"><path class="arrow" d="M100 46l-30 18M140 46l30 18"/><rect class="mini-card" x="40" y="68" width="56" height="30" rx="4"/><rect class="mini-card" x="144" y="68" width="56" height="30" rx="4"/></g><g class="beat" style="--i:2"><g><rect x="80" y="106" width="80" height="30" rx="8"/><text x="120" y="126">PR #42</text></g></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 3.5l7 7-2.3 2.3-7-7z"/><path d="M12.4 8.3L4 16.7a1.6 1.6 0 0 0 0 2.3l1 1a1.6 1.6 0 0 0 2.3 0l8.4-8.4"/></svg></span>Task <code>WORK</code></h3>
+    <p>A piece of work for an agent: what to do, the cards it touches, and its pull request.</p>
+    <p class="eg">For example: Add a timeout to waiting runs.</p>
+  </div>
+</li>
+</ul>
+
+<h2>Quick reference</h2>
+<table>
+  <tr><th>Plain name</th><th>Technical name</th><th>Kind</th></tr>
+  <tr><td><a href="#term">Word</a></td><td>term</td><td><code>TERM</code></td></tr>
+  <tr><td><a href="#inv">Promise</a></td><td>invariant</td><td><code>INV</code></td></tr>
+  <tr><td><a href="#sm">Life cycle</a></td><td>state machine</td><td><code>SM</code></td></tr>
+  <tr><td><a href="#sc">Story</a></td><td>scenario</td><td><code>SC</code></td></tr>
+  <tr><td><a href="#flow">Journey</a></td><td>flow</td><td><code>FLOW</code></td></tr>
+  <tr><td><a href="#req">Target</a></td><td>requirement</td><td><code>REQ</code></td></tr>
+  <tr><td><a href="#dec">Choice</a></td><td>decision</td><td><code>DEC</code></td></tr>
+  <tr><td><a href="#cr">Edit</a></td><td>change request</td><td><code>CR</code></td></tr>
+  <tr><td><a href="#gap">Gap</a></td><td>gap</td><td><code>GAP</code></td></tr>
+  <tr><td><a href="#mod">Part</a></td><td>module</td><td><code>MOD</code></td></tr>
+  <tr><td><a href="#skill">Skill</a></td><td>skill</td><td><code>SKILL</code></td></tr>
+  <tr><td><a href="#rule">Rule</a></td><td>rule</td><td><code>RULE</code></td></tr>
+  <tr><td><a href="#work">Task</a></td><td>work</td><td><code>WORK</code></td></tr>
+</table>
+<p>The typed detail each kind holds for agents is in <a href="/docs/architecture/">Architecture and data model</a>. How an approved card of any kind changes is in <a href="/docs/change-cycle/">How an approved card changes</a>.</p>
