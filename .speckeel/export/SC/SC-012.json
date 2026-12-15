@@ -1,0 +1,40 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "agent identity minted"
+    ],
+    "given": [
+      "a repo without the SpecKeel app",
+      "a signed-in person with write access to it"
+    ],
+    "level": "user",
+    "then": [
+      "polling reports waiting, then done with the project and a token",
+      "the project exists for the repo and the token works for it"
+    ],
+    "when": [
+      "the person runs speckeel init",
+      "polling reports needs-install, the person installs the app",
+      "the person approves the link in the browser"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:50.853Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-012",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/onboard.test.ts:156",
+  "status": "draft",
+  "summary": "Running speckeel init without a token opens a browser link; after installing the app and approving, the command line gets an agent token for the repo's project.",
+  "tags": [
+    "cli",
+    "access"
+  ],
+  "title": "speckeel init links a repo through the browser",
+  "updated_at": "2026-12-15T08:18:50.853Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

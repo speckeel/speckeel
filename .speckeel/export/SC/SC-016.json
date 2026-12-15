@@ -1,0 +1,36 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "a reviewer has staged 'approve' on a card at version 2"
+    ],
+    "level": "user",
+    "then": [
+      "the staged approve is gone",
+      "the card shows again as not yet decided"
+    ],
+    "when": [
+      "the agent edits and resubmits the card, now at version 4",
+      "the waiting cards reload"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.636Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-016",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/ui/test/ui.test.tsx:72",
+  "status": "draft",
+  "summary": "If a card changes or leaves review after a reviewer staged a decision on it, that decision is dropped so the reviewer looks at the new version first.",
+  "tags": [
+    "review",
+    "ui"
+  ],
+  "title": "The review screen forgets decisions on changed cards",
+  "updated_at": "2026-12-15T08:18:51.636Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

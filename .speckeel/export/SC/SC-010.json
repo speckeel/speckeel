@@ -1,0 +1,40 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "invite and join on the timeline"
+    ],
+    "given": [
+      "an owner of a project",
+      "a server with mail set up"
+    ],
+    "level": "user",
+    "then": [
+      "the invite email is sent",
+      "a@example.com is a reviewer of the project and signed in",
+      "no sign-in email goes to the uninvited address"
+    ],
+    "when": [
+      "the owner invites a@example.com as reviewer",
+      "a@example.com opens the invite link",
+      "later, someone asks for an email sign-in link for an address never invited"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:50.444Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-010",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/onboard.test.ts:236",
+  "status": "draft",
+  "summary": "An owner invites someone by email; the invite is mailed, opening it signs that person in by email with the invite's role, and later email sign-in links go only to invited addresses.",
+  "tags": [
+    "access"
+  ],
+  "title": "A person joins by email invite and signs in by email",
+  "updated_at": "2026-12-15T08:18:50.444Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

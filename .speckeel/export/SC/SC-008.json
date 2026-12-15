@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "withdraw event with the reason"
+    ],
+    "given": [
+      "an agent's draft card that duplicates another"
+    ],
+    "level": "engine",
+    "then": [
+      "the card is rejected with tag withdrawn",
+      "the briefing does not list it as feedback",
+      "the other agent is refused with not-your-record"
+    ],
+    "when": [
+      "the agent withdraws it with reason 'duplicate of TERM-003'",
+      "another agent tries to withdraw a card it did not write"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:50.038Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-008",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:458",
+  "status": "draft",
+  "summary": "An agent that made a duplicate card takes it back with a reason; the card is marked rejected and withdrawn, and it does not show up as feedback.",
+  "tags": [
+    "records"
+  ],
+  "title": "An agent withdraws its own duplicate",
+  "updated_at": "2026-12-15T08:18:50.038Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

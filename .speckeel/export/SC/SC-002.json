@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "reject event stores tags",
+      "the reason counts toward learned styles"
+    ],
+    "given": [
+      "an agent's card is in review"
+    ],
+    "level": "engine",
+    "then": [
+      "the first briefing lists the card under feedback with the tag, the note and the next step",
+      "after the edit the card is a draft again",
+      "after the new submit the card is no longer in feedback"
+    ],
+    "when": [
+      "a reviewer sends it back with tags ['Too vague'] and a note",
+      "the agent asks for a briefing",
+      "the agent edits the card and submits it"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:48.796Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-002",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:272",
+  "status": "draft",
+  "summary": "When a reviewer sends a card back with reasons, the agent sees those reasons in its briefing until it revises and submits the card again.",
+  "tags": [
+    "review",
+    "agents"
+  ],
+  "title": "A sent-back card shows up as feedback until resubmitted",
+  "updated_at": "2026-12-15T08:18:48.796Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

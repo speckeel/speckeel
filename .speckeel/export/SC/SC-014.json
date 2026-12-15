@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "one rolling PR named 'SpecKeel records'"
+    ],
+    "given": [
+      "a project linked to a repo, with the GitHub app configured"
+    ],
+    "level": "engine",
+    "then": [
+      "the three edits land in one commit when the timer fires",
+      "the approval starts a run without waiting for the timer",
+      "the second run starts only after the first ends"
+    ],
+    "when": [
+      "an agent makes three edits within 3 minutes",
+      "a reviewer approves a card while a run is going"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.233Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-014",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/phase4.test.ts:212",
+  "status": "draft",
+  "summary": "Several edits within the batch window become one commit on the records branch, an approval is committed straight away, and two runs for the same project never overlap.",
+  "tags": [
+    "git"
+  ],
+  "title": "Writes are batched into one commit, approvals commit at once",
+  "updated_at": "2026-12-15T08:18:51.233Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

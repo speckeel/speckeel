@@ -1,0 +1,40 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "project marked connected"
+    ],
+    "given": [
+      "a repo with the SpecKeel app installed"
+    ],
+    "level": "engine",
+    "then": [
+      "the admin is owner of the new project",
+      "the writer is reviewer",
+      "the reader is refused"
+    ],
+    "when": [
+      "a server admin connects it",
+      "a person with write access connects it",
+      "a person with only read access tries"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.045Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-013",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/onboard.test.ts:108",
+  "status": "draft",
+  "summary": "Connecting a repo with the app installed makes a project for it: a server admin becomes owner, someone with write access becomes reviewer, and anyone else is refused.",
+  "tags": [
+    "access",
+    "git"
+  ],
+  "title": "Who gets a project when a repo is connected",
+  "updated_at": "2026-12-15T08:18:51.045Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

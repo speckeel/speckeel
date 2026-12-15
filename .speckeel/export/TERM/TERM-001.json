@@ -23,13 +23,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/schema.ts:18",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A card is one small fact about a project, such as a word, a promise or a decision, with an id like DEC-007, a status, a version and two layers: one for people and one for agents.",
   "tags": [
     "records"
   ],
   "title": "Card",
-  "updated_at": "2026-12-15T08:13:39.188Z",
+  "updated_at": "2026-12-15T08:21:37.063Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

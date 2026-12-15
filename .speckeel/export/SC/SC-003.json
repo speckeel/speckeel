@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "an agent's card is in review"
+    ],
+    "level": "engine",
+    "then": [
+      "the reject event carries the tag 'Need more info' even though none was ticked",
+      "the briefing feedback repeats the ask and says to answer it in the glossary",
+      "the resubmitted card shows the OIDC explanation"
+    ],
+    "when": [
+      "a reviewer sends it back with asks ['What is OIDC?'] and no tags",
+      "the agent asks for a briefing",
+      "the agent updates the card with a glossary entry for OIDC and submits it"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:49.011Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-003",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:296",
+  "status": "draft",
+  "summary": "A reviewer sends a card back with questions, the agent sees them in its briefing and answers each one in the card's words explained list.",
+  "tags": [
+    "review",
+    "agents"
+  ],
+  "title": "Need more info is answered in words explained",
+  "updated_at": "2026-12-15T08:18:49.011Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

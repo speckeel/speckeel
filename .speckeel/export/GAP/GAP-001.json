@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "description": "core.configure() writes repo, branch and name straight to the projects row after an owner check only. It does not check write access to the repo, that the app is installed, that the repo is not already linked to another project (repo-taken), or the repo name format. linkRepo() in onboard.ts does all four.",
+    "evidence": [
+      "packages/core/src/core.ts:690 configure: ownerOnly then db.update(projects).set(c)",
+      "packages/core/src/ops.ts:208 configure op: PATCH /project, cli 'project config'",
+      "packages/server/src/onboard.ts:50 linkRepo: owner-only, repo-taken, repoAccess",
+      "packages/server/src/github.ts:178 projectsForRepo routes webhooks by repo name"
+    ],
+    "severity": "high"
+  },
+  "created_at": "2026-12-15T08:19:35.282Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Linking a repo from the app checks that the person is owner, that they can write to the repo, that the SpecKeel app is installed there, and that no other project already uses it. The configure operation (PATCH /project, also 'speckeel project config') only checks that the caller is owner and then saves whatever repo, branch or name it was sent. If the SpecKeel app happens to be installed on that repo, the project's cards would be committed there, and that repo's GitHub notices would land on this project's timeline too.",
+  "id": "GAP-001",
+  "kind": "GAP",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:690",
+  "status": "draft",
+  "summary": "An owner can set a project's repo through the project settings call to any owner/name, skipping the checks that the normal 'link a repo' path makes.",
+  "tags": [
+    "git",
+    "access",
+    "security"
+  ],
+  "title": "Project settings can point a project at any repo with no checks",
+  "updated_at": "2026-12-15T08:19:35.282Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

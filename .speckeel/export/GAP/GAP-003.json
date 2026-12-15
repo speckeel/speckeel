@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "description": "The authorize step stores a resource hint with the pending request, but the token step does not compare the resource it receives with the stored one; it only checks that it is a valid resource for this server.",
+    "evidence": [
+      "packages/site/src/docs/security.html:28 'bound to the client, the redirect and the resource'",
+      "packages/server/src/remote.ts:145 hint stored on the pending request",
+      "packages/server/src/remote.ts:197 token step: resourceHint(c, b.resource) === false only"
+    ],
+    "severity": "low"
+  },
+  "created_at": "2026-12-15T08:19:35.708Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The token step checks that any resource sent is this server's /mcp address, but it does not compare it with what was asked at the start. With only one resource on the server this has no effect today; it matters only if the server ever serves more than one.",
+  "id": "GAP-003",
+  "kind": "GAP",
+  "scope": "v1",
+  "source": "packages/server/src/remote.ts:197",
+  "status": "draft",
+  "summary": "The security page says sign-in codes are tied to the client, the redirect and the resource, but the code only ties them to the client and the redirect.",
+  "tags": [
+    "agents",
+    "security",
+    "docs"
+  ],
+  "title": "Sign-in codes are not tied to the resource, as the docs say",
+  "updated_at": "2026-12-15T08:19:35.708Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

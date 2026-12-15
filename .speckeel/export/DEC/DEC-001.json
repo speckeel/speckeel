@@ -1,0 +1,64 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "needs a docs and diagram fix",
+          "a 'supersedes' link has no status to go with it"
+        ],
+        "id": "drop",
+        "label": "Drop 'superseded' and keep in-place versions",
+        "pros": [
+          "matches what the code does today",
+          "one card id per idea, history on the timeline"
+        ]
+      },
+      {
+        "cons": [
+          "new rule in the write path",
+          "needs a guard so approved cards are not hidden by mistake"
+        ],
+        "id": "on-link",
+        "label": "Mark a card superseded when an approved card 'supersedes' it",
+        "pros": [
+          "keeps in-place change requests",
+          "gives the supersedes link a real effect",
+          "matches the docs' wording"
+        ]
+      },
+      {
+        "cons": [
+          "ids change on every edit, links must move",
+          "big change to the core and the export"
+        ],
+        "id": "new-card",
+        "label": "Make change requests create a new card and supersede the old one",
+        "pros": [
+          "every approved version is its own card"
+        ]
+      }
+    ],
+    "question": "Should SpecKeel mark cards as superseded, or remove the status and keep changing approved cards in place?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T08:19:36.119Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today an approved change request updates the same card in place with a new version number; the old version lives only on the timeline. The status list, the screens and the map already hide superseded cards, and the records page draws a Superseded box. A 'supersedes' link kind also exists.",
+  "id": "DEC-001",
+  "kind": "DEC",
+  "scope": "v1",
+  "source": "packages/core/src/kinds.ts:7",
+  "status": "draft",
+  "summary": "The 'superseded' status exists and the docs say replaced cards become superseded, but no code ever sets it, so we need to choose whether to build it or drop it.",
+  "tags": [
+    "records",
+    "lifecycle",
+    "docs"
+  ],
+  "title": "What should happen to the 'superseded' status?",
+  "updated_at": "2026-12-15T08:19:36.119Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
