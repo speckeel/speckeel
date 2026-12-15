@@ -84,6 +84,9 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.86em; }
 .btn-ghost { color: var(--primary); }
 .btn:hover { box-shadow: 0 6px 18px var(--shadow); }
 .btn svg { width: 20px; height: 20px; flex: none; }
+.gh-star { border-color: var(--line); background: var(--sheet); color: var(--ink); }
+.gh-count { font-variant-numeric: tabular-nums; background: var(--sea); color: var(--ink); border-radius: 999px; padding: 2px 9px; font-size: 0.9rem; font-weight: 700; }
+.gh-count[hidden] { display: none; }
 
 /* ---------- Landing ---------- */
 .landing main { flex: 1; }
