@@ -1,9 +1,5 @@
 <!-- title: SpecKeel: your agents build only what you approved -->
 <!-- description: SpecKeel keeps your project's specs, decisions and rules as short reviewed records. Agents draft them, you approve from your phone, and every agent builds from what you approved. -->
-<script>
-  // Old app links (/#/record/...) still open the app.
-  if (location.hash.startsWith('#/')) location.replace('/app' + location.hash);
-</script>
 <main id="main">
   <section class="hero">
     <div class="wrap hero-grid">
@@ -29,13 +25,6 @@
           <img src="/docs/assets/shots/needs-you-light.jpg" width="375" height="812" alt="SpecKeel on a phone: 20 things need you, a change request, two decisions and a journey, each with a Review or Decide button">
         </picture>
       </div>
-      <script>
-        // The animated hero loads after the page, so it costs nothing up front; without JS the screenshot stays.
-        addEventListener('load', () => {
-          const go = () => import('/docs/assets/hero.js').then((m) => m.mount(document.getElementById('hero-stage')));
-          'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200);
-        });
-      </script>
     </div>
   </section>
 

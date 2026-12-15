@@ -113,6 +113,14 @@ export const invites = sqliteTable('invites', {
   used_by: text('used_by'),
 });
 
+// Email sign-in links: the sealed token is shown once in the mail; only its hash is stored here so a second open is refused.
+export const loginLinks = sqliteTable('login_links', {
+  token_hash: text('token_hash').primaryKey(),
+  email: text('email').notNull(),
+  expires_at: text('expires_at').notNull(),
+  used_at: text('used_at'),
+});
+
 // Public read-only links: an owner shares the spec with people who will not sign in. Anyone holding the link reads what the
 // link's options allow, until it expires or the owner turns it off. `token_hash` holds the sha256 of the token, never the token.
 export const shareLinks = sqliteTable('share_links', {

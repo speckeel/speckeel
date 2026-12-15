@@ -1,6 +1,6 @@
 import { createHash, createHmac, createSign, timingSafeEqual } from 'node:crypto';
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
-import { createCore, exportFiles, EXPORT_DIRS, type DB } from '@speckeel/core';
+import { createCore, exportFiles, EXPORT_DIRS, RECORDS_BRANCH, type DB } from '@speckeel/core';
 import { events, projects } from '@speckeel/core/schema';
 
 export type Env = Record<string, string | undefined>;
@@ -71,10 +71,13 @@ export function commitMessage(evs: { type: string; record_id: string | null }[])
  */
 export async function syncProject(db: DB, project: string, api: Api) {
   const p = db.select().from(projects).where(eq(projects.id, project)).get();
-  if (!p?.repo) return null;
+  // Disconnected, missing, or a branch that is not under speckeel/: never write. The records branch must also differ
+  // from the repo default so a mis-set branch cannot land on main without a pull request.
+  if (!p?.repo || !p.connected || !RECORDS_BRANCH.test(p.branch)) return null;
   const files = exportFiles(db, project);
   const last = db.select({ id: events.id }).from(events).where(eq(events.project_id, project)).orderBy(desc(events.id)).limit(1).get()?.id ?? 0;
   const { default_branch: base } = await api('GET', `/repos/${p.repo}`);
+  if (p.branch === base) return null;
   const ref = (b: string) => api('GET', `/repos/${p.repo}/git/ref/heads/${b}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
   let head: string | undefined = (await ref(p.branch))?.object.sha;
   if (!head) {

@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { serve } from '@hono/node-server';
 import { authenticateGithub, createCore, createIdentity, createProject, openDb, type DB } from '@speckeel/core';
+import { projects } from '@speckeel/core/schema';
+import { eq } from 'drizzle-orm';
 import { createApp } from '../src/index.ts';
 import { appJwt, commitMessage, createSync, syncProject, type Api } from '../src/github.ts';
 
@@ -93,7 +95,7 @@ describe('GitHub sign-in', () => {
 describe('GitHub webhooks', () => {
   const db = openDb();
   createProject(db, 'p');
-  createCore(db, 'p').configure({ id: 'o', role: 'owner', project: 'p' }, { repo: 'Org/Repo' });
+  db.update(projects).set({ repo: 'Org/Repo' }).where(eq(projects.id, 'p')).run();
   const app = createApp(db, undefined, ENV, noSync);
   const send = (body: object, sig?: string, event = 'push') => {
     const text = JSON.stringify(body);
@@ -167,8 +169,8 @@ describe('git sync', () => {
     createProject(db, 'p');
     const owner = { id: 'mo', role: 'owner' as const, project: 'p' };
     createIdentity(db, 'p', 'mo', 'owner');
+    db.update(projects).set({ repo: 'org/repo' }).where(eq(projects.id, 'p')).run();
     const c = createCore(db, 'p');
-    c.configure(owner, { repo: 'org/repo' });
     return { db, c, owner };
   };
 
@@ -236,6 +238,20 @@ describe('git sync', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await sync.run('p');
     expect(c.events({})[0]).toMatchObject({ type: 'git-sync-failed', reason: 'no installation' });
+  });
+
+  it('skips sync when disconnected or when the branch is the default branch', async () => {
+    const { db, c, owner } = setup();
+    const gh = fakeGithub();
+    db.update(projects).set({ connected: false }).where(eq(projects.id, 'p')).run();
+    expect(await syncProject(db, 'p', gh.api)).toBeNull();
+    expect(gh.calls).toEqual([]);
+    db.update(projects).set({ connected: true, branch: 'main' }).where(eq(projects.id, 'p')).run();
+    expect(await syncProject(db, 'p', gh.api)).toBeNull(); // not under speckeel/
+    expect(gh.calls).toEqual([]);
+    expect(() => c.configure(owner, { repo: 'evil/repo' })).toThrow(/cannot set repo/);
+    expect(() => c.configure(owner, { branch: 'main' })).toThrow(/speckeel/);
+    c.configure(owner, { branch: 'speckeel/records' });
   });
 });
 

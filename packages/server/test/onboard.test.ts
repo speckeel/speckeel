@@ -68,7 +68,8 @@ async function signIn(login: string) {
   const res = await app.request(`/auth/github/callback?code=c&state=${state}`, { headers: { cookie: `sk_oauth=${state}|/` } });
   return res.headers.getSetCookie().find((c) => c.startsWith('sk_session='))!.split(';')[0];
 }
-const as = (cookie: string, path: string, method = 'GET') => app.request(path, { method, headers: { cookie } });
+const as = (cookie: string, path: string, method = 'GET', body?: object) =>
+  app.request(path, { method, headers: { cookie, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
 
 describe('self-serve onboarding', () => {
   beforeEach(() => { gh.installed.clear(); gh.perms = {}; gh.expired = false; gh.down = false; gh.installations = []; gh.search = []; });
@@ -170,10 +171,11 @@ describe('self-serve onboarding', () => {
       const dan = await signIn('dan');
       // The page shows the code to compare and that the app is missing; nothing is approvable until it is installed.
       expect(await (await as(dan, `/cli/links/${link.id}`)).json()).toMatchObject({ repo: 'new/thing', code: link.code, installed: false, installUrl: expect.stringContaining(`state=cli%3A${link.id}`) });
-      expect((await as(dan, `/cli/links/${link.id}/approve`, 'POST')).status).toBe(409);
+      expect((await as(dan, `/cli/links/${link.id}/approve`, 'POST', { code: link.code })).status).toBe(409);
       gh.installed.add('new/thing');
       gh.perms['new/thing:dan'] = 'admin';
-      expect(await (await as(dan, `/cli/links/${link.id}/approve`, 'POST')).json()).toEqual({ project: 'thing' });
+      expect((await as(dan, `/cli/links/${link.id}/approve`, 'POST', { code: 'WRONG' })).status).toBe(400);
+      expect(await (await as(dan, `/cli/links/${link.id}/approve`, 'POST', { code: link.code })).json()).toEqual({ project: 'thing' });
       expect(await exited).toBe(0);
       expect(stdout).toContain(link.code);
       expect(JSON.parse(readFileSync(join(dir, '.speckeel', 'config.json'), 'utf8'))).toMatchObject({ project: 'thing', server: url });
@@ -247,14 +249,16 @@ describe('self-serve onboarding', () => {
     // Resend: a new code, the old one dies.
     const again = await (await op(`/invites/${inv.id}/resend`, {})).json();
     expect((await smtp.request(`/join/${inv.code}`)).status).toBe(404);
+    // A different signed-in account cannot take an email invite.
+    expect((await as(await signIn('zoe'), `/join/${again.code}`, 'POST')).status).toBe(403);
     const joined = await smtp.request(`/join/${again.code}`, { method: 'POST' });
     expect(await joined.json()).toEqual({ project: 'org-repo', role: 'reviewer' });
     const ivy = joined.headers.getSetCookie().find((c) => c.startsWith('sk_session='))!.split(';')[0];
     expect((await (await smtp.request('/auth/session', { headers: { cookie: ivy } })).json()).identities).toMatchObject([{ project: 'org-repo', role: 'reviewer' }]);
     expect((await smtp.request('/github/repos', { headers: { cookie: ivy } })).status).toBe(403);
-    // Email sign-in later: mailed to members only, same answer for strangers.
+    // Email sign-in later: mailed to members only, same answer for strangers; each link works once.
     mails.length = 0;
-    const ask = (email: string) => smtp.request('/auth/email', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': email }, body: JSON.stringify({ email }) });
+    const ask = (email: string) => smtp.request('/auth/email', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `1.1.1.1, ${email}` }, body: JSON.stringify({ email }) });
     expect((await ask('stranger@example.com')).status).toBe(200);
     expect(mails).toEqual([]);
     expect((await ask('ivy@example.com')).status).toBe(200);
@@ -262,6 +266,7 @@ describe('self-serve onboarding', () => {
     const link = new URL(mails[0].text.match(/https:\/\/\S+/)[0]);
     const back = await smtp.request(link.pathname);
     expect([back.status, back.headers.get('location')]).toEqual([302, '/app#/']);
+    expect((await smtp.request(link.pathname)).status).toBe(400); // already used
     expect((await smtp.request('/auth/email/garbage')).status).toBe(400);
     // Revoke.
     const third = await (await op('/invites', { role: 'reader' })).json();

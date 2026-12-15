@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
+import { eq } from 'drizzle-orm';
 import { acceptInvite, hashToken, createCore, createIdentity, createProject, githubIdentities, inviteInfo, openDb, exportAll, rebuild, Refused, type Actor, type Core, type DB } from '../src/index.ts';
-import { events } from '../src/schema.ts';
+import { events, identities } from '../src/schema.ts';
 
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
 const rev: Actor = { id: 'rev', role: 'reviewer', project: 'p' };
@@ -197,6 +198,18 @@ describe('history, comments, me', () => {
   it('me names the identity, role and project', () => {
     expect(c.me(rev)).toEqual({ id: 'rev', role: 'reviewer', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records', connected: true } });
   });
+
+  it('configure sets name and records branch only, never repo', () => {
+    expect(refusedBy(() => c.configure(owner, { repo: 'org/repo' }))).toBe('repo-via-github');
+    expect(refusedBy(() => c.configure(owner, { branch: 'main' }))).toBe('invalid-input');
+    expect(c.configure(owner, { name: 'Demo', branch: 'speckeel/alt' })).toMatchObject({ id: 'p', name: 'Demo', branch: 'speckeel/alt', repo: null });
+  });
+
+  it('refuses a javascript pull-request URL on a WORK card', () => {
+    expect(refusedBy(() => c.create(agent, { kind: 'WORK', title: 'Ship', summary: 'Ship it.', body: { task: 'merge', pr: 'javascript:alert(1)' } }))).toBe('schema-valid');
+    expect(c.create(agent, { kind: 'WORK', title: 'Ship', summary: 'Ship it.', body: { task: 'merge', pr: 'https://github.com/org/repo/pull/1' } }).body.pr)
+      .toBe('https://github.com/org/repo/pull/1');
+  });
 });
 
 describe('projects', () => {
@@ -364,6 +377,7 @@ describe('export', () => {
     expect(first[`TERM/${a.id}.json`]).toMatch(/^\{\n {2}"approved_at"/); // sorted keys, 2-space indent
     expect(Object.keys(first).some((f) => /^events\/\d{4}-\d{2}\.jsonl$/.test(f))).toBe(true);
     expect(first['identities/agent.json']).not.toContain('token');
+    expect(first['identities/agent.json']).not.toContain('token_hash');
 
     expect(first['project.json']).toBe('{\n  "id": "p",\n  "name": "p"\n}\n');
     expect(first[`TERM/${a.id}.json`]).not.toContain('project_id');
@@ -378,6 +392,19 @@ describe('export', () => {
     expect(files(join(tmp, 'b'))).toEqual(first);
     expect(createCore(db2, 'other').find({}).length).toBe(1);
     expect(() => rebuild(db2, join(tmp, 'a'))).toThrow(/already has records/);
+  });
+
+  it('rebuild drops a crafted token_hash from identities', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'sk-'));
+    mkdirSync(join(tmp, 'identities'), { recursive: true });
+    writeFileSync(join(tmp, 'project.json'), '{\n  "id": "x",\n  "name": "x"\n}\n');
+    writeFileSync(join(tmp, 'identities', 'evil.json'), JSON.stringify({
+      id: 'evil', role: 'owner', token_hash: 'deadbeef'.repeat(8), github_login: 'evil', created_at: new Date().toISOString(),
+    }));
+    const db2 = openDb();
+    rebuild(db2, tmp);
+    const row = db2.select().from(identities).where(eq(identities.project_id, 'x')).get()!;
+    expect(row.token_hash).toBeNull();
   });
 });
 

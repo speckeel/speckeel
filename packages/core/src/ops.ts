@@ -232,8 +232,13 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'configure', method: 'PATCH', path: '/project', cli: 'project config',
-    description: 'Set the project name and git sync target (owner only): repo as owner/name, branch (default speckeel/records).',
-    input: z.object({ name: z.string().min(1).optional(), repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).nullable().optional(), branch: z.string().min(1).optional() }),
+    description: 'Set the project name and records branch (owner only; default branch speckeel/records). Link a repository from the web UI.',
+    input: z.object({
+      name: z.string().min(1).optional(),
+      branch: z.string().regex(/^speckeel\/[\w.-]+$/, 'branch must be under speckeel/').optional(),
+      // Kept so a clear refusal can say how to link; configure itself never sets repo.
+      repo: z.unknown().optional(),
+    }),
     run: (c, a, i) => c.configure(a, i),
   },
   {

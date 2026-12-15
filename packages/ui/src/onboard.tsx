@@ -78,11 +78,13 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
   const [status] = useLoad(() => web<Status>('GET', statusPath), [statusPath]);
   const [done, setDone] = useState<string>();
   const [error, setError] = useState<string>();
+  const [typedCode, setTypedCode] = useState('');
   const s = status.data;
   if (!s) return <Failed error={status.error} />;
   const connect = async () => {
     try {
-      setDone((await web<{ project: string }>('POST', connectPath, body)).project);
+      const payload = cli ? { ...body, code: typedCode.trim().toUpperCase() } : body;
+      setDone((await web<{ project: string }>('POST', connectPath, payload)).project);
       track(cli ? 'terminal-connected' : linking ? 'repo-linked' : 'project-created');
     } catch (e: any) { setError(e.reason ?? e.message); }
   };
@@ -111,7 +113,7 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
   return (
     <>
       <h1>{s.repo}</h1>
-      {cli && <p className="lede">A terminal{s.label ? ` on ${s.label}` : ''} asks to connect. Check that it shows the code <b className="code">{s.code}</b>.</p>}
+      {cli && <p className="lede">A terminal{s.label ? ` on ${s.label}` : ''} asks to connect. Type the code it shows, so you confirm you are approving that terminal.</p>}
       {!s.installed ? (
         <>
           <p className="lede">The SpecKeel app is not installed on this repository yet. GitHub brings you back here afterwards.</p>
@@ -120,7 +122,12 @@ function Connect({ statusPath, connectPath, cli, body, linking }: { statusPath: 
       ) : (
         <>
           <p className="lede">{linking ? 'The app already has permission here. Saving chooses this repository as where the project’s cards go. It does not import or replace the cards you already have.' : s.project ? `You are in project ${s.project}.` : 'The app is installed. Create the project for this repository.'}</p>
-          <button onClick={connect}>{linking ? 'Save cards here' : cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
+          {cli && (
+            <label>Code from the terminal
+              <input value={typedCode} onChange={(e) => setTypedCode(e.target.value)} autoComplete="off" spellCheck={false} placeholder="XXXX-XXXX" aria-label="Code from the terminal" />
+            </label>
+          )}
+          <button onClick={connect} disabled={cli && typedCode.trim().length < 4}>{linking ? 'Save cards here' : cli ? 'Connect terminal' : s.project ? 'Continue' : 'Create project'}</button>
         </>
       )}
       <Failed error={error} />
@@ -135,13 +142,14 @@ export function Join({ code }: { code: string }) {
   if (!info.data) return <div className="welcome"><h1>Invite</h1><Failed error={info.error} /></div>;
   const { project, name, role, invited_by, email } = info.data;
   const as = { reader: 'read', reviewer: 'review', owner: 'co-own' }[role] ?? 'join';
+  const wrongAccount = !!(email && session.login && session.login !== email);
   const join = () => web('POST', `/join/${code}`).then(() => loadSession()).then(() => {
     track('invite-accepted', { role });
     use(`gh:${project}`);
     location.hash = role === 'reader' ? '#/' : '#/review'; // the tour opens first for anyone who has not seen it
     location.reload();
   }, (e) => setError(e.reason ?? e.message));
-  const canJoin = session.login || email;
+  const canJoin = !wrongAccount && (session.login || email);
   return (
     <div className="welcome">
       <img src="/assets/brand/logo-320.webp" alt="" width="112" height="112" />
@@ -149,9 +157,11 @@ export function Join({ code }: { code: string }) {
       <p className="lede">{role === 'reader'
         ? 'You can read the approved spec of this app and see how its parts fit together.'
         : 'AI agents write down how this app works as short cards. You approve each one, or send it back with a reason. One swipe each.'}</p>
-      {canJoin
-        ? <button onClick={join}>{session.login ? `Join as ${session.login}` : 'Accept invite'}</button>
-        : <a className="button" href={`/auth/github?next=${encodeURIComponent('/app' + location.hash)}`}>Sign in with GitHub to accept</a>}
+      {wrongAccount
+        ? <p className="error" role="alert">This invite was sent to {email}. Sign out, then open the link again.</p>
+        : canJoin
+          ? <button onClick={join}>{session.login ? `Join as ${session.login}` : 'Accept invite'}</button>
+          : <a className="button" href={`/auth/github?next=${encodeURIComponent('/app' + location.hash)}`}>Sign in with GitHub to accept</a>}
       {!session.login && email && <p className="note">No account needed: this signs you in as {email}.</p>}
       <Failed error={error} />
     </div>

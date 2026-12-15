@@ -75,7 +75,8 @@ export function ConnectAgent({ id }: { id: string }) {
   );
   const r = req.data;
   if (!r) return <Failed error={req.error} />;
-  const chosen = picked ?? r.projects.map((p) => p.project);
+  // Nothing checked by default, except the one project named by the MCP resource hint (e.g. /mcp/shop).
+  const chosen = picked ?? (r.hint && r.projects.some((p) => p.project === r.hint) ? [r.hint] : []);
   const toggle = (project: string) => setPicked(chosen.includes(project) ? chosen.filter((p) => p !== project) : [...chosen, project]);
   const answer = async (verb: 'approve' | 'deny') => {
     try {
@@ -94,7 +95,7 @@ export function ConnectAgent({ id }: { id: string }) {
   return (
     <>
       <h1>Connect {r.client}</h1>
-      <p className="lede"><b>{r.client}</b> ({r.host}) asks to work in your SpecKeel projects as an agent: it reads approved records and drafts new ones. It cannot approve anything. Every project is checked. Uncheck any it should not see.</p>
+      <p className="lede"><b>{r.client}</b> ({r.host}) asks to work in your SpecKeel projects as an agent: it reads approved records and drafts new ones. It cannot approve anything. Check only the projects it should see.</p>
       {r.projects.length ? (
         <fieldset className="options">
           <legend className="sr">Projects</legend>

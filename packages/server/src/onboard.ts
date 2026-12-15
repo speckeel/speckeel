@@ -18,13 +18,18 @@ export async function repoStatus(db: DB, env: Env, login: string, repo: string, 
 /**
  * Find or create the project for a repo, as a GitHub user. Needs the app installed on the repo and the user to have write access
  * there (asked of GitHub with the installation's token). A creator becomes owner; joining an existing project makes a repo admin
- * an owner and a writer a reviewer. Returns the project id.
+ * an owner and a writer a reviewer. Joining the home project (SPECKEEL_PROJECT) never grants owner: those owners are server
+ * admins. Returns the project id.
  */
 export async function ensureProject(db: DB, env: Env, login: string, repo: string) {
   const permission = await repoAccess(env, login, repo);
   let id = projectsForRepo(db, repo)[0];
   if (id) {
-    if (!githubIdentities(db, login).some((i) => i.project === id)) createIdentity(db, id, login, permission === 'admin' ? 'owner' : 'reviewer', undefined, login);
+    if (!githubIdentities(db, login).some((i) => i.project === id)) {
+      const home = process.env.SPECKEEL_PROJECT;
+      const role = permission === 'admin' && id !== home ? 'owner' : 'reviewer';
+      createIdentity(db, id, login, role, undefined, login);
+    }
     db.update(projects).set({ connected: true }).where(eq(projects.id, id)).run();
     return id;
   }
@@ -138,9 +143,11 @@ export function installationChange(db: DB, name: string | undefined, p: any) {
 export type CliLink = { id: string; secret: string; code: string; repo: string; label: string; until: number; token?: string; project?: string };
 // ponytail: in memory, so a server restart drops pending links (init just retries); a table if links must survive deploys.
 export const cliLinks = new Map<string, CliLink>();
+const CLI_CAP = 200;
 const CODE = 'BCDFGHJKLMNPQRSTVWXZ';
 export function newCliLink(repo: string, label: string): CliLink {
   for (const [k, v] of cliLinks) if (v.until < Date.now()) cliLinks.delete(k);
+  if (cliLinks.size >= CLI_CAP) throw new Refused('slow-down', 'Too many terminal sign-in requests in flight. Try again in a few minutes.', 503);
   const code = [...randomBytes(8)].map((b) => CODE[b % CODE.length]).join('').replace(/^(.{4})/, '$1-');
   const link = { id: randomBytes(9).toString('base64url'), secret: randomBytes(24).toString('base64url'), code, repo, label, until: Date.now() + 15 * 60e3 };
   cliLinks.set(link.id, link);

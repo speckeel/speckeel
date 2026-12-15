@@ -2,6 +2,14 @@ import { z } from 'zod';
 
 const s = z.string().min(1);
 const list = z.array(s).default([]);
+/** https only, no credentials: safe to render as a clickable link in the app. */
+export const isHttpsUrl = (v: string) => {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && !u.username && !u.password;
+  } catch { return false; }
+};
+const httpsUrl = z.string().refine(isHttpsUrl, 'must be an https URL with no username or password');
 
 export const RELS = ['implements', 'verifies', 'depends-on', 'supersedes', 'derived-from', 'contradicts'] as const;
 // No 'superseded' (DEC-001): an approved change request updates the same card in place; older versions live on the timeline.
@@ -55,7 +63,7 @@ export const KINDS = {
   MOD: z.object({ boundary: s, owns: list, interfaces: list }).strict(),
   SKILL: z.object({ name: s, instructions: s, triggers: list, tools: list }).strict(),
   RULE: ruleBody,
-  WORK: z.object({ task: s, assignee: z.string().optional(), records: list, pr: z.string().optional() }).strict(),
+  WORK: z.object({ task: s, assignee: z.string().optional(), records: list, pr: httpsUrl.optional() }).strict(),
 } as const;
 
 export type Kind = keyof typeof KINDS;

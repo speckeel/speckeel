@@ -25,16 +25,17 @@
   <li>The session cookie is sealed with AES-256-GCM (key derived from <code>SESSION_SECRET</code>): it can't be read or forged by the browser. It's <code>HttpOnly</code>, <code>Secure</code> on HTTPS, <code>SameSite=Lax</code>, and lasts 30 days.</li>
   <li>Cookie-authenticated API calls must also send an <code>x-speckeel-project</code> header, which a cross-site form can't set: that's the CSRF guard.</li>
   <li>After sign-in, the redirect target is limited to the app's own routes.</li>
-  <li>Terminal sign-in (<code>init</code>) shows a short code in both the terminal and the browser so you can confirm you're approving your own terminal.</li>
+  <li>Terminal sign-in (<code>init</code>) shows a short code in the terminal; you type that code in the browser before the terminal receives a token. The poll secret stays in the request body, not the URL.</li>
+  <li>Email sign-in links are single use and valid for 15 minutes. An email invite can only be accepted as that email address.</li>
 </ul>
 
 <h2>Agent sign-in (MCP)</h2>
 <p>The remote MCP server at <code>/mcp</code> follows the MCP authorization spec: OAuth 2.1 with SpecKeel as its own authorization server, and GitHub sign-in as the login step.</p>
 <ul>
   <li>Discovery: <code>/.well-known/oauth-protected-resource</code> (RFC 9728) and <code>/.well-known/oauth-authorization-server</code> (RFC 8414). A request without a token gets <code>401</code> with a <code>WWW-Authenticate</code> header pointing there.</li>
-  <li>Clients register themselves (RFC 7591). Registrations aren't stored: the client id is the registration, sealed with AES-256-GCM under <code>SESSION_SECRET</code>. Redirects must be HTTPS, a loopback <code>http</code> address, or an app's own scheme.</li>
+  <li>Clients register themselves (RFC 7591). Registrations aren't stored: the client id is the registration, sealed with AES-256-GCM under <code>SESSION_SECRET</code>. Redirects must be HTTPS, a loopback <code>http</code> address, or <code>cursor://</code> / <code>vscode://</code>.</li>
   <li>PKCE with S256 is required. Codes are single use, expire after 5 minutes and are bound to the client, the redirect and the resource.</li>
-  <li>Only a signed-in owner or reviewer of the project can tap <b>Allow</b>. The consent page names the app and where it sends you back.</li>
+  <li>Only a signed-in owner or reviewer of the project can tap <b>Allow</b>. The consent page names the app and where it sends you back. Projects start unchecked, except the one named by the MCP resource URL.</li>
   <li>Each approval creates one agent identity per person and app, such as <code>agent-alice-claude-code-3f2a1c</code>, with its own token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve.</li>
   <li>The single scope is <code>speckeel</code>: the agent role in one project.</li>
   <li>Revoking: owners revoke any token in the app under Project settings, Agent tokens (<code>sk identity revoke ID</code>); a client can revoke its own at <code>/oauth/revoke</code> (RFC 7009). Revocation takes effect on the next request.</li>
@@ -44,8 +45,10 @@
 <h2>GitHub access</h2>
 <ul>
   <li>Write access comes only from the <a href="/docs/github-app/">speckeel-sync app</a>, on repositories you select. Installation tokens are short-lived and minted per repository from the app's private key.</li>
+  <li>Linking a repository checks that you can write there and that no other project already holds it. The project config API cannot set <code>repo</code>; sync only writes under <code>.speckeel/export/</code> on a <code>speckeel/…</code> branch that is not the default branch.</li>
   <li>Commits are limited to <code>.speckeel/export/</code> by SpecKeel's code (GitHub has no per-folder permission). No force pushes; nothing is merged for you.</li>
   <li>Webhooks are verified with HMAC-SHA256 against <code>GITHUB_WEBHOOK_SECRET</code> and only ever add timeline events.</li>
+  <li>Joining the home project never grants owner: those owners are server admins.</li>
 </ul>
 
 <h2>Integrity</h2>

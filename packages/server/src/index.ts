@@ -1,18 +1,19 @@
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { serve } from '@hono/node-server';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, hashToken, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
 import { canMail, inviteLetter, mailer, signInLetter } from './mail.ts';
-import { projects } from '@speckeel/core/schema';
-import { eq } from 'drizzle-orm';
+import { loginLinks, projects } from '@speckeel/core/schema';
+import { and, eq, isNull } from 'drizzle-orm';
 import { cliLinks, ensureProject, installationChange, linkRepo, mintAgent, newCliLink, repoStatus, userRepos, validRepo } from './onboard.ts';
 
 // From source: the sibling packages' builds. In the published CLI bundle: ui/ next to dist/main.js (no site there).
@@ -26,8 +27,9 @@ const TYPES: Record<string, string> = {
 // TruGraph (Umami). Inserted only when this process is serving the hosted site, so a self-hosted server never loads them.
 // The recorder (heatmaps and replays) is public pages only: the app holds other people's records.
 const HOSTED_HOST = 'speckeel.trugraph.io';
-const TRACKER = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
-const RECORDER = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
+// SRI pins: recompute with sha384 of the live scripts when analytics.trugraph.io is updated.
+const TRACKER = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310" integrity="sha384-+H+S8+IXyIdeFwBwUTznPUVuSEJt013iJV58K+BGWyDH6mYOXHjf8vcN8xS+4Atg" crossorigin="anonymous"></script>';
+const RECORDER = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310" integrity="sha384-ZMYh11D3vombFceQuGRgemQEPEb6juB0gU4GhjYAoRbpZVWQzA2weQ6Ztb5nLavb" crossorigin="anonymous"></script>';
 const SESSION_DAYS = 30;
 
 /** One process, many projects: the bearer token (or the signed-in GitHub user plus a project header) picks the identity and project. */
@@ -35,6 +37,8 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const app = new Hono<{ Variables: { actor: Actor } }>();
   const publicUrl = (env.SPECKEEL_PUBLIC_URL ?? '').replace(/\/$/, '');
   const cookie = { httpOnly: true, secure: publicUrl.startsWith('https:'), sameSite: 'Lax' } as const;
+  // Hosted analytics only when this process is the real hosted site (env), never from a caller-controlled Host header.
+  const isHosted = () => publicUrl.replace(/^https?:\/\//, '').split('/')[0].toLowerCase() === HOSTED_HOST;
 
   app.onError((err, c) => {
     if (err instanceof Refused) return c.json({ error: { rule: err.rule, reason: err.message } }, err.status as 400);
@@ -45,12 +49,26 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return c.json({ error: { rule: 'internal', reason: 'Internal error' } }, 500);
   });
 
+  // Cap request bodies before anything else reads them. Webhooks may be larger (push payloads).
+  app.use('/webhooks/github', bodyLimit({ maxSize: 5 * 1024 * 1024 }));
+  app.use('*', bodyLimit({ maxSize: 1024 * 1024 }));
+
+  // Browser hardening on every response. HSTS only when the public URL is https (self-host over http stays usable).
+  // Share pages keep no-referrer so the token after # never leaks via Referer.
+  app.use('*', async (c, next) => {
+    await next();
+    c.res.headers.set('x-content-type-options', 'nosniff');
+    c.res.headers.set('x-frame-options', 'DENY');
+    c.res.headers.set('referrer-policy', c.req.path === '/view' || c.req.path === '/public/spec' ? 'no-referrer' : 'same-origin');
+    c.res.headers.set('content-security-policy',
+      "default-src 'self'; script-src 'self' https://analytics.trugraph.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://analytics.trugraph.io; frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+    if (publicUrl.startsWith('https:')) c.res.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  });
+
   app.get('/health', (c) => c.json({ ok: true }));
 
   // The web UI (built by `pnpm build`) at /app: hash-routed, so only the index and hashed assets are served, without a token.
   // The landing page and docs (packages/site) at / and /docs/.
-  const hostName = (h: string | undefined) => (h ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
-  const isHosted = (c: Context) => [c.req.header('x-forwarded-host'), c.req.header('host')].some((h) => hostName(h) === HOSTED_HOST);
   // The landing page's star count comes from GitHub here, not from the browser: unauthenticated calls are 60 an hour per IP,
   // so the answer is cached for ten minutes and the button still reads "Star on GitHub" without it. A failed call (rate limit,
   // GitHub down, or the repo still private) is tried again after five minutes, not an hour, so the count shows up soon after.
@@ -91,9 +109,9 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const file = serveFrom(ui, false);
   const siteFile = serveFrom(site, true);
   const missing = () => new Response('UI not built: run `pnpm build`', { status: 404 });
-  app.get('/app', (c) => file('index.html', isHosted(c)) ?? missing());
+  app.get('/app', (c) => file('index.html', isHosted()) ?? missing());
   app.get('/docs', (c) => c.redirect('/docs/'));
-  app.get('/docs/*', (c) => siteFile(c.req.path, isHosted(c)) ?? c.notFound());
+  app.get('/docs/*', (c) => siteFile(c.req.path, isHosted()) ?? c.notFound());
   app.get('/assets/*', (c) => file(c.req.path) ?? c.notFound());
   app.get('/favicon.ico', (c) => file('favicon.ico') ?? c.notFound());
 
@@ -119,7 +137,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const refuse401 = (): never => { throw new Refused('unauthenticated', 'Sign in with GitHub first', 401); };
 
   // Signed in: straight to the app (a 302 keeps any #/ route). Signed out: the landing page, which forwards #/ routes to /app.
-  app.get('/', (c) => siteFile('index.html', isHosted(c)) ?? file('index.html', isHosted(c)) ?? missing());
+  app.get('/', (c) => siteFile('index.html', isHosted()) ?? file('index.html', isHosted()) ?? missing());
 
   // After sign-in, back to `next` (a UI hash route only, never another site).
   app.get('/auth/github', (c) => {
@@ -195,17 +213,19 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return c.json(items.map((u) => ({ login: u.login.toLowerCase(), avatar: u.avatar_url })));
   });
 
-  // Invites: anyone with the link sees who invited them to what; opening it signs an email invitee in (the link was mailed to
-  // them, so holding it is the proof), or uses the signed-in GitHub user. Accepting spends it.
+  // Invites: anyone with the link sees who invited them to what. An email invite must be accepted as that email (or with no
+  // session, which signs them in as it). A link invite (no email) uses the signed-in GitHub user. Accepting spends it.
   app.get('/join/:code', (c) => c.json(inviteInfo(db, c.req.param('code'))));
   app.post('/join/:code', (c) => {
     const code = c.req.param('code');
     const i = inviteInfo(db, code);
-    const login = sessionLogin(c) ?? i.email;
+    const session = sessionLogin(c);
+    if (i.email && session && session !== i.email) throw new Refused('invite-wrong-account', `This invite was sent to ${i.email}. Sign out, then open the link again.`, 403);
+    const login = i.email && !session ? i.email : session;
     if (!login) throw new Refused('unauthenticated', 'Sign in with GitHub to accept this invite', 401);
-    if (!sessionLogin(c) && !env.SESSION_SECRET) throw new Refused('unauthenticated', 'This server has no sign-in set up (SESSION_SECRET)', 503);
+    if (!session && !env.SESSION_SECRET) throw new Refused('unauthenticated', 'This server has no sign-in set up (SESSION_SECRET)', 503);
     const out = acceptInvite(db, code, login);
-    if (!sessionLogin(c)) startSession(c, login);
+    if (!session) startSession(c, login);
     return c.json(out);
   });
 
@@ -229,30 +249,48 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     }
   });
 
-  // Email sign-in for people invited by email: a link valid 15 minutes, sent only to emails that are in a project.
+  // Email sign-in for people invited by email: a single-use link valid 15 minutes, sent only to emails that are in a project.
   // ponytail: in-memory rate limit (one mail a minute per address, 20 an hour per IP); per-instance, fine for one server.
   const sent = new Map<string, number[]>();
+  const SENT_CAP = 10_000;
   const limited = (key: string, max: number, ms: number) => {
-    const t = (sent.get(key) ?? []).filter((x) => x > Date.now() - ms);
-    sent.set(key, [...t, Date.now()]);
+    const now = Date.now();
+    for (const [k, times] of sent) {
+      const keep = times.filter((x) => x > now - ms);
+      if (!keep.length) sent.delete(k); else sent.set(k, keep);
+    }
+    if (sent.size >= SENT_CAP) return true;
+    const t = sent.get(key) ?? [];
+    sent.set(key, [...t, now]);
     return t.length >= max;
+  };
+  // Last hop is what the reverse proxy saw; the first hop is client-controlled.
+  const clientIp = (c: Context) => {
+    const xff = c.req.header('x-forwarded-for');
+    if (!xff) return c.req.header('x-real-ip') ?? 'ip';
+    const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+    return parts[parts.length - 1] || 'ip';
   };
   app.post('/auth/email', async (c) => {
     const { email } = await c.req.json().catch(() => ({})) as { email?: unknown };
     const to = String(email ?? '').trim().toLowerCase();
     if (!isEmail(to) || !canMail(env) || !env.SESSION_SECRET) throw new Refused('invalid-input', 'Type the email your invite was sent to', 400);
-    const ip = c.req.header('x-forwarded-for')?.split(',')[0] ?? 'ip';
-    if (limited(`ip:${ip}`, 20, 3600e3) || limited(to, 1, 60e3)) throw new Refused('slow-down', 'A link was just sent. Check your inbox, or try again in a minute.', 429);
+    if (limited(`ip:${clientIp(c)}`, 20, 3600e3) || limited(to, 1, 60e3)) throw new Refused('slow-down', 'A link was just sent. Check your inbox, or try again in a minute.', 429);
     // Same answer whether or not the email is in a project, so the form tells nobody who uses SpecKeel.
     if (githubIdentities(db, to).length) {
-      const url = `${publicUrl}/auth/email/${seal({ m: to, x: Date.now() + 15 * 60e3 })}`;
-      await mailer.send(env, { to, ...signInLetter(url) });
+      const token = seal({ m: to, x: Date.now() + 15 * 60e3 });
+      db.insert(loginLinks).values({ token_hash: hashToken(token), email: to, expires_at: new Date(Date.now() + 15 * 60e3).toISOString() }).run();
+      await mailer.send(env, { to, ...signInLetter(`${publicUrl}/auth/email/${token}`) });
     }
     return c.json({ ok: true });
   });
   app.get('/auth/email/:token', (c) => {
-    const v = sealed().open<{ m: string; x: number }>(c.req.param('token'));
+    const token = c.req.param('token');
+    const v = sealed().open<{ m: string; x: number }>(token);
     if (!v || v.x < Date.now()) return c.text('This sign-in link expired. Ask for a new one on the sign-in page.', 400);
+    const row = db.select().from(loginLinks).where(and(eq(loginLinks.token_hash, hashToken(token)), isNull(loginLinks.used_at))).get();
+    if (!row || row.expires_at < new Date().toISOString()) return c.text('This sign-in link was already used or expired. Ask for a new one on the sign-in page.', 400);
+    db.update(loginLinks).set({ used_at: new Date().toISOString() }).where(eq(loginLinks.token_hash, row.token_hash)).run();
     startSession(c, v.m);
     return c.redirect('/app#/');
   });
@@ -265,7 +303,9 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return c.redirect(validRepo(state) ? `/app#/new/${state}` : '/app#/new');
   });
 
-  // CLI link: init (no token yet) opens a request; the signed-in user approves it in the browser; init polls for the agent token.
+  // CLI link: init (no token yet) opens a request; the signed-in user approves it in the browser (typing the matching code);
+  // init polls with the secret in the body for the agent token.
+  const sameText = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
   app.post('/cli/links', async (c) => {
     const { repo, label } = await c.req.json().catch(() => ({})) as { repo?: unknown; label?: unknown };
     if (!validRepo(repo)) return c.json({ error: { rule: 'invalid-input', reason: 'repo must be owner/name' } }, 400);
@@ -277,17 +317,23 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     return l && l.until > Date.now() ? l : (() => { throw new Refused('not-found', 'This sign-in link expired; run init again', 404); })();
   };
   app.get('/cli/links/:id', async (c) => {
-    const l = link(c);
-    if (c.req.query('secret') === l.secret) {
-      if (l.token) { cliLinks.delete(l.id); return c.json({ status: 'done', project: l.project, token: l.token }); }
-      return c.json({ status: (await repoStatus(db, env, '', l.repo)).installed ? 'waiting' : 'needs-install' });
-    }
     // The browser page (signed in) sees what it is approving, never the secret or token.
+    const l = link(c);
     return c.json({ code: l.code, label: l.label, ...(await repoStatus(db, env, signedIn(c).login, l.repo, `cli:${l.id}`)) });
+  });
+  app.post('/cli/links/:id/poll', async (c) => {
+    const l = link(c);
+    const { secret } = await c.req.json().catch(() => ({})) as { secret?: unknown };
+    if (typeof secret !== 'string' || !sameText(secret, l.secret)) throw new Refused('unauthenticated', 'Wrong sign-in secret', 401);
+    if (l.token) { cliLinks.delete(l.id); return c.json({ status: 'done', project: l.project, token: l.token }); }
+    return c.json({ status: (await repoStatus(db, env, '', l.repo)).installed ? 'waiting' : 'needs-install' });
   });
   app.post('/cli/links/:id/approve', async (c) => {
     const l = link(c);
     const { login } = signedIn(c);
+    const { code } = await c.req.json().catch(() => ({})) as { code?: unknown };
+    const typed = String(code ?? '').trim().toUpperCase();
+    if (!sameText(typed, l.code)) throw new Refused('wrong-code', 'The code does not match the terminal. Check both screens.', 400);
     l.project = await ensureProject(db, env, login, l.repo);
     l.token = mintAgent(db, l.project, login, l.label).token;
     return c.json({ project: l.project });

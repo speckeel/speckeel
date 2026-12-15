@@ -90,8 +90,8 @@ describe('remote MCP: OAuth discovery', () => {
     expect(c).toMatchObject({ client_name: 'Claude Code', redirect_uris: [REDIRECT], token_endpoint_auth_method: 'none' });
     expect(c.client_secret).toBeUndefined();
     expect((await register({ client_name: 'web', redirect_uris: ['https://claude.ai/api/mcp/auth_callback'], token_endpoint_auth_method: 'client_secret_post' })).client_secret).toMatch(/\w{20,}/);
-    for (const u of ['javascript:alert(1)', 'http://evil.example/cb', 'https://a.example/cb#x']) expect(okRedirect(u)).toBe(false);
-    for (const u of ['https://claude.ai/api/mcp/auth_callback', 'http://127.0.0.1:5000/cb', 'cursor://anysphere.cursor-retrieval/oauth/callback']) expect(okRedirect(u)).toBe(true);
+    for (const u of ['javascript:alert(1)', 'http://evil.example/cb', 'https://a.example/cb#x', 'evilapp://cb', 'file:///etc/passwd']) expect(okRedirect(u)).toBe(false);
+    for (const u of ['https://claude.ai/api/mcp/auth_callback', 'http://127.0.0.1:5000/cb', 'cursor://anysphere.cursor-retrieval/oauth/callback', 'vscode://vscode.github-authentication/callback']) expect(okRedirect(u)).toBe(true);
     expect((await app.request('/oauth/register', { method: 'POST', body: JSON.stringify({ redirect_uris: ['http://evil.example/cb'] }) })).status).toBe(400);
   });
 });

@@ -74,7 +74,15 @@ export function rebuild(db: DB, dir: string, project?: string) {
   const project_id = id;
   db.transaction((tx) => {
     createProject(tx as DB, id, meta.name);
-    for (const i of readJsonDir(join(dir, 'identities'))) tx.insert(identities).values({ ...i, project_id }).run();
+    for (const i of readJsonDir(join(dir, 'identities'))) {
+      const row = i as { id?: string; role?: string; github_login?: string | null; created_at?: string };
+      if (typeof row.id !== 'string' || typeof row.role !== 'string') continue;
+      tx.insert(identities).values({
+        project_id, id: row.id, role: row.role, token_hash: null,
+        github_login: typeof row.github_login === 'string' ? row.github_login : null,
+        created_at: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
+      }).run();
+    }
     for (const k of KIND_NAMES) for (const r of readJsonDir(join(dir, k))) tx.insert(records).values({ ...r, project_id }).run();
     for (const l of readJsonDir(join(dir, 'links'))) tx.insert(links).values({ ...l, project_id }).run();
     const evDir = join(dir, 'events');

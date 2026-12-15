@@ -6,3 +6,7 @@ node_modules
 .speckeel
 .local
 .git
+.env
+.env.*
+*.pem
+*.key

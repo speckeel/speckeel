@@ -1,5 +1,6 @@
 // What a record says, drawn per kind. No JSON here: unknown fields fall back to a readable list (Value).
 import { useState } from 'react';
+import { isHttpsUrl } from '@speckeel/core';
 import { call, type Rec } from './api.ts';
 import { FlowDiagram, StateDiagram, fieldDiff } from './diagram.tsx';
 import { useLoad } from './shared.tsx';
@@ -131,7 +132,9 @@ export function KindBody({ r }: { r: Rec }) {
         <p>{b.task}</p>
         {b.assignee && <p className="note">For {b.assignee}</p>}
         {!!b.records?.length && <ul className="chips">{b.records.map((x: string) => <li key={x}>{ref(x)}</li>)}</ul>}
-        {b.pr && <p><a href={b.pr} target="_blank" rel="noreferrer">Pull request</a></p>}
+        {b.pr && (isHttpsUrl(b.pr)
+          ? <p><a href={b.pr} target="_blank" rel="noreferrer">Pull request</a></p>
+          : <p className="note">Pull request: {b.pr}</p>)}
       </div>
     );
     case 'DEC': case 'CR': return null;

@@ -29,16 +29,21 @@ const sweep = <T extends { until: number }>(m: Map<string, T>) => { for (const [
 const take = <T extends { until: number }>(m: Map<string, T>, k: string) => { const v = m.get(k); m.delete(k); return v && v.until > Date.now() ? v : undefined; };
 
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
-/** https anywhere, http on loopback only, or an app's own scheme (cursor://, vscode://); never script-like schemes or fragments. */
+/** App schemes MCP clients actually use. Everything else (custom schemes included) is refused. */
+const APP_SCHEMES = new Set(['cursor:', 'vscode:']);
+/** https anywhere, http on loopback only, or cursor:// / vscode://; never a fragment. */
 export function okRedirect(u: string) {
   try {
     const x = new URL(u);
     if (x.hash) return false;
     if (x.protocol === 'https:') return true;
     if (x.protocol === 'http:') return LOOPBACK.includes(x.hostname);
-    return !['javascript:', 'data:', 'file:', 'vbscript:', 'blob:', 'about:'].includes(x.protocol);
+    return APP_SCHEMES.has(x.protocol);
   } catch { return false; }
 }
+const PENDING_CAP = 500;
+const CODE_CAP = 500;
+const refuseCap = (c: Context) => c.text('Too many sign-in requests in flight. Try again in a few minutes.', 503);
 // Loopback redirects may change port between runs (RFC 8252 §7.3); everything else must match exactly.
 const sameRedirect = (registered: string, given: string) => {
   if (registered === given) return true;
@@ -117,7 +122,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     if (!b) return oauthError(c, 'temporarily_unavailable', 'Sign-in is not configured on this server', 503);
     const req = await c.req.json().catch(() => ({})) as { redirect_uris?: unknown; client_name?: unknown; token_endpoint_auth_method?: unknown };
     const uris = Array.isArray(req.redirect_uris) ? req.redirect_uris.filter((u): u is string => typeof u === 'string') : [];
-    if (!uris.length || uris.length > 10 || !uris.every(okRedirect)) return oauthError(c, 'invalid_redirect_uri', 'redirect_uris must be https, http on localhost, or an app scheme, without a fragment');
+    if (!uris.length || uris.length > 10 || !uris.every(okRedirect)) return oauthError(c, 'invalid_redirect_uri', 'redirect_uris must be https, http on localhost, or cursor:// / vscode://, without a fragment');
     const m = (req.token_endpoint_auth_method ?? 'none') as Client['m'];
     if (!['none', 'client_secret_post', 'client_secret_basic'].includes(m)) return oauthError(c, 'invalid_client_metadata', 'Unsupported token_endpoint_auth_method');
     const n = (typeof req.client_name === 'string' && req.client_name.trim() ? req.client_name.trim() : 'MCP client').slice(0, 60);
@@ -142,6 +147,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     const hint = resourceHint(c, q.resource);
     if (hint === false) return back({ error: 'invalid_target', error_description: `resource must be ${base(c)}/mcp` });
     sweep(pending);
+    if (pending.size >= PENDING_CAP) return refuseCap(c);
     const id = randomBytes(12).toString('base64url');
     pending.set(id, { clientId: q.client_id!, client, redirectUri, state: q.state, challenge: q.code_challenge, hint, until: Date.now() + PENDING });
     return c.redirect(`/app#/connect/${id}`);
@@ -168,6 +174,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     if (!projects.length || projects.some((project) => !canConnect(db, login, project))) throw new Refused('owner-or-reviewer', 'Only an owner or reviewer of that project can connect an agent to it');
     pending.delete(c.req.param('id') ?? '');
     sweep(codes);
+    if (codes.size >= CODE_CAP) throw new Refused('slow-down', 'Too many sign-in requests in flight. Try again in a few minutes.', 503);
     const code = randomBytes(24).toString('base64url');
     codes.set(code, { ...p, login, projects, until: Date.now() + 5 * 60e3 });
     return c.json({ redirect: withParams(p.redirectUri, { code, state: p.state, iss: base(c) }) });

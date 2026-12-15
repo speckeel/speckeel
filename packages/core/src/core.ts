@@ -45,6 +45,8 @@ const now = () => new Date().toISOString();
 const LEAVES = ['TERM', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP'];
 const leafRank = (kind: string) => (kind === 'MOD' ? 99 : LEAVES.includes(kind) ? LEAVES.indexOf(kind) : LEAVES.length);
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+/** Records branch only: never the repo default branch (sync refuses that too). */
+export const RECORDS_BRANCH = /^speckeel\/[\w.-]+$/;
 const pick = (o: unknown, path: string) => path.split('.').reduce<any>((v, k) => v?.[k], o);
 
 export type CreateInput = {
@@ -731,11 +733,18 @@ export function createCore(db: DB, project: string) {
       return { id: a.id, role: a.role, project: { id: p.id, name: p.name, repo: p.repo, branch: p.branch, connected: p.connected } };
     },
 
-    /** Git sync target for this project (owner only): GitHub repo as owner/name, and the branch to commit the export to. */
-    configure(a: Actor, c: { repo?: string | null; branch?: string; name?: string }) {
+    /**
+     * Name and records branch (owner only). The GitHub repo is set only through the onboarding routes that check the
+     * person can write there; a bare configure must never retarget sync onto someone else's installation.
+     */
+    configure(a: Actor, c: { branch?: string; name?: string; repo?: unknown }) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner configures the project');
-      db.update(projects).set(c).where(eq(projects.id, project)).run();
-      event(db, { actor: a.id, type: 'configure', reason: '', data: c });
+      if (c.repo !== undefined) refuse('repo-via-github', 'Link a repository from the project settings screen; configure cannot set repo', 400);
+      if (c.branch !== undefined && !RECORDS_BRANCH.test(c.branch))
+        refuse('invalid-input', 'branch must be under speckeel/ (for example speckeel/records), never the default branch', 400);
+      const patch = { ...(c.name !== undefined ? { name: c.name } : {}), ...(c.branch !== undefined ? { branch: c.branch } : {}) };
+      db.update(projects).set(patch).where(eq(projects.id, project)).run();
+      event(db, { actor: a.id, type: 'configure', reason: '', data: patch });
       const { repo, branch, name } = db.select().from(projects).where(eq(projects.id, project)).get()!;
       return { id: project, name, repo, branch };
     },

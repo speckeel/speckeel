@@ -59,8 +59,14 @@ describe('HTTP API', () => {
     mkdirSync(join(dir, 'assets'));
     writeFileSync(join(dir, 'index.html'), '<!doctype html><title>SpecKeel</title>');
     writeFileSync(join(dir, 'assets', 'a.js'), 'x');
-    const ui = createApp(db, dir);
-    expect((await ui.request('/')).headers.get('content-type')).toContain('text/html');
+    const ui = createApp(db, dir, { SPECKEEL_PUBLIC_URL: 'https://sk.example' });
+    const appRes = await ui.request('/app');
+    expect(appRes.headers.get('content-type')).toContain('text/html');
+    expect(appRes.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(appRes.headers.get('x-frame-options')).toBe('DENY');
+    expect(appRes.headers.get('referrer-policy')).toBe('same-origin');
+    expect(appRes.headers.get('content-security-policy')).toContain("script-src 'self' https://analytics.trugraph.io");
+    expect(appRes.headers.get('strict-transport-security')).toContain('max-age=');
     expect((await ui.request('/assets/a.js')).headers.get('content-type')).toBe('text/javascript');
     expect((await ui.request('/assets/..%2f..%2fpackage.json')).status).not.toBe(200);
     expect((await ui.request('/records')).status).toBe(401);
@@ -88,20 +94,23 @@ describe('HTTP API', () => {
     mkdirSync(join(site, 'docs', 'cli'), { recursive: true });
     writeFileSync(join(site, 'index.html'), '<head></head>landing');
     writeFileSync(join(site, 'docs', 'cli', 'index.html'), '<head></head>docs');
-    const web = createApp(db, dir, {}, undefined, site);
-    const tracker = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
-    const recorder = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310"></script>';
-    const hosted = (path: string) => web.request(path, { headers: { 'x-forwarded-host': 'speckeel.trugraph.io' } });
-    const landing = await (await hosted('/')).text();
+    // Hosted detection uses SPECKEEL_PUBLIC_URL, not a caller-controlled Host header.
+    const web = createApp(db, dir, { SPECKEEL_PUBLIC_URL: 'https://speckeel.trugraph.io' }, undefined, site);
+    const other = createApp(db, dir, { SPECKEEL_PUBLIC_URL: 'https://specs.example.com' }, undefined, site);
+    const tracker = '<script defer src="https://analytics.trugraph.io/script.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310" integrity="sha384-';
+    const recorder = '<script defer src="https://analytics.trugraph.io/recorder.js" data-website-id="9513b9fe-f3d5-41ab-8f6b-0810bf50d310" integrity="sha384-';
+    const landing = await (await web.request('/')).text();
     expect(landing).toContain(tracker);
     expect(landing).toContain(recorder);
+    expect(landing).toContain('crossorigin="anonymous"');
     expect(landing.indexOf(tracker)).toBeLessThan(landing.indexOf('</head>'));
-    expect(await (await hosted('/docs/cli/')).text()).toContain(recorder);
-    const appHtml = await (await hosted('/app')).text();
+    expect(await (await web.request('/docs/cli/')).text()).toContain(recorder);
+    const appHtml = await (await web.request('/app')).text();
     expect(appHtml).toContain(tracker);
     expect(appHtml).not.toContain('recorder.js');
-    expect(await (await web.request('/')).text()).toBe('<head></head>landing');
-    expect(await (await web.request('/app', { headers: { host: 'specs.example.com' } })).text()).toBe('<head></head>app');
+    // Spoofed Host must not turn on analytics for a non-hosted server.
+    expect(await (await other.request('/', { headers: { 'x-forwarded-host': 'speckeel.trugraph.io' } })).text()).toBe('<head></head>landing');
+    expect(await (await other.request('/app')).text()).toBe('<head></head>app');
   });
 
   it('rejects invalid input', async () => {

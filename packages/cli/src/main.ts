@@ -48,7 +48,9 @@ async function linkViaBrowser(server: string) {
   const link = await res.json() as { id: string; secret: string; code: string; url: string; installUrl: string };
   console.log(`Connect ${repo} to SpecKeel in your browser: ${link.url}\nConfirm the code there matches: ${link.code}`);
   for (let opened = false; ; await sleep(Number(flag('poll-ms') ?? 2000))) {
-    const r = await fetch(`${server}/cli/links/${link.id}?secret=${encodeURIComponent(link.secret)}`);
+    const r = await fetch(`${server}/cli/links/${link.id}/poll`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: link.secret }),
+    });
     const s = await r.json() as { status?: string; project?: string; token?: string; error?: { reason: string } };
     if (!r.ok) throw new Error(s.error?.reason ?? `link failed (${r.status})`);
     if (s.status === 'done') return { token: s.token!, me: { role: 'agent', project: { id: s.project! } } };
