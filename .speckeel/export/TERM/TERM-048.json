@@ -18,14 +18,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A swimlane diagram is how the app draws a journey: one horizontal lane per actor, each step as a box in its actor's lane, and arrows between steps labelled with their branch conditions.",
   "tags": [
     "flows",
     "ui"
   ],
   "title": "Swimlane diagram",
-  "updated_at": "2026-12-15T09:40:51.771Z",
+  "updated_at": "2026-12-15T09:43:47.340Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

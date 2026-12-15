@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A journey actor is one person, system or agent that takes steps in a journey, such as 'Reviewer', 'SpecKeel server' or 'GitHub', and gets its own lane in the swimlane diagram.",
   "tags": [
     "flows"
   ],
   "title": "Journey actor (lane)",
-  "updated_at": "2026-12-15T09:40:51.103Z",
+  "updated_at": "2026-12-15T09:43:46.776Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

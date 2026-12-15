@@ -24,14 +24,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This planned part adds a new card kind, ENTITY (shown as Entity), that describes one thing the product stores, such as a User or an Invoice, with a table of its properties and its relations to other entities, drawn in the app as a data (ER) diagram.",
   "tags": [
     "module",
     "entities"
   ],
   "title": "Data entities (ENTITY) with a data diagram",
-  "updated_at": "2026-12-15T09:41:33.994Z",
+  "updated_at": "2026-12-15T09:43:59.939Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

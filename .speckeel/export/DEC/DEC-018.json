@@ -36,13 +36,13 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Long journeys repeat parts like 'sign in', so we need to choose whether a step can point to a whole other journey instead of repeating its steps.",
   "tags": [
     "flows"
   ],
   "title": "Can a journey step open another journey?",
-  "updated_at": "2026-12-15T09:40:53.837Z",
+  "updated_at": "2026-12-15T09:43:49.371Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

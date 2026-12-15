@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An approved FLOW saved in today's simple shape opens in the app as a straight row of steps in its actors' lanes, appears in briefings and exports, and its stored body is not changed.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "An old journey still opens after the change",
-  "updated_at": "2026-12-15T09:40:53.445Z",
+  "updated_at": "2026-12-15T09:43:48.950Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

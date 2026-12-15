@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Saving a journey is refused if a step names an actor that is not in its actors list, points to a step that does not exist, or a branch has an entry without a condition.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "Every journey step has a known actor and a known next step",
-  "updated_at": "2026-12-15T09:40:51.961Z",
+  "updated_at": "2026-12-15T09:43:47.539Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

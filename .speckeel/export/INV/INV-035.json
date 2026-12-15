@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Withdrawing an entity, or approving a change request that renames or removes a property, is refused while another entity's relation or a linked promise still points to what would disappear.",
   "tags": [
     "entities",
     "lifecycle"
   ],
   "title": "An entity cannot be removed while others point to it",
-  "updated_at": "2026-12-15T09:42:03.701Z",
+  "updated_at": "2026-12-15T09:44:01.481Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -25,14 +25,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A sign-in journey whose 'email never arrives' branch leads to a step with nothing after it is refused at submit, naming that step, until the agent adds what happens next.",
   "tags": [
     "flows",
     "review"
   ],
   "title": "A journey with a dead end cannot be submitted",
-  "updated_at": "2026-12-15T09:40:53.024Z",
+  "updated_at": "2026-12-15T09:43:48.585Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

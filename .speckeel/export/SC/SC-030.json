@@ -25,14 +25,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent writes the 'card from draft to approved' journey with three actors and a send-back branch, and Baz opens it in the app as three lanes with the branch arrows labelled.",
   "tags": [
     "flows",
     "ui"
   ],
   "title": "An agent drafts the review journey and Baz sees it as swimlanes",
-  "updated_at": "2026-12-15T09:41:33.802Z",
+  "updated_at": "2026-12-15T09:43:48.396Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

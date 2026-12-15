@@ -23,14 +23,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This planned part turns the existing FLOW kind (shown as Journey) into a full user journey with named actors, numbered steps, branches with conditions and links from each step to the stories and life cycles behind it, drawn in the app as a swimlane diagram.",
   "tags": [
     "module",
     "flows"
   ],
   "title": "Full user journeys (FLOW) with swimlanes",
-  "updated_at": "2026-12-15T09:40:50.896Z",
+  "updated_at": "2026-12-15T09:43:46.578Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

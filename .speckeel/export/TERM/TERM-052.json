@@ -18,14 +18,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The data diagram is the app's drawing of a project's entities as boxes listing their properties, joined by lines that show each relation and how many of each side it allows.",
   "tags": [
     "entities",
     "ui"
   ],
   "title": "Data diagram (ER diagram)",
-  "updated_at": "2026-12-15T09:41:34.854Z",
+  "updated_at": "2026-12-15T09:44:00.724Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

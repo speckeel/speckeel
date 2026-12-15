@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An entity holds only types and simple limits; any rule that needs words, such as 'an email is never used twice in a project', is a promise (INV) card linked to the entity and its property.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "Rules about an entity live in promise cards, not in the entity",
-  "updated_at": "2026-12-15T09:41:35.500Z",
+  "updated_at": "2026-12-15T09:44:01.288Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

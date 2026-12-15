@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Every card a journey step points to must exist in the same project, and a life cycle move it names must be a real move of that life cycle.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "A journey's step links point to real cards in the same project",
-  "updated_at": "2026-12-15T09:40:52.375Z",
+  "updated_at": "2026-12-15T09:43:47.983Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -18,13 +18,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A journey step is one thing one actor does, such as 'Reviewer approves the card', with the steps that can come next and the cards that describe it in detail.",
   "tags": [
     "flows"
   ],
   "title": "Journey step",
-  "updated_at": "2026-12-15T09:40:51.319Z",
+  "updated_at": "2026-12-15T09:43:46.952Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

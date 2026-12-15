@@ -37,13 +37,13 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The plan keeps rules like 'an email is never used twice' as promise cards, but uniqueness is so common that a simple 'unique' tick on the property may be easier, so we need to choose.",
   "tags": [
     "entities"
   ],
   "title": "Is 'unique' a property flag or a promise card?",
-  "updated_at": "2026-12-15T09:42:04.471Z",
+  "updated_at": "2026-12-15T09:44:02.235Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

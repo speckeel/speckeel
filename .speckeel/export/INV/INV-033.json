@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Every relation must point to an ENTITY card in the same project, and an entity can only be approved once every entity it points to is approved too.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "Relations point to entities in the same project",
-  "updated_at": "2026-12-15T09:41:35.283Z",
+  "updated_at": "2026-12-15T09:44:01.098Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

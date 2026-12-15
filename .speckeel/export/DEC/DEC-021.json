@@ -45,14 +45,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Many entities, like Invite or Project, already have a word card (TERM) that says what they mean, so we need to choose whether the two stay separate, are linked, or the entity replaces the word.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "Does an entity also need a word card with the same name?",
-  "updated_at": "2026-12-15T09:42:04.683Z",
+  "updated_at": "2026-12-15T09:44:02.424Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
