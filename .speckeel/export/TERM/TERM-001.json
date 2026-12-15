@@ -1,0 +1,35 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "record (code and agent tools only)",
+      "item",
+      "entry",
+      "spec"
+    ],
+    "definition": "One row of the records table: project_id, id (<KIND>-<NNN>), kind, title (at most 80 characters), summary, explain, body, status, scope (v1 or later), source, version, tags, glossary, who created, changed and approved it, and when.",
+    "examples": [
+      "TERM-001",
+      "DEC-007",
+      "records table in packages/core/src/schema.ts",
+      "nextId(kind) in packages/core/src/core.ts"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:39.188Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The code calls it a record; the app calls it a card (packages/ui/IA.md, Words). Its id is the kind plus a number counted per kind in the project, starting at 001. A card is never deleted: taking one back marks it rejected and withdrawn.",
+  "id": "TERM-001",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/schema.ts:18",
+  "status": "draft",
+  "summary": "A card is one small fact about a project, such as a word, a promise or a decision, with an id like DEC-007, a status, a version and two layers: one for people and one for agents.",
+  "tags": [
+    "records"
+  ],
+  "title": "Card",
+  "updated_at": "2026-12-15T08:13:39.188Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

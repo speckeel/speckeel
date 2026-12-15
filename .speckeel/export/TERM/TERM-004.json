@@ -1,0 +1,33 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "payload",
+      "data",
+      "JSON"
+    ],
+    "definition": "The record's body: a JSON object that must match the zod schema of its kind (for example TERM needs definition, avoid, examples). Validated on create, update, propose and when a change request is applied.",
+    "examples": [
+      "body",
+      "validBody(kind, body)",
+      "{ definition, avoid, examples }"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:39.895Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The briefing sends agents only the agent layer of approved cards: id, kind, title, version, tags, body and links, not the summary or explanation. On screen the app turns the body into readable text, never raw JSON.",
+  "id": "TERM-004",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:255",
+  "status": "draft",
+  "summary": "The agent layer is a card's typed details (its body), checked against the kind's schema on every save, which agents read in their briefing instead of the prose.",
+  "tags": [
+    "records"
+  ],
+  "title": "Agent layer",
+  "updated_at": "2026-12-15T08:13:39.895Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

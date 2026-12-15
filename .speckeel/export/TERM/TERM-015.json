@@ -1,0 +1,33 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "context",
+      "prompt",
+      "brief"
+    ],
+    "definition": "briefing(task, maxChars = 24000) -> { task, workflow, feedback, preferences {instructions, top_reasons, reviews}, records, truncated, note? }. records holds approved records only, scored by task words, RULE and SKILL always included, each with id, kind, title, version, tags, body, links.",
+    "examples": [
+      "kb_briefing",
+      "GET /briefing",
+      "speckeel brief TASK"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:42.507Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Cards are matched by words of three or more letters from the task, found in the card's id, title, tags or body; approved RULE and SKILL cards always come. The best matches come first until a size budget (24,000 characters by default) is used. Only the agent layer is sent. With no approved cards yet it adds a note to start with sk-backfill.",
+  "id": "TERM-015",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:657",
+  "status": "draft",
+  "summary": "The briefing is what an agent reads at the start of every task: the workflow steps, feedback people left on its cards, the reviewers' preferences, and the approved cards that match the task.",
+  "tags": [
+    "agents"
+  ],
+  "title": "Briefing",
+  "updated_at": "2026-12-15T08:13:42.507Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

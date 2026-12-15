@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "question (too general)",
+      "clarification request"
+    ],
+    "definition": "A string (1 to 200 characters, at most 10) in the asks list of a reject or comment event. askTags() adds the NEED_INFO tag whenever asks is not empty. The briefing's feedback item repeats the asks and tells the agent to answer each in the glossary.",
+    "examples": [
+      "NEED_INFO = 'Need more info'",
+      "splitAsks(text)",
+      "data.asks on a reject event"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:41.227Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The reviewer types asks one per line; blank lines are dropped and at most ten are kept. Any send-back or comment with asks always carries the 'Need more info' tag, even if the reviewer did not tick it. The agent answers by adding one { term, explanation } per ask to the glossary, not by rewriting the card.",
+  "id": "TERM-010",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:265",
+  "status": "draft",
+  "summary": "An ask is one question a reviewer wants explained on a card, like 'What is OIDC?', sent with the 'Need more info' reason and answered by the agent in the card's words explained list.",
+  "tags": [
+    "review"
+  ],
+  "title": "Ask (Need more info)",
+  "updated_at": "2026-12-15T08:13:41.227Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

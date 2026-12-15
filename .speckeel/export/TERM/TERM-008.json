@@ -1,0 +1,33 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "reject (in screen text)",
+      "decline",
+      "deny"
+    ],
+    "definition": "review(decision 'reject') on an in-review record: status becomes rejected, version + 1, and a reject event stores the comment as reason and { tags, asks } as data.",
+    "examples": [
+      "decision: 'reject'",
+      "MARK reject: 'Send back' in packages/ui/src/review.tsx",
+      "event type 'reject'"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:40.791Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "In code it is review with decision reject. The reviewer picks preset reasons, can add a note, and with 'Need more info' lists questions to answer. The agent revises the card with kb_update, which returns it to draft, then submits again.",
+  "id": "TERM-008",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:510",
+  "status": "draft",
+  "summary": "Sending a card back is a reviewer saying 'not yet': the card becomes rejected, carries the chosen reasons and note, and shows up as feedback in the agent's next briefing.",
+  "tags": [
+    "review"
+  ],
+  "title": "Send back",
+  "updated_at": "2026-12-15T08:13:40.791Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

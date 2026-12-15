@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "description",
+      "notes"
+    ],
+    "definition": "The fields summary (one plain sentence), explain (up to 5 plain sentences) and glossary of a record. Checked by the guards human-layer-present (on submit) and summary-stale (on an agent's body change).",
+    "examples": [
+      "summary",
+      "explain",
+      "glossary"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:39.676Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It sits next to the agent layer in the same card so the two cannot quietly disagree: an agent that changes the details must also send a new summary or confirm the old one. A card cannot leave draft without a summary.",
+  "id": "TERM-003",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/ops.ts:23",
+  "status": "draft",
+  "summary": "The human layer is the part of a card written for people: a one-sentence summary, a short explanation of up to five sentences, and the words explained list.",
+  "tags": [
+    "records"
+  ],
+  "title": "Human layer",
+  "updated_at": "2026-12-15T08:13:39.676Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

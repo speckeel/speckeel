@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "packages/core/src/core.ts createCore(db, project): records, links, events, runs of one project, scoped by project_id. It decides who may change what; it does not handle sign-in, HTTP, git or the screens.",
+    "interfaces": [
+      "create, update, proposeChange, submit, review, reopen, withdraw, link, unlink, comment, log, recordRun",
+      "find, get, events, graph, briefing, feedback, preferences",
+      "Refused error carrying { rule, reason, status }"
+    ],
+    "owns": [
+      "records table (id, kind, title, summary, explain, body, status, scope, source, version, tags, glossary)",
+      "links and events tables (events are append-only)",
+      "runs table (scenario test results)",
+      "the write path: applyRules then commit (one transaction per write)",
+      "built-in guards (agents-cannot-approve, approved-frozen, no-self-approval, stale-version, schema-valid, summary-stale, human-layer-present, ...)",
+      "briefing and feedback for agents",
+      "record ids per kind (TERM-001, TERM-002, ...)"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:32.884Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Every way in (web app, agent tools, terminal) ends up calling the same functions in createCore, so the guards cannot differ between them. Writes go through one commit function: custom rules first, then one database transaction that saves the card and appends the event. It also builds the briefing agents read at the start of each task, and the feedback list of cards people sent back.",
+  "glossary": [
+    {
+      "explanation": "A group of database changes that are saved all together or not at all. If anything fails halfway, nothing from the group is kept.",
+      "term": "Transaction"
+    }
+  ],
+  "id": "MOD-001",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:239",
+  "status": "draft",
+  "summary": "The records core stores every card of a project, checks every change against the built-in guards and the project's own rules, and writes each change together with a timeline entry.",
+  "tags": [
+    "module",
+    "core"
+  ],
+  "title": "Records core",
+  "updated_at": "2026-12-15T08:12:32.884Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

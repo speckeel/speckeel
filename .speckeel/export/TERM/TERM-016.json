@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "comments",
+      "review notes"
+    ],
+    "definition": "feedback(): for each non-learned record that is draft or rejected and has a reject event after its last submit, the reject, comment and reopen events since then (at, by, said, tags, asks) plus a next instruction; for approved records, unanswered revisit comments.",
+    "examples": [
+      "briefing.feedback",
+      "next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.'"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:42.696Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A sent-back card stays in the list until it is submitted again. Its items are the send-back, comments and reopen since that submit, with reasons, notes and asks. Withdrawn cards are not listed unless a person also sent them back, and learned style cards are never listed.",
+  "id": "TERM-016",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:340",
+  "status": "draft",
+  "summary": "Feedback is the list in a briefing of cards people sent back since their last submit, and approved cards someone changed their mind on, each with what was said and what the agent should do next.",
+  "tags": [
+    "agents",
+    "review"
+  ],
+  "title": "Feedback (in the briefing)",
+  "updated_at": "2026-12-15T08:13:42.696Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

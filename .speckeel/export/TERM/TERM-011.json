@@ -1,0 +1,34 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "glossary (in screen text)",
+      "footnotes",
+      "definitions (those are TERM cards)"
+    ],
+    "definition": "records.glossary: an array of { term, explanation }, max 30, validated by the glossary schema in kinds.ts. Shown in the app under 'Words explained'.",
+    "examples": [
+      "glossary: [{ term: 'OIDC', explanation: '...' }]",
+      "kb_update with glossary",
+      "exportFiles leaves out an empty glossary"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:41.463Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It holds at most 30 entries; each term is at most 80 characters and each explanation at most 2000. An agent sends the whole list on every update. On an approved card it can only change through a change request. The export leaves an empty list out, so cards nobody asked about export exactly as before the list existed.",
+  "id": "TERM-011",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/kinds.ts:12",
+  "status": "draft",
+  "summary": "Words explained is a list on a card of terms with a plain explanation each, written by agents to answer what a reviewer asked about.",
+  "tags": [
+    "review",
+    "records"
+  ],
+  "title": "Words explained (glossary)",
+  "updated_at": "2026-12-15T08:13:41.463Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

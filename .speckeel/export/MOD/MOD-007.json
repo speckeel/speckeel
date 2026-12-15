@@ -1,0 +1,46 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "packages/ui/src (React, Vite). Talks to the server only through call(op) with the session cookie and the x-speckeel-project header; holds no rules of its own beyond staging decisions locally.",
+    "interfaces": [
+      "packages/ui/src/api.ts call(op, input)",
+      "packages/ui/IA.md (screen map)"
+    ],
+    "owns": [
+      "Home (#/), Review deck (#/review), Map (#/map), Insights (#/insights), Browse and lists (#/browse, #/k/X, #/t/X, #/s/X), Card (#/r/ID)",
+      "review views: swipe, list, table (saved in localStorage speckeel.review.view)",
+      "staged decisions in localStorage speckeel.deck.<project>.<identity>",
+      "Specs document with export levels titles, summaries, standard, full",
+      "themes classic and clean (localStorage speckeel.theme)",
+      "Project settings, Share (invites), Agent sign-in (#/connect/ID), Agent connections, Terminal sign-in (#/cli/ID)"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:34.328Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It is a single page at /app with hash routes such as #/review and #/r/ID. Review decisions are first staged in the browser and only sent when the person presses Send. The Specs page groups approved cards under the part (MOD) that holds them and exports them as PDF or Markdown at four levels of detail. The look can be Classic or Clean. Screen words differ from code words: card (record), Send back (reject).",
+  "glossary": [
+    {
+      "explanation": "The part of a web address after #, like /app#/review. The app reads it to decide which screen to show, without loading a new page.",
+      "term": "Hash route"
+    },
+    {
+      "explanation": "Storage inside one browser on one device. Things kept there (like staged decisions or the chosen theme) do not follow you to another phone or computer.",
+      "term": "localStorage"
+    }
+  ],
+  "id": "MOD-007",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/ui/src/review.tsx:95",
+  "status": "draft",
+  "summary": "The review app is the phone-first website where people review cards in a swipe deck, list or table, read the approved spec as a document, and manage projects, people and agent connections.",
+  "tags": [
+    "module",
+    "ui"
+  ],
+  "title": "Review app (web UI)",
+  "updated_at": "2026-12-15T08:12:34.328Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

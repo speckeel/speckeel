@@ -1,0 +1,28 @@
+{"actor":"bazokhan","at":"2026-12-14T21:57:42.987Z","data":{"client":"Cursor","identity":"agent-bazokhan-cursor-3a583c"},"from_version":null,"id":1,"reason":"Cursor as agent-bazokhan-cursor-3a583c","record_id":null,"to_version":null,"type":"agent-connected"}
+{"actor":"bazokhan","at":"2026-12-15T07:59:11.116Z","data":{"repo":"Speckeel/speckeel"},"from_version":null,"id":2,"reason":"Linked to Speckeel/speckeel","record_id":null,"to_version":null,"type":"configure"}
+{"actor":"bazokhan","at":"2026-12-15T08:08:49.005Z","data":{"client":"Claude","identity":"agent-bazokhan-claude-3af426"},"from_version":null,"id":3,"reason":"Claude as agent-bazokhan-claude-3af426","record_id":null,"to_version":null,"type":"agent-connected"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:32.889Z","data":null,"from_version":null,"id":4,"reason":"","record_id":"MOD-001","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:33.122Z","data":null,"from_version":null,"id":5,"reason":"","record_id":"MOD-002","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:33.363Z","data":null,"from_version":null,"id":6,"reason":"","record_id":"MOD-003","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:33.613Z","data":null,"from_version":null,"id":7,"reason":"","record_id":"MOD-004","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:33.839Z","data":null,"from_version":null,"id":8,"reason":"","record_id":"MOD-005","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:34.092Z","data":null,"from_version":null,"id":9,"reason":"","record_id":"MOD-006","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:34.331Z","data":null,"from_version":null,"id":10,"reason":"","record_id":"MOD-007","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:34.580Z","data":null,"from_version":null,"id":11,"reason":"","record_id":"MOD-008","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:12:34.796Z","data":null,"from_version":null,"id":12,"reason":"","record_id":"MOD-009","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:39.195Z","data":null,"from_version":null,"id":13,"reason":"","record_id":"TERM-001","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:39.475Z","data":null,"from_version":null,"id":14,"reason":"","record_id":"TERM-002","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:39.677Z","data":null,"from_version":null,"id":15,"reason":"","record_id":"TERM-003","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:39.896Z","data":null,"from_version":null,"id":16,"reason":"","record_id":"TERM-004","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:40.159Z","data":null,"from_version":null,"id":17,"reason":"","record_id":"TERM-005","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:40.377Z","data":null,"from_version":null,"id":18,"reason":"","record_id":"TERM-006","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:40.574Z","data":null,"from_version":null,"id":19,"reason":"","record_id":"TERM-007","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:40.793Z","data":null,"from_version":null,"id":20,"reason":"","record_id":"TERM-008","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:41.011Z","data":null,"from_version":null,"id":21,"reason":"","record_id":"TERM-009","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:41.228Z","data":null,"from_version":null,"id":22,"reason":"","record_id":"TERM-010","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:41.465Z","data":null,"from_version":null,"id":23,"reason":"","record_id":"TERM-011","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:41.865Z","data":null,"from_version":null,"id":24,"reason":"","record_id":"TERM-012","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:42.059Z","data":null,"from_version":null,"id":25,"reason":"","record_id":"TERM-013","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:42.300Z","data":null,"from_version":null,"id":26,"reason":"","record_id":"TERM-014","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:42.508Z","data":null,"from_version":null,"id":27,"reason":"","record_id":"TERM-015","to_version":1,"type":"create"}
+{"actor":"agent-bazokhan-claude-3af426","at":"2026-12-15T08:13:42.698Z","data":null,"from_version":null,"id":28,"reason":"","record_id":"TERM-016","to_version":1,"type":"create"}

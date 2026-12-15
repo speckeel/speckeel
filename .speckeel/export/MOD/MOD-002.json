@@ -1,0 +1,43 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "packages/core/src/ops.ts: the OPS array and callOp. Holds no rules of its own: every op calls the records core, which does the checking.",
+    "interfaces": [
+      "HTTP routes in packages/server/src/index.ts (one route per op)",
+      "MCP tools in packages/mcp/src/index.ts (ops with an mcp name only)",
+      "CLI commands in packages/cli/src/main.ts runOp"
+    ],
+    "owns": [
+      "OPS: 29 operations with method, path, cli name, optional mcp name, zod input, run",
+      "callOp: HTTP client that fills :params, sends GET input as query and other input as JSON, and throws rule: reason"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:33.120Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Each entry in OPS has a name, an HTTP method and path, a terminal command, an input schema and the core function it runs. An entry with an mcp name becomes an agent tool (kb_briefing, kb_create, ...); an entry without one, such as review, reopen, invite or configure, is never offered to agents as a tool. callOp is the one HTTP client the terminal and the local agent bridge both use.",
+  "glossary": [
+    {
+      "explanation": "Model Context Protocol: the standard way an AI agent such as Claude discovers and calls tools on a server. SpecKeel's agent tools (kb_briefing, kb_create, ...) are offered over MCP.",
+      "term": "MCP"
+    },
+    {
+      "explanation": "A description of what valid input looks like (which fields, which types). Input that does not match is refused before anything runs.",
+      "term": "Schema"
+    }
+  ],
+  "id": "MOD-002",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/core/src/ops.ts:38",
+  "status": "draft",
+  "summary": "One list of operations defines every action once, and the web API, the agent tools and the terminal commands are all generated from it, so the three cannot drift apart.",
+  "tags": [
+    "module",
+    "interfaces"
+  ],
+  "title": "Shared operation list",
+  "updated_at": "2026-12-15T08:12:33.120Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "revision",
+      "rev"
+    ],
+    "definition": "records.version, an integer starting at 1 and bumped by bump() on every saved change. update, submit, review, reopen, withdraw and propose take the version the caller read; checkVersion refuses any other value.",
+    "examples": [
+      "version: 1",
+      "bump(r, a, patch)",
+      "stale-version"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:40.158Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A new card starts at version 1. Updates, submits, reviews, reopen, withdraw and an applied change request each add one. A write that sends an older version is refused with stale-version (HTTP 409), and the writer must re-read and retry.",
+  "glossary": [
+    {
+      "explanation": "The web error code for 'conflict': the thing changed since you read it.",
+      "term": "HTTP 409"
+    }
+  ],
+  "id": "TERM-005",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:253",
+  "status": "draft",
+  "summary": "A card's version is a number that goes up by one on every change, and every write must say which version it read, so nobody overwrites a change they have not seen.",
+  "tags": [
+    "records"
+  ],
+  "title": "Version",
+  "updated_at": "2026-12-15T08:13:40.158Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

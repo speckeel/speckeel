@@ -1,0 +1,36 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "packages/cli/src/main.ts and packages/speckeel/bin.js. Runs ops through callOp; the only things it does itself are init, serve, export, rebuild, project add --db and mcp.",
+    "interfaces": [
+      "speckeel <op cli name> ARGS [--field value]",
+      "localConn: env SPECKEEL_URL and SPECKEEL_TOKEN win over .speckeel files"
+    ],
+    "owns": [
+      "init [--server URL] [--repo owner/name] [--token T] [--local [--name N]]",
+      ".speckeel/config.json, .speckeel/.secrets.json (git-ignored), .speckeel/.gitignore, .speckeel/export/.gitkeep",
+      ".claude/skills/sk-workflow and sk-backfill",
+      ".mcp.json speckeel entry (http to <server>/mcp/<project>, or stdio with --local)",
+      "serve (default port 4545), bootstrap from env SPECKEEL_PROJECT, SPECKEEL_OWNER_TOKEN, SPECKEEL_AGENT_TOKEN",
+      "default hosted server https://speckeel.trugraph.io"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:34.579Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "init is hosted by default: it signs in through the browser and writes .speckeel/config.json, the starter skills under .claude/skills and an .mcp.json entry pointing the agent at the server's /mcp. init --local makes a local database instead. Every other command is generated from the shared operation list. It is published to npm as @speckeel/cli and the speckeel wrapper.",
+  "id": "MOD-008",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/cli/src/main.ts:66",
+  "status": "draft",
+  "summary": "The speckeel command sets a repository up for SpecKeel, runs a local server, exports or rebuilds a project, and runs any operation from the terminal.",
+  "tags": [
+    "module",
+    "cli"
+  ],
+  "title": "Command line (speckeel / sk)",
+  "updated_at": "2026-12-15T08:12:34.579Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
