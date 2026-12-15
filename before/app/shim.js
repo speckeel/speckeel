@@ -15,7 +15,7 @@
   var json = function (body, status) { return new Response(JSON.stringify(body), { status: status, headers: { 'content-type': 'application/json' } }); };
   window.fetch = function (input, init) {
     init = init || {};
-    var u = new URL(typeof input === 'string' ? input : input.url, location.href);
+    var u = new URL(input instanceof Request ? input.url : String(input), location.href);
     if (u.origin !== location.origin) return orig(input, init);
     var m = (init.method || 'GET').toUpperCase();
     if (m !== 'GET') return Promise.resolve(json({}, 200));
