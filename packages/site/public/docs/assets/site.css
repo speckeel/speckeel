@@ -259,3 +259,95 @@ pre code { font-size: 0.85rem; }
 .foot { padding: 28px max(20px, calc((100% - 1120px) / 2)); border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
 .foot p { margin: 4px 0; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
 .foot img { border-radius: 50%; }
+
+/* Kinds: each kind with the app's own looping picture (same scenes as the "?" explainer), its icon and hue. */
+.kinds { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 14px; }
+.kind { --k-line: hsl(var(--h) 45% 48%); --k-fill: hsl(var(--h) 60% 92%); --k-ink: hsl(var(--h) 50% 34%);
+  display: grid; gap: 4px 18px; align-items: center; padding: 14px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 80px; }
+@media (prefers-color-scheme: dark) { .kind { --k-line: hsl(var(--h) 50% 62%); --k-fill: hsl(var(--h) 32% 24%); --k-ink: hsl(var(--h) 60% 76%); } }
+@media (min-width: 640px) { .kind { grid-template-columns: 210px 1fr; } }
+.kind h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.kind h3 code { font-size: 0.78em; }
+.kind p { margin: 4px 0; }
+.kind .eg { color: var(--muted); font-size: 0.94rem; }
+.kicon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--k-fill); color: var(--k-ink); flex: none; }
+.kicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kart { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto; }
+.kart rect, .kart .shield, .kart .part-box { fill: var(--sheet); stroke: var(--k-line); stroke-width: 2.5; }
+.kart .on rect, .kart rect.on { fill: var(--k-fill); }
+.kart text { fill: var(--ink); font: 700 13px var(--sans); text-anchor: middle; }
+.kart .strike, .kart .stop-x { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; fill: none; }
+.kart .tick { fill: none; stroke: var(--approved); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.kart .arrow, .kart .track, .kart .post, .kart .needle { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.kart .needle { stroke: var(--k-line); stroke-width: 4; transform-origin: 120px 110px; }
+.kart .hole { stroke: var(--signal); stroke-width: 3; stroke-dasharray: 4 6; }
+.kart .plank { fill: var(--approved); stroke: none; }
+.kart .stop, .kart .hit { fill: var(--k-line); }
+.kart .mini-card { stroke-width: 1.5; }
+.kart .gate { fill: var(--k-line); stroke: none; }
+.kart .mover { fill: var(--signal); display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .kart .beat { animation: k-beat 7s calc(var(--i) * 1.1s) infinite both; }
+  @keyframes k-beat { 0% { opacity: 0; transform: translateY(8px); } 9%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+  .kart .mover { display: block; animation: k-move 3.5s 1s ease-in-out infinite alternate; }
+  @keyframes k-move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .kart .needle { animation: k-needle 3.5s ease-in-out infinite alternate; }
+  @keyframes k-needle { from { rotate: -100deg; } to { rotate: 0deg; } }
+}
+
+/* The change cycle, animated on one 20 s clock (the send-back figure on 10 s). Without motion each figure shows its end state. */
+.cc .t { opacity: 0; }
+.cc .cc-new, .cc .cc-tl, .cc .cc-cr, .cc .cc-ok, .cc .cc-tick, .cc .cc-you, .cc .ccb-back, .cc .ccb-x, .cc .ccb-same, .cc .ccb-path, .cc .ccb-agent { opacity: 1; }
+.cc .cc-old.t0, .cc .ccb-review.t0 { opacity: 0; }
+.cc-ring { fill: none; stroke: var(--approved); stroke-width: 3; }
+.cc-done { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; fill: none; }
+.cc-tick { fill: none; stroke: var(--approved); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.cc .cc-ok { fill: var(--approved); font-weight: 700; }
+.cc .ccb-back { fill: var(--signal); font-weight: 700; }
+.ccb-x { stroke: var(--signal); stroke-width: 4; stroke-linecap: round; fill: none; }
+.cc-dot { fill: var(--signal); display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cc .t, .cc .t0, .cc-dot { animation: 20s linear infinite both; }
+  .cc-dot { display: block; }
+  .cc .cc-ask { animation-name: cc-ask; }
+  .cc .cc-brief { animation-name: cc-brief; }
+  .cc .cc-done { animation-name: cc-done; }
+  .cc .cc-cr { animation-name: cc-cr; }
+  .cc .cc-review { animation-name: cc-review; }
+  .cc .cc-ok, .cc .cc-tick, .cc .cc-you { animation-name: cc-ok; }
+  .cc .cc-old { animation-name: cc-old; }
+  .cc .cc-new { animation-name: cc-new; }
+  .cc .cc-ring { animation-name: cc-ring; }
+  .cc .cc-tl { animation-name: cc-tl; }
+  .cc-m1 { animation-name: cc-m1; } .cc-m2 { animation-name: cc-m2; } .cc-m3 { animation-name: cc-m3; } .cc-m4 { animation-name: cc-m4; }
+  @keyframes cc-ask { 0%, 4% { opacity: 0; } 6%, 40% { opacity: 1; } 43%, 100% { opacity: 0; } }
+  @keyframes cc-brief { 0%, 21% { opacity: 0; } 23%, 44% { opacity: 1; } 47%, 100% { opacity: 0; } }
+  @keyframes cc-done { 0%, 37% { opacity: 0; } 39%, 44% { opacity: 1; } 47%, 100% { opacity: 0; } }
+  @keyframes cc-cr { 0%, 36% { opacity: 0; } 38%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes cc-review { 0%, 36% { opacity: 0; } 38%, 56% { opacity: 1; } 57%, 100% { opacity: 0; } }
+  @keyframes cc-ok { 0%, 56% { opacity: 0; } 58%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes cc-old { 0%, 71% { opacity: 1; } 72%, 97% { opacity: 0; } 99%, 100% { opacity: 1; } }
+  @keyframes cc-new { 0%, 71% { opacity: 0; } 72%, 95% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  @keyframes cc-ring { 0%, 71% { opacity: 0; } 72% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes cc-tl { 0%, 80% { opacity: 0; } 82%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  @keyframes cc-m1 { 0%, 12% { opacity: 0; offset-distance: 0%; } 13% { opacity: 1; offset-distance: 0%; } 21% { opacity: 1; offset-distance: 100%; } 22%, 100% { opacity: 0; offset-distance: 100%; } }
+  @keyframes cc-m2 { 0%, 28% { opacity: 0; offset-distance: 0%; } 29% { opacity: 1; offset-distance: 0%; } 37% { opacity: 1; offset-distance: 100%; } 38%, 100% { opacity: 0; offset-distance: 100%; } }
+  @keyframes cc-m3 { 0%, 62% { opacity: 0; offset-distance: 0%; } 63% { opacity: 1; offset-distance: 0%; } 71% { opacity: 1; offset-distance: 100%; } 72%, 100% { opacity: 0; offset-distance: 100%; } }
+  @keyframes cc-m4 { 0%, 75% { opacity: 0; offset-distance: 0%; } 76% { opacity: 1; offset-distance: 0%; } 81% { opacity: 1; offset-distance: 100%; } 82%, 100% { opacity: 0; offset-distance: 100%; } }
+  /* Send back: 10 s */
+  .cc-back .t, .cc-back .t0, .cc-back .cc-dot { animation-duration: 10s; }
+  .cc-back .ccb-review { animation-name: ccb-review; }
+  .cc-back .ccb-back, .cc-back .ccb-agent { animation-name: ccb-back; }
+  .cc-back .ccb-x, .cc-back .ccb-same, .cc-back .ccb-path { animation-name: ccb-x; }
+  .cc-back .ccb-dot { animation-name: ccb-dot; }
+  @keyframes ccb-review { 0%, 30% { opacity: 1; } 32%, 96% { opacity: 0; } 98%, 100% { opacity: 1; } }
+  @keyframes ccb-back { 0%, 30% { opacity: 0; } 32%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  @keyframes ccb-x { 0%, 52% { opacity: 0; } 55%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  @keyframes ccb-dot { 0%, 34% { opacity: 0; offset-distance: 0%; } 35% { opacity: 1; offset-distance: 0%; } 50% { opacity: 1; offset-distance: 100%; } 54%, 100% { opacity: 0; offset-distance: 100%; } }
+}
+
+/* Standards page: numbered references. */
+.prose sup a { text-decoration: none; font-size: 0.8em; }
+.refs { font-size: 0.92rem; padding-left: 26px; }
+.refs li { margin: 8px 0; scroll-margin-top: 80px; }
+.refs a { overflow-wrap: anywhere; }

@@ -1,6 +1,6 @@
 import { OPS, callOp } from '@speckeel/core/ops';
 
-export type Status = 'draft' | 'in-review' | 'approved' | 'superseded' | 'rejected';
+export type Status = 'draft' | 'in-review' | 'approved' | 'rejected';
 export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[] };
 export type Rec = Row & {
   explain: string; body: Record<string, any>; scope: string; source: string; created_by: string; updated_by: string;

@@ -1,0 +1,101 @@
+<!-- title: How an approved card changes -->
+<!-- description: Approved cards are frozen. To change one, you ask, an agent proposes an edit, and you approve it or send it back. The card keeps its name and gets the next version. -->
+<h1>How an approved card changes</h1>
+<p class="intro">An approved card is frozen: nobody edits it directly, not you and not an agent. To change it you ask for a change, an agent proposes an <b>edit</b> (a change request), and you approve the edit or send it back. The card itself only moves when you approve.</p>
+
+<figure class="diagram cc">
+<svg viewBox="0 0 680 340" role="img" aria-labelledby="cc-t">
+  <title id="cc-t">The change cycle, animated. You tap Changed my mind on the approved card DEC-007. The request goes to the agents' briefing and waits there. An agent proposes CR-012, which goes to review; the briefing item is now answered. You approve CR-012, and DEC-007 changes in place: same name, version 3 becomes version 4, and version 3 stays on its timeline.</title>
+  <!-- The approved card -->
+  <rect class="d-box" x="20" y="30" width="230" height="110" rx="12"/>
+  <rect class="cc-ring t" x="14" y="24" width="242" height="122" rx="16"/>
+  <text class="d-t" x="135" y="52">DEC-007 · Retries</text>
+  <rect class="d-core" x="38" y="68" width="92" height="26" rx="13"/><text class="d-s d-on" x="84" y="81">Approved</text>
+  <text class="d-s cc-old t0" x="194" y="81">version 3</text><text class="d-s cc-new t" x="194" y="81">version 4</text>
+  <text class="d-t cc-old t0" x="135" y="118">Retry 3 times</text><text class="d-t cc-new t" x="135" y="118">Retry 5 times</text>
+  <!-- 1. You change your mind -->
+  <g class="cc-ask t"><rect class="d-soft" x="30" y="150" width="210" height="40" rx="20"/><text class="d-s" x="135" y="170">You: "Changed my mind"</text></g>
+  <!-- 2. The agents' briefing -->
+  <rect class="d-box" x="430" y="30" width="230" height="110" rx="12"/>
+  <text class="d-t" x="545" y="52">Agents' briefing</text>
+  <g class="cc-brief t"><rect class="d-soft" x="446" y="68" width="198" height="56" rx="10"/><text class="d-s" x="545" y="88">DEC-007: changed my mind,</text><text class="d-s" x="545" y="106">propose a change</text></g>
+  <path class="cc-done t" d="M456 96 H634"/>
+  <!-- 3. The edit -->
+  <g class="cc-cr t">
+    <rect class="d-box" x="250" y="200" width="230" height="110" rx="12"/>
+    <text class="d-t" x="365" y="222">CR-012 · Edit DEC-007</text>
+    <text class="d-s" x="365" y="248">Retry 3 times → 5 times</text>
+    <rect class="d-soft" x="300" y="264" width="130" height="28" rx="14"/>
+  </g>
+  <text class="d-s cc-review t" x="365" y="278">In review</text>
+  <text class="d-s cc-ok t" x="365" y="278">Approved</text>
+  <path class="cc-tick t" d="M444 274l8 8 16-18"/>
+  <text class="d-s cc-you t" x="365" y="326">you approve the edit</text>
+  <!-- 4. The timeline keeps the old version -->
+  <g class="cc-tl t">
+    <rect class="d-box" x="20" y="200" width="200" height="110" rx="12"/>
+    <text class="d-t" x="120" y="222">DEC-007 timeline</text>
+    <text class="d-t" x="120" y="256">version 3 → 4</text>
+    <text class="d-s" x="120" y="282">applied CR-012</text>
+  </g>
+  <!-- What travels -->
+  <circle class="cc-dot cc-m1" r="7" style="offset-path: path('M240 170 C330 170 340 96 430 96')"/>
+  <circle class="cc-dot cc-m2" r="7" style="offset-path: path('M545 140 C545 210 520 255 480 255')"/>
+  <circle class="cc-dot cc-m3" r="7" style="offset-path: path('M250 255 C200 255 210 190 210 140')"/>
+  <circle class="cc-dot cc-m4" r="7" style="offset-path: path('M80 140 V200')"/>
+</svg>
+<figcaption>The whole cycle, on a loop: ask, wait in the briefing, edit, approve, same card with the next version.</figcaption>
+</figure>
+
+<h2>Step by step</h2>
+<ol class="steps">
+  <li><h3>You change your mind</h3><p>Open the approved card and tap <b>Changed my mind</b>. Pick a reason, add a note if you like, and tap <b>Ask for a change</b>. This adds a comment to the card's history. The card stays approved, and agents keep building from it as it is.</p></li>
+  <li><h3>It waits in the agents' briefing</h3><p>Every agent that asks for a briefing sees your request in its feedback list, with your reasons: "a human changed their mind on this approved record". It stays there until an agent proposes a change to that card. Once one does, the request is answered and leaves the briefing.</p></li>
+  <li><h3>An agent proposes an edit</h3><p>The agent calls <code>kb_propose_change</code> (or someone runs <code>sk propose</code>). This makes a new card, an edit such as <code>CR-012</code>, that goes straight to review. It names the card it changes, the version it started from, the new words and the reason. The original card is not touched.</p></li>
+  <li><h3>You approve the edit</h3><p>The edit shows the old words crossed out and the new ones below. Tap <b>Approve change</b> and the original card changes in place: it keeps its name, gets the next version number, and the old version stays on its timeline with a before and after. The new version reaches agents' briefings and is committed to your repo, like any approval.</p></li>
+</ol>
+<div class="shots">
+  <figure><picture><source srcset="/docs/assets/shots/change-dark.jpg" media="(prefers-color-scheme: dark)"><img src="/docs/assets/shots/change-light.jpg" width="375" height="812" alt="A change request showing the old sentence crossed out and the new one below, with Send back and Approve change buttons" loading="lazy"></picture><figcaption>An edit in review: old words crossed out, new ones below.</figcaption></figure>
+</div>
+
+<h2>If you send the edit back</h2>
+<figure class="diagram cc cc-back">
+<svg viewBox="0 0 680 210" role="img" aria-labelledby="ccb-t">
+  <title id="ccb-t">Sending the edit back, animated. CR-012 is in review. You send it back, so it becomes sent back and returns to the agent with your reasons. DEC-007 stays approved at version 3, unchanged.</title>
+  <rect class="d-box" x="20" y="40" width="230" height="110" rx="12"/>
+  <text class="d-t" x="135" y="62">DEC-007 · Retries</text>
+  <rect class="d-core" x="38" y="78" width="92" height="26" rx="13"/><text class="d-s d-on" x="84" y="91">Approved</text>
+  <text class="d-s" x="194" y="91">version 3</text>
+  <text class="d-t" x="135" y="128">Retry 3 times</text>
+  <rect class="d-box" x="430" y="40" width="230" height="110" rx="12"/>
+  <text class="d-t" x="545" y="62">CR-012 · Edit DEC-007</text>
+  <text class="d-s" x="545" y="88">Retry 3 times → 5 times</text>
+  <rect class="d-soft" x="480" y="104" width="130" height="28" rx="14"/>
+  <text class="d-s ccb-review t0" x="545" y="118">In review</text>
+  <text class="d-s ccb-back t" x="545" y="118">Sent back</text>
+  <path class="ccb-x t" d="M330 80l20 20M350 80l-20 20"/>
+  <text class="d-s ccb-same t" x="340" y="124">card unchanged</text>
+  <path class="d-line d-dash ccb-path t" d="M430 90 H372"/><path class="d-line d-dash ccb-path t" d="M308 90 H256"/>
+  <text class="d-s ccb-agent t" x="545" y="182">back to the agent, with your reasons</text>
+  <circle class="cc-dot ccb-dot" r="7" style="offset-path: path('M430 90 H340')"/>
+</svg>
+</figure>
+<p>Tap <b>Send back</b> on the edit and pick your reasons. The edit becomes sent back, and the original card stays exactly as it was, still approved, at the same version. Agents keep building from it.</p>
+<p>The agent sees your reasons in its briefing. It can revise the edit (which takes it back to draft) and submit it again, or withdraw it. Your original "Changed my mind" request does not come back on its own: it was answered when the edit was made. If you still want the change after withdrawing an edit, tap <b>Changed my mind</b> again.</p>
+
+<h2>Where things stand at each step</h2>
+<table>
+  <tr><th>Step</th><th>The card</th><th>The edit</th><th>Agents' briefing</th></tr>
+  <tr><td>You change your mind</td><td>Approved, version 3, used by agents</td><td>None yet</td><td>Lists your request</td></tr>
+  <tr><td>An agent proposes an edit</td><td>Approved, version 3, unchanged</td><td>In review</td><td>Request answered; the edit waits for you</td></tr>
+  <tr><td>You approve the edit</td><td>Approved, version 4, same name</td><td>Approved</td><td>Uses version 4</td></tr>
+  <tr><td>You send the edit back</td><td>Approved, version 3, unchanged</td><td>Sent back</td><td>Lists your reasons on the edit</td></tr>
+</table>
+
+<h2>Good to know</h2>
+<ul>
+  <li><b>One name for one idea.</b> A card never becomes a new card when it changes. Links to it, and the name in your code and docs, stay right.</li>
+  <li><b>Every version is kept.</b> Open the card's <b>History</b> to see each version, who changed what and why. Your repo's git history has them too.</li>
+  <li><b>Stale edits are refused.</b> If the card moved to a newer version after the edit was made, approving the edit is refused. The agent proposes again from the current version, so two edits can't silently overwrite each other.</li>
+  <li><b>Only drafts are edited directly.</b> A draft, or a card still in review, changes with a normal edit (which sends it back to draft). The cycle on this page is only for approved cards.</li>
+</ul>

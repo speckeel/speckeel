@@ -1,0 +1,142 @@
+<!-- title: SpecKeel and the standards -->
+<!-- description: Where SpecKeel fits next to the software life cycle (ISO/IEC/IEEE 12207, 29148), ITIL 4 change enablement, decision records, BDD, and today's spec-driven agent tools. -->
+<h1>SpecKeel and the standards</h1>
+<p class="intro">SpecKeel is not a process framework, and using it doesn't make you compliant with any standard. It keeps the approved facts a process depends on, with three controls most standards ask for: a named person approves, every change is recorded, and work traces back to what was approved. This page shows where that fits.</p>
+
+<div class="plain"><span class="callout-label">In plain words</span>
+<p>Standards describe <i>what a good team does</i>: agree on requirements, record decisions, control changes, check the result. SpecKeel is the place where the agreed parts live, so people and agents build from the same approved version.</p></div>
+
+<h2>Across the software life cycle</h2>
+<p>ISO/IEC/IEEE 12207 is the international framework of software life cycle processes. Its 2026 edition groups them into agreement, organisational, technical management and technical processes, and it does not prescribe a life cycle model, so it applies to agile work too.<sup><a href="#ref-12207">[1]</a></sup> Here is where each kind of SpecKeel record sits along the technical processes.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 320" role="img" aria-labelledby="sdlc-t">
+  <title id="sdlc-t">Five life cycle stages and the SpecKeel records for each. Requirements: words, targets, stories, journeys. Design: parts, life cycles, promises, choices. Build: tasks, skills and the agent briefing. Verify: scenario test runs and gaps. Operate and maintain: edits, gaps and rules. Across all stages: decisions, configuration and information management through approved versions, edits, the timeline and the git export.</title>
+  <rect class="d-box" x="10" y="16" width="124" height="56" rx="12"/><text class="d-t" x="72" y="36">Requirements</text><text class="d-s" x="72" y="56">what and why</text>
+  <rect class="d-box" x="150" y="16" width="124" height="56" rx="12"/><text class="d-t" x="212" y="36">Design</text><text class="d-s" x="212" y="56">how it's shaped</text>
+  <rect class="d-box" x="290" y="16" width="124" height="56" rx="12"/><text class="d-t" x="352" y="36">Build</text><text class="d-s" x="352" y="56">implementation</text>
+  <rect class="d-box" x="430" y="16" width="124" height="56" rx="12"/><text class="d-t" x="492" y="36">Verify</text><text class="d-s" x="492" y="56">does it hold?</text>
+  <rect class="d-box" x="570" y="16" width="124" height="56" rx="12"/><text class="d-t" x="632" y="36">Maintain</text><text class="d-s" x="632" y="56">change over time</text>
+  <path class="d-line" d="M134,44 H146"/><path class="d-line" d="M274,44 H286"/><path class="d-line" d="M414,44 H426"/><path class="d-line" d="M554,44 H566"/>
+  <path class="d-line d-dash" d="M72,72 V88"/><path class="d-line d-dash" d="M212,72 V88"/><path class="d-line d-dash" d="M352,72 V88"/><path class="d-line d-dash" d="M492,72 V88"/><path class="d-line d-dash" d="M632,72 V88"/>
+  <rect class="d-soft" x="10" y="88" width="124" height="128" rx="10"/>
+  <text class="d-s" x="72" y="112">Word  TERM</text><text class="d-s" x="72" y="138">Target  REQ</text><text class="d-s" x="72" y="164">Story  SC</text><text class="d-s" x="72" y="190">Journey  FLOW</text>
+  <rect class="d-soft" x="150" y="88" width="124" height="128" rx="10"/>
+  <text class="d-s" x="212" y="112">Part  MOD</text><text class="d-s" x="212" y="138">Life cycle  SM</text><text class="d-s" x="212" y="164">Promise  INV</text><text class="d-s" x="212" y="190">Choice  DEC</text>
+  <rect class="d-soft" x="290" y="88" width="124" height="128" rx="10"/>
+  <text class="d-s" x="352" y="112">Task  WORK</text><text class="d-s" x="352" y="138">Skill  SKILL</text><text class="d-s" x="352" y="164">Agent briefing</text><text class="d-s" x="352" y="190">over MCP</text>
+  <rect class="d-soft" x="430" y="88" width="124" height="128" rx="10"/>
+  <text class="d-s" x="492" y="112">Story test runs</text><text class="d-s" x="492" y="138">per commit</text><text class="d-s" x="492" y="164">Gap  GAP</text>
+  <rect class="d-soft" x="570" y="88" width="124" height="128" rx="10"/>
+  <text class="d-s" x="632" y="112">Edit  CR</text><text class="d-s" x="632" y="138">Gap  GAP</text><text class="d-s" x="632" y="164">Rule  RULE</text>
+  <rect class="d-core" x="10" y="236" width="684" height="72" rx="14"/>
+  <text class="d-t d-on" x="352" y="256">Technical management, in every stage</text>
+  <text class="d-s d-on" x="352" y="278">decisions: Choice cards · configuration: approved versions, edits, git export</text>
+  <text class="d-s d-on" x="352" y="296">information: one store of records and an append-only timeline</text>
+</svg>
+</figure>
+
+<table>
+  <tr><th>12207 process</th><th>What SpecKeel keeps for it</th></tr>
+  <tr><td>Stakeholder needs and requirements definition, software requirements definition</td><td>Words (agreed vocabulary), targets with a metric, a number and how to measure it, stories as given / when / then, and journeys across people and screens.</td></tr>
+  <tr><td>Architecture and design definition</td><td>Parts with their boundary, what they own and their interfaces; life cycles as states and transitions; promises that must always hold.</td></tr>
+  <tr><td>Decision management</td><td>Choices: the question, options with pros and cons, the chosen option, the reason, and whether it can be reversed. Only a person can decide.</td></tr>
+  <tr><td>Configuration management</td><td>Approved records act as the baseline. They change only through an approved edit, each change gets a new version on the same card, and every approval is committed to your repo.</td></tr>
+  <tr><td>Information management</td><td>One store of typed records, each with a sentence for people and detail for agents, plus an append-only timeline of every change.</td></tr>
+  <tr><td>Verification</td><td>Agents report story test results per commit (<code>kb_record_run</code>), and gaps record what's missing or broken.</td></tr>
+</table>
+
+<h2>Requirements and traceability</h2>
+<p>ISO/IEC/IEEE 29148 covers requirements engineering. It defines requirements traceability as the "identification and documentation of the derivation path (upward) and allocation/flow-down path (downward) of requirements".<sup><a href="#ref-29148">[2]</a></sup></p>
+<p>In SpecKeel those paths are typed links between records: <code>derived-from</code> points up to where a record came from, and <code>implements</code>, <code>verifies</code> and <code>depends-on</code> point across and down. The map draws them, and a part's card counts what it holds. A target carries its own measurement method, so each one says how it will be checked.</p>
+<p>Some agent tools write requirements in EARS (the Easy Approach to Requirements Syntax), patterns such as "When [event], the system shall [response]".<sup><a href="#ref-ears">[3]</a></sup> SpecKeel doesn't require a sentence pattern; behaviour that must be testable goes in a story's given / when / then.</p>
+
+<h2>Change enablement (ITIL 4)</h2>
+<p>ITIL 4 defines a change as "the addition, modification, or removal of anything that could have a direct or indirect effect on services". The purpose of its change enablement practice is "to maximize the number of successful service and product changes by properly assessing risks, authorizing changes to proceed, and managing the change schedule".<sup><a href="#ref-itil">[4]</a></sup> ITIL 4 lets a <i>change authority</i> other than a central board approve changes, and sorts changes into standard (pre-approved, low risk), normal and emergency.<sup><a href="#ref-itsm">[5]</a></sup></p>
+
+<figure class="diagram">
+<svg viewBox="0 0 700 250" role="img" aria-labelledby="itil-t">
+  <title id="itil-t">ITIL 4 in general terms: a change is requested, its risk assessed, it is authorised, then scheduled and done. In SpecKeel: you tap Changed my mind, an agent proposes an edit with its reason, you approve it as the change authority, and the card changes in place with the old version on the timeline and in git.</title>
+  <text class="d-s" x="350" y="14">ITIL 4 change enablement, in general terms</text>
+  <rect class="d-box" x="10" y="28" width="150" height="54" rx="12"/><text class="d-t" x="85" y="55">Change requested</text>
+  <rect class="d-box" x="190" y="28" width="150" height="54" rx="12"/><text class="d-t" x="265" y="55">Risk assessed</text>
+  <rect class="d-box" x="370" y="28" width="150" height="54" rx="12"/><text class="d-t" x="445" y="55">Authorised</text>
+  <rect class="d-box" x="550" y="28" width="140" height="54" rx="12"/><text class="d-t" x="620" y="55">Scheduled, done</text>
+  <path class="d-line" d="M160,55 H182"/><polygon class="d-arrow" points="190,55 180,50 180,60"/>
+  <path class="d-line" d="M340,55 H362"/><polygon class="d-arrow" points="370,55 360,50 360,60"/>
+  <path class="d-line" d="M520,55 H542"/><polygon class="d-arrow" points="550,55 540,50 540,60"/>
+  <path class="d-line d-dash" d="M85,82 V140"/><path class="d-line d-dash" d="M265,82 V140"/><path class="d-line d-dash" d="M445,82 V140"/><path class="d-line d-dash" d="M620,82 V140"/>
+  <text class="d-s" x="350" y="128">In SpecKeel</text>
+  <rect class="d-soft" x="10" y="140" width="150" height="72" rx="12"/><text class="d-t" x="85" y="164">Changed my mind</text><text class="d-s" x="85" y="190">on an approved card</text>
+  <rect class="d-soft" x="190" y="140" width="150" height="72" rx="12"/><text class="d-t" x="265" y="164">Edit proposed</text><text class="d-s" x="265" y="190">old and new, a reason</text>
+  <rect class="d-core" x="370" y="140" width="150" height="72" rx="12"/><text class="d-t d-on" x="445" y="164">You approve</text><text class="d-s d-on" x="445" y="190">agents never can</text>
+  <rect class="d-soft" x="550" y="140" width="140" height="72" rx="12"/><text class="d-t" x="620" y="164">Same card, v+1</text><text class="d-s" x="620" y="190">timeline and git</text>
+  <path class="d-line d-ok" d="M160,176 H182"/><polygon class="d-arrow" points="190,176 180,171 180,181"/>
+  <path class="d-line d-ok" d="M340,176 H362"/><polygon class="d-arrow" points="370,176 360,171 360,181"/>
+  <path class="d-line d-ok" d="M520,176 H542"/><polygon class="d-arrow" points="550,176 540,171 540,181"/>
+  <text class="d-s" x="350" y="238">SpecKeel controls changes to specs, not to running services.</text>
+</svg>
+</figure>
+
+<table>
+  <tr><th>ITIL 4 idea</th><th>In SpecKeel</th></tr>
+  <tr><td>Change</td><td>An edit (change request, <code>CR</code>) to an approved card. Drafts and cards in review are edited directly; there is nothing to control yet.</td></tr>
+  <tr><td>Change authority</td><td>Owners and reviewers. Agents can't approve, send back or decide, and you can't approve your own change unless you work alone (solo mode, flagged on the timeline). See <a href="/docs/guards/">Guards, roles and rules</a>.</td></tr>
+  <tr><td>Assessing risk</td><td>The edit shows the old and new words side by side, with the agent's reason. Custom rules can send sensitive cards straight to review or flag each change on the timeline.</td></tr>
+  <tr><td>Change record and audit</td><td>Every step is an event with who, when, and before and after. Approved versions are committed to your repo.</td></tr>
+  <tr><td>Standard changes</td><td>No pre-approved changes to approved cards: every edit is reviewed. Custom rules can refuse some agent writes outright.</td></tr>
+  <tr><td>Emergency changes</td><td>No separate path. A person approves every edit, however urgent.</td></tr>
+</table>
+<p>The whole cycle, animated, is in <a href="/docs/change-cycle/">How an approved card changes</a>.</p>
+
+<h2>Decision records</h2>
+<p>Architecture decision records (ADRs), as Michael Nygard proposed in 2011, give each decision a title, context, decision, status and consequences. When a later ADR reverses one, the old ADR is kept and marked superseded.<sup><a href="#ref-adr">[6]</a></sup></p>
+<p>A SpecKeel choice holds the same thinking in typed fields: the question, each option with pros and cons, the option chosen, the reason, and whether it's reversible. When a choice changes, SpecKeel does not make a new card and mark the old one superseded. The same card gets an approved edit and the next version, and the earlier versions stay on its timeline and in git. One idea keeps one name, so links and references never go stale.</p>
+
+<h2>Behaviour specs (BDD)</h2>
+<p>A story follows the given / when / then shape of Gherkin, the language Cucumber uses for executable specifications.<sup><a href="#ref-gherkin">[7]</a></sup> Each story is marked as engine level or user level, and agents report its test runs per commit, so you can see which approved behaviour is checked.</p>
+
+<h2>Spec-driven development with agents</h2>
+<p>Spec-driven development, writing a structured spec first and having agents build from it, is on the Thoughtworks Technology Radar (November 2025, Assess). It names Amazon's Kiro, GitHub's spec-kit and Tessl, and warns that some tools produce "lengthy spec files that are hard to review".<sup><a href="#ref-radar">[8]</a></sup></p>
+<ul>
+  <li><b>GitHub Spec Kit</b> runs phases in order (specify, plan, tasks, implement and converge), each producing a Markdown file that feeds the next, with a constitution of non-negotiable project principles.<sup><a href="#ref-speckit">[9]</a></sup><sup><a href="#ref-speckit-ms">[10]</a></sup></li>
+  <li><b>Kiro</b> keeps a feature spec as requirements in EARS notation, a design and a task list, with approval gates between the phases unless you choose a quick spec.<sup><a href="#ref-kiro">[11]</a></sup><sup><a href="#ref-kiro-fs">[12]</a></sup></li>
+  <li><b>Claude Code</b> reads a <code>CLAUDE.md</code> at the start of every conversation, recommends exploring and planning before coding, and connects to tools over MCP.<sup><a href="#ref-cc">[13]</a></sup></li>
+  <li><b>MCP and AGENTS.md</b>, the protocol for connecting agents to tools and a shared instructions file, were given to the Agentic AI Foundation under the Linux Foundation in December 2025.<sup><a href="#ref-aaif">[14]</a></sup></li>
+</ul>
+
+<table>
+  <tr><th></th><th>Spec files (Spec Kit, Kiro)</th><th>SpecKeel</th></tr>
+  <tr><td>Unit of review</td><td>A whole document per phase</td><td>One small card at a time, each approved on its own</td></tr>
+  <tr><td>Shape</td><td>Markdown with conventions</td><td>Thirteen typed kinds, checked on every save</td></tr>
+  <tr><td>Who approves</td><td>Whoever edits or merges the files</td><td>Owners and reviewers only; agents are refused in code</td></tr>
+  <tr><td>Later changes</td><td>Edit the file</td><td>An edit card you approve; same card, next version, history kept</td></tr>
+  <tr><td>How agents read it</td><td>Files in the repo and agent instructions</td><td>A briefing over MCP with only approved cards, plus your feedback</td></tr>
+  <tr><td>Where it lives</td><td>Your repo</td><td>SpecKeel's database, exported to your repo</td></tr>
+</table>
+<p>They work together. Any MCP agent, Claude Code included, can call SpecKeel's briefing before a task, and a project can keep its <code>CLAUDE.md</code> or constitution for coding style while SpecKeel holds the approved behaviour. Small cards are SpecKeel's answer to specs that are too long to review well.</p>
+
+<h2>What SpecKeel doesn't cover</h2>
+<ul>
+  <li>Certification or audit evidence on its own. It gives you records and a history; your auditors decide what counts.</li>
+  <li>Running services: incidents, deployments and release schedules stay in your other tools.</li>
+  <li>Testing. Agents report results, but your test tools run them.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+  <li id="ref-12207">ISO/IEC/IEEE 12207:2026, <i>Systems and software engineering — Software life cycle processes</i>. <a href="https://www.iso.org/standard/90219.html">iso.org/standard/90219.html</a></li>
+  <li id="ref-29148">ISO/IEC/IEEE 29148:2018, <i>Systems and software engineering — Life cycle processes — Requirements engineering</i>, definition 3.1.23. <a href="https://www.iso.org/standard/72089.html">iso.org/standard/72089.html</a></li>
+  <li id="ref-ears">Mavin, Wilkinson, Harwood and Novak, <i>Easy Approach to Requirements Syntax (EARS)</i>, IEEE Requirements Engineering Conference, 2009. <a href="https://research.manchester.ac.uk/en/publications/easy-approach-to-requirements-syntax-ears/">research.manchester.ac.uk</a></li>
+  <li id="ref-itil">AWS, <i>Change enablement in ITIL 4</i>, quoting the ITIL 4 Change Enablement Practice Guide (PeopleCert). <a href="https://docs.aws.amazon.com/wellarchitected/latest/change-enablement-in-the-cloud/change-enablement-in-itil4.html">docs.aws.amazon.com</a></li>
+  <li id="ref-itsm">ITSM.tools, <i>Change Enablement in ITIL 4: Definition, Practice and Best Approaches</i>. <a href="https://itsm.tools/change-enablement/">itsm.tools/change-enablement</a></li>
+  <li id="ref-adr">Michael Nygard, <i>Documenting Architecture Decisions</i>, 2011. <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">cognitect.com</a></li>
+  <li id="ref-gherkin">Cucumber, <i>Gherkin reference</i>. <a href="https://cucumber.io/docs/gherkin/reference/">cucumber.io/docs/gherkin/reference</a></li>
+  <li id="ref-radar">Thoughtworks Technology Radar, <i>Spec-driven development</i>, November 2025. <a href="https://www.thoughtworks.com/radar/techniques/spec-driven-development">thoughtworks.com</a></li>
+  <li id="ref-speckit">GitHub, <i>Spec Kit</i>. <a href="https://github.github.com/spec-kit/">github.github.com/spec-kit</a></li>
+  <li id="ref-speckit-ms">Microsoft for Developers, <i>Diving Into Spec-Driven Development With GitHub Spec Kit</i>, September 2025. <a href="https://developer.microsoft.com/blog/spec-driven-development-spec-kit/">developer.microsoft.com</a></li>
+  <li id="ref-kiro">Kiro, <i>Specs: concepts</i>. <a href="https://kiro.dev/docs/specs/concepts">kiro.dev/docs/specs/concepts</a></li>
+  <li id="ref-kiro-fs">Kiro, <i>Feature specs</i>. <a href="https://kiro.dev/docs/specs/feature-specs/">kiro.dev/docs/specs/feature-specs</a></li>
+  <li id="ref-cc">Anthropic, <i>Claude Code best practices</i>. <a href="https://www.anthropic.com/engineering/claude-code-best-practices">anthropic.com</a></li>
+  <li id="ref-aaif">OpenAI, <i>OpenAI co-founds the Agentic AI Foundation under the Linux Foundation, donates AGENTS.md</i>, 9 December 2025. <a href="https://openai.com/index/agentic-ai-foundation/">openai.com</a></li>
+</ol>

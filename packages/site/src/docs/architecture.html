@@ -45,7 +45,7 @@
   <tr><td><code>title</code></td><td>Short name, at most 80 characters</td></tr>
   <tr><td><code>summary</code>, <code>explain</code></td><td>Human layer: one sentence; up to five more</td></tr>
   <tr><td><code>body</code></td><td>Agent layer: JSON, validated against the kind's schema on every write</td></tr>
-  <tr><td><code>status</code></td><td>draft, in-review, approved, superseded, rejected</td></tr>
+  <tr><td><code>status</code></td><td>draft, in-review, approved, rejected (sent back or withdrawn). Approved records change in place by change request; older versions are in the events</td></tr>
   <tr><td><code>version</code></td><td>Bumped on every change; writes must send the version they read</td></tr>
   <tr><td><code>scope</code>, <code>source</code>, <code>tags</code></td><td>v1 or later; where it came from (file:line, human, agent); labels</td></tr>
   <tr><td><code>created_by</code>, <code>updated_by</code>, <code>approved_by</code>, timestamps</td><td>Who and when</td></tr>
