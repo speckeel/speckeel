@@ -65,7 +65,13 @@
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+/* Nothing may widen the page. Real cards hold long unbroken words (file paths, URLs, ids, code calls), and an
+   unbroken word sets the min-content width of every grid track and flex item around it, so one path made whole
+   pages and sheets scroll sideways. `anywhere` lets such a word break and stops it from setting min-content;
+   controls keep normal breaking so short labels never split. `clip` is the last guard, not the fix. */
+body { margin: 0; overflow-wrap: anywhere; overflow-x: clip; }
+:is(button, .button, select, input, .chip, .filter, .preset, .ktag, .tabbar a, .nav-top a, .waiting, .rid, time) { overflow-wrap: normal; }
+img, video, canvas { max-width: 100%; }
 main { max-width: 640px; margin: 0 auto; padding: 8px 18px 140px; }
 h1 { font-size: 1.6rem; line-height: 1.2; margin: 18px 0 10px; letter-spacing: -0.01em; }
 h2 { font-size: 1.1rem; margin: 28px 0 8px; }
@@ -445,7 +451,7 @@ main:has(.deck) { padding-bottom: 24px; }
 .preset:has(:checked)::before { content: '\2713'; margin-right: 6px; }
 .preset:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px; }
 dialog.sheet {
-  width: 100%; max-width: 640px; margin: auto auto 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  width: 100%; max-width: 640px; max-height: 92dvh; overflow: hidden auto; overscroll-behavior: contain; margin: auto auto 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
   border: 0; border-radius: 22px 22px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -10px 40px var(--shadow);
 }
 dialog::backdrop { background: #0a121d8c; }
@@ -649,11 +655,15 @@ body:has(.tabbar) .toast:not(.above) { bottom: calc(76px + env(safe-area-inset-b
   body:has(.tabbar) .toast:not(.above) { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 719px) { .bar:has(.switcher) .word { display: none; } }
+/* Narrow phones have room for the tile but not a readable name, which showed as one clipped letter.
+   The tile alone is the switcher there; the sheet it opens lists every project by full name. */
+@media (max-width: 479px) { .switcher .pname { display: none; } .switcher { gap: 6px; padding-right: 8px; } }
 
 /* Popovers: the switcher is a bottom sheet on phones, a dropdown on desktop; the account menu is a dropdown. */
 .pop {
   margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--sheet); color: var(--ink); box-shadow: 0 12px 40px var(--shadow); overscroll-behavior: contain;
+  max-width: calc(100vw - 20px); max-height: calc(100dvh - 80px); overflow: hidden auto;
 }
 .pop::backdrop { background: #0a121d66; }
 .menu { inset: 60px 10px auto auto; min-width: 250px; }
@@ -749,7 +759,7 @@ body:has(.signin) .bar { display: none; }
 @media (max-width: 719px) { .bar .share-btn span { display: none; } .bar .share-btn { background: none; color: var(--bar-muted); } }
 .share-head { display: flex; justify-content: space-between; align-items: center; }
 .share-head h2 { margin: 0; font-size: 1.3rem; }
-.share { display: grid; gap: 10px; max-height: 84dvh; overflow: auto; }
+.share { display: grid; gap: 10px; }
 .share-form { display: grid; gap: 12px; }
 .share-form input[type=search] { font-size: 1.05rem; min-height: 52px; }
 .found, .access { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }

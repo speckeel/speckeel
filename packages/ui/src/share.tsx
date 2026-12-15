@@ -92,7 +92,7 @@ export function Share({ onClose }: { onClose: () => void }) {
         <div className="share-head"><h2>Share {me.project.name}</h2><button className="quiet" onClick={onClose}>Done</button></div>
         <form onSubmit={submit} className="share-form">
           <label htmlFor="share-q" className="sr">Name, GitHub username or email</label>
-          <input id="share-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, GitHub username or email…"
+          <input id="share-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, username or email…"
             autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="send" />
           {(!!results.length || !!members.length) && (
             <ul className="found" aria-label="Matches">
