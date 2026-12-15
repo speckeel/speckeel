@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SpecKeel dashboard preview</title>
+<style>body{font:14px system-ui;margin:12px;background:#ddd}#out{white-space:pre-wrap;background:#fff;padding:8px;font:12px ui-monospace,monospace}#grid{display:flex;flex-wrap:wrap;gap:12px}iframe{border:1px solid #888;background:#fff}figure{margin:0}figcaption{font:12px ui-monospace,monospace}</style></head>
+<body><pre id="out">running…</pre><div id="grid"></div>
+<script>
+{
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 360), H = +(q.get('h') || 740), theme = q.get('theme') || '';
+const IDS = (q.get('ids') || '').split(',').filter(Boolean);
+const ROUTES = ['#/', '#/review', '?view=list#/review', '?view=table#/review', '#/map', '#/insights', '#/browse', '#/kinds', '#/activity', '#/k/SM', '#/k/FLOW', '#/k/DEC', '#/t/engine', '#/s/in-review', '#/projects', '#/project/settings', '#/rule', '#/token', '#/appearance', '#/connections', '#/new', '?tour=1#/'].concat(IDS.flatMap(id => ['#/r/' + id])).concat(['#/r/SM-001/raw', '#/map/DEC-001']);
+const ACTS = { projects: '.switcher', account: '.avatar-btn', views: '.view-btn', share: '.share-btn', sendback: '.round.no', explain: '.kq', export: 'button.export-btn, .spec-tools button' };
+const out = document.getElementById('out'), grid = document.getElementById('grid');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const desc = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '') + (el.textContent ? ' "' + el.textContent.trim().slice(0, 24) + '"' : '');
+function audit(win, scope) {
+  const d = win.document, de = d.documentElement, vw = de.clientWidth;
+  const res = { vw, sw: de.scrollWidth, bad: [], scrollers: [] };
+  const root = scope || d.body;
+  const over = el => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > vw + 1 || r.left < -1); };
+  const clipped = el => { for (let p = el.parentElement; p && p !== d.body; p = p.parentElement) { const cs = win.getComputedStyle(p); if (cs.overflowX !== 'visible') { const r = p.getBoundingClientRect(); if (r.right <= vw + 1 && r.left >= -1) return true; } } return false; };
+  for (const el of root.querySelectorAll('*')) {
+    if (el.closest('.poster-off')) continue;
+    const cs = win.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(cs.overflowX) && el.clientWidth) res.scrollers.push(desc(el) + ' ' + el.clientWidth + '<' + el.scrollWidth);
+    if (over(el) && !clipped(el) && !(el.parentElement && el.parentElement !== root && over(el.parentElement))) res.bad.push(desc(el) + ' [' + Math.round(el.getBoundingClientRect().left) + '..' + Math.round(el.getBoundingClientRect().right) + ']');
+  }
+  return res;
+}
+const KNOWN = /fieldset\.filters|\.trail|\.jump|\.track|\.card-body/;
+function fmt(label, r) { r.scrollers = r.scrollers.filter(x => !KNOWN.test(x)); return label + '  vw=' + r.vw + ' sw=' + r.sw + (r.sw > r.vw ? '  <<PAGE SCROLLS SIDEWAYS>>' : '') + (r.bad.length ? '\n   out: ' + r.bad.slice(0, 6).join('\n        ') : '') + (r.scrollers.length ? '\n   scrollers: ' + r.scrollers.slice(0, 6).join(' | ') : ''); }
+function frame(route, w, h) {
+  const f = document.createElement('iframe'); f.width = w; f.height = h;
+  const [qs, hash] = route.includes('#') ? [route.split('#')[0], '#' + route.split('#')[1]] : ['', route];
+  const p = new URLSearchParams(qs.replace(/^\?/, '')); if (theme) p.set('theme', theme);
+  f.src = 'app/index.html?' + p + hash;
+  const fig = document.createElement('figure'); const cap = document.createElement('figcaption'); cap.textContent = route + ' @' + w; fig.append(cap, f); grid.append(fig);
+  return new Promise(r => f.onload = () => r(f));
+}
+async function act(f, sel) {
+  const el = f.contentDocument.querySelector(sel); if (!el) return null;
+  try { f.contentWindow.alert = f.contentWindow.confirm = f.contentWindow.prompt = () => false; } catch (e) {}
+  el.click(); await sleep(500);
+  const open = f.contentDocument.querySelector(':popover-open, dialog[open]');
+  return open;
+}
+async function run() {
+  const show = q.get('show');
+  if (show) {
+    const f = await frame(show, W, H); await sleep(1500);
+    let line = fmt(show, audit(f.contentWindow));
+    if (q.get('act')) { const o = await act(f, ACTS[q.get('act')] || q.get('act')); line += '\n' + (o ? fmt('  +' + q.get('act'), audit(f.contentWindow)) + '\n   overlay ' + desc(o).slice(0, 60) + ' client=' + o.clientWidth + ' scroll=' + o.scrollWidth : '  (no ' + q.get('act') + ')'); }
+    if (q.get('scroll')) f.contentWindow.scrollTo(0, +q.get('scroll'));
+    out.textContent = line; return;
+  }
+  const lines = [];
+  const from = +(q.get('from') || 0), to = +(q.get('to') || ROUTES.length);
+  for (const route of ROUTES.slice(from, to)) {
+    const f = await Promise.race([frame(route, W, 300), sleep(8000).then(() => null)]);
+    if (!f) { lines.push(route + '  (did not load)'); grid.innerHTML = ''; continue; }
+    await sleep(1300);
+    lines.push(fmt(route, audit(f.contentWindow)));
+    for (const [name, sel] of Object.entries(ACTS)) {
+      if (!f.contentDocument.querySelector(sel)) continue;
+      const o = await act(f, sel);
+      const r = audit(f.contentWindow);
+      lines.push(fmt('   +' + name, r) + (o ? '\n   overlay ' + desc(o).slice(0, 40) + ' client=' + o.clientWidth + ' scroll=' + o.scrollWidth + (o.scrollWidth > o.clientWidth + 1 ? '  <<OVERLAY SCROLLS SIDEWAYS>>' : '') : ''));
+      try { f.contentDocument.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); f.contentDocument.querySelectorAll('dialog[open]').forEach(dl => dl.close()); } catch (e) {}
+      await sleep(200);
+    }
+    out.textContent = 'progress ' + lines.length + ' …';
+    f.parentElement.remove();
+  }
+  const issues = lines.filter(l => /SIDEWAYS|out:|scrollers:|did not load/.test(l));
+  out.textContent = 'FINISHED ' + W + 'px theme=' + (theme || 'classic') + ' routes ' + from + '-' + to + '\n' + (issues.length ? issues.join('\n') : 'no issues');
+}
+run().catch(e => out.textContent += '\nERR ' + e.message);
+}
+</script></body></html>
