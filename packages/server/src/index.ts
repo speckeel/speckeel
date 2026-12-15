@@ -6,7 +6,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
@@ -206,6 +206,26 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     const out = acceptInvite(db, code, login);
     if (!sessionLogin(c)) startSession(c, login);
     return c.json(out);
+  });
+
+  // Public read-only links. The page is /view#<token>: the token sits after the #, so browsers never send it to this server in
+  // the path, in Referer headers or to analytics; the page reads it and asks /public/spec with it in a header. Neither is indexed,
+  // neither carries the tracker, and the API answers only GET: nothing a link holder sends can change anything.
+  const privatePage = (res: Response) => {
+    res.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+    res.headers.set('referrer-policy', 'no-referrer');
+    res.headers.set('cache-control', 'no-store');
+    res.headers.set('x-frame-options', 'DENY');
+    return res;
+  };
+  app.get('/view', () => privatePage(file('view.html') ?? missing()));
+  app.get('/public/spec', (c) => {
+    try {
+      return privatePage(c.json(publicSpec(db, c.req.header('x-speckeel-share') ?? '')));
+    } catch (e: any) {
+      if (e.rule === 'share-link-gone') return privatePage(c.json({ error: { rule: e.rule, reason: e.message } }, 404));
+      throw e;
+    }
   });
 
   // Email sign-in for people invited by email: a link valid 15 minutes, sent only to emails that are in a project.

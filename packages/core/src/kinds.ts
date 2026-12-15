@@ -60,3 +60,14 @@ export const KINDS = {
 
 export type Kind = keyof typeof KINDS;
 export const KIND_NAMES = Object.keys(KINDS) as Kind[];
+
+// Public read-only links (share.ts): what a link may show. Kept here, free of server code, so the web app can use them too.
+/** How much of each card a link shows: the spec export's levels. */
+export const SHARE_LEVELS = ['titles', 'summaries', 'standard', 'full'] as const;
+export type ShareLevel = (typeof SHARE_LEVELS)[number];
+/** Kinds about how agents work, not what the app is: never on a shared spec (the spec page hides them too). */
+export const SHARE_HIDDEN_KINDS: readonly string[] = ['CR', 'RULE', 'SKILL', 'WORK'];
+export const SHARE_KINDS = KIND_NAMES.filter((k) => !SHARE_HIDDEN_KINDS.includes(k)) as Kind[];
+export const SHARE_MAX_DAYS = 90;
+export const SHARE_MAX_OPEN = 20;
+export const SHARE_PREFIX = 'skv_';

@@ -79,15 +79,15 @@ export function toMarkdown(project: string, groups: Group[], level: Level = 'sta
 }
 
 /** One card in the document, at the given level of detail. */
-export function SpecEntry({ r, level, byId }: { r: Rec; level: Level; byId: Map<string, Rec> }) {
+export function SpecEntry({ r, level, byId, anchor }: { r: Rec; level: Level; byId: Map<string, Rec>; anchor?: string }) {
   const dec = decision(r);
   if (level === 'titles') return (
-    <li className="entry-line"><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}
+    <li className="entry-line" id={anchor}><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}
       {dec && <span className={`entry-dec${dec === 'open' ? ' open' : ''}`}>{dec === 'open' ? 'Not decided yet' : <>Chose <b>{dec.label}</b></>}</span>}</li>
   );
   const full = level === 'full';
   return (
-    <section className="entry">
+    <section className="entry" id={anchor}>
       <p className="entry-meta"><KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}</p>
       <h3><a href={`#/r/${r.id}`}>{r.title}</a></h3>
       {dec && (dec === 'open'

@@ -50,6 +50,13 @@
       "when": 1797320635240,
       "tag": "0006_wakeful_annihilus",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797358766976,
+      "tag": "0007_oval_malice",
+      "breakpoints": true
     }
   ]
 }

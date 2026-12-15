@@ -7,3 +7,4 @@ export * from './skills.ts';
 /** Package version, shown to MCP clients and by `speckeel --version`; bump with packages/cli and packages/speckeel. */
 export const VERSION = '0.1.3';
 export * from './insight.ts';
+export * from './share.ts';
