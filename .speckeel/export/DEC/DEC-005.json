@@ -1,0 +1,61 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "a reviewer working alone on a choice must wait for someone"
+        ],
+        "id": "other-person",
+        "label": "No, another reviewer or owner must accept it (solo mode excepted)",
+        "pros": [
+          "matches 'show me your ideas first'",
+          "same idea as no-self-approval"
+        ]
+      },
+      {
+        "cons": [
+          "a proposal could skip the discussion entirely"
+        ],
+        "id": "allowed",
+        "label": "Yes, any reviewer may accept their own",
+        "pros": [
+          "fastest",
+          "no new rule"
+        ]
+      },
+      {
+        "cons": [
+          "owner becomes a bottleneck",
+          "differs from how reviewers approve other cards"
+        ],
+        "id": "owners-only",
+        "label": "Only owners accept proposals",
+        "pros": [
+          "one clear place where choices are made"
+        ]
+      }
+    ],
+    "question": "May the person who wrote a proposal also accept it?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:46.612Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today's no-self-approval rule looks at who last changed the card, and a proposal does not change the card, so it would not stop this. Baz's goal was 'show me your ideas first', which points to needing a second person.",
+  "id": "DEC-005",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "in-review",
+  "summary": "A reviewer can approve choice cards, so without an extra rule they could propose an option and then accept it themselves; we need to choose whether that is allowed.",
+  "tags": [
+    "discussion",
+    "review",
+    "access"
+  ],
+  "title": "Can a reviewer accept their own proposal?",
+  "updated_at": "2026-12-15T09:19:55.282Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

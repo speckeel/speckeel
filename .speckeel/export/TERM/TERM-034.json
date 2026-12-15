@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "suggestion",
+      "vote",
+      "decision (it is not one yet)"
+    ],
+    "definition": "A row { id, project, record (a DEC id), author, option (one of the DEC's options[].id), reason (1 to 2000 characters), revision (starting at 1), status: open | accepted | set-aside | withdrawn, assignment (optional) }.",
+    "examples": [
+      "Proposal on DEC-002: option 'idle', reason 'Rare agents reconnect once; leaked tokens die in 90 days'"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.351Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The choice card itself does not change when a proposal is written: its chosen option stays empty and its status stays as it was. A proposal becomes the decision only when someone allowed to approve accepts it. The proposer can edit it, which adds a new revision, or withdraw it.",
+  "id": "TERM-034",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "A proposal is one person's suggested answer to a choice card: the option they would pick and why, shown on the card but not yet a decision.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Proposal",
+  "updated_at": "2026-12-15T09:19:51.621Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

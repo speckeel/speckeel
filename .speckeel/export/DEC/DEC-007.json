@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "needs an op to fetch threads for agents"
+        ],
+        "id": "summary-only",
+        "label": "Agents may draft the thread summary only",
+        "pros": [
+          "short reason in the trail and the PDF without reading every reply",
+          "agents never argue"
+        ]
+      },
+      {
+        "cons": [
+          "accepter writes every summary by hand"
+        ],
+        "id": "none",
+        "label": "Agents stay out entirely",
+        "pros": [
+          "simplest",
+          "nothing to misread"
+        ]
+      },
+      {
+        "cons": [
+          "threads fill with agent text",
+          "harder to keep the decision human"
+        ],
+        "id": "reply",
+        "label": "Agents may also reply with facts from the code",
+        "pros": [
+          "answers like 'the code already does X' arrive fast"
+        ]
+      }
+    ],
+    "question": "What part, if any, should agents have in discussions?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:47.011Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "In every option the summary is kept only if the person accepting keeps or edits it, so the decision stays with people.",
+  "id": "DEC-007",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "in-review",
+  "summary": "Agents cannot propose or accept, but they could help, for example by drafting a two-line summary of the threads for the decision trail; we need to choose how far that goes.",
+  "tags": [
+    "discussion",
+    "agents"
+  ],
+  "title": "What may agents do in a discussion?",
+  "updated_at": "2026-12-15T09:19:55.691Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

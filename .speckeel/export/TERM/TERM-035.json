@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "version (that word is used for cards)",
+      "edit history"
+    ],
+    "definition": "A row { proposal, revision (1, 2, 3, ...), option, reason, created_at }. revise_proposal adds a row and bumps proposal.revision; no revision row is ever changed or deleted.",
+    "examples": [
+      "revision 1: option 'keep'",
+      "revision 2: option 'idle', reason updated"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.583Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This lets everyone see how the proposal changed after the discussion, for example 'revision 2 switched from keep to idle after Baz's reply'. Replies point at the revision that was current when they were written.",
+  "id": "TERM-035",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "A proposal revision is one saved version of a proposal: every edit by the proposer adds a new numbered revision, and earlier ones stay readable on the card.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Proposal revision",
+  "updated_at": "2026-12-15T09:19:51.840Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "old items pile up in Waiting on you"
+        ],
+        "id": "leave",
+        "label": "Leave it open until someone acts",
+        "pros": [
+          "nothing to build",
+          "nothing closes by surprise"
+        ]
+      },
+      {
+        "cons": [
+          "needs a reminder job",
+          "reminders can feel like nagging"
+        ],
+        "id": "remind",
+        "label": "Remind the person it waits on after 7 days without activity",
+        "pros": [
+          "keeps decisions moving",
+          "nothing is lost"
+        ]
+      },
+      {
+        "cons": [
+          "a still-wanted decision can drop out of sight"
+        ],
+        "id": "expire",
+        "label": "Mark it stale after 30 days and drop it from Waiting on you",
+        "pros": [
+          "lists stay short"
+        ]
+      }
+    ],
+    "question": "What should happen to an open proposal or assignment when nobody acts on it for a long time?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:46.401Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Closing would only close the discussion items; the choice card itself would stay in review either way.",
+  "id": "DEC-004",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "in-review",
+  "summary": "A proposal or assignment can sit open for weeks with nobody deciding, so we need to choose whether SpecKeel leaves it, reminds people, or closes it.",
+  "tags": [
+    "discussion",
+    "lifecycle"
+  ],
+  "title": "What happens to choices left undecided?",
+  "updated_at": "2026-12-15T09:19:55.089Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

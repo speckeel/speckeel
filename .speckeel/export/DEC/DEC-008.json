@@ -1,0 +1,59 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "people who do not open the app miss it"
+        ],
+        "id": "in-app",
+        "label": "Waiting on you list only",
+        "pros": [
+          "no email to build",
+          "no inbox noise"
+        ]
+      },
+      {
+        "cons": [
+          "many emails in a busy discussion"
+        ],
+        "id": "email-each",
+        "label": "List plus one email per assignment, and per reply to your proposal",
+        "pros": [
+          "people find out right away"
+        ]
+      },
+      {
+        "cons": [
+          "up to a day late",
+          "needs a daily job"
+        ],
+        "id": "email-digest",
+        "label": "List plus one daily email with everything waiting",
+        "pros": [
+          "one email a day at most"
+        ]
+      }
+    ],
+    "question": "How should SpecKeel tell people about new assignments, proposals and replies?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:47.218Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The server can already send email for invites and sign-in links, so email is possible without a new service.",
+  "id": "DEC-008",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "in-review",
+  "summary": "An assignment or reply only helps if the person notices it, so we need to choose between the in-app 'Waiting on you' list alone and adding email.",
+  "tags": [
+    "discussion",
+    "ui"
+  ],
+  "title": "How does someone learn they were asked or replied to?",
+  "updated_at": "2026-12-15T09:19:55.912Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

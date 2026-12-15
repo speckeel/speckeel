@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "no update event on DEC-002"
+    ],
+    "given": [
+      "DEC-002 in review at version 2 with no chosen option"
+    ],
+    "level": "engine",
+    "then": [
+      "DEC-002 is still version 2, in review, with chosen empty",
+      "the proposal is at revision 3 with revisions 1 and 2 readable"
+    ],
+    "when": [
+      "Sara proposes option idle",
+      "Sara revises it twice"
+    ]
+  },
+  "created_at": "2026-12-15T09:18:46.038Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-023",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "Writing and revising a proposal leaves the choice card's version, status and chosen option exactly as they were, so a reviewer's staged decision on it is not dropped.",
+  "tags": [
+    "discussion",
+    "records"
+  ],
+  "title": "A proposal does not touch the choice card",
+  "updated_at": "2026-12-15T09:19:54.701Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

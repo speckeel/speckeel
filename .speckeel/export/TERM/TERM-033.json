@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "task",
+      "ticket",
+      "delegation"
+    ],
+    "definition": "A row { id, project, record (a DEC id), assigned_by, assignee, note (up to 500 characters), created_at, status: open | proposed | closed | cancelled }. assigned_by and assignee both hold the role reviewer or owner in the project.",
+    "examples": [
+      "Ask Sara to decide DEC-002: 'Look at cost first'",
+      "assignment status 'proposed' after Sara writes a proposal"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.149Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The person asked sees it in their 'Waiting on you' list. An assignment does not give anyone new rights; the person asked must already be a reviewer or owner. It ends when the choice is decided or the person who made it cancels it.",
+  "id": "TERM-033",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "An assignment is an owner or reviewer asking one named teammate to think about a choice card and come back with a proposal, with an optional note such as 'Look at cost first'.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Assignment (ask to decide)",
+  "updated_at": "2026-12-15T09:19:51.434Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

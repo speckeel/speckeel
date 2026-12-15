@@ -1,0 +1,37 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "DEC-002 approved after a discussion"
+    ],
+    "level": "engine",
+    "then": [
+      "each call is refused with discussion-closed",
+      "all proposals, revisions and replies are still shown on the card"
+    ],
+    "when": [
+      "Sara replies in a thread on DEC-002",
+      "Baz assigns DEC-002 to Sara",
+      "a reviewer proposes another option"
+    ]
+  },
+  "created_at": "2026-12-15T09:18:45.840Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-022",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "After a choice card is approved, new proposals, replies and assignments on it are refused, and the whole discussion stays readable.",
+  "tags": [
+    "discussion",
+    "lifecycle"
+  ],
+  "title": "The discussion closes when the choice is approved",
+  "updated_at": "2026-12-15T09:19:54.532Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

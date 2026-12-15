@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A proposal could quietly become the decision without the review step, and agents would build on a choice no one approved.",
+    "statement": "Proposal and reply ops write only to the proposals, revisions, threads and replies tables; they never write the records row of the DEC. body.chosen is set only by review approve."
+  },
+  "created_at": "2026-12-15T09:17:46.259Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The only way a choice becomes decided is still the normal approval, so every existing review rule (agents cannot approve, a picked option is required, stale versions are refused) keeps working unchanged.",
+  "id": "INV-018",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "Writing, revising or withdrawing a proposal never changes the choice card: its chosen option, status and version stay the same until someone approves the card.",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "A proposal never changes the choice card",
+  "updated_at": "2026-12-15T09:19:52.746Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

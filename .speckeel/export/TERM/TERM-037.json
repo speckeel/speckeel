@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "audit log",
+      "minutes"
+    ],
+    "definition": "Fields saved on the approve event of a DEC and shown on the card: { chosen, proposal (id or null), proposal_revision, proposed_by, accepted_by, reason, summary (optional, up to 400 characters), discussion (link to the card's Discussion section) }.",
+    "examples": [
+      "DEC-002 chosen 'idle', proposed by Sara (revision 2), accepted by Baz"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.973Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It answers 'why did we pick this?' months later without reading the whole discussion. The reason is the accepted proposal's reason, or the accepter's own note when they picked another option. An agent may draft a short summary of the threads, which is kept only if the person accepting keeps it.",
+  "id": "TERM-037",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "The decision trail is what gets saved with an approved choice card: the chosen option, who proposed it, who accepted it, the reason, and a link to the discussion.",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "Decision trail",
+  "updated_at": "2026-12-15T09:19:52.198Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

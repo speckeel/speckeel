@@ -1,0 +1,32 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "comment (the existing single comment event)",
+      "chat",
+      "conversation"
+    ],
+    "definition": "A thread { id, project, record (a DEC id), anchor: { proposal: id } | { option: id } } holding replies { id, author, text (1 to 4000 characters), proposal_revision (the revision current when written, if anchored to a proposal), created_at, edited_at }.",
+    "examples": [
+      "Thread under Sara's proposal: 'What about agents used once a month?'",
+      "Thread under option 'refresh': 'Claude already handles refresh tokens'"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.782Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Replies inside a thread are in time order with no nesting, like a Slack thread. A reply can be edited by its author, but the earlier text is kept. A thread is read by everyone who can open the card.",
+  "id": "TERM-036",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "A discussion thread is a list of replies attached either to one proposal or to one option of a choice card, so each point is argued where it belongs.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Discussion thread",
+  "updated_at": "2026-12-15T09:19:52.014Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

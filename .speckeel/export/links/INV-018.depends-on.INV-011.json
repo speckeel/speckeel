@@ -1,0 +1,7 @@
+{
+  "created_at": "2026-12-15T09:19:30.548Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "from": "INV-018",
+  "rel": "depends-on",
+  "to": "INV-011"
+}

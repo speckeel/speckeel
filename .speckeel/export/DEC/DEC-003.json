@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "a reader who knows something useful has to ask a reviewer to post it"
+        ],
+        "id": "no",
+        "label": "No, readers only read",
+        "pros": [
+          "matches 'reviewer and above' as set on 2026-12-15",
+          "no new rights for readers"
+        ]
+      },
+      {
+        "cons": [
+          "more noise in threads",
+          "readers gain a write right for the first time"
+        ],
+        "id": "reply",
+        "label": "Readers may reply, but not propose or accept",
+        "pros": [
+          "more people can add facts",
+          "decision still stays with reviewers"
+        ]
+      },
+      {
+        "cons": [
+          "one more setting to build and explain"
+        ],
+        "id": "owner-setting",
+        "label": "Owner turns reader replies on or off per project",
+        "pros": [
+          "fits both small and open projects"
+        ]
+      }
+    ],
+    "question": "Should readers be able to reply in discussion threads on a choice card?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:46.222Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Readers today can only read and export. Proposing and accepting stay with reviewers and owners in every option here.",
+  "id": "DEC-003",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "in-review",
+  "summary": "The feature is for reviewers and owners, but readers can see the discussion, so we need to choose whether they may also reply in threads.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "May readers reply in discussions?",
+  "updated_at": "2026-12-15T09:19:54.909Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

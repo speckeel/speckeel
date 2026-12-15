@@ -1,0 +1,68 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "open",
+      "proposed",
+      "closed",
+      "cancelled"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "leaves the assignee's Waiting on you",
+          "shows in the assigner's Waiting on you"
+        ],
+        "event": "assignee writes a proposal on the card",
+        "from": "open",
+        "to": "proposed"
+      },
+      {
+        "effects": [
+          "new open assignment when reassigned"
+        ],
+        "event": "assigner or an owner cancels or reassigns it",
+        "from": "open",
+        "to": "cancelled"
+      },
+      {
+        "effects": [
+          "the existing proposal stays open"
+        ],
+        "event": "assigner or an owner reassigns it",
+        "from": "proposed",
+        "to": "cancelled"
+      },
+      {
+        "effects": [],
+        "event": "choice card approved",
+        "from": "open",
+        "to": "closed"
+      },
+      {
+        "effects": [],
+        "event": "choice card approved",
+        "from": "proposed",
+        "to": "closed"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T09:17:47.395Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Giving it to someone else cancels the old assignment and opens a new one, so each person's part stays clear on the card.",
+  "id": "SM-009",
+  "kind": "SM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "in-review",
+  "summary": "An assignment is open until the person asked writes a proposal, and it closes when the choice is decided; the person who made it can cancel it or give it to someone else before then.",
+  "tags": [
+    "discussion",
+    "lifecycle"
+  ],
+  "title": "Life cycle of an assignment",
+  "updated_at": "2026-12-15T09:19:53.749Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}
