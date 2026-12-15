@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T09:29:00.205Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "drop",
     "options": [
       {
         "cons": [
@@ -41,6 +42,7 @@
       }
     ],
     "question": "Should SpecKeel mark cards as superseded, or remove the status and keep changing approved cards in place?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T08:19:36.119Z",
@@ -50,7 +52,7 @@
   "kind": "DEC",
   "scope": "v1",
   "source": "packages/core/src/kinds.ts:7",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The 'superseded' status exists and the docs say replaced cards become superseded, but no code ever sets it, so we need to choose whether to build it or drop it.",
   "tags": [
     "records",
@@ -58,7 +60,7 @@
     "docs"
   ],
   "title": "What should happen to the 'superseded' status?",
-  "updated_at": "2026-12-15T08:23:25.313Z",
+  "updated_at": "2026-12-15T09:29:00.206Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
