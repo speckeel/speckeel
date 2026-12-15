@@ -51,6 +51,31 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   // The landing page and docs (packages/site) at / and /docs/.
   const hostName = (h: string | undefined) => (h ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
   const isHosted = (c: Context) => [c.req.header('x-forwarded-host'), c.req.header('host')].some((h) => hostName(h) === HOSTED_HOST);
+  // The landing page's star count comes from GitHub here, not from the browser: unauthenticated calls are 60 an hour per IP,
+  // so the answer is cached for ten minutes (an hour after a refusal) and the button still reads "Star on GitHub" without it.
+  const REPO_API = 'https://api.github.com/repos/speckeel/speckeel';
+  const STAR_SLOT = '<span class="gh-count" hidden></span>';
+  const STAR_TTL = 10 * 60_000;
+  const STAR_RETRY = 60 * 60_000;
+  let stars: { html: string; at: number; ttl: number } | null = null;
+  let starsFetching = false;
+  const refreshStars = () => {
+    if (starsFetching) return;
+    starsFetching = true;
+    fetch(REPO_API, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'speckeel-site' } })
+      .then(async (r) => {
+        const body = (await r.json().catch(() => ({}))) as { stargazers_count?: unknown };
+        if (!r.ok || typeof body.stargazers_count !== 'number') throw new Error(`GitHub ${r.status}`);
+        stars = { html: `<span class="gh-count">${body.stargazers_count.toLocaleString('en-US')}</span>`, at: Date.now(), ttl: STAR_TTL };
+      })
+      .catch(() => { stars = { html: '', at: Date.now(), ttl: STAR_RETRY }; })
+      .finally(() => { starsFetching = false; });
+  };
+  const withStars = (html: string) => {
+    if (!html.includes(STAR_SLOT)) return html;
+    if (!stars || Date.now() - stars.at > stars.ttl) refreshStars();
+    return html.replace(STAR_SLOT, stars?.html ?? STAR_SLOT);
+  };
   const serveFrom = (root: string, replay: boolean) => (rel: string, inject = false) => {
     const path = normalize(join(root, rel.endsWith('/') ? rel + 'index.html' : rel));
     if (!path.startsWith(normalize(root)) || !existsSync(path)) return null;
@@ -59,6 +84,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     const tags = replay ? `${TRACKER}\n${RECORDER}` : TRACKER;
     let html = readFileSync(path, 'utf8');
     html = html.includes('</head>') ? html.replace('</head>', `${tags}\n</head>`) : `${tags}\n${html}`;
+    if (rel.endsWith('index.html')) html = withStars(html);
     return new Response(html, { headers: { 'content-type': type } });
   };
   const file = serveFrom(ui, false);
