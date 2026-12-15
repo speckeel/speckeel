@@ -1,0 +1,36 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "A new FLOW body schema and its checks in the records core, plus a swimlane view in the review app and the export. Steps point to other cards; they never copy them.",
+    "interfaces": [
+      "kb_create / kb_update with kind FLOW and the new body (old bodies still read)",
+      "app: Journey card opens as a swimlane diagram, a tap on a step shows its linked cards",
+      "export: the journey as a numbered step list, and the diagram where the format allows (see the choice on export)"
+    ],
+    "owns": [
+      "the FLOW body: actors, steps, start step, end steps",
+      "branches: next steps with a condition each",
+      "links from steps to SC, SM transitions and REQ cards",
+      "the reachability and dead-end checks",
+      "the swimlane drawing in the app and the export"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:50.896Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "FLOW exists today but only holds a flat list of steps with an actor, an action and an optional story, and no project uses it. A real journey has several people and systems, decisions that split the path, and places where it ends well or badly. This part adds those, checks that every step can be reached and every path ends, and draws one lane per actor. Nothing here exists in code yet.",
+  "id": "MOD-012",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "This planned part turns the existing FLOW kind (shown as Journey) into a full user journey with named actors, numbered steps, branches with conditions and links from each step to the stories and life cycles behind it, drawn in the app as a swimlane diagram.",
+  "tags": [
+    "module",
+    "flows"
+  ],
+  "title": "Full user journeys (FLOW) with swimlanes",
+  "updated_at": "2026-12-15T09:40:50.896Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

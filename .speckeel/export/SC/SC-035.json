@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "ENTITY Invite and ENTITY Project both in review, Invite relating to Project"
+    ],
+    "level": "engine",
+    "then": [
+      "the save is refused with entity-bad-relation",
+      "the first approve is refused with entity-target-not-approved naming the relation to Project",
+      "both later approvals succeed"
+    ],
+    "when": [
+      "an agent saves Invite with a relation to TERM-025",
+      "Baz approves Invite before Project",
+      "Baz approves Project, then Invite"
+    ]
+  },
+  "created_at": "2026-12-15T09:42:04.101Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-035",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Saving an entity whose relation points to a card that is not an entity is refused, and Baz cannot approve Invite until Project, which it points to, is approved.",
+  "tags": [
+    "entities",
+    "review"
+  ],
+  "title": "An entity cannot point to a missing or unapproved entity",
+  "updated_at": "2026-12-15T09:42:04.101Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

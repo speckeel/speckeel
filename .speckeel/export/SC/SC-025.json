@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz approves the conflict's choice with 'Keep the 7-day promise', the agent proposes a change request on the story, and the conflict is resolved when Baz approves that change.",
   "tags": [
     "conflicts",
     "review"
   ],
   "title": "Baz picks a side and the losing card is changed",
-  "updated_at": "2026-12-15T09:37:24.944Z",
+  "updated_at": "2026-12-15T09:39:26.716Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

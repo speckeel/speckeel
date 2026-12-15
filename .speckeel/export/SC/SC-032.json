@@ -1,0 +1,34 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "SM-001 with no transition from draft to approved"
+    ],
+    "level": "engine",
+    "then": [
+      "the save is refused with flow-bad-ref naming the step and the reference"
+    ],
+    "when": [
+      "an agent saves a FLOW whose step refs include 'SM-001:draft>approved'"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:53.229Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-032",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A step that says it moves a card from draft straight to approved is refused, because the card life cycle has no such move.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "A journey step cannot name a life cycle move that does not exist",
+  "updated_at": "2026-12-15T09:40:53.229Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

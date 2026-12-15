@@ -1,0 +1,37 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "an approved FLOW with body { steps: [{ actor: 'Person', action: 'Signs up' }, { actor: 'Server', action: 'Sends email', scenario: 'SC-010' }] }"
+    ],
+    "level": "engine",
+    "then": [
+      "the app draws lanes Person and Server with two boxes joined by one arrow, the second ending in success",
+      "SC-010 shows as the second step's linked card",
+      "the card's version and body are unchanged"
+    ],
+    "when": [
+      "the app opens it",
+      "an agent's briefing includes it"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:53.445Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-033",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "An approved FLOW saved in today's simple shape opens in the app as a straight row of steps in its actors' lanes, appears in briefings and exports, and its stored body is not changed.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "An old journey still opens after the change",
+  "updated_at": "2026-12-15T09:40:53.445Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

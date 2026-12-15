@@ -1,0 +1,37 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "A new card kind and its checks in the records core, plus a data diagram in the review app. An entity describes shape only; rules about it are INV cards linked to it.",
+    "interfaces": [
+      "kb_create / kb_update with kind ENTITY (planned)",
+      "kb_link INV 'constrains' ENTITY, with an optional property name",
+      "kb_briefing returns an entity with its linked promises",
+      "app: an Entities view per project drawing all entities and relations, and each entity card showing its property table"
+    ],
+    "owns": [
+      "the ENTITY kind: name, description, key, properties, relations",
+      "property types and per-property limits (min, max, length, pattern, allowed values, default)",
+      "relations with cardinality between entities",
+      "the link from INV cards to the entity and property they constrain",
+      "the data (ER) diagram in the app"
+    ]
+  },
+  "created_at": "2026-12-15T09:41:33.994Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today a project can say what a word means (TERM) and what must always hold (INV), but not what data a thing has. Agents then guess field names and types from stories. An entity card fixes that: each property has a type, says whether it is required and lists simple limits, and each relation says how many of one thing belong to another. Business rules such as 'an email is never used twice' stay as promise cards linked to the entity, so all rules keep living in one kind. Nothing here exists in code yet.",
+  "id": "MOD-013",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "This planned part adds a new card kind, ENTITY (shown as Entity), that describes one thing the product stores, such as a User or an Invoice, with a table of its properties and its relations to other entities, drawn in the app as a data (ER) diagram.",
+  "tags": [
+    "module",
+    "entities"
+  ],
+  "title": "Data entities (ENTITY) with a data diagram",
+  "updated_at": "2026-12-15T09:41:33.994Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,38 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "approved SC-001 and SM-001 in the project"
+    ],
+    "level": "user",
+    "then": [
+      "the submit is accepted because every step is reachable and the approve path ends in success",
+      "the app shows three lanes, five boxes and arrows labelled 'approves' and 'sends back'",
+      "tapping 'Reviewer looks' shows SC-001 and the SM-001 move in-review to approved"
+    ],
+    "when": [
+      "an agent creates a FLOW with actors Agent, SpecKeel and Reviewer and five steps: 'Agent drafts', 'Agent submits', 'Reviewer looks', then when 'approves' to 'SpecKeel marks it approved' (end success), or when 'sends back' to 'Agent revises', which loops to 'Agent submits'",
+      "the agent submits it",
+      "Baz opens the card in the app"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:52.812Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-030",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "An agent writes the 'card from draft to approved' journey with three actors and a send-back branch, and Baz opens it in the app as three lanes with the branch arrows labelled.",
+  "tags": [
+    "flows",
+    "ui"
+  ],
+  "title": "An agent drafts the review journey and Baz sees it as swimlanes",
+  "updated_at": "2026-12-15T09:41:33.802Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

@@ -18,13 +18,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A conflict fingerprint is a short key made from the conflict type and the sorted card ids and fields of its clash points, used to spot the same conflict being filed twice.",
   "tags": [
     "conflicts"
   ],
   "title": "Conflict fingerprint",
-  "updated_at": "2026-12-15T09:36:13.206Z",
+  "updated_at": "2026-12-15T09:39:24.373Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

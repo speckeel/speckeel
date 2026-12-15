@@ -36,14 +36,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The spec only warns agents about cards in an open conflict; we need to choose whether high and critical conflicts should instead keep the disputed cards out of the briefing until decided.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "Should a serious conflict hide its cards from agents?",
-  "updated_at": "2026-12-15T09:38:05.413Z",
+  "updated_at": "2026-12-15T09:39:28.943Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

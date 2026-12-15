@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When a card named in a reported conflict changes through an unrelated change request, the conflict becomes outdated and the next agent rechecks it, either refreshing its quotes or withdrawing it as fixed elsewhere.",
   "tags": [
     "conflicts",
     "lifecycle"
   ],
   "title": "A named card changes before the conflict is decided",
-  "updated_at": "2026-12-15T09:37:25.593Z",
+  "updated_at": "2026-12-15T09:39:27.313Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

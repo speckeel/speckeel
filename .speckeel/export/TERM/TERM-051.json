@@ -1,0 +1,30 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "foreign key",
+      "join"
+    ],
+    "definition": "An entry in an ENTITY's relations: { name, to, cardinality, required, on_delete? }. to is another ENTITY card id; cardinality is one-to-one, one-to-many, many-to-one or many-to-many seen from this entity; on_delete is cascade, keep or refuse.",
+    "examples": [
+      "on Invite: { name: 'project', to: 'ENTITY-002', cardinality: 'many-to-one', required: true, on_delete: 'cascade' }"
+    ]
+  },
+  "created_at": "2026-12-15T09:41:34.654Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-051",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A relation says how two entities belong together and how many of each, such as 'a project has many invites, an invite belongs to one project'.",
+  "tags": [
+    "entities"
+  ],
+  "title": "Relation (between entities)",
+  "updated_at": "2026-12-15T09:41:34.654Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

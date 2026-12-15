@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A conflict type says what kind of disagreement a conflict is, from a fixed list such as two promises that cannot both hold, a story that breaks a life cycle, or the same word defined two ways.",
   "tags": [
     "conflicts"
   ],
   "title": "Conflict type",
-  "updated_at": "2026-12-15T09:36:04.616Z",
+  "updated_at": "2026-12-15T09:39:23.933Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Refused with flow-shape, naming the step and what is wrong.",
+    "statement": "On every FLOW write: actor and step ids are unique; every step's actor is in actors; every next.to is a step id; start is a step id; when a step has two or more next entries, each has a non-empty when."
+  },
+  "created_at": "2026-12-15T09:40:51.961Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "INV-028",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Saving a journey is refused if a step names an actor that is not in its actors list, points to a step that does not exist, or a branch has an entry without a condition.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "Every journey step has a known actor and a known next step",
+  "updated_at": "2026-12-15T09:40:51.961Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

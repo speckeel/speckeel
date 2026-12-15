@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Filing, deciding or dismissing a conflict leaves the cards it names exactly as they were: still approved, same version, same content.",
   "tags": [
     "conflicts",
     "records"
   ],
   "title": "Filing a conflict never changes the cards it names",
-  "updated_at": "2026-12-15T09:36:45.126Z",
+  "updated_at": "2026-12-15T09:39:25.127Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

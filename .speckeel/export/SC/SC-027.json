@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "While a conflict is open, another agent that finds the same disagreement is refused with the existing conflict's id and counts it as skipped.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "A second agent cannot file the same open conflict",
-  "updated_at": "2026-12-15T09:37:25.391Z",
+  "updated_at": "2026-12-15T09:39:27.121Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

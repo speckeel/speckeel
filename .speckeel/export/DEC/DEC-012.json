@@ -36,14 +36,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The scan covers all of Baz's projects but checks each one on its own; we need to choose whether a conflict may also name cards from two different projects.",
   "tags": [
     "conflicts",
     "access"
   ],
   "title": "Can a conflict span two projects?",
-  "updated_at": "2026-12-15T09:38:04.562Z",
+  "updated_at": "2026-12-15T09:39:28.096Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

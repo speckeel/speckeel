@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A new conflict is refused if one with the same fingerprint is still open, or if a person dismissed one with the same fingerprint and none of its cards has changed since.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "The same conflict is never open twice",
-  "updated_at": "2026-12-15T09:36:45.332Z",
+  "updated_at": "2026-12-15T09:39:25.319Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

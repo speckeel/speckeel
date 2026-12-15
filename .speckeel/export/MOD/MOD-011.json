@@ -27,14 +27,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This planned part lets an agent scan a project's approved cards for places where they disagree, file each one as a conflict card with quotes from both sides and a choice, and follow the conflict until the losing cards are changed.",
   "tags": [
     "module",
     "conflicts"
   ],
   "title": "Conflicts between approved cards",
-  "updated_at": "2026-12-15T09:38:13.987Z",
+  "updated_at": "2026-12-15T09:39:23.309Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

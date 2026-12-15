@@ -23,14 +23,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent working on invites gets the 7-day promise in its briefing with a warning that its statement is in an open conflict, so it does not build on that part until Baz decides.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "Agents get a warning on cards in an open conflict",
-  "updated_at": "2026-12-15T09:37:25.826Z",
+  "updated_at": "2026-12-15T09:39:27.514Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -1,0 +1,49 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "two shapes in the code for a long time"
+        ],
+        "id": "read-both",
+        "label": "Keep reading both shapes; convert only when someone edits",
+        "pros": [
+          "nothing changes for approved cards",
+          "no review work"
+        ]
+      },
+      {
+        "cons": [
+          "review work for every old journey"
+        ],
+        "id": "convert-cr",
+        "label": "An agent proposes a change request per old journey to the new shape",
+        "pros": [
+          "one shape afterwards",
+          "people review each conversion"
+        ]
+      }
+    ],
+    "question": "What should happen to FLOW cards saved in today's simple shape?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:40:53.649Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-017",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Old FLOW cards can either be read in the old shape forever or be converted once through change requests, so we need to choose which.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "Should old journeys be converted to the new shape?",
+  "updated_at": "2026-12-15T09:40:53.649Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

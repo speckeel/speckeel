@@ -47,14 +47,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "We need to choose whether conflict scans run only when someone asks an agent, or also check each card as it is approved, or also run on a schedule.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "When do conflict scans run?",
-  "updated_at": "2026-12-15T09:38:04.360Z",
+  "updated_at": "2026-12-15T09:39:27.894Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

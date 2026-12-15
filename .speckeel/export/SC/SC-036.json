@@ -1,0 +1,37 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "approved ENTITY Invite with property email",
+      "approved INV linked 'constrains' Invite, property email"
+    ],
+    "level": "engine",
+    "then": [
+      "the first approve is refused with entity-in-use listing the promise",
+      "the second approve succeeds and Invite's version goes up by one"
+    ],
+    "when": [
+      "Baz approves a change request on Invite that removes email",
+      "the promise is changed through its own approved change request to stop naming email, and Baz approves the removal again"
+    ]
+  },
+  "created_at": "2026-12-15T09:42:04.309Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-036",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A change request that removes Invite's email is refused at approval while the 'email used once' promise still points to it; once that promise is changed, the removal can be approved.",
+  "tags": [
+    "entities",
+    "lifecycle"
+  ],
+  "title": "A property a promise depends on cannot be removed first",
+  "updated_at": "2026-12-15T09:42:04.309Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

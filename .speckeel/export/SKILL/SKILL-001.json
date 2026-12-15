@@ -29,14 +29,14 @@
   "kind": "SKILL",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This skill tells an agent how to scan each project it can reach for conflicts between approved cards, what counts and what does not, how to avoid filing duplicates, and what to file for each real conflict.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "sk-conflict-scan: find conflicts in approved cards",
-  "updated_at": "2026-12-15T09:37:24.509Z",
+  "updated_at": "2026-12-15T09:39:26.318Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

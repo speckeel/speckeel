@@ -1,0 +1,30 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "fork",
+      "decision (a decision is a DEC card)"
+    ],
+    "definition": "A step whose next list has two or more entries; each entry has a when text. One entry may say 'otherwise'. Branches may loop back to an earlier step.",
+    "examples": [
+      "after 'Reviewer looks at the card': next s4 when 'approves', s6 when 'sends it back'"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:51.543Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-047",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "A branch is a step with more than one possible next step, each with a plain condition such as 'if the reviewer sends it back', so the journey shows every path and not only the happy one.",
+  "tags": [
+    "flows"
+  ],
+  "title": "Branch (in a journey)",
+  "updated_at": "2026-12-15T09:40:51.543Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

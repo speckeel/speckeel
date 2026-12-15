@@ -1,0 +1,49 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "an extra card for a very common rule"
+        ],
+        "id": "promise",
+        "label": "Always a promise card linked to the property",
+        "pros": [
+          "one home for every rule, as agreed",
+          "can say 'unique per project' or 'unique among open invites'"
+        ]
+      },
+      {
+        "cons": [
+          "two places a rule can live",
+          "the scan must check both"
+        ],
+        "id": "flag",
+        "label": "A 'unique' tick on the property for plain cases, a promise for anything with a condition",
+        "pros": [
+          "quick and clear in the table",
+          "the diagram can show it"
+        ]
+      }
+    ],
+    "question": "Should uniqueness be a flag on a property, or always a promise card linked to it?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:42:04.471Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-020",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "The plan keeps rules like 'an email is never used twice' as promise cards, but uniqueness is so common that a simple 'unique' tick on the property may be easier, so we need to choose.",
+  "tags": [
+    "entities"
+  ],
+  "title": "Is 'unique' a property flag or a promise card?",
+  "updated_at": "2026-12-15T09:42:04.471Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

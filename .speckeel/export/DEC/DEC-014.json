@@ -36,14 +36,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "We need to choose whether only agents file conflicts, or whether a reviewer reading two cards can also tap 'These two clash' in the app.",
   "tags": [
     "conflicts",
     "ui"
   ],
   "title": "Can people report a conflict from the app?",
-  "updated_at": "2026-12-15T09:38:05.038Z",
+  "updated_at": "2026-12-15T09:39:28.561Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

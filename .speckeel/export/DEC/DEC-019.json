@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "the picture people want is missing from the PDF"
+        ],
+        "id": "text-only",
+        "label": "Text only: numbered steps and property tables",
+        "pros": [
+          "export stays byte-for-byte stable",
+          "nothing new to build"
+        ]
+      },
+      {
+        "cons": [
+          "drawing on the server",
+          "PDF size grows"
+        ],
+        "id": "pdf-image",
+        "label": "Pictures in the PDF, text in Markdown",
+        "pros": [
+          "the PDF reads well on its own"
+        ]
+      },
+      {
+        "cons": [
+          "two drawing paths to keep the same"
+        ],
+        "id": "mermaid",
+        "label": "Pictures in the PDF, and Mermaid diagram code in Markdown",
+        "pros": [
+          "GitHub draws Mermaid in the records branch"
+        ]
+      }
+    ],
+    "question": "Should exports include the swimlane and data diagrams?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:40:54.024Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-019",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Swimlanes for journeys and the data diagram for entities are drawn in the app; we need to choose whether exports also carry the pictures or only the text.",
+  "tags": [
+    "flows",
+    "entities",
+    "ui"
+  ],
+  "title": "Should diagrams go into the PDF and Markdown export?",
+  "updated_at": "2026-12-15T09:40:54.024Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

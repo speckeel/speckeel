@@ -1,0 +1,58 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "two cards to keep in step"
+        ],
+        "id": "linked",
+        "label": "Keep both; the entity links to its word card and shows its definition",
+        "pros": [
+          "meaning and shape each stay in their own kind",
+          "no old cards change"
+        ]
+      },
+      {
+        "cons": [
+          "word cards for things that are not stored stay as TERM, so nouns live in two kinds"
+        ],
+        "id": "replace",
+        "label": "The entity holds the meaning too; the word card is retired by a change request",
+        "pros": [
+          "one card per thing"
+        ]
+      },
+      {
+        "cons": [
+          "they can drift; the conflict scan would have to catch it"
+        ],
+        "id": "separate",
+        "label": "Keep both, unlinked",
+        "pros": [
+          "nothing to build"
+        ]
+      }
+    ],
+    "question": "How should an ENTITY relate to a TERM with the same name?",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:42:04.683Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-021",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "draft",
+  "summary": "Many entities, like Invite or Project, already have a word card (TERM) that says what they mean, so we need to choose whether the two stay separate, are linked, or the entity replaces the word.",
+  "tags": [
+    "entities",
+    "records"
+  ],
+  "title": "Does an entity also need a word card with the same name?",
+  "updated_at": "2026-12-15T09:42:04.683Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A decided conflict counts as resolved only once each card the decision says must change has an approved follow-up change request naming the conflict.",
   "tags": [
     "conflicts",
     "lifecycle"
   ],
   "title": "A conflict is resolved only when every follow-up change is approved",
-  "updated_at": "2026-12-15T09:36:45.889Z",
+  "updated_at": "2026-12-15T09:39:25.748Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

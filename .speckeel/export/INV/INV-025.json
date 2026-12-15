@@ -12,7 +12,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent can file a conflict, its choice and the follow-up change requests, but only an owner or reviewer can decide, dismiss or approve anything that closes it.",
   "tags": [
     "conflicts",
@@ -20,7 +20,7 @@
     "access"
   ],
   "title": "Agents file conflicts but never decide or close them",
-  "updated_at": "2026-12-15T09:36:45.683Z",
+  "updated_at": "2026-12-15T09:39:25.520Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

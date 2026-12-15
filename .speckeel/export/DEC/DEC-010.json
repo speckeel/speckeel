@@ -39,14 +39,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "We need to choose whether each conflict gets a separate choice card to decide it, as discussed, or whether the conflict card holds its own options and is decided by approving it with one.",
   "tags": [
     "conflicts",
     "review"
   ],
   "title": "Where does a conflict's decision live?",
-  "updated_at": "2026-12-15T09:38:04.142Z",
+  "updated_at": "2026-12-15T09:39:27.701Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
