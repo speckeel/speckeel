@@ -1,0 +1,34 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "audit log",
+      "history",
+      "activity feed"
+    ],
+    "definition": "The events table: (project_id, id) with id counting from 1 per project, at, actor, type, record_id, from_version, to_version, reason, data. Written only by event() inside core and by external() for GitHub notices.",
+    "examples": [
+      "type 'approve'",
+      "type 'rule-fired'",
+      "type 'git-push'",
+      "GET /events"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:45.480Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Event numbers count up per project. Each event names who did it, when, what kind of event it was, the card it was about if any, a reason and extra data. Feedback, learned styles and the git commit messages are all built by reading the timeline.",
+  "id": "TERM-024",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:270",
+  "status": "draft",
+  "summary": "The timeline is a project's list of everything that happened, one numbered event per change, review, comment, log line, refusal or GitHub notice, and nothing in it is ever edited or removed.",
+  "tags": [
+    "records"
+  ],
+  "title": "Timeline (event)",
+  "updated_at": "2026-12-15T08:15:45.480Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

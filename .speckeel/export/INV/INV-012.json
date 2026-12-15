@@ -1,0 +1,24 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Someone could change approved cards by pushing to git, skipping review.",
+    "statement": "syncProject writes exportFiles() under .speckeel/export/ on projects.branch; no server code reads records from a repo; webhook handlers only call external() to append git-push, git-pr, git-ci or git-connected events."
+  },
+  "created_at": "2026-12-15T08:16:48.866Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Editing the exported files in the repo changes nothing in SpecKeel. GitHub webhooks only add notices to the timeline. Rebuilding a database from an export is a separate, manual command.",
+  "id": "INV-012",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/server/src/github.ts:72",
+  "status": "draft",
+  "summary": "SpecKeel only writes its export files to the repo's records branch under .speckeel/export/ and never reads cards back from git; the database is the only source of truth.",
+  "tags": [
+    "git"
+  ],
+  "title": "Git is written to, never read from",
+  "updated_at": "2026-12-15T08:16:48.866Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

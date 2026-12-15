@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "skin",
+      "dark mode (both themes have light and dark)"
+    ],
+    "definition": "Theme = 'classic' | 'clean' from THEMES in theme.tsx, stored in localStorage under speckeel.theme, applied by applyTheme.",
+    "examples": [
+      "THEMES",
+      "Appearance()"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:46.683Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It is picked under Appearance and remembered in the browser; anything other than 'clean' counts as Classic. It changes only colours and shapes, never what the app shows.",
+  "id": "TERM-030",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/ui/src/theme.tsx:8",
+  "status": "draft",
+  "summary": "A theme is the look of the SpecKeel app: Classic (warm paper, navy header, rounded cards) or Clean (neutral greys, few lines, system fonts).",
+  "tags": [
+    "ui"
+  ],
+  "title": "Theme",
+  "updated_at": "2026-12-15T08:15:46.683Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,117 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "draft",
+      "in-review",
+      "approved",
+      "rejected",
+      "superseded"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "version + 1",
+          "submit event"
+        ],
+        "event": "submit",
+        "from": "draft",
+        "guard": "summary is not empty; version matches",
+        "to": "in-review"
+      },
+      {
+        "effects": [
+          "rule effect logged"
+        ],
+        "event": "create or update hits a custom rule with effect require-review",
+        "from": "draft",
+        "to": "in-review"
+      },
+      {
+        "effects": [
+          "approved_by and approved_at set",
+          "approve event",
+          "for a CR: target updated in place, version + 1, apply-change event",
+          "git sync runs at once"
+        ],
+        "event": "review approve by owner or reviewer",
+        "from": "in-review",
+        "guard": "not an agent; not the last changer unless solo mode; DEC needs option; CR target still at base_version",
+        "to": "approved"
+      },
+      {
+        "effects": [
+          "reject event with reasons, note and asks",
+          "learned style check"
+        ],
+        "event": "review reject (send back)",
+        "from": "in-review",
+        "guard": "not an agent",
+        "to": "rejected"
+      },
+      {
+        "effects": [
+          "version + 1"
+        ],
+        "event": "update",
+        "from": "in-review",
+        "to": "draft"
+      },
+      {
+        "effects": [
+          "version + 1",
+          "reopen event when reopened"
+        ],
+        "event": "update by the agent, or reopen by owner or reviewer",
+        "from": "rejected",
+        "to": "draft"
+      },
+      {
+        "effects": [
+          "tag withdrawn",
+          "withdraw event"
+        ],
+        "event": "withdraw by author or owner",
+        "from": "draft",
+        "to": "rejected"
+      },
+      {
+        "effects": [
+          "tag withdrawn",
+          "withdraw event"
+        ],
+        "event": "withdraw by author or owner",
+        "from": "in-review",
+        "to": "rejected"
+      },
+      {
+        "effects": [
+          "fields replaced by the CR diff",
+          "version + 1",
+          "updated_by = CR author"
+        ],
+        "event": "change request approved",
+        "from": "approved",
+        "to": "approved"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T08:17:37.886Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Editing a card in review also sends it back to draft. Withdrawing marks a draft, in-review or sent-back card as rejected with the tag withdrawn. A change request starts directly in review. 'superseded' is listed but nothing moves a card there today (see the decision card on superseded).",
+  "id": "SM-001",
+  "kind": "SM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:462",
+  "status": "draft",
+  "summary": "A card starts as a draft, goes to review when submitted, and then is approved or sent back; a sent-back card returns to draft when edited or reopened, and an approved card only changes through a change request.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a card",
+  "updated_at": "2026-12-15T08:17:37.886Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

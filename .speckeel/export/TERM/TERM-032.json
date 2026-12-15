@@ -1,0 +1,31 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "superuser",
+      "root"
+    ],
+    "definition": "isAdmin(db, login): true when the login has an owner identity in the project named by SPECKEEL_PROJECT. createProject refuses others with admin-only.",
+    "examples": [
+      "SPECKEEL_PROJECT",
+      "admin-only"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:47.085Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "There is no separate admin list: being an owner of the home project is what makes someone admin. When an admin connects a repo, they become owner of the new project.",
+  "id": "TERM-032",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:109",
+  "status": "draft",
+  "summary": "A server admin is anyone who is an owner of the server's home project (named by SPECKEEL_PROJECT); only admins can create new projects on that server.",
+  "tags": [
+    "access"
+  ],
+  "title": "Server admin (home project)",
+  "updated_at": "2026-12-15T08:15:47.085Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

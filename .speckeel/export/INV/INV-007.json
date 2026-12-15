@@ -1,0 +1,26 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A reviewer could approve a card whose summary says something different from what agents will follow.",
+    "condition": "Actor role is agent and the body field is part of the change.",
+    "statement": "update() and proposeChange() refuse with summary-stale when the actor is an agent, body is sent, summary is not sent and summary_confirmed is not true."
+  },
+  "created_at": "2026-12-15T08:16:47.790Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This applies to edits and change requests from agents. People editing in the app are not held to it.",
+  "id": "INV-007",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:266",
+  "status": "draft",
+  "summary": "When an agent changes a card's details, it must also send a new summary or say the old one still holds, so the part people read never falls behind the part agents read.",
+  "tags": [
+    "records",
+    "agents"
+  ],
+  "title": "Agent body change needs a matching summary",
+  "updated_at": "2026-12-15T08:16:47.790Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

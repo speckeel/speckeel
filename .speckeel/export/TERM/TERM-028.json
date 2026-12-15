@@ -1,0 +1,33 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "mode",
+      "layout"
+    ],
+    "definition": "View = 'swipe' | 'list' | 'table' from VIEWS in review-views.tsx, stored in localStorage under speckeel.review.view.",
+    "examples": [
+      "VIEWS",
+      "ViewPick",
+      "filterRows(rows, list, f)"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:46.285Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "All three stage decisions the same way and send them with the same Send button. The choice is remembered in the browser. List and Table can search and filter by kind and decision.",
+  "id": "TERM-028",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/ui/src/review-views.tsx:9",
+  "status": "draft",
+  "summary": "A review view is how the review screen shows the cards waiting: Swipe (one card at a time), List (cards with buttons) or Table (compact rows, select many).",
+  "tags": [
+    "review",
+    "ui"
+  ],
+  "title": "Review view",
+  "updated_at": "2026-12-15T08:15:46.285Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

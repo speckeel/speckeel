@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "An agent could approve its own drafts, and approved cards would no longer mean a person checked them.",
+    "statement": "review() refuses every actor whose role is agent with agents-cannot-approve, and readers with readers-read-only."
+  },
+  "created_at": "2026-12-15T08:16:46.517Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Any review call from an agent is refused with agents-cannot-approve, whatever the card. The MCP tools for agents do not even include review. Readers cannot review either, because they cannot write.",
+  "id": "INV-001",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:506",
+  "status": "draft",
+  "summary": "An agent can never approve, send back or decide a card; only owners and reviewers can.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Agents never approve or send back",
+  "updated_at": "2026-12-15T08:16:46.517Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

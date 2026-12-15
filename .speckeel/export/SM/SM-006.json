@@ -1,0 +1,86 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "deck",
+      "summary",
+      "sending",
+      "done"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "staged list changes",
+          "decisions on changed or gone cards dropped"
+        ],
+        "event": "approve, send back or skip a card; undo; cards reload",
+        "from": "deck",
+        "to": "deck"
+      },
+      {
+        "effects": [],
+        "event": "reviewer presses Review and send, or no cards are left",
+        "from": "deck",
+        "to": "summary"
+      },
+      {
+        "effects": [],
+        "event": "Back to cards, or picks a staged card to take it back",
+        "from": "summary",
+        "to": "deck"
+      },
+      {
+        "effects": [
+          "skips not sent"
+        ],
+        "event": "press Send",
+        "from": "summary",
+        "guard": "at least one approve or send back staged",
+        "to": "sending"
+      },
+      {
+        "effects": [
+          "staged list cleared"
+        ],
+        "event": "every decision saved",
+        "from": "sending",
+        "to": "done"
+      },
+      {
+        "effects": [
+          "saved ones removed",
+          "failed ones stay staged with their error"
+        ],
+        "event": "one or more decisions refused",
+        "from": "sending",
+        "to": "summary"
+      },
+      {
+        "effects": [],
+        "event": "Keep reviewing",
+        "from": "done",
+        "guard": "cards still waiting",
+        "to": "deck"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T08:17:38.900Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Whenever the waiting cards reload, decisions on cards that changed or left review are dropped for a fresh look. Decisions are sent one by one, so one failure does not stop the others; saved ones leave the list and failed ones stay with their error. Skipped cards are never sent and come back next time.",
+  "id": "SM-006",
+  "kind": "SM",
+  "scope": "v1",
+  "source": "packages/ui/src/review.tsx:99",
+  "status": "draft",
+  "summary": "On the review screen the reviewer stages decisions card by card, checks them on a summary, and presses Send; if everything saved they see a done screen, and if any failed they go back to the summary with those errors.",
+  "tags": [
+    "review",
+    "ui",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a review session in the app",
+  "updated_at": "2026-12-15T08:17:53.350Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

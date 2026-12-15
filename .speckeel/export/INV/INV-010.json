@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "An agent or reviewer could loosen or switch off the project's own safety rules.",
+    "statement": "create, update, proposeChange and submit call rulesOwnerOnly, which refuses with rules-owner-only when the kind is RULE and the actor is not an owner."
+  },
+  "created_at": "2026-12-15T08:16:48.438Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Custom rules decide what others may do, so they stay with the owner. An agent that wants a rule should draft it as a promise (INV) or a decision (DEC) for the owner to turn into a rule.",
+  "id": "INV-010",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:251",
+  "status": "draft",
+  "summary": "Only a project owner can create, edit, submit or propose changes to RULE cards; reviewers and agents are refused.",
+  "tags": [
+    "rules",
+    "access"
+  ],
+  "title": "Only owners write RULE cards",
+  "updated_at": "2026-12-15T08:16:48.438Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

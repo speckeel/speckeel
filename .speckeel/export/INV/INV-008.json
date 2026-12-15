@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Reviewers would get cards with no plain-language explanation and have to read raw details.",
+    "statement": "submit() refuses with not-draft for any status other than draft, and with human-layer-present when the summary is empty or only spaces."
+  },
+  "created_at": "2026-12-15T08:16:48.051Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Only drafts can be submitted at all; submitting anything else is refused with not-draft.",
+  "id": "INV-008",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:500",
+  "status": "draft",
+  "summary": "A draft card cannot be submitted for review until it has a one-sentence summary for people.",
+  "tags": [
+    "records",
+    "review"
+  ],
+  "title": "A card needs a summary to leave draft",
+  "updated_at": "2026-12-15T08:16:48.051Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

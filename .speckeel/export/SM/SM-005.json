@@ -1,0 +1,96 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "idle",
+      "timer waiting",
+      "running",
+      "failed"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "timer of 3 minutes started"
+        ],
+        "event": "a write in the project",
+        "from": "idle",
+        "guard": "GitHub app configured",
+        "to": "timer waiting"
+      },
+      {
+        "effects": [
+          "timer unchanged"
+        ],
+        "event": "more writes",
+        "from": "timer waiting",
+        "to": "timer waiting"
+      },
+      {
+        "effects": [
+          "timer cleared"
+        ],
+        "event": "timer fires",
+        "from": "timer waiting",
+        "to": "running"
+      },
+      {
+        "effects": [
+          "runs at once"
+        ],
+        "event": "an approval",
+        "from": "idle",
+        "to": "running"
+      },
+      {
+        "effects": [
+          "timer cleared, runs at once"
+        ],
+        "event": "an approval",
+        "from": "timer waiting",
+        "to": "running"
+      },
+      {
+        "effects": [
+          "commit on records branch when files differ",
+          "rolling PR opened if none is open",
+          "synced_event updated"
+        ],
+        "event": "export committed or nothing changed",
+        "from": "running",
+        "to": "idle"
+      },
+      {
+        "effects": [
+          "git-sync-failed event"
+        ],
+        "event": "GitHub call fails",
+        "from": "running",
+        "to": "failed"
+      },
+      {
+        "effects": [],
+        "event": "next write",
+        "from": "failed",
+        "to": "timer waiting"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T08:17:38.719Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A run with no changed files makes no commit. A failed run adds a git-sync-failed notice to the timeline and the next write tries again. Sync only runs when the server has GitHub app settings and the project has a repo.",
+  "id": "SM-005",
+  "kind": "SM",
+  "scope": "v1",
+  "source": "packages/server/src/github.ts:116",
+  "status": "draft",
+  "summary": "The first write after a quiet spell starts a 3-minute timer; when it fires, or at once after an approval, SpecKeel commits the export to the records branch, and runs for one project never overlap.",
+  "tags": [
+    "git",
+    "lifecycle"
+  ],
+  "title": "Life cycle of git sync for one project",
+  "updated_at": "2026-12-15T08:17:38.719Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

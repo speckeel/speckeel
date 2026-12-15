@@ -1,0 +1,24 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A decision could be approved without anyone saying which way it was decided.",
+    "statement": "Approving a DEC refuses with decision-needs-option (400) unless option matches one of body.options[].id; the approved body gets chosen set to that id."
+  },
+  "created_at": "2026-12-15T08:16:48.650Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "In the app a decision card cannot be swiped to approve; the reviewer has to pick the option first.",
+  "id": "INV-011",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:531",
+  "status": "draft",
+  "summary": "A decision card (DEC) can only be approved together with one of its options, which is saved as the chosen option.",
+  "tags": [
+    "review"
+  ],
+  "title": "Approving a choice needs a picked option",
+  "updated_at": "2026-12-15T08:16:48.650Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

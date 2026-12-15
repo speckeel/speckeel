@@ -1,0 +1,66 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "needs install",
+      "waiting for approval",
+      "approved",
+      "done",
+      "expired"
+    ],
+    "transitions": [
+      {
+        "effects": [],
+        "event": "SpecKeel app installed on the repo",
+        "from": "needs install",
+        "to": "waiting for approval"
+      },
+      {
+        "effects": [
+          "project linked or created",
+          "agent token minted"
+        ],
+        "event": "signed-in person approves at /app#/cli/:id",
+        "from": "waiting for approval",
+        "guard": "ensureProject allows: admin creates, repo writer becomes reviewer",
+        "to": "approved"
+      },
+      {
+        "effects": [
+          "token returned once",
+          "link deleted"
+        ],
+        "event": "command line polls with its secret",
+        "from": "approved",
+        "to": "done"
+      },
+      {
+        "effects": [
+          "poll answers not-found: run init again"
+        ],
+        "event": "15 minutes pass or server restarts",
+        "from": "waiting for approval",
+        "to": "expired"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T08:17:38.527Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "While waiting, the command line asks every few seconds. If the SpecKeel GitHub app is not on the repo yet, it is told to install it first. The browser page shows a short code to match, never the secret or the token. Links live only in the server's memory.",
+  "id": "SM-004",
+  "kind": "SM",
+  "scope": "v1",
+  "source": "packages/server/src/index.ts:209",
+  "status": "draft",
+  "summary": "Running 'speckeel init' opens a sign-in link valid for 15 minutes; the person approves it in the browser, SpecKeel makes or finds the project for the repo and an agent token, and the command line collects the token once.",
+  "tags": [
+    "cli",
+    "access",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a command line sign-in link",
+  "updated_at": "2026-12-15T08:17:38.527Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

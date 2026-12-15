@@ -1,0 +1,25 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A reader could give an agent write access they do not have themselves.",
+    "statement": "The remote sign-in refuses with owner-or-reviewer unless canConnect(login, project) holds for every picked project, and the token step refuses with invalid_grant if it no longer holds."
+  },
+  "created_at": "2026-12-15T08:16:49.525Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "If a person loses that role between approving the connection and the tool finishing sign-in, the tool gets no token. Readers cannot connect agents.",
+  "id": "INV-015",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/server/src/remote.ts:63",
+  "status": "draft",
+  "summary": "Only an owner or reviewer of a project can connect an AI tool to it, and this is checked again when the tool collects its token.",
+  "tags": [
+    "access",
+    "agents"
+  ],
+  "title": "Only owners and reviewers can connect agents",
+  "updated_at": "2026-12-15T08:16:49.525Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

@@ -1,0 +1,24 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "One project's cards or people could leak into or be changed from another project.",
+    "statement": "createCore(db, project) filters every query by project_id; resolveActor(token, project) returns an actor only for a project the token's identity or grant covers; calls without a project on a multi-project token are refused with project-required."
+  },
+  "created_at": "2026-12-15T08:16:47.364Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The core is created for one project and adds that project to every query. A token sent with a project it does not cover gets no actor, so the call is refused as not signed in. A connection covering several projects must name the project on every call.",
+  "id": "INV-005",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:155",
+  "status": "draft",
+  "summary": "A call can only read or change cards, links, events and people of the one project it names, and a token only works in projects it was given for.",
+  "tags": [
+    "access"
+  ],
+  "title": "Every call stays inside one project",
+  "updated_at": "2026-12-15T08:16:47.364Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

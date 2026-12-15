@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "API key",
+      "token (the token is only the secret part)",
+      "integration"
+    ],
+    "definition": "A grants row (token hash, login, client name and id) with grant_projects rows naming each project and the agent identity used there. Created by issueGrant; changed by setGrantProjects; resolveActor turns a token plus a project id into the agent actor for that project.",
+    "examples": [
+      "issueGrant(db, { login, clientName, clientId, identityId, projects })",
+      "agent-bazokhan-claude-3af426",
+      "/connections screen"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:43.963Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "In code it is a grant. It is made when a person finishes the connect screen (the OAuth flow) or links the command line. Each project in the grant has an agent identity for that tool, named from the person and the tool. The person can change which projects it covers, or revoke it. The token is stored only as a hash.",
+  "glossary": [
+    {
+      "explanation": "The standard 'Allow this app?' sign-in screen: the person approves in the browser and the tool gets a token without ever seeing a password.",
+      "term": "OAuth"
+    },
+    {
+      "explanation": "A one-way fingerprint of the token. SpecKeel can check a token against it but cannot turn it back into the token.",
+      "term": "hash"
+    }
+  ],
+  "id": "TERM-018",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:183",
+  "status": "draft",
+  "summary": "An agent connection is one approved sign-in of an AI tool, such as Claude, with one secret token that works in every project the person picked for it.",
+  "tags": [
+    "access",
+    "agents"
+  ],
+  "title": "Agent connection (grant)",
+  "updated_at": "2026-12-15T08:15:43.963Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

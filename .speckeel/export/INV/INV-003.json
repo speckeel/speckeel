@@ -1,0 +1,26 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "One person could write and approve their own change with nobody else looking.",
+    "condition": "Only applies when the approver is the record's updated_by.",
+    "statement": "On approve, if record.updated_by equals the approver, the approval is refused with no-self-approval unless the approver is an owner and no other identity in the project has role owner or reviewer."
+  },
+  "created_at": "2026-12-15T08:16:46.927Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The check is on who last changed the card (updated_by), not who first wrote it. A card drafted by someone's agent is changed by the agent's own identity, so the person behind that agent can still approve it. In solo mode the approval goes through and is marked self-approved.",
+  "id": "INV-003",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:519",
+  "status": "draft",
+  "summary": "The person who last changed a card cannot approve it, unless they are the project's only owner and nobody else can review.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Whoever last changed a card cannot approve it",
+  "updated_at": "2026-12-15T08:16:46.927Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

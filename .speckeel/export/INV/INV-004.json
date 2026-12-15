@@ -1,0 +1,30 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Cards could change with no trace, feedback and git commit messages would be wrong, and custom rules could be skipped.",
+    "statement": "All record and link writes call commit(op, actor, saves), which runs applyRules and then one transaction that inserts or updates records and appends events. No code updates or deletes rows in events."
+  },
+  "created_at": "2026-12-15T08:16:47.137Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The HTTP API, the MCP tools and the command line all call the same core operations, which all end in commit(). The cards and events are saved in one database transaction, so either both happen or neither does. Events are only ever added, never edited or deleted.",
+  "glossary": [
+    {
+      "explanation": "A group of database changes saved all together or not at all.",
+      "term": "transaction"
+    }
+  ],
+  "id": "INV-004",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:295",
+  "status": "draft",
+  "summary": "Every change to cards goes through one function that first checks custom rules and then saves the cards and their timeline events together, so a card never changes without an event saying so.",
+  "tags": [
+    "records"
+  ],
+  "title": "Every write goes through one path and adds events",
+  "updated_at": "2026-12-15T08:16:47.137Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
