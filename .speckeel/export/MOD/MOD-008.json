@@ -23,14 +23,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/cli/src/main.ts:66",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The speckeel command sets a repository up for SpecKeel, runs a local server, exports or rebuilds a project, and runs any operation from the terminal.",
   "tags": [
     "module",
     "cli"
   ],
   "title": "Command line (speckeel / sk)",
-  "updated_at": "2026-12-15T08:12:34.579Z",
+  "updated_at": "2026-12-15T08:22:55.390Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

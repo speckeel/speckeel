@@ -25,14 +25,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:296",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A reviewer sends a card back with questions, the agent sees them in its briefing and answers each one in the card's words explained list.",
   "tags": [
     "review",
     "agents"
   ],
   "title": "Need more info is answered in words explained",
-  "updated_at": "2026-12-15T08:18:49.011Z",
+  "updated_at": "2026-12-15T08:23:21.478Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

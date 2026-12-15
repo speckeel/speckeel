@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:519",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The person who last changed a card cannot approve it, unless they are the project's only owner and nobody else can review.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Whoever last changed a card cannot approve it",
-  "updated_at": "2026-12-15T08:16:46.927Z",
+  "updated_at": "2026-12-15T08:22:56.128Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -37,14 +37,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This part writes each project's cards to its GitHub repository as plain files on a records branch, opens one pull request for them, and turns pushes, pull requests and CI results into timeline entries.",
   "tags": [
     "module",
     "git"
   ],
   "title": "Git export and GitHub sync",
-  "updated_at": "2026-12-15T08:12:34.090Z",
+  "updated_at": "2026-12-15T08:22:54.995Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

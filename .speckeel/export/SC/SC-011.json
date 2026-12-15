@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/remote.test.ts:190",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A person connects an AI tool once and ticks several projects; the same token then works in each, and later the person can add or remove projects without a new sign-in.",
   "tags": [
     "agents",
     "access"
   ],
   "title": "One agent connection covers several projects",
-  "updated_at": "2026-12-15T08:18:50.635Z",
+  "updated_at": "2026-12-15T08:23:23.029Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

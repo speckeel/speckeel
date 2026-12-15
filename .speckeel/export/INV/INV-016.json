@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:452",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A change request can only come from proposing a change to an approved card; creating a CR card directly is refused.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change requests are made by proposing, not creating",
-  "updated_at": "2026-12-15T08:16:50.101Z",
+  "updated_at": "2026-12-15T08:22:58.741Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

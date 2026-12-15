@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:630",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The last owner of a project cannot be removed or made something else; another person must become owner first.",
   "tags": [
     "access"
   ],
   "title": "A project always keeps an owner",
-  "updated_at": "2026-12-15T08:16:48.252Z",
+  "updated_at": "2026-12-15T08:22:57.490Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/ui/src/specs.tsx:19",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An export level is how much of each card goes into a PDF or Markdown copy of the Specs page: titles only, titles and summaries, standard, or everything.",
   "tags": [
     "ui"
   ],
   "title": "Export level",
-  "updated_at": "2026-12-15T08:15:46.496Z",
+  "updated_at": "2026-12-15T08:22:03.713Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

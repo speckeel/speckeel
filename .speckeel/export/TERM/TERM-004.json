@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:255",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The agent layer is a card's typed details (its body), checked against the kind's schema on every save, which agents read in their briefing instead of the prose.",
   "tags": [
     "records"
   ],
   "title": "Agent layer",
-  "updated_at": "2026-12-15T08:13:39.895Z",
+  "updated_at": "2026-12-15T08:21:58.873Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

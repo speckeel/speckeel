@@ -48,7 +48,7 @@
   "kind": "DEC",
   "scope": "v1",
   "source": "packages/site/src/docs/security.html:55",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Agent tokens never expire and there are no refresh tokens, which the security page lists as a known gap, so we need to choose whether to keep it that way.",
   "tags": [
     "access",
@@ -56,7 +56,7 @@
     "security"
   ],
   "title": "Should agent tokens expire?",
-  "updated_at": "2026-12-15T08:19:36.307Z",
+  "updated_at": "2026-12-15T08:23:25.498Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

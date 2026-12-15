@@ -33,14 +33,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/ui/src/review.tsx:95",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The review app is the phone-first website where people review cards in a swipe deck, list or table, read the approved spec as a document, and manage projects, people and agent connections.",
   "tags": [
     "module",
     "ui"
   ],
   "title": "Review app (web UI)",
-  "updated_at": "2026-12-15T08:12:34.328Z",
+  "updated_at": "2026-12-15T08:22:55.188Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

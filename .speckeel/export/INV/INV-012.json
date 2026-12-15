@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "SpecKeel only writes its export files to the repo's records branch under .speckeel/export/ and never reads cards back from git; the database is the only source of truth.",
   "tags": [
     "git"
   ],
   "title": "Git is written to, never read from",
-  "updated_at": "2026-12-15T08:16:48.866Z",
+  "updated_at": "2026-12-15T08:22:58.036Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

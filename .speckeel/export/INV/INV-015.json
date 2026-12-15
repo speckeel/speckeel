@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/server/src/remote.ts:63",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Only an owner or reviewer of a project can connect an AI tool to it, and this is checked again when the tool collects its token.",
   "tags": [
     "access",
     "agents"
   ],
   "title": "Only owners and reviewers can connect agents",
-  "updated_at": "2026-12-15T08:16:49.525Z",
+  "updated_at": "2026-12-15T08:22:58.569Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/ops.ts:23",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The human layer is the part of a card written for people: a one-sentence summary, a short explanation of up to five sentences, and the words explained list.",
   "tags": [
     "records"
   ],
   "title": "Human layer",
-  "updated_at": "2026-12-15T08:13:39.676Z",
+  "updated_at": "2026-12-15T08:21:58.680Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

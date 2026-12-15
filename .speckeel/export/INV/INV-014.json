@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/export.ts:12",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Exporting the same cards twice gives byte-for-byte the same files, so git only shows a change when a card really changed.",
   "tags": [
     "git"
   ],
   "title": "The export is the same for the same cards",
-  "updated_at": "2026-12-15T08:16:49.329Z",
+  "updated_at": "2026-12-15T08:22:58.392Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

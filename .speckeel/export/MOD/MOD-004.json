@@ -35,14 +35,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/server/src/index.ts:29",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The web server serves the site, the app and the API from one process, signs people in with GitHub or an emailed link, and walks them through creating a project for a repository.",
   "tags": [
     "module",
     "server"
   ],
   "title": "Web server and sign-in",
-  "updated_at": "2026-12-15T08:12:33.610Z",
+  "updated_at": "2026-12-15T08:22:54.620Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

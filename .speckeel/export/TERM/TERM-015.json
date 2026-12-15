@@ -21,13 +21,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:657",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The briefing is what an agent reads at the start of every task: the workflow steps, feedback people left on its cards, the reviewers' preferences, and the approved cards that match the task.",
   "tags": [
     "agents"
   ],
   "title": "Briefing",
-  "updated_at": "2026-12-15T08:13:42.507Z",
+  "updated_at": "2026-12-15T08:22:01.024Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

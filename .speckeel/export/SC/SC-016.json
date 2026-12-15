@@ -23,14 +23,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/ui/test/ui.test.tsx:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "If a card changes or leaves review after a reviewer staged a decision on it, that decision is dropped so the reviewer looks at the new version first.",
   "tags": [
     "review",
     "ui"
   ],
   "title": "The review screen forgets decisions on changed cards",
-  "updated_at": "2026-12-15T08:18:51.636Z",
+  "updated_at": "2026-12-15T08:23:23.949Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -26,14 +26,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:76",
-  "status": "draft",
+  "status": "in-review",
   "summary": "If two change requests are made from the same version of a card and one is approved first, approving the other is refused as stale.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "An old change request cannot overwrite a newer change",
-  "updated_at": "2026-12-15T08:18:49.435Z",
+  "updated_at": "2026-12-15T08:23:21.843Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

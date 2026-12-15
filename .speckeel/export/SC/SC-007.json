@@ -22,14 +22,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:160",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Once a project has a second owner or reviewer, the owner can no longer approve a card they last changed; people in other projects and agents do not count.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Solo mode ends when a second reviewer joins",
-  "updated_at": "2026-12-15T08:18:49.857Z",
+  "updated_at": "2026-12-15T08:23:22.244Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

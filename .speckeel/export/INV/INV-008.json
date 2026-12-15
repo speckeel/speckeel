@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:500",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A draft card cannot be submitted for review until it has a one-sentence summary for people.",
   "tags": [
     "records",
     "review"
   ],
   "title": "A card needs a summary to leave draft",
-  "updated_at": "2026-12-15T08:16:48.051Z",
+  "updated_at": "2026-12-15T08:22:57.289Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

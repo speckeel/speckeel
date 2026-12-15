@@ -18,14 +18,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:46",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Tokens and invite codes are shown once when made and stored only as a one-way fingerprint, so a copy of the database does not reveal them.",
   "tags": [
     "access",
     "security"
   ],
   "title": "Secrets are stored only as hashes",
-  "updated_at": "2026-12-15T08:16:49.138Z",
+  "updated_at": "2026-12-15T08:22:58.216Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

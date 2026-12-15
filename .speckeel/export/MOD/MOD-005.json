@@ -38,14 +38,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/server/src/remote.ts:65",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This part lets an AI agent connect to SpecKeel over the internet: the agent registers itself, a person signs in and picks projects, and the agent gets a token to call the SpecKeel tools.",
   "tags": [
     "module",
     "agents"
   ],
   "title": "Agent connection (remote MCP)",
-  "updated_at": "2026-12-15T08:12:33.836Z",
+  "updated_at": "2026-12-15T08:22:54.806Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

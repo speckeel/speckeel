@@ -20,14 +20,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:386",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A learned style card is a 'Project style' skill card SpecKeel writes by itself when the same send-back reason keeps coming up, put in review for a person to switch on or off.",
   "tags": [
     "insight",
     "review"
   ],
   "title": "Learned style card",
-  "updated_at": "2026-12-15T08:15:44.820Z",
+  "updated_at": "2026-12-15T08:22:02.157Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

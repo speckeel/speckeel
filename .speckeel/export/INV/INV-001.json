@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:506",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent can never approve, send back or decide a card; only owners and reviewers can.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Agents never approve or send back",
-  "updated_at": "2026-12-15T08:16:46.517Z",
+  "updated_at": "2026-12-15T08:22:55.760Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

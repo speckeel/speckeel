@@ -27,14 +27,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:285",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A reviewer marks an approved card 'changed my mind', the agent sees it in its briefing, proposes a change, and the note leaves the feedback list.",
   "tags": [
     "review",
     "agents"
   ],
   "title": "Changed my mind on an approved card leads to a change request",
-  "updated_at": "2026-12-15T08:18:49.229Z",
+  "updated_at": "2026-12-15T08:23:21.657Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

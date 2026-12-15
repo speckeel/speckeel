@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:265",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An ask is one question a reviewer wants explained on a card, like 'What is OIDC?', sent with the 'Need more info' reason and answered by the agent in the card's words explained list.",
   "tags": [
     "review"
   ],
   "title": "Ask (Need more info)",
-  "updated_at": "2026-12-15T08:13:41.227Z",
+  "updated_at": "2026-12-15T08:22:00.038Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

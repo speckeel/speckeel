@@ -18,7 +18,7 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/site/src/docs/security.html:30",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The security page says each connected agent gets its own token limited to one project, but the code gives one token per connection that can cover several projects.",
   "tags": [
     "access",
@@ -26,7 +26,7 @@
     "docs"
   ],
   "title": "Security page describes one token per project; code gives one per connection",
-  "updated_at": "2026-12-15T08:19:35.501Z",
+  "updated_at": "2026-12-15T08:23:24.733Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

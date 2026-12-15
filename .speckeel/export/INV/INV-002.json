@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:466",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An approved card cannot be edited directly by anyone; it changes only when a person approves a change request for it.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Approved cards are frozen",
-  "updated_at": "2026-12-15T08:16:46.728Z",
+  "updated_at": "2026-12-15T08:22:55.943Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

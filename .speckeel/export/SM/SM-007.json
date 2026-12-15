@@ -49,14 +49,14 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:419",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When a send-back reason passes the threshold, SpecKeel puts a learned style card in review; a person switches it on (approved) or off (rejected) and can flip it later.",
   "tags": [
     "insight",
     "lifecycle"
   ],
   "title": "Life cycle of a learned style card",
-  "updated_at": "2026-12-15T08:17:39.112Z",
+  "updated_at": "2026-12-15T08:23:20.874Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

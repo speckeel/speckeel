@@ -25,13 +25,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:224",
-  "status": "draft",
+  "status": "in-review",
   "summary": "With an approved rule that refuses agent writes to cards tagged security, an agent's edit of such a card is refused with the rule's id and the refusal is logged.",
   "tags": [
     "rules"
   ],
   "title": "A custom rule keeps agents off security cards",
-  "updated_at": "2026-12-15T08:18:51.865Z",
+  "updated_at": "2026-12-15T08:23:24.160Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

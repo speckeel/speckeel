@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:266",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When an agent changes a card's details, it must also send a new summary or say the old one still holds, so the part people read never falls behind the part agents read.",
   "tags": [
     "records",
     "agents"
   ],
   "title": "Agent body change needs a matching summary",
-  "updated_at": "2026-12-15T08:16:47.790Z",
+  "updated_at": "2026-12-15T08:22:57.104Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -17,14 +17,14 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/core/src/core.ts:721",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Any role, agents and readers included, can comment with 'changed my mind' on an approved card, and the briefing then tells agents that a human changed their mind.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Anyone can post 'changed my mind', even agents and readers",
-  "updated_at": "2026-12-15T08:19:35.893Z",
+  "updated_at": "2026-12-15T08:23:25.113Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

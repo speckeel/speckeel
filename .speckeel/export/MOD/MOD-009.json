@@ -25,14 +25,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/insight.ts:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This part draws how cards relate to each other and learns what reviewers keep sending back, turning repeated reasons into plain instructions and style cards for agents.",
   "tags": [
     "module",
     "insight"
   ],
   "title": "Map and learning from reviews",
-  "updated_at": "2026-12-15T08:12:34.795Z",
+  "updated_at": "2026-12-15T08:22:55.564Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

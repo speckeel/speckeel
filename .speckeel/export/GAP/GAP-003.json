@@ -17,7 +17,7 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/server/src/remote.ts:197",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The security page says sign-in codes are tied to the client, the redirect and the resource, but the code only ties them to the client and the redirect.",
   "tags": [
     "agents",
@@ -25,7 +25,7 @@
     "docs"
   ],
   "title": "Sign-in codes are not tied to the resource, as the docs say",
-  "updated_at": "2026-12-15T08:19:35.708Z",
+  "updated_at": "2026-12-15T08:23:24.922Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:109",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A server admin is anyone who is an owner of the server's home project (named by SPECKEEL_PROJECT); only admins can create new projects on that server.",
   "tags": [
     "access"
   ],
   "title": "Server admin (home project)",
-  "updated_at": "2026-12-15T08:15:47.085Z",
+  "updated_at": "2026-12-15T08:22:04.285Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

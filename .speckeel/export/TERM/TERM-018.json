@@ -31,14 +31,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:183",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent connection is one approved sign-in of an AI tool, such as Claude, with one secret token that works in every project the person picked for it.",
   "tags": [
     "access",
     "agents"
   ],
   "title": "Agent connection (grant)",
-  "updated_at": "2026-12-15T08:15:43.963Z",
+  "updated_at": "2026-12-15T08:22:01.607Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

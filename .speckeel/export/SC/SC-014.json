@@ -26,13 +26,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/phase4.test.ts:212",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Several edits within the batch window become one commit on the records branch, an approval is committed straight away, and two runs for the same project never overlap.",
   "tags": [
     "git"
   ],
   "title": "Writes are batched into one commit, approvals commit at once",
-  "updated_at": "2026-12-15T08:18:51.233Z",
+  "updated_at": "2026-12-15T08:23:23.576Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

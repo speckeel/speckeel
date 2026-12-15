@@ -31,14 +31,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/core.ts:239",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The records core stores every card of a project, checks every change against the built-in guards and the project's own rules, and writes each change together with a timeline entry.",
   "tags": [
     "module",
     "core"
   ],
   "title": "Records core",
-  "updated_at": "2026-12-15T08:12:32.884Z",
+  "updated_at": "2026-12-15T08:22:54.028Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

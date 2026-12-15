@@ -35,14 +35,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/core.ts:155",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This part knows who may act in each project: people and agents with a role, invites that let new people join, and agent connections that can cover several projects with one token.",
   "tags": [
     "module",
     "access"
   ],
   "title": "People, roles and access",
-  "updated_at": "2026-12-15T08:12:33.360Z",
+  "updated_at": "2026-12-15T08:22:54.406Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

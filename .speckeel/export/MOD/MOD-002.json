@@ -30,14 +30,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/ops.ts:38",
-  "status": "draft",
+  "status": "in-review",
   "summary": "One list of operations defines every action once, and the web API, the agent tools and the terminal commands are all generated from it, so the three cannot drift apart.",
   "tags": [
     "module",
     "interfaces"
   ],
   "title": "Shared operation list",
-  "updated_at": "2026-12-15T08:12:33.120Z",
+  "updated_at": "2026-12-15T08:22:54.213Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

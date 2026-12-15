@@ -19,14 +19,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:340",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Feedback is the list in a briefing of cards people sent back since their last submit, and approved cards someone changed their mind on, each with what was said and what the agent should do next.",
   "tags": [
     "agents",
     "review"
   ],
   "title": "Feedback (in the briefing)",
-  "updated_at": "2026-12-15T08:13:42.696Z",
+  "updated_at": "2026-12-15T08:22:01.208Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

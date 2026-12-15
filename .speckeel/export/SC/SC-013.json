@@ -27,14 +27,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/onboard.test.ts:108",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Connecting a repo with the app installed makes a project for it: a server admin becomes owner, someone with write access becomes reviewer, and anyone else is refused.",
   "tags": [
     "access",
     "git"
   ],
   "title": "Who gets a project when a repo is connected",
-  "updated_at": "2026-12-15T08:18:51.045Z",
+  "updated_at": "2026-12-15T08:23:23.384Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

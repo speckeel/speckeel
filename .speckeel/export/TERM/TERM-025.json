@@ -22,14 +22,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/schema.ts:6",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A project is one set of cards with its own people, timeline and optional GitHub repo, such as 'speckeel' or 'workflow-engine'.",
   "tags": [
     "records",
     "access"
   ],
   "title": "Project",
-  "updated_at": "2026-12-15T08:15:45.693Z",
+  "updated_at": "2026-12-15T08:22:02.932Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

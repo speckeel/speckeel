@@ -28,13 +28,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/onboard.test.ts:236",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An owner invites someone by email; the invite is mailed, opening it signs that person in by email with the invite's role, and later email sign-in links go only to invited addresses.",
   "tags": [
     "access"
   ],
   "title": "A person joins by email invite and signs in by email",
-  "updated_at": "2026-12-15T08:18:50.444Z",
+  "updated_at": "2026-12-15T08:23:22.830Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

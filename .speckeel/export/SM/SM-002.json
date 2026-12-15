@@ -55,14 +55,14 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:596",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An invite is open for 7 days until someone uses it, the owner cancels it, or the owner sends it again, which replaces it with a new open invite.",
   "tags": [
     "access",
     "lifecycle"
   ],
   "title": "Life cycle of an invite",
-  "updated_at": "2026-12-15T08:17:38.108Z",
+  "updated_at": "2026-12-15T08:23:19.889Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

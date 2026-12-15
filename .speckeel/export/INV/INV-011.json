@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:531",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A decision card (DEC) can only be approved together with one of its options, which is saved as the chosen option.",
   "tags": [
     "review"
   ],
   "title": "Approving a choice needs a picked option",
-  "updated_at": "2026-12-15T08:16:48.650Z",
+  "updated_at": "2026-12-15T08:22:57.850Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

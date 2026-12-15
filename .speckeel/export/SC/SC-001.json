@@ -27,14 +27,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/server.test.ts:25",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent creates a draft, submits it with a summary, and a reviewer approves it, so it becomes approved truth that shows up in the next briefing.",
   "tags": [
     "review",
     "records"
   ],
   "title": "An agent drafts a card and a reviewer approves it",
-  "updated_at": "2026-12-15T08:18:48.586Z",
+  "updated_at": "2026-12-15T08:23:21.068Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

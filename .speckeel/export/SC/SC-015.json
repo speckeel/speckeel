@@ -25,13 +25,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/onboard.test.ts:141",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When the SpecKeel app is removed from a repo, its projects are marked disconnected with a notice on the timeline, and they are marked connected again when the app comes back.",
   "tags": [
     "git"
   ],
   "title": "Removing the app marks the project disconnected",
-  "updated_at": "2026-12-15T08:18:51.424Z",
+  "updated_at": "2026-12-15T08:23:23.757Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

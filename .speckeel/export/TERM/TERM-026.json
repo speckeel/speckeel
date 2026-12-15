@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The records branch is the git branch, speckeel/records by default, where SpecKeel writes a file copy of the project's cards, with one open pull request named 'SpecKeel records' that people can merge when they like.",
   "tags": [
     "git"
   ],
   "title": "Records branch (git export)",
-  "updated_at": "2026-12-15T08:15:45.884Z",
+  "updated_at": "2026-12-15T08:22:03.138Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

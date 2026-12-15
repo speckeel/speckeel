@@ -72,7 +72,7 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/ui/src/review.tsx:99",
-  "status": "draft",
+  "status": "in-review",
   "summary": "On the review screen the reviewer stages decisions card by card, checks them on a summary, and presses Send; if everything saved they see a done screen, and if any failed they go back to the summary with those errors.",
   "tags": [
     "review",
@@ -80,7 +80,7 @@
     "lifecycle"
   ],
   "title": "Life cycle of a review session in the app",
-  "updated_at": "2026-12-15T08:17:53.350Z",
+  "updated_at": "2026-12-15T08:23:20.674Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

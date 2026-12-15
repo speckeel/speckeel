@@ -20,14 +20,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/ui/src/review.tsx:13",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A staged decision is a reviewer's approve, send back or skip on one card, held in the review screen until they press Send, so a whole batch can be checked and undone before anything is saved.",
   "tags": [
     "review",
     "ui"
   ],
   "title": "Staged decision",
-  "updated_at": "2026-12-15T08:15:46.084Z",
+  "updated_at": "2026-12-15T08:22:03.336Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

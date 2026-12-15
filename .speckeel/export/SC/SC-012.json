@@ -27,14 +27,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/onboard.test.ts:156",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Running speckeel init without a token opens a browser link; after installing the app and approving, the command line gets an agent token for the repo's project.",
   "tags": [
     "cli",
     "access"
   ],
   "title": "speckeel init links a repo through the browser",
-  "updated_at": "2026-12-15T08:18:50.853Z",
+  "updated_at": "2026-12-15T08:23:23.216Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

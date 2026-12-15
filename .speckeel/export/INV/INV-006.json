@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:253",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A write that says it read an older version of a card than the one saved now is refused, so nobody overwrites a change they have not seen.",
   "tags": [
     "records"
   ],
   "title": "Writes from an old version are refused",
-  "updated_at": "2026-12-15T08:16:47.592Z",
+  "updated_at": "2026-12-15T08:22:56.912Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

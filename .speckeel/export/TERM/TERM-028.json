@@ -20,14 +20,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/ui/src/review-views.tsx:9",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A review view is how the review screen shows the cards waiting: Swipe (one card at a time), List (cards with buttons) or Table (compact rows, select many).",
   "tags": [
     "review",
     "ui"
   ],
   "title": "Review view",
-  "updated_at": "2026-12-15T08:15:46.285Z",
+  "updated_at": "2026-12-15T08:22:03.515Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

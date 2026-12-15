@@ -50,7 +50,7 @@
   "kind": "DEC",
   "scope": "v1",
   "source": "packages/core/src/kinds.ts:7",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The 'superseded' status exists and the docs say replaced cards become superseded, but no code ever sets it, so we need to choose whether to build it or drop it.",
   "tags": [
     "records",
@@ -58,7 +58,7 @@
     "docs"
   ],
   "title": "What should happen to the 'superseded' status?",
-  "updated_at": "2026-12-15T08:19:36.119Z",
+  "updated_at": "2026-12-15T08:23:25.313Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

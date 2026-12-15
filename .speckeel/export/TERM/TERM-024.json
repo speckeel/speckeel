@@ -22,13 +22,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:270",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The timeline is a project's list of everything that happened, one numbered event per change, review, comment, log line, refusal or GitHub notice, and nothing in it is ever edited or removed.",
   "tags": [
     "records"
   ],
   "title": "Timeline (event)",
-  "updated_at": "2026-12-15T08:15:45.480Z",
+  "updated_at": "2026-12-15T08:22:02.728Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

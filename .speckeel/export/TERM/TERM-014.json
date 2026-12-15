@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:350",
-  "status": "draft",
+  "status": "in-review",
   "summary": "'Changed my mind' is a comment a person leaves on an approved card to ask an agent to propose a change; it waits in the agent's briefing until a change request for that card is made.",
   "tags": [
     "review"
   ],
   "title": "Changed my mind",
-  "updated_at": "2026-12-15T08:13:42.299Z",
+  "updated_at": "2026-12-15T08:22:00.837Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
