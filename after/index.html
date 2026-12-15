@@ -44,6 +44,17 @@ async function act(f, sel) {
   return open;
 }
 async function run() {
+  const gal = q.get('gallery');
+  if (gal) {
+    const items = gal.split(',');
+    await Promise.all(items.map(async (it) => {
+      const [route, a, sc] = it.split('~');
+      const f = await frame(route.replace(/!/g, '#'), W, H); await sleep(1800);
+      if (a) await act(f, ACTS[a] || a);
+      if (sc) { f.contentWindow.scrollTo(0, +sc); const o = f.contentDocument.querySelector(':popover-open, dialog[open]'); if (o) o.scrollTop = +sc; }
+    }));
+    out.textContent = 'gallery ready'; return;
+  }
   const show = q.get('show');
   if (show) {
     const f = await frame(show, W, H); await sleep(1500);
