@@ -4,6 +4,7 @@ export type Status = 'draft' | 'in-review' | 'approved' | 'superseded' | 'reject
 export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[] };
 export type Rec = Row & {
   explain: string; body: Record<string, any>; scope: string; source: string; created_by: string; updated_by: string;
+  glossary: { term: string; explanation: string }[];
   approved_by: string | null; approved_at: string | null; created_at: string; updated_at: string;
   links: { from: string; rel: string; to: string }[];
 };

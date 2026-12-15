@@ -22,7 +22,11 @@ export function exportFiles(db: DB, project: string) {
   const put = (path: string, text: string) => files.set(path, text);
   put('project.json', stableJson({ id: p.id, name: p.name }));
 
-  for (const r of db.select().from(records).where(eq(records.project_id, project)).all()) put(`${r.kind}/${r.id}.json`, stableJson(strip(r)));
+  // An empty glossary is left out, so records nobody asked about export byte for byte as before it existed.
+  for (const r of db.select().from(records).where(eq(records.project_id, project)).all()) {
+    const { glossary, ...rest } = strip(r);
+    put(`${r.kind}/${r.id}.json`, stableJson(glossary.length ? { ...rest, glossary } : rest));
+  }
   for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(strip(l)));
   for (const { token_hash, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())
     put(`identities/${i.id}.json`, stableJson(strip(i)));

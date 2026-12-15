@@ -292,6 +292,52 @@ describe('send back, reopen and feedback', () => {
   });
 });
 
+describe('need more info and the glossary', () => {
+  it('asks carry the Need more info tag, reach the briefing, and agents answer them in the glossary', () => {
+    const d = draft();
+    const s = c.submit(agent, d.id, d.version);
+    const r = c.review(rev, s.id, s.version, 'reject', '', undefined, [], [' What is OIDC? ', '']);
+    const ev = c.events({ record: r.id })[0];
+    expect(ev.data).toEqual({ tags: ['Need more info'], asks: ['What is OIDC?'] });
+    const f = c.briefing('anything').feedback[0];
+    expect(f.feedback[0].asks).toEqual(['What is OIDC?']);
+    expect(f.next).toMatch(/glossary/);
+    expect(c.briefing('anything').workflow.join(' ')).toMatch(/Need more info/);
+
+    expect(refusedBy(() => c.update(agent, r.id, r.version, { glossary: [{ term: '', explanation: 'x' }] }))).toBe('schema-valid');
+    const u = c.update(agent, r.id, r.version, { glossary: [{ term: 'OIDC', explanation: 'OpenID Connect: a standard way to sign in with an account you already have.' }] });
+    expect(u.glossary).toEqual([{ term: 'OIDC', explanation: 'OpenID Connect: a standard way to sign in with an account you already have.' }]);
+    expect(c.get(u.id).glossary[0].term).toBe('OIDC');
+    expect((c.events({ record: u.id })[0].data as { changes: { glossary: unknown[] } }).changes.glossary[0]).toEqual([]);
+    c.submit(agent, u.id, u.version);
+    expect(c.briefing('anything').feedback).toEqual([]);
+  });
+
+  it('on an approved record, asks wait for a change request that can carry a glossary', () => {
+    const a = approved();
+    c.comment(owner, a.id, '', true, [], ['Explain "workflow"']);
+    const f = c.briefing('anything').feedback[0];
+    expect([f.id, f.feedback[0].tags, f.feedback[0].asks]).toEqual([a.id, ['Need more info'], ['Explain "workflow"']]);
+    const cr = c.proposeChange(agent, a.id, a.version, { glossary: [{ term: 'Workflow', explanation: 'A set of steps that run in order.' }] }, 'Explain workflow');
+    const ok = c.review(rev, cr.id, cr.version, 'approve');
+    expect(ok.status).toBe('approved');
+    expect(c.get(a.id).glossary).toEqual([{ term: 'Workflow', explanation: 'A set of steps that run in order.' }]);
+  });
+
+  it('exports a glossary only when it has entries', () => {
+    const plain = draft();
+    const asked = draft(agent, { glossary: [{ term: 'Run', explanation: 'One go.' }] });
+    const tmp = mkdtempSync(join(tmpdir(), 'sk-'));
+    exportAll(db, 'p', tmp);
+    expect(readFileSync(join(tmp, `TERM/${plain.id}.json`), 'utf8')).not.toContain('glossary');
+    expect(readFileSync(join(tmp, `TERM/${asked.id}.json`), 'utf8')).toContain('"term": "Run"');
+    const db2 = openDb();
+    rebuild(db2, tmp);
+    const c2 = createCore(db2, 'p');
+    expect([c2.get(plain.id).glossary, c2.get(asked.id).glossary.length]).toEqual([[], 1]);
+  });
+});
+
 describe('export', () => {
   const files = (dir: string): Record<string, string> => {
     const out: Record<string, string> = {};

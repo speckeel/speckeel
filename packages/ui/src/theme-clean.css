@@ -1,0 +1,138 @@
+/* Clean: a second look for the whole app, chosen in Appearance. Neutral greys, thin lines, small corners,
+   no gradients or drop shadows, system fonts. Everything is scoped, so the Classic look stays exactly as it was. */
+:root[data-theme='clean'] {
+  --paper: #f6f6f5;
+  --sheet: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --line: #e4e4e2;
+  --primary: #1d1d1f;
+  --on-primary: #ffffff;
+  --link: #33618d;
+  --signal: #a8463f;
+  --on-signal: #ffffff;
+  --draft: #75757a;
+  --review: #8a6a2e;
+  --approved: #3e7558;
+  --rejected: #a8463f;
+  --superseded: #9a9a9e;
+  --review-bg: #f3efe6;
+  --approved-bg: #ebf1ec;
+  --before-bg: #f5e9e7;
+  --after-bg: #ebf1ec;
+  --grid-dot: transparent;
+  --bar-bg: #ffffff;
+  --bar-ink: #1d1d1f;
+  --bar-muted: #6b6b70;
+  --bar-accent: #efefed;
+  --shadow: transparent;
+  --pill-bg: 93%;
+  --pill-fg: 34%;
+  --radius: 6px;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font: 16px/1.55 var(--sans);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='clean'] {
+    --paper: #111112;
+    --sheet: #19191a;
+    --ink: #e7e7e5;
+    --muted: #9a9a9f;
+    --line: #2b2b2d;
+    --primary: #e7e7e5;
+    --on-primary: #111112;
+    --link: #8db3d6;
+    --signal: #d27b74;
+    --on-signal: #111112;
+    --draft: #9a9aa0;
+    --review: #cfa962;
+    --approved: #7fbc98;
+    --rejected: #dd827b;
+    --superseded: #77777c;
+    --review-bg: #27231b;
+    --approved-bg: #19261e;
+    --before-bg: #2b1e1d;
+    --after-bg: #19261e;
+    --bar-bg: #111112;
+    --bar-ink: #e7e7e5;
+    --bar-muted: #9a9a9f;
+    --bar-accent: #232325;
+    --pill-bg: 22%;
+    --pill-fg: 80%;
+  }
+}
+
+/* Type: lighter weights, no tight tracking. */
+:root[data-theme='clean'] :is(h1, .needs h1, .spec-head h1, .hero h1, .signin h1, .welcome h1, .v-term .word, .part > h2) { font-weight: 650; letter-spacing: -0.01em; }
+:root[data-theme='clean'] :is(.mark, .q-title, .lcard-title, .health b, .ptile, .waiting, .stamp, .rule-part legend) { font-weight: 650; }
+:root[data-theme='clean'] :is(button, .button, .menu a, .menu .menu-item, .tabbar a, .ktag, .chip, .filter, .preset) { font-weight: 600; }
+
+/* Header: same colour as the page, one hairline under it. */
+:root[data-theme='clean'] .bar { border-bottom: 1px solid var(--line); }
+:root[data-theme='clean'] .switcher { background: none; border: 1px solid var(--line); border-radius: var(--radius); }
+:root[data-theme='clean'] :is(.switcher:hover, .gear:hover, .gear:focus-visible, .nav-top a:hover) { background: var(--paper); color: var(--bar-ink); }
+:root[data-theme='clean'] .nav-top a[aria-current] { background: var(--paper); color: var(--ink); }
+:root[data-theme='clean'] :is(.gear, .nav-top a) { border-radius: var(--radius); }
+:root[data-theme='clean'] .share-btn { background: var(--bar-accent); color: var(--ink); border-radius: var(--radius); font-weight: 600; }
+:root[data-theme='clean'] .bar .share-btn { color: var(--bar-muted); }
+:root[data-theme='clean'] .avatar-btn img { border: 1px solid var(--line); }
+:root[data-theme='clean'] .ptile { background: hsl(var(--h) 8% 84%); color: var(--ink); border-radius: 5px; }
+:root[data-theme='clean'] :is(.avatar-btn .ptile, .access .ptile) { border-radius: 50%; }
+
+/* Controls: thin borders, small corners. */
+:root[data-theme='clean'] :is(button, .button) { border-width: 1px; border-radius: var(--radius); }
+:root[data-theme='clean'] .secondary { background: var(--sheet); color: var(--ink); border-color: var(--line); }
+:root[data-theme='clean'] .quiet { border: 0; }
+:root[data-theme='clean'] :is(input, textarea, select, .copy) { border-width: 1px; border-radius: var(--radius); }
+:root[data-theme='clean'] :is(.chip, .filter, .preset, .tags a, .chips li, .chips-art span, .trail button, .q-cta, .kq) { border-width: 1px; border-radius: 4px; }
+:root[data-theme='clean'] .kq { border-radius: 50%; }
+:root[data-theme='clean'] .preset:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+:root[data-theme='clean'] .chips-art .on { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+:root[data-theme='clean'] .tabs { border-radius: var(--radius); padding: 3px; }
+:root[data-theme='clean'] .tabs button { border-radius: 4px; }
+:root[data-theme='clean'] :is(.progress, .progress span) { border-radius: 2px; }
+:root[data-theme='clean'] :focus-visible { border-radius: 3px; outline-width: 2px; }
+
+/* Surfaces: no shadows, no gradients, one thin line where a line helps. */
+:root[data-theme='clean'] :is(.queue a, .pcard, .legend li, .kinds a, .rows, .learned li, .tools li, .lcard, .cluster, .option, .role-pick, .level, .howto details, fieldset.rule-part, .rtable, .bulk) {
+  box-shadow: none; border: 1px solid var(--line); border-radius: var(--radius);
+}
+:root[data-theme='clean'] .option.picked, :root[data-theme='clean'] .level:has(:checked), :root[data-theme='clean'] .role-pick:has(:checked) { border-color: var(--ink); box-shadow: none; }
+:root[data-theme='clean'] .option.chosen { border-color: var(--approved); }
+:root[data-theme='clean'] .card { border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
+:root[data-theme='clean'] .card.behind { opacity: 0.5; }
+:root[data-theme='clean'] :is(.figure, .map) { background: var(--sheet); }
+:root[data-theme='clean'] .health { border-block: 1px solid var(--line); }
+:root[data-theme='clean'] .part > h2 { border-bottom: 1px solid var(--line); }
+:root[data-theme='clean'] .toc { border-left: 1px solid var(--line); }
+:root[data-theme='clean'] .v-sc > li { border: 1px solid var(--line); box-shadow: none; }
+:root[data-theme='clean'] .v-mod { border-width: 1px; }
+:root[data-theme='clean'] .v-inv { background: var(--paper); border-radius: var(--radius); }
+:root[data-theme='clean'] .callout { border-style: solid; border-radius: var(--radius); }
+:root[data-theme='clean'] .agent { border-style: solid; }
+:root[data-theme='clean'] .banner { border-radius: var(--radius); }
+:root[data-theme='clean'] .round svg { border-width: 1px; box-shadow: none; }
+:root[data-theme='clean'] :is(.pop, .menu) { box-shadow: none; border-radius: 8px; }
+:root[data-theme='clean'] :is(.menu a, .menu .menu-item, .pop-foot a:not(.button), .prow) { border-radius: 4px; }
+:root[data-theme='clean'] :is(.tabbar, .actions) { box-shadow: none; }
+:root[data-theme='clean'] .tabbar a[aria-current]::before { border-radius: 0; height: 2px; top: -4px; }
+:root[data-theme='clean'] dialog.sheet { border-radius: 10px 10px 0 0; box-shadow: none; border-top: 1px solid var(--line); }
+:root[data-theme='clean'] dialog.tour { border-radius: 10px; }
+:root[data-theme='clean'] .switch-pop { border-radius: 10px 10px 0 0; }
+:root[data-theme='clean'] .toast { border-radius: var(--radius); box-shadow: none; }
+:root[data-theme='clean'] .send-bar.sticky { box-shadow: none; }
+:root[data-theme='clean'] blockquote { border-left-width: 1px; }
+
+/* Kind colours stay as a quiet hint, not a fill. */
+:root[data-theme='clean'] .kicon { --tile: hsl(var(--h) 14% var(--pill-bg)); --stroke: hsl(var(--h) 22% var(--pill-fg)); border-radius: 5px; }
+:root[data-theme='clean'] .kicon.s { border-radius: 4px; }
+:root[data-theme='clean'] .kicon.l { border-radius: 8px; }
+:root[data-theme='clean'] .fanned .kicon { outline: 1px solid var(--sheet); }
+
+/* Review cards keep their buttons readable without heavy colour blocks. */
+:root[data-theme='clean'] .lcard-actions .yes { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+:root[data-theme='clean'] .lcard.v-approve { background: var(--sheet); }
+:root[data-theme='clean'] .lcard.v-approve .lcard-actions .yes { background: var(--approved); border-color: var(--approved); }
+:root[data-theme='clean'] .rtable tr.v-approve td { background: none; }
+:root[data-theme='clean'] .round.yes svg { background: var(--ink); border-color: var(--ink); color: var(--sheet); }

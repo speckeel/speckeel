@@ -8,7 +8,7 @@ description: Use at the start of every task in a repo that has a .speckeel/ fold
 # SpecKeel workflow
 
 1. Start with \`kb_briefing\`, passing the task in one sentence. What it returns is the truth for this task; code comments, old docs and your own assumptions are not.
-2. Handle \`feedback\` in the briefing first. Each item is a record a human sent back (with preset reasons such as "Too vague" or "Split this up", and comments) or an approved record they changed their mind on. Revise sent-back records with \`kb_update\`, then \`kb_submit\` again; for approved ones, \`kb_propose_change\`. Address every reason; do not resubmit unchanged.
+2. Handle \`feedback\` in the briefing first. Each item is a record a human sent back (with preset reasons such as "Too vague" or "Split this up", and comments) or an approved record they changed their mind on. Revise sent-back records with \`kb_update\`, then \`kb_submit\` again; for approved ones, \`kb_propose_change\`. Address every reason; do not resubmit unchanged. "Need more info" with \`asks\` (e.g. "What is OIDC?") means the reviewer does not know a term: answer each ask by adding \`{ term, explanation }\` to the record's \`glossary\` (plain words, a sentence or three, no links), and keep the rest of the record as it was unless another reason asks for a change.
 3. Follow \`preferences.instructions\` in the briefing whenever you draft or revise: they are what this project's reviewers keep sending back, with the evidence. Approved "Project style" skills say the same, permanently.
 4. Need behaviour no approved record covers? Do not guess. Draft it with \`kb_create\`: a \`DEC\` for a judgement call (with options), a \`GAP\` for missing or buggy behaviour. Tell the human.
 5. Never edit \`.speckeel/export/\` by hand. Every change goes through the tools.
@@ -47,6 +47,7 @@ Rules for every record:
 export const WORKFLOW = [
   'Call kb_briefing with the task in one sentence before anything else. Approved records it returns are the truth for this task.',
   'Its feedback list comes first: records humans sent back (revise with kb_update, then kb_submit) or changed their mind on (kb_propose_change).',
+  '"Need more info" feedback lists asks: answer each by adding { term, explanation } to the record\'s glossary, in plain words.',
   'Its preferences.instructions are what this project\'s reviewers keep asking for: follow them in every draft.',
   'No approved record covers what you need? Do not guess: draft a DEC (a choice, with options) or a GAP with kb_create and tell the human.',
   'Edit drafts with kb_update; change approved records only with kb_propose_change and a reason. Always send the version you read.',

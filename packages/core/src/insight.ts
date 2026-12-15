@@ -57,6 +57,7 @@ export const ADVICE: Record<string, string> = {
   'Confusing words': 'Use the approved words (TERM cards) and plain language; avoid jargon.',
   'Duplicate': 'Search with kb_search before drafting; extend an existing card instead of adding a near copy.',
   'Not now (later)': 'Stay within the current task; set scope "later" on ideas for the future.',
+  'Need more info': 'Explain terms a newcomer may not know: add each one to the card\'s glossary (term and a plain explanation) before submitting.',
 };
 export const MIN_COUNT = 3, MIN_SHARE = 0.3, WINDOW = 200;
 export const learnedTag = (reason: string) => `style:${reason.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`;

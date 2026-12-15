@@ -8,9 +8,13 @@ export const STATUSES = ['draft', 'in-review', 'approved', 'superseded', 'reject
 export const ROLES = ['owner', 'reviewer', 'agent', 'reader'] as const;
 export type Role = (typeof ROLES)[number];
 
+/** Plain explanations of terms a reviewer did not know, answering "Need more info" send-backs. One entry per term. */
+export const glossary = z.array(z.object({ term: s.max(80), explanation: s.max(2000) }).strict()).max(30);
+export const NEED_INFO = 'Need more info';
+
 const diff = z.object({
   title: s.max(80), summary: z.string(), explain: z.string(), body: z.record(z.string(), z.unknown()),
-  tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(),
+  tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(), glossary,
 }).partial().strict();
 
 export const ruleBody = z.object({
