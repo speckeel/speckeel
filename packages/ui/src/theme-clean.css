@@ -136,3 +136,4 @@
 :root[data-theme='clean'] .lcard.v-approve .lcard-actions .yes { background: var(--approved); border-color: var(--approved); }
 :root[data-theme='clean'] .rtable tr.v-approve td { background: none; }
 :root[data-theme='clean'] .round.yes svg { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+:root[data-theme='clean'] .entry-dec { border-left-width: 2px; border-radius: 0; }

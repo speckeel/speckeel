@@ -173,4 +173,24 @@ describe('Need more info, review views and export levels', async () => {
     expect(full).toContain('approved by mo 2026-12-01');
     expect(full).toContain('Source: src/run.ts');
   });
+
+  it('every export level carries a choice\'s outcome, or says it is still open', async () => {
+    const { renderToString } = await import('react-dom/server');
+    const { SpecEntry } = await import('../src/specs.tsx');
+    const body = { question: 'Which queue?', options: [{ id: 'a', label: 'Postgres', pros: [], cons: [] }, { id: 'b', label: 'Redis', pros: [], cons: [] }], chosen: 'b', reason: 'Already running it', reversible: true };
+    const dec = { id: 'DEC-1', kind: 'DEC', title: 'Queue choice', summary: 'Where jobs wait.', explain: '', status: 'approved', version: 1, tags: [], source: '', approved_by: 'mo', approved_at: null, body, glossary: [], links: [] } as any;
+    const open = { ...dec, id: 'DEC-2', status: 'in-review', body: { ...body, chosen: undefined } };
+    const g = [{ mod: null, recs: [dec, open] }];
+    expect(toMarkdown('P', g, 'titles')).toContain('- Queue choice (Choice DEC-1): chose Redis\n- Queue choice (Choice DEC-2): not decided yet');
+    for (const level of ['summaries', 'standard', 'full'] as const) {
+      const md = toMarkdown('P', g, level);
+      expect(md).toContain('**Chosen: Redis. Why: Already running it**');
+      expect(md).toContain('**Not decided yet**');
+    }
+    for (const level of ['titles', 'summaries', 'standard', 'full'] as const) {
+      const html = renderToString(<SpecEntry r={dec} level={level} byId={new Map()} />);
+      expect(html).toMatch(/Chose.*<b>Redis<\/b>/);
+      expect(renderToString(<SpecEntry r={open} level={level} byId={new Map()} />)).toContain('Not decided yet');
+    }
+  });
 });
