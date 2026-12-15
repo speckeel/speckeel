@@ -1,6 +1,6 @@
 // What a record says, drawn per kind. No JSON here: unknown fields fall back to a readable list (Value).
 import { useState } from 'react';
-import { isHttpsUrl } from '@speckeel/core';
+import { isHttpsUrl } from '@speckeel/core/kinds';
 import { call, type Rec } from './api.ts';
 import { FlowDiagram, StateDiagram, fieldDiff } from './diagram.tsx';
 import { useLoad } from './shared.tsx';
