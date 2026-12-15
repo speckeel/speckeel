@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:05.765Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "fix",
@@ -18,14 +18,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A follow-up change is a change request an agent proposes on a losing card after a conflict's choice is decided, so that card agrees with the winning side.",
   "tags": [
     "conflicts",
     "lifecycle"
   ],
   "title": "Follow-up change",
-  "updated_at": "2026-12-15T09:39:24.563Z",
+  "updated_at": "2026-12-15T10:13:05.765Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

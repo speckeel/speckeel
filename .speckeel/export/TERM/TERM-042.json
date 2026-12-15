@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-15T10:13:05.473Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "lint",
@@ -18,14 +18,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A conflict scan is an agent reading a project's approved cards, comparing the ones that talk about the same thing, and filing a conflict for each real disagreement it finds.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "Conflict scan",
-  "updated_at": "2026-12-15T09:39:24.181Z",
+  "updated_at": "2026-12-15T10:13:05.473Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

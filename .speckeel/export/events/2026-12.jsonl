@@ -658,3 +658,8 @@
 {"actor":"owner","at":"2026-12-15T10:13:04.880Z","data":null,"from_version":2,"id":658,"reason":"","record_id":"TERM-031","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-15T10:13:05.029Z","data":null,"from_version":2,"id":659,"reason":"","record_id":"TERM-039","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-15T10:13:05.179Z","data":null,"from_version":3,"id":660,"reason":"","record_id":"TERM-040","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-15T10:13:05.329Z","data":null,"from_version":2,"id":661,"reason":"","record_id":"TERM-041","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-15T10:13:05.475Z","data":null,"from_version":2,"id":662,"reason":"","record_id":"TERM-042","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-15T10:13:05.624Z","data":null,"from_version":3,"id":663,"reason":"","record_id":"TERM-043","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-15T10:13:05.766Z","data":null,"from_version":3,"id":664,"reason":"","record_id":"TERM-044","to_version":4,"type":"approve"}
+{"actor":"github:speckeel-sync[bot]","at":"2026-12-15T10:13:05.963Z","data":{"commits":[{"message":"approve TERM-001, TERM-002, TERM-003, TERM-004, TERM-005, TERM-007, T...","sha":"fa21a0bbfd302dc1fd7c2d02e4d0b51b38f6a5b1"}],"ref":"refs/heads/speckeel/records","sha":"fa21a0bbfd302dc1fd7c2d02e4d0b51b38f6a5b1","url":"https://github.com/speckeel/speckeel/compare/2d18b84cffbf...fa21a0bbfd30"},"from_version":null,"id":665,"reason":"1 commit to speckeel/records: approve TERM-001, TERM-002, TERM-003, TERM-004, TERM-005, TERM-007, T...","record_id":null,"to_version":null,"type":"git-push"}
