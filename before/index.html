@@ -26,7 +26,8 @@ function audit(win, scope) {
   }
   return res;
 }
-function fmt(label, r) { return label + '  vw=' + r.vw + ' sw=' + r.sw + (r.sw > r.vw ? '  <<PAGE SCROLLS SIDEWAYS>>' : '') + (r.bad.length ? '\n   out: ' + r.bad.slice(0, 6).join('\n        ') : '') + (r.scrollers.length ? '\n   scrollers: ' + r.scrollers.slice(0, 6).join(' | ') : ''); }
+const KNOWN = /fieldset\.filters|\.trail|\.jump|\.track|\.card-body/;
+function fmt(label, r) { r.scrollers = r.scrollers.filter(x => !KNOWN.test(x)); return label + '  vw=' + r.vw + ' sw=' + r.sw + (r.sw > r.vw ? '  <<PAGE SCROLLS SIDEWAYS>>' : '') + (r.bad.length ? '\n   out: ' + r.bad.slice(0, 6).join('\n        ') : '') + (r.scrollers.length ? '\n   scrollers: ' + r.scrollers.slice(0, 6).join(' | ') : ''); }
 function frame(route, w, h) {
   const f = document.createElement('iframe'); f.width = w; f.height = h;
   const [qs, hash] = route.includes('#') ? [route.split('#')[0], '#' + route.split('#')[1]] : ['', route];
@@ -37,6 +38,7 @@ function frame(route, w, h) {
 }
 async function act(f, sel) {
   const el = f.contentDocument.querySelector(sel); if (!el) return null;
+  try { f.contentWindow.alert = f.contentWindow.confirm = f.contentWindow.prompt = () => false; } catch (e) {}
   el.click(); await sleep(500);
   const open = f.contentDocument.querySelector(':popover-open, dialog[open]');
   return open;
@@ -51,8 +53,11 @@ async function run() {
     out.textContent = line; return;
   }
   const lines = [];
-  for (const route of ROUTES) {
-    const f = await frame(route, W, 300); await sleep(1300);
+  const from = +(q.get('from') || 0), to = +(q.get('to') || ROUTES.length);
+  for (const route of ROUTES.slice(from, to)) {
+    const f = await Promise.race([frame(route, W, 300), sleep(8000).then(() => null)]);
+    if (!f) { lines.push(route + '  (did not load)'); grid.innerHTML = ''; continue; }
+    await sleep(1300);
     lines.push(fmt(route, audit(f.contentWindow)));
     for (const [name, sel] of Object.entries(ACTS)) {
       if (!f.contentDocument.querySelector(sel)) continue;
@@ -62,10 +67,11 @@ async function run() {
       try { f.contentDocument.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); f.contentDocument.querySelectorAll('dialog[open]').forEach(dl => dl.close()); } catch (e) {}
       await sleep(200);
     }
-    out.textContent = lines.join('\n') + '\n…';
+    out.textContent = 'progress ' + lines.length + ' …';
     f.parentElement.remove();
   }
-  out.textContent = 'DONE ' + W + 'px theme=' + (theme || 'classic') + '\n' + lines.join('\n');
+  const issues = lines.filter(l => /SIDEWAYS|out:|scrollers:|did not load/.test(l));
+  out.textContent = 'FINISHED ' + W + 'px theme=' + (theme || 'classic') + ' routes ' + from + '-' + to + '\n' + (issues.length ? issues.join('\n') : 'no issues');
 }
 run().catch(e => out.textContent += '\nERR ' + e.message);
 }
