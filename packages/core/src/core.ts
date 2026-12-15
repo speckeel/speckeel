@@ -8,8 +8,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs, invites, grants, grantProjects } from './schema.ts';
-import { KINDS, NEED_INFO, glossary as glossarySchema, type Kind, type Role, ruleBody } from './kinds.ts';
+import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks } from './schema.ts';
+import { shareTokenHash } from './share.ts';
+import { KINDS, NEED_INFO, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -619,6 +620,50 @@ export function createCore(db: DB, project: string) {
       db.delete(invites).where(eq(invites.code, id)).run();
       if (action === 'revoke') { event(db, { actor: a.id, type: 'invite-revoked', reason: i.email ?? 'link', data: null }); return { id, revoked: true }; }
       return this.invite(a, i.role as Role, i.email ?? undefined);
+    },
+
+    /**
+     * Owner: a public read-only link to the spec, for people who will not sign in. The owner picks which statuses and kinds
+     * show, how much of each card, and for how many days it works. The token is returned once; only its hash is kept.
+     */
+    shareCreate(a: Actor, i: { statuses: string[]; kinds?: string[] | null; level: ShareLevel; days: number; label?: string }) {
+      ownerOnly(a, 'shares public links');
+      const open = db.select().from(shareLinks).where(and(eq(shareLinks.project_id, project), sql`${shareLinks.revoked_at} is null`, gte(shareLinks.expires_at, now()))).all().length;
+      if (open >= SHARE_MAX_OPEN) refuse('too-many-links', `This project has ${open} public links working. Turn some off first.`, 409);
+      const kinds = i.kinds?.length ? [...new Set(i.kinds)].filter((k) => SHARE_KINDS.includes(k as Kind)) : null;
+      if (i.kinds?.length && !kinds!.length) refuse('invalid-input', 'Pick at least one kind of card the spec shows', 400);
+      const token = `${SHARE_PREFIX}${randomBytes(32).toString('base64url')}`;
+      const row = {
+        id: `sl_${randomBytes(9).toString('base64url')}`, token_hash: shareTokenHash(token), project_id: project, label: (i.label ?? '').trim().slice(0, 80),
+        statuses: [...new Set(i.statuses)], kinds: kinds && kinds.length === SHARE_KINDS.length ? null : kinds, level: i.level, created_by: a.id, created_at: now(),
+        expires_at: new Date(Date.now() + Math.min(SHARE_MAX_DAYS, i.days) * 864e5).toISOString(),
+      };
+      db.transaction((tx) => {
+        tx.insert(shareLinks).values(row).run();
+        event(tx as DB, { actor: a.id, type: 'share-link', reason: `public link: ${row.statuses.join(', ')}; ${row.kinds?.join(', ') ?? 'all kinds'}; ${row.level}; ${i.days} days`, data: { id: row.id } });
+      });
+      const { token_hash, project_id: _p, ...shown } = row;
+      return { ...shown, token, opens: 0, last_opened_at: null, revoked_at: null };
+    },
+
+    /** Owner: the project's public links, working ones first; the token itself is never shown again. */
+    shareLinks(a: Actor) {
+      ownerOnly(a, 'sees public links');
+      const t = now();
+      return db.select().from(shareLinks).where(eq(shareLinks.project_id, project)).all()
+        .map(({ token_hash, project_id: _p, ...l }) => ({ ...l, working: !l.revoked_at && l.expires_at > t }))
+        .sort((x, y) => Number(y.working) - Number(x.working) || y.created_at.localeCompare(x.created_at));
+    },
+
+    /** Owner: turn a public link off. It stops working at once and cannot be turned back on. */
+    shareRevoke(a: Actor, id: string) {
+      ownerOnly(a, 'turns off public links');
+      const l = db.select().from(shareLinks).where(and(eq(shareLinks.project_id, project), eq(shareLinks.id, id))).get() ?? refuse('not-found', 'No such public link', 404);
+      if (!l.revoked_at) db.transaction((tx) => {
+        tx.update(shareLinks).set({ revoked_at: now() }).where(eq(shareLinks.id, id)).run();
+        event(tx as DB, { actor: a.id, type: 'share-link-off', reason: 'public link turned off', data: { id } });
+      });
+      return { id, revoked: true };
     },
 
     /** Owner: change a person's role or remove them. The last owner stays. */

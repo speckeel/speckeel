@@ -112,3 +112,22 @@ export const invites = sqliteTable('invites', {
   expires_at: text('expires_at').notNull(),
   used_by: text('used_by'),
 });
+
+// Public read-only links: an owner shares the spec with people who will not sign in. Anyone holding the link reads what the
+// link's options allow, until it expires or the owner turns it off. `token_hash` holds the sha256 of the token, never the token.
+export const shareLinks = sqliteTable('share_links', {
+  id: text('id').primaryKey(),
+  token_hash: text('token_hash').notNull().unique(),
+  project_id: project_id(),
+  label: text('label').notNull().default(''),
+  // Which statuses and kinds show (kinds null = every kind the spec shows), and how much of each card.
+  statuses: json<string[]>('statuses').notNull(),
+  kinds: json<string[] | null>('kinds'),
+  level: text('level').notNull(),
+  created_by: text('created_by').notNull(),
+  created_at: text('created_at').notNull(),
+  expires_at: text('expires_at').notNull(),
+  revoked_at: text('revoked_at'),
+  opens: integer('opens').notNull().default(0),
+  last_opened_at: text('last_opened_at'),
+});

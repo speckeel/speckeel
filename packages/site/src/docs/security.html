@@ -11,6 +11,14 @@
   <li>Each machine that runs <code>init</code> gets its own agent token, kept in the git-ignored <code>.speckeel/.secrets.json</code>.</li>
 </ul>
 
+<h2>Read-only links</h2>
+<ul>
+  <li>Only an owner makes, lists or turns off a project's read-only links. Each one has an expiry of 1 to 90 days, checked by the server on every open; turning it off works at once.</li>
+  <li>The link's key is a random 256-bit value (<code>skv_…</code>), stored only as a SHA-256 hash and shown once. It sits after the <code>#</code> in <code>/view#…</code>, so browsers don't send it in the address, in <code>Referer</code> headers or to analytics; the page sends it to the server in a header.</li>
+  <li>The key reads one thing: the cards the link's statuses, kinds and detail level allow, filtered on the server. It is not a bearer token and opens no other route, and no route it opens writes anything. Who wrote, approved or changed a card, comments, history, members and other projects are never in it, and links to cards it leaves out are dropped.</li>
+  <li>The page and its data are sent with <code>noindex</code>, <code>no-referrer</code> and <code>no-store</code>, and never load the analytics scripts.</li>
+</ul>
+
 <h2>Web sessions</h2>
 <ul>
   <li>GitHub OAuth with no scopes. The resulting user token is used only to list repositories you can write to.</li>

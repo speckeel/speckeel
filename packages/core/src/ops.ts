@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { KIND_NAMES, RELS, ROLES, STATUSES } from './kinds.ts';
+import { KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES } from './kinds.ts';
 import type { Actor, Core } from './core.ts';
 
 /**
@@ -34,6 +34,8 @@ const fields = {
 const asks = z.array(z.string().min(1).max(200)).max(10).optional()
   .describe('With "Need more info": what the agent should explain, one ask each, e.g. "What is OIDC?"');
 const optional = z.object(fields).partial();
+// CLI flags arrive as text: "approved,in-review" is a list too.
+const csv = <T extends z.ZodTypeAny>(item: T, min = 0) => z.preprocess((v) => (typeof v === 'string' ? v.split(',').map((x) => x.trim()).filter(Boolean) : v), z.array(item).min(min));
 
 export const OPS: OpDef[] = [
   {
@@ -149,6 +151,30 @@ export const OPS: OpDef[] = [
     description: 'Revoke an open invite, or resend it with a fresh code (owner only).',
     input: z.object({ id: z.string(), action: z.enum(['revoke', 'resend']) }),
     run: (c, a, i) => c.inviteChange(a, i.id, i.action),
+  },
+  {
+    name: 'share_create', method: 'POST', path: '/share-links', cli: 'share create',
+    description: 'Make a public read-only link to the spec that anyone holding it can open without signing in, for 1 to 90 days (owner only). Pick the statuses and kinds it shows and the detail level; the link is /view#<token>, shown once.',
+    input: z.object({
+      statuses: csv(z.enum(STATUSES), 1).describe('Which cards show, e.g. approved, or approved,in-review'),
+      kinds: csv(z.enum(SHARE_KINDS)).nullable().optional().describe('Kinds to show; leave out for every kind the spec shows'),
+      level: z.enum(SHARE_LEVELS).describe('titles, summaries, standard or full'),
+      days: z.coerce.number().int().min(1).max(SHARE_MAX_DAYS).describe('How many days the link works'),
+      label: z.string().max(80).optional().describe('A note to tell links apart, e.g. "for the team"'),
+    }),
+    run: (c, a, i) => c.shareCreate(a, i),
+  },
+  {
+    name: 'share_links', method: 'GET', path: '/share-links', cli: 'share list',
+    description: 'Public links to the spec, with what each shows, when it stops working and how often it was opened (owner only).',
+    input: z.object({}),
+    run: (c, a) => c.shareLinks(a),
+  },
+  {
+    name: 'share_revoke', method: 'POST', path: '/share-links/:id/revoke', cli: 'share off', args: ['id'],
+    description: 'Turn a public link off: it stops working at once (owner only).',
+    input: z.object({ id: z.string().min(1).max(40) }),
+    run: (c, a, i) => c.shareRevoke(a, i.id),
   },
   {
     name: 'member', method: 'POST', path: '/identities/:id/role', cli: 'member', args: ['id', 'role'],

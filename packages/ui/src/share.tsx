@@ -1,10 +1,11 @@
 // Share, the way people already know it from docs: one field (name, GitHub username or email), a role with a plain meaning,
-// and everyone who has access, with their role changeable in place. Owners only.
+// and everyone who has access, with their role changeable in place; then read-only links for people who won't sign in. Owners only.
 import { useEffect, useState } from 'react';
 import { active, call, session, web } from './api.ts';
 import { track } from './track.ts';
 import { Sheet } from './review.tsx';
 import { Failed } from './shared.tsx';
+import { PublicLinks } from './public-link.tsx';
 
 type Role = 'reader' | 'reviewer' | 'owner';
 export const ROLE: Record<Role, { label: string; says: string }> = {
@@ -143,6 +144,7 @@ export function Share({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
+        <PublicLinks />
       </div>
     </Sheet>
   );

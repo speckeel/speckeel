@@ -264,3 +264,39 @@ describe('share image', () => {
     expect(posterFileName('TERM-014', 'Run')).toBe('TERM-014-run.png');
   });
 });
+
+describe('public read-only links', async () => {
+  const { SharedSpec, describeLink } = await import('../src/view.tsx');
+  const { linkSays } = await import('../src/public-link.tsx');
+  const data = (level: any) => ({
+    project: { name: 'Payments' },
+    link: { level, statuses: ['approved'], kinds: null, expires_at: '2027-01-01T00:00:00.000Z' },
+    records: [
+      { id: 'MOD-1', kind: 'MOD', title: 'Refunds', status: 'approved', summary: 'Money back.', body: { boundary: 'Money back.', owns: ['TERM-1'], interfaces: [] } },
+      { id: 'TERM-1', kind: 'TERM', title: 'Refund', status: 'approved', summary: 'Money going back.', body: { definition: 'Money going back to the payer.' } },
+      { id: 'DEC-1', kind: 'DEC', title: 'Which queue', status: 'approved', body: { options: [{ id: 'a', label: 'Postgres' }, { id: 'b', label: 'Kafka' }], chosen: 'a' } },
+    ],
+    edges: [{ from: 'MOD-1', to: 'TERM-1', source: 'body' as const }],
+  });
+
+  it('says in plain words what a link shows', () => {
+    expect(linkSays({ statuses: ['approved'], kinds: null, level: 'standard' })).toBe('Approved cards only, all kinds, standard');
+    expect(linkSays({ statuses: ['in-review', 'approved'], kinds: ['TERM', 'DEC'], level: 'titles' })).toBe('Approved and in review, Word, Choice, titles only');
+    expect(describeLink({ statuses: ['approved'], kinds: null } as any)).toBe('Approved cards');
+    expect(describeLink({ statuses: ['approved', 'in-review'], kinds: ['TERM'] } as any)).toBe('Cards approved, in review: word');
+  });
+
+  it('draws the shared spec by part, read only, with each card findable on the page', () => {
+    const html = renderToString(<SharedSpec data={data('standard') as any} />);
+    expect(html).toContain('Read only');
+    expect(html).toContain('<h1>Payments</h1>');
+    expect(html).toContain('id="card-TERM-1"');
+    expect(html).toContain('Money going back to the payer.');
+    expect(html).toContain('Chosen: <b>Postgres</b>');
+    expect(html).not.toContain('Approved by');
+    expect(html).not.toContain('Download');
+    const titles = renderToString(<SharedSpec data={data('titles') as any} />);
+    expect(titles).toContain('<li class="entry-line" id="card-TERM-1">');
+    expect(titles).not.toContain('Money going back to the payer.');
+  });
+});
