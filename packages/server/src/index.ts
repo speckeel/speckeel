@@ -52,11 +52,12 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const hostName = (h: string | undefined) => (h ?? '').split(',')[0].trim().split(':')[0].toLowerCase();
   const isHosted = (c: Context) => [c.req.header('x-forwarded-host'), c.req.header('host')].some((h) => hostName(h) === HOSTED_HOST);
   // The landing page's star count comes from GitHub here, not from the browser: unauthenticated calls are 60 an hour per IP,
-  // so the answer is cached for ten minutes (an hour after a refusal) and the button still reads "Star on GitHub" without it.
+  // so the answer is cached for ten minutes and the button still reads "Star on GitHub" without it. A failed call (rate limit,
+  // GitHub down, or the repo still private) is tried again after five minutes, not an hour, so the count shows up soon after.
   const REPO_API = 'https://api.github.com/repos/speckeel/speckeel';
   const STAR_SLOT = '<span class="gh-count" hidden></span>';
   const STAR_TTL = 10 * 60_000;
-  const STAR_RETRY = 60 * 60_000;
+  const STAR_RETRY = 5 * 60_000;
   let stars: { html: string; at: number; ttl: number } | null = null;
   let starsFetching = false;
   const refreshStars = () => {
@@ -68,7 +69,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
         if (!r.ok || typeof body.stargazers_count !== 'number') throw new Error(`GitHub ${r.status}`);
         stars = { html: `<span class="gh-count">${body.stargazers_count.toLocaleString('en-US')}</span>`, at: Date.now(), ttl: STAR_TTL };
       })
-      .catch(() => { stars = { html: '', at: Date.now(), ttl: STAR_RETRY }; })
+      .catch(() => { stars = { html: stars?.html ?? '', at: Date.now(), ttl: STAR_RETRY }; }) // keep the last count we had
       .finally(() => { starsFetching = false; });
   };
   const withStars = (html: string) => {

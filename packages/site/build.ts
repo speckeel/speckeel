@@ -35,7 +35,7 @@ const header = `<header class="bar">
 
 const footer = `<footer class="foot">
   <p><img src="/docs/assets/mark-128.webp" alt="" width="28" height="28"> SpecKeel keeps the specs your agents build from.</p>
-  <p><a href="/docs/">Docs</a> <a href="/docs/quick-start/">Quick start</a> <a href="/docs/self-hosting/">Self-hosting</a> <a href="https://github.com/speckeel/speckeel">Source on GitHub</a></p>
+  <p><a href="/docs/">Docs</a> <a href="/docs/quick-start/">Quick start</a> <a href="/docs/self-hosting/">Self-hosting</a> <a href="https://github.com/speckeel/speckeel">Source on GitHub</a> <a href="https://www.npmjs.com/package/speckeel">CLI on npm</a></p>
 </footer>`;
 
 const page = (title: string, description: string, body: string, bodyClass: string) => `<!doctype html>
