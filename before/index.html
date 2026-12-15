@@ -59,7 +59,7 @@ async function run() {
       const o = await act(f, sel);
       const r = audit(f.contentWindow);
       lines.push(fmt('   +' + name, r) + (o ? '\n   overlay ' + desc(o).slice(0, 40) + ' client=' + o.clientWidth + ' scroll=' + o.scrollWidth + (o.scrollWidth > o.clientWidth + 1 ? '  <<OVERLAY SCROLLS SIDEWAYS>>' : '') : ''));
-      try { f.contentDocument.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); f.contentDocument.querySelectorAll('dialog[open]').forEach(dl => dl.dispatchEvent(new Event('cancel'))); } catch (e) {}
+      try { f.contentDocument.querySelectorAll(':popover-open').forEach(p => p.hidePopover()); f.contentDocument.querySelectorAll('dialog[open]').forEach(dl => dl.close()); } catch (e) {}
       await sleep(200);
     }
     out.textContent = lines.join('\n') + '\n…';

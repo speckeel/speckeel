@@ -5,7 +5,7 @@
   Object.keys(F.fx).forEach(function (k) { map[norm(new URL(k, 'http://x'))] = F.fx[k]; });
   var q = new URLSearchParams(location.search);
   try {
-    localStorage.setItem('speckeel.tokens', JSON.stringify([Object.assign({}, F.me, { token: F.token })]));
+    localStorage.setItem('speckeel.tokens', JSON.stringify([Object.assign({}, F.me, { token: F.token }), { id: 'mo', role: 'owner', token: 'sk_preview_second', project: { id: 'acme-logistics-warehouse-management-platform-v2', name: 'Acme Logistics \u2014 Warehouse Management Platform v2 (Middle East region rollout)', repo: 'acme-logistics-international/warehouse-management-platform-monorepo', branch: 'speckeel/records', connected: true } }]));
     localStorage.setItem('speckeel.active', F.token);
     if (q.get('tour') !== '1') localStorage.setItem('speckeel.toured', '1'); else localStorage.removeItem('speckeel.toured');
     if (q.get('view')) localStorage.setItem('speckeel.review.view', q.get('view'));
