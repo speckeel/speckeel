@@ -305,6 +305,31 @@ export function createCore(db: DB, project: string) {
     const r = diagramSchema.safeParse(d);
     return r.success ? r.data : refuse('invalid-diagram', `diagram invalid: ${z.prettifyError(r.error)}`, 400);
   };
+  // INV-033: every relation names an ENTITY in this project (a relation to itself is allowed). Logged, then refused.
+  const entityRelations = (a: Actor, body: unknown, self: string) => {
+    for (const rel of (body as Entity).relations ?? []) {
+      if (rel.to === self) continue;
+      const t = get(rel.to);
+      const why = !t ? `does not exist in this project` : t.kind !== 'ENTITY' ? `is a ${t.kind}, not an entity` : '';
+      if (why) {
+        const reason = `Relation '${rel.name}' points to ${rel.to}, which ${why}`;
+        event(db, { actor: a.id, type: 'refused', record_id: get(self) ? self : null, reason, data: { rule: 'entity-bad-relation', target: rel.to } });
+        refuse('entity-bad-relation', reason, 400);
+      }
+    }
+  };
+  // INV-033 and DEC-023: approving an entity needs every entity it points to in review or approved, itself aside.
+  const entityTargetsReady = (a: Actor, id: string, body: unknown) => {
+    for (const rel of (body as Entity).relations ?? []) {
+      if (rel.to === id) continue;
+      const t = get(rel.to);
+      if (t && (t.status === 'draft' || t.status === 'rejected')) {
+        const reason = `Relation '${rel.name}' points to ${rel.to}, which is ${t.status === 'draft' ? 'a draft' : 'sent back'}: submit it for review first`;
+        event(db, { actor: a.id, type: 'refused', record_id: id, reason, data: { rule: 'entity-target-not-approved', target: rel.to } });
+        refuse('entity-target-not-approved', `${id}: ${reason}`, 400);
+      }
+    }
+  };
   const checkFields = (kind: string, f: Fields) => {
     if (f.body !== undefined) f.body = validBody(kind, f.body);
     if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
@@ -626,6 +651,7 @@ export function createCore(db: DB, project: string) {
         body: validBody(i.kind, i.body), status: 'draft', scope: i.scope ?? 'v1', source: i.source ?? '', version: 1,
         tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), diagram: validDiagram(i.diagram ?? ''), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
+      if (rec.kind === 'ENTITY') entityRelations(a, rec.body, rec.id);
       return commit('create', a, [{ rec, isNew: true }])[0];
     },
 
@@ -660,6 +686,7 @@ export function createCore(db: DB, project: string) {
       checkVersion(r, version);
       staleSummary(a, f, summary_confirmed);
       checkFields(r.kind, f);
+      if (r.kind === 'ENTITY' && f.body !== undefined) entityRelations(a, f.body, id);
       if (wording_request !== undefined) {
         const w = wordingRewrite(a, r, wording_request, f);
         // DEC-030: a wording-only rewrite of a card in review stays in review at a new version; anything else goes to draft.
@@ -681,6 +708,7 @@ export function createCore(db: DB, project: string) {
       if (diff.body !== undefined) {
         const body = validBody(r.kind, diff.body);
         if (r.kind === 'FLOW') diff = { ...diff, body }; // DEC-017: the change carries the journey shape it will save
+        if (r.kind === 'ENTITY') entityRelations(a, body, id);
       }
       if (diff.glossary !== undefined) validGlossary(diff.glossary);
       if (diff.diagram !== undefined) validDiagram(diff.diagram);
@@ -749,6 +777,7 @@ export function createCore(db: DB, project: string) {
           refuse('decision-needs-option', `Approving ${id} needs option set to one of its option ids`, 400);
         body = { ...body, chosen, reason: body.reason ?? comment };
       }
+      if (r.kind === 'ENTITY') { entityRelations(a, body, id); entityTargetsReady(a, id, body); }
       const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
       // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.
       const inPlace = wordings(id).filter((w) => w.state === 'answered' && !w.cr_id && w.answered_version === r.version).map((w) => w.id);
@@ -761,6 +790,7 @@ export function createCore(db: DB, project: string) {
         const tr = must(target);
         if (tr.version !== base_version) refuse('stale-version', `${target} moved to version ${tr.version} after this change request`, 409);
         if (diff.body) validBody(tr.kind, diff.body);
+        if (diff.body && tr.kind === 'ENTITY') { entityRelations(a, diff.body, target); entityTargetsReady(a, target, diff.body); }
         const applied = { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by };
         const answered = wording_request !== undefined && wordings(target).some((w) => w.id === wording_request && w.state === 'answered' && w.cr_id === id);
         saves.push({
