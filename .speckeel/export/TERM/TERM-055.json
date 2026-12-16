@@ -1,0 +1,40 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "implemented status (sounds like a review status)",
+      "done (a task word)",
+      "deployed (SpecKeel does not know what is deployed)"
+    ],
+    "definition": "build(card) = not-started when no mark exists; in-progress or built from the latest build mark; needs-update when the latest mark is built and its card_version is less than the card's current version. Stored in build_marks(card_id, state, card_version, proof, by, at), never in the records row.",
+    "examples": [
+      "INV-003: Built for v3 (PR #14)",
+      "SC-024: Not started",
+      "TERM-006: Needs update, built for v5, card now v6"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:51.904Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Review status answers 'do we agree this is right?'; build status answers 'does the code do it yet?'. Only approved cards get one. 'Needs update' is never set by hand: it appears when the card changes after it was built.",
+  "glossary": [
+    {
+      "explanation": "Where a card is in review: draft, in review, approved or sent back. It says whether people agree the card is right, not whether it is built.",
+      "term": "Review status"
+    }
+  ],
+  "id": "TERM-055",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "in-review",
+  "summary": "A card's build status says how far the code is with it: not started, in progress, built, or needs update (built for an older version of the card); it sits next to the review status and never changes it.",
+  "tags": [
+    "build-status",
+    "records"
+  ],
+  "title": "Build status",
+  "updated_at": "2026-12-16T07:33:47.277Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

@@ -60,14 +60,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on SC-001, 2026-12-16; packages/ui/src/record.tsx:295 creates only RULE cards",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Reviewers and owners can already draft any card through the CLI, but the web app only has a form for rule cards, so we need to choose whether the app gets a way to draft other cards too, and how complete that form is.",
   "tags": [
     "ui",
     "records"
   ],
   "title": "Should people draft cards in the web app?",
-  "updated_at": "2026-12-16T07:28:15.559Z",
+  "updated_at": "2026-12-16T07:33:45.913Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

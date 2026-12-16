@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A wording request is a person asking an agent to rewrite how one card says something, for example 'make it shorter' or 'add a diagram', while keeping what it means and its review status.",
   "tags": [
     "wording",
     "review"
   ],
   "title": "Wording request",
-  "updated_at": "2026-12-16T07:28:38.059Z",
+  "updated_at": "2026-12-16T07:33:46.879Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

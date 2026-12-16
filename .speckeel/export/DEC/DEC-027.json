@@ -47,14 +47,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx download() exports the shown groups",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Once the Specs page can be searched and filtered, we need to choose whether Download still exports every card in the status filter or only the cards the person is looking at.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Does Download export the whole spec or only the search results?",
-  "updated_at": "2026-12-16T07:27:50.567Z",
+  "updated_at": "2026-12-16T07:33:45.716Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

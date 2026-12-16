@@ -25,14 +25,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A wording-only change is a rewrite that answers a wording request and is allowed to touch only the fields that say things to people, so the server can check that the card's meaning for agents did not move.",
   "tags": [
     "wording",
     "records"
   ],
   "title": "Wording-only change",
-  "updated_at": "2026-12-16T07:28:38.236Z",
+  "updated_at": "2026-12-16T07:33:47.068Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

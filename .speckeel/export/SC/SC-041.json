@@ -34,7 +34,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A reviewer presses 'Add a card' under a part on the Specs page, fills the short form for the kind they picked, and the new card is saved under that part and follows the normal review rules.",
   "tags": [
     "ui",
@@ -42,7 +42,7 @@
     "review"
   ],
   "title": "A person adds a card from inside a part on the Specs page",
-  "updated_at": "2026-12-16T07:28:15.959Z",
+  "updated_at": "2026-12-16T07:33:46.325Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

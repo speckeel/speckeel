@@ -75,6 +75,15 @@
       },
       {
         "effects": [
+          "the stale Edit is withdrawn",
+          "the asker sees 'The card changed; still want this?'"
+        ],
+        "event": "the waiting wording-only Edit can no longer apply because another change to the card was approved first (stale version)",
+        "from": "answered",
+        "to": "outdated"
+      },
+      {
+        "effects": [
           "the request now points at the current version"
         ],
         "event": "the asker taps Renew",
@@ -103,7 +112,7 @@
     "lifecycle"
   ],
   "title": "Life cycle of a wording request",
-  "updated_at": "2026-12-16T07:30:01.751Z",
+  "updated_at": "2026-12-16T07:30:51.471Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -1,0 +1,48 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: one refusal event per refused call"
+    ],
+    "given": [
+      "an approved promise card P at version 1 with no build mark",
+      "a draft promise card D",
+      "an approved word card W"
+    ],
+    "level": "engine",
+    "then": [
+      "the first is refused with proof-required",
+      "the second is refused with invalid-proof (not https)",
+      "the third is refused with not-approved",
+      "the fourth is refused with readers-read-only",
+      "the fifth is refused with not-approved because words carry no build status (if DEC-035 picks behaviour kinds)",
+      "after all of these P still has no build mark"
+    ],
+    "when": [
+      "an agent calls kb_mark_build on P with state built and no proof",
+      "an agent calls it on P with state built and pr 'http://example.com/1'",
+      "an agent calls it on D with state in-progress",
+      "a reader calls it on P with state in-progress",
+      "an agent calls it on W with state built and a commit"
+    ]
+  },
+  "created_at": "2026-12-16T07:31:47.792Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "These are the guard cases for build status, so tests can check that a mark cannot be set loosely.",
+  "id": "SC-048",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "draft",
+  "summary": "An agent that tries to mark a card built without a commit, pull request or passing run is refused, and a reader who tries to set any build status is refused too.",
+  "tags": [
+    "build-status",
+    "records",
+    "access"
+  ],
+  "title": "A 'built' mark without proof is refused",
+  "updated_at": "2026-12-16T07:32:10.334Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

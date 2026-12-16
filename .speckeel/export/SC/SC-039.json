@@ -42,14 +42,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx has a status filter and contents only",
-  "status": "draft",
+  "status": "in-review",
   "summary": "On the Specs page a person types words or a card id into a search box and the page shows only the cards that match, still grouped under their parts, with the matching words highlighted.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Search the Specs page by words or card id",
-  "updated_at": "2026-12-16T07:27:50.067Z",
+  "updated_at": "2026-12-16T07:33:45.340Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

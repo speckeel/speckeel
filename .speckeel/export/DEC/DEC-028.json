@@ -54,7 +54,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core create() always saves status draft",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When a person saves a new card from the app, we need to choose whether it stays a draft, goes straight to review, or, in solo mode, can be approved in the same step.",
   "tags": [
     "ui",
@@ -62,7 +62,7 @@
     "review"
   ],
   "title": "Where does a card a person adds in the app land?",
-  "updated_at": "2026-12-16T07:28:15.744Z",
+  "updated_at": "2026-12-16T07:33:46.115Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

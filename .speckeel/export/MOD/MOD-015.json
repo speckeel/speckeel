@@ -1,0 +1,37 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "A table of build marks per card, kept outside the records row, plus reads in search, briefing, the Specs page and the export. It never touches review status, versions or the review rules.",
+    "interfaces": [
+      "planned op build_mark (kb_mark_build): set a card's build state with proof",
+      "kb_search gains a build filter (not-started, in-progress, built, needs-update)",
+      "kb_briefing shows each approved card's build state",
+      "app: a build badge on approved cards, a build filter on the Specs page, counts per part",
+      "GitHub sync: a merged pull request named in a mark confirms it"
+    ],
+    "owns": [
+      "the build mark: state (not started, in progress, built), the card version it is for, proof (commit, pull request link, or a passing scenario run), who set it and when",
+      "the derived state 'needs update' when the card's version is past the built version",
+      "the rule that 'built' needs proof",
+      "rolled-up counts per part (MOD)"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:51.689Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today SpecKeel knows whether a card is approved but not whether anyone built it, so 'work on what we have not started' cannot be answered from the spec. This part adds a build status kept apart from review: setting it never changes a card's status or version. Each 'built' mark is tied to the card version it was built for, so when an approved change moves the card on, the mark turns into 'needs update' by itself. Agents set it as they work and must give proof; people can correct it. Nothing here exists in code yet.",
+  "id": "MOD-015",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; today only scenario runs (kb_record_run), Task cards and the unused 'implements' link touch this",
+  "status": "in-review",
+  "summary": "This planned part gives each approved card a side mark saying whether the code does what it says yet (not started, in progress, built, or needs update), backed by a commit or pull request, so people and agents can ask for 'the ones we have not started'.",
+  "tags": [
+    "module",
+    "build-status"
+  ],
+  "title": "Build status (is a card in the code yet)",
+  "updated_at": "2026-12-16T07:33:46.688Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

@@ -25,14 +25,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; today only send back, Need more info and changed-my-mind exist (core.ts feedback())",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This planned part lets a person ask an agent to rewrite how a card says something, such as shorter, clearer or with a diagram, without approving, sending back or changing what the card means.",
   "tags": [
     "module",
     "wording"
   ],
   "title": "Wording requests (ask an agent to reword a card)",
-  "updated_at": "2026-12-16T07:28:37.829Z",
+  "updated_at": "2026-12-16T07:33:46.501Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

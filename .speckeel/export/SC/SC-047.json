@@ -1,0 +1,42 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: apply-change only"
+    ],
+    "given": [
+      "approved INV-003 at version 3 with a build mark built, card_version 3, pr #14 confirmed",
+      "an Edit on INV-003 that changes body.statement, in review"
+    ],
+    "level": "engine",
+    "then": [
+      "INV-003 is version 4, still approved",
+      "its build status reads needs-update, built for v3, card now v4",
+      "kb_search with build needs-update returns INV-003",
+      "the briefing shows INV-003 as needs update",
+      "no new build mark was written; the build marks table is unchanged",
+      "had the Edit been wording-only (summary and explanation only), INV-003 would still read built"
+    ],
+    "when": [
+      "a reviewer approves the Edit"
+    ]
+  },
+  "created_at": "2026-12-16T07:31:47.596Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is why a build mark is tied to a card version: when the details move on, the old code may no longer match. Nobody has to remember to reset the mark. A wording-only change does not count, because the code has nothing new to do.",
+  "id": "SC-047",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "draft",
+  "summary": "When an approved Edit changes the details of a built card, the card shows 'Needs update' by itself, while a wording-only Edit leaves it built.",
+  "tags": [
+    "build-status",
+    "lifecycle"
+  ],
+  "title": "An approved change makes a built card need an update",
+  "updated_at": "2026-12-16T07:32:10.134Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

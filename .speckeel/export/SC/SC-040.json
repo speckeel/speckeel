@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Next to the search box, the Specs page has filters for card kind, part and build status, so a person can show, for example, only the rules in the Records core that are not built yet.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Narrow the Specs page by kind, part and build status",
-  "updated_at": "2026-12-16T07:27:50.298Z",
+  "updated_at": "2026-12-16T07:33:45.533Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
