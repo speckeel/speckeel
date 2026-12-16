@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:56.684Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "assigned-only",
     "options": [
       {
         "cons": [
@@ -38,6 +39,7 @@
       }
     ],
     "question": "When may readers propose and reply in a choice card's discussion?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:46.222Z",
@@ -47,14 +49,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Readers can see a choice's discussion; the missing case was letting them take part only on a card where a reviewer or owner assigned them, so we need to choose between that and the other ways.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "May readers reply in discussions?",
-  "updated_at": "2026-12-16T03:00:47.699Z",
+  "updated_at": "2026-12-16T08:20:56.684Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
