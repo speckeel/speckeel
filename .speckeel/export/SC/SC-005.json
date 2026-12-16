@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:13.981Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "apply-change event for the first only"
@@ -26,14 +26,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:76",
-  "status": "in-review",
+  "status": "approved",
   "summary": "If two change requests are made from the same version of a card and one is approved first, approving the other is refused as stale.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "An old change request cannot overwrite a newer change",
-  "updated_at": "2026-12-15T08:23:21.843Z",
+  "updated_at": "2026-12-16T00:40:13.981Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

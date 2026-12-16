@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:13.485Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "reject event stores tags",
@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:272",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When a reviewer sends a card back with reasons, the agent sees those reasons in its briefing until it revises and submits the card again.",
   "tags": [
     "review",
     "agents"
   ],
   "title": "A sent-back card shows up as feedback until resubmitted",
-  "updated_at": "2026-12-15T08:23:21.268Z",
+  "updated_at": "2026-12-16T00:40:13.485Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

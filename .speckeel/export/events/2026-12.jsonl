@@ -883,3 +883,25 @@
 {"actor":"owner","at":"2026-12-16T00:40:12.467Z","data":{"asks":["Does that mean that old simple journeys are going away?"],"tags":["Need more info"]},"from_version":2,"id":883,"reason":"Need more info","record_id":"INV-031","to_version":3,"type":"reject"}
 {"actor":"owner","at":"2026-12-16T00:40:12.645Z","data":null,"from_version":2,"id":884,"reason":"","record_id":"INV-032","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-16T00:40:12.811Z","data":null,"from_version":2,"id":885,"reason":"","record_id":"INV-033","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:12.979Z","data":null,"from_version":2,"id":886,"reason":"","record_id":"INV-034","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:13.147Z","data":null,"from_version":3,"id":887,"reason":"","record_id":"INV-035","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:13.315Z","data":{"asks":["What if the human user wants to draft a new spec card?"],"tags":["Need more info"]},"from_version":2,"id":888,"reason":"Need more info","record_id":"SC-001","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:13.487Z","data":null,"from_version":2,"id":889,"reason":"","record_id":"SC-002","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:13.655Z","data":null,"from_version":2,"id":890,"reason":"","record_id":"SC-003","to_version":3,"type":"approve"}
+{"actor":"github:speckeel-sync[bot]","at":"2026-12-16T00:40:13.680Z","data":{"commits":[{"message":"approve TERM-034, TERM-035, TERM-036, TERM-037, TERM-038, TERM-046, T...","sha":"cf944721857c9da938a96d63000fa525b7c1c92a"}],"ref":"refs/heads/speckeel/records","sha":"cf944721857c9da938a96d63000fa525b7c1c92a","url":"https://github.com/speckeel/speckeel/compare/ced0e345e616...cf944721857c"},"from_version":null,"id":891,"reason":"1 commit to speckeel/records: approve TERM-034, TERM-035, TERM-036, TERM-037, TERM-038, TERM-046, T...","record_id":null,"to_version":null,"type":"git-push"}
+{"actor":"owner","at":"2026-12-16T00:40:13.816Z","data":null,"from_version":2,"id":892,"reason":"","record_id":"SC-004","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:13.982Z","data":null,"from_version":2,"id":893,"reason":"","record_id":"SC-005","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.148Z","data":null,"from_version":2,"id":894,"reason":"","record_id":"SC-006","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.313Z","data":null,"from_version":2,"id":895,"reason":"","record_id":"SC-007","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.470Z","data":null,"from_version":2,"id":896,"reason":"","record_id":"SC-008","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.635Z","data":null,"from_version":2,"id":897,"reason":"","record_id":"SC-009","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.800Z","data":null,"from_version":2,"id":898,"reason":"","record_id":"SC-010","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:14.966Z","data":null,"from_version":2,"id":899,"reason":"","record_id":"SC-011","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:15.130Z","data":null,"from_version":2,"id":900,"reason":"","record_id":"SC-012","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:15.292Z","data":null,"from_version":2,"id":901,"reason":"","record_id":"SC-013","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:15.458Z","data":{"asks":["What does a run mean? Why does the approvals fire at once? What is a timer here?"],"tags":["Need more info"]},"from_version":2,"id":902,"reason":"Need more info","record_id":"SC-014","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:15.646Z","data":null,"from_version":2,"id":903,"reason":"","record_id":"SC-015","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:15.813Z","data":null,"from_version":2,"id":904,"reason":"","record_id":"SC-016","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:15.974Z","data":null,"from_version":2,"id":905,"reason":"","record_id":"SC-017","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:16.138Z","data":null,"from_version":2,"id":906,"reason":"","record_id":"SC-018","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:16.302Z","data":{"tags":["Missing a case"]},"from_version":2,"id":907,"reason":"There should be two levels of assignment: the assigned can only propose, or can approve as well for the owner. The higher grants also the lower meaning of that a permission to approves means you can also just propose.","record_id":"SC-019","to_version":3,"type":"reject"}

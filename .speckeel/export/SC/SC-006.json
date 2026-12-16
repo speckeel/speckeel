@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:14.146Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -23,14 +23,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:140",
-  "status": "in-review",
+  "status": "approved",
   "summary": "In a project where the owner is the only person who can review, the owner may approve a card they changed themselves, and the approval is marked self-approved.",
   "tags": [
     "review",
     "access"
   ],
   "title": "The only owner approves their own card in solo mode",
-  "updated_at": "2026-12-15T08:23:22.041Z",
+  "updated_at": "2026-12-16T00:40:14.146Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

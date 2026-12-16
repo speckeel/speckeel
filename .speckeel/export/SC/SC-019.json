@@ -33,14 +33,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Baz asks Sara to decide a choice, Sara proposes an option, Baz questions it in a reply, Sara revises it, and Baz accepts the revised proposal, which approves the choice with the full decision trail.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner asks a reviewer to decide, then accepts the revised proposal",
-  "updated_at": "2026-12-15T09:19:53.940Z",
+  "updated_at": "2026-12-16T00:40:16.300Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:16.137Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -25,13 +25,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/ui/test/ui.test.tsx:158",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The Specs page groups cards under their parts and exports Markdown with titles only, titles and summaries, the standard view, or everything.",
   "tags": [
     "ui"
   ],
   "title": "Specs page exports Markdown at four levels",
-  "updated_at": "2026-12-15T08:23:24.362Z",
+  "updated_at": "2026-12-16T00:40:16.137Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

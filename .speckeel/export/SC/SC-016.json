@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:15.812Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -23,14 +23,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/ui/test/ui.test.tsx:72",
-  "status": "in-review",
+  "status": "approved",
   "summary": "If a card changes or leaves review after a reviewer staged a decision on it, that decision is dropped so the reviewer looks at the new version first.",
   "tags": [
     "review",
     "ui"
   ],
   "title": "The review screen forgets decisions on changed cards",
-  "updated_at": "2026-12-15T08:23:23.949Z",
+  "updated_at": "2026-12-16T00:40:15.812Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

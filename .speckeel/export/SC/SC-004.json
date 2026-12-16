@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:13.814Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "a CR card in review targeting the card"
@@ -27,14 +27,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:285",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A reviewer marks an approved card 'changed my mind', the agent sees it in its briefing, proposes a change, and the note leaves the feedback list.",
   "tags": [
     "review",
     "agents"
   ],
   "title": "Changed my mind on an approved card leads to a change request",
-  "updated_at": "2026-12-15T08:23:21.657Z",
+  "updated_at": "2026-12-16T00:40:13.814Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:13.145Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with entity-in-use, listing the cards that still point to it.",
     "statement": "Withdrawing an ENTITY is refused while another ENTITY has a relation to it or an INV 'constrains' it. Approving a change request that removes or renames a property is refused while a linked INV still names that property; that INV must be changed or unlinked first."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Withdrawing an entity, or approving a change request that renames or removes a property, is refused while another entity's relation or a linked promise still points to what would disappear.",
   "tags": [
     "entities",
     "lifecycle"
   ],
   "title": "An entity cannot be removed while others point to it",
-  "updated_at": "2026-12-15T09:44:01.481Z",
+  "updated_at": "2026-12-16T00:40:13.145Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

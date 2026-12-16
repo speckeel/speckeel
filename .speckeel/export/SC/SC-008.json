@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:14.469Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "withdraw event with the reason"
@@ -26,13 +26,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/test/core.test.ts:458",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent that made a duplicate card takes it back with a reason; the card is marked rejected and withdrawn, and it does not show up as feedback.",
   "tags": [
     "records"
   ],
   "title": "An agent withdraws its own duplicate",
-  "updated_at": "2026-12-15T08:23:22.457Z",
+  "updated_at": "2026-12-16T00:40:14.469Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

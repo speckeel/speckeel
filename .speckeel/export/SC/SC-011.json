@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:14.964Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/remote.test.ts:190",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A person connects an AI tool once and ticks several projects; the same token then works in each, and later the person can add or remove projects without a new sign-in.",
   "tags": [
     "agents",
     "access"
   ],
   "title": "One agent connection covers several projects",
-  "updated_at": "2026-12-15T08:23:23.029Z",
+  "updated_at": "2026-12-16T00:40:14.964Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
