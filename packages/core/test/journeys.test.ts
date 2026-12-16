@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createCore, createIdentity, createProject, openDb, Refused, type Actor, type Core } from '../src/index.ts';
+import { createCore, createIdentity, createProject, exportFiles, openDb, Refused, toJourney, type Actor, type Core, type DB } from '../src/index.ts';
+import { records } from '../src/schema.ts';
 
 // Journeys (MOD-012): the FLOW shape, its checks and how old cards keep working.
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -11,8 +12,9 @@ const refusal = (fn: () => unknown) => {
 };
 
 let c: Core;
+let db: DB;
 beforeEach(() => {
-  const db = openDb();
+  db = openDb();
   createProject(db, 'p');
   for (const a of [owner, agent]) createIdentity(db, 'p', a.id, a.role);
   c = createCore(db, 'p');
@@ -71,5 +73,47 @@ describe('INV-028: every journey step has a known actor and a known next step', 
     const s = c.submit(agent, d.id, d.version);
     const a = c.review(owner, s.id, s.version, 'approve');
     expect(refusal(() => c.proposeChange(agent, a.id, a.version, { body: bad, summary: 'x' }, 'try')).rule).toBe('flow-shape');
+  });
+});
+
+/** SC-033's card, saved before this change in today's simple shape. */
+const oldBody = { steps: [{ actor: 'Person', action: 'Signs up' }, { actor: 'Server', action: 'Sends email', scenario: 'SC-010' }] };
+const storeOld = (id = 'FLOW-001') => {
+  const t = new Date().toISOString();
+  db.insert(records).values({
+    project_id: 'p', id, kind: 'FLOW', title: 'Sign up', summary: 'A person signs up and gets an email.', explain: '', body: oldBody,
+    status: 'approved', scope: 'v1', source: '', version: 3, tags: [], glossary: [], diagram: '', created_by: 'agent', updated_by: 'agent',
+    approved_by: 'owner', approved_at: t, created_at: t, updated_at: t,
+  }).run();
+};
+
+describe('INV-031: old journeys keep working', () => {
+  it('reads the old shape as a straight journey: actors from the names, s1..sN, story as refs, last step a success', () => {
+    expect(toJourney(oldBody)).toEqual({
+      actors: [{ id: 'a1', name: 'Person', kind: 'person' }, { id: 'a2', name: 'Server', kind: 'person' }],
+      start: 's1',
+      steps: [
+        { id: 's1', actor: 'a1', action: 'Signs up', refs: [], next: [{ to: 's2' }] },
+        { id: 's2', actor: 'a2', action: 'Sends email', refs: ['SC-010'], next: [], end: 'success' },
+      ],
+    });
+  });
+
+  it('an old card opens, shows in briefings and exports, and reading never rewrites it', () => {
+    storeOld();
+    expect(c.get('FLOW-001')).toMatchObject({ version: 3, body: oldBody });
+    expect(c.briefing('sign up email').records.find((r: any) => r.id === 'FLOW-001')).toMatchObject({ body: oldBody });
+    expect(JSON.parse(exportFiles(db, 'p').get('FLOW/FLOW-001.json')!).body).toEqual(oldBody);
+    expect(c.get('FLOW-001')).toMatchObject({ version: 3, body: oldBody });
+  });
+
+  it('DEC-017: a body written in the old shape is saved in the new shape, on create and through a change request', () => {
+    expect(save(oldBody).body).toEqual(toJourney(oldBody));
+    storeOld('FLOW-009');
+    const cr = c.proposeChange(agent, 'FLOW-009', 3, { body: { steps: [...oldBody.steps, { actor: 'Person', action: 'Opens the link' }] }, summary: 'x' }, 'Add the last step');
+    c.review(owner, cr.id, cr.version, 'approve');
+    const after = c.get('FLOW-009')!;
+    expect((after.body as any).actors.map((a: any) => a.name)).toEqual(['Person', 'Server']);
+    expect((after.body as any).steps.map((s: any) => s.action)).toEqual(['Signs up', 'Sends email', 'Opens the link']);
   });
 });

@@ -270,8 +270,11 @@ export function createCore(db: DB, project: string) {
     const out = r.data as Record<string, unknown>;
     if (kind === 'FLOW') {
       // INV-028: every step has a known actor and known next steps, and every branch says when.
-      const problems = flowShapeProblems(toJourney(out));
+      const j = toJourney(out);
+      const problems = flowShapeProblems(j);
       if (problems.length) refuse('flow-shape', `Journey shape: ${problems.join('; ')}`, 400);
+      // DEC-017 (one shape): a body written in the old shape is saved as the journey it reads as.
+      return j as Record<string, unknown>;
     }
     return out;
   };
@@ -639,7 +642,10 @@ export function createCore(db: DB, project: string) {
       if (r.status !== 'approved') refuse('not-approved', `${id} is ${r.status}; edit it directly`, 400);
       checkVersion(r, version);
       staleSummary(a, diff, summary_confirmed);
-      if (diff.body !== undefined) validBody(r.kind, diff.body);
+      if (diff.body !== undefined) {
+        const body = validBody(r.kind, diff.body);
+        if (r.kind === 'FLOW') diff = { ...diff, body }; // DEC-017: the change carries the journey shape it will save
+      }
       if (diff.glossary !== undefined) validGlossary(diff.glossary);
       if (diff.diagram !== undefined) validDiagram(diff.diagram);
       const w = wording_request !== undefined ? wordingRewrite(a, r, wording_request, diff) : undefined;
