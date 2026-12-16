@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core.ts feedback() handles revisit comments the same way",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Every open wording request appears in the feedback part of the agent's briefing, with the card, the type, the note and what to do, until an agent answers it or a person cancels it.",
   "tags": [
     "wording",
     "agents"
   ],
   "title": "An open wording request stays in the briefing until answered",
-  "updated_at": "2026-12-16T07:30:01.521Z",
+  "updated_at": "2026-12-16T07:34:05.354Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

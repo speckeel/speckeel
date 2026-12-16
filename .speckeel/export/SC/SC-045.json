@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz asks for 'Add a diagram' on an approved promise card, the agent adds a Mermaid diagram as a wording-only Edit, and after Baz approves it the card shows the drawing above its details.",
   "tags": [
     "wording",
     "ui"
   ],
   "title": "Baz asks for a diagram on an approved card",
-  "updated_at": "2026-12-16T07:30:26.232Z",
+  "updated_at": "2026-12-16T07:34:06.935Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

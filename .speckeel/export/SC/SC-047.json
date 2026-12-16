@@ -29,14 +29,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When an approved Edit changes the details of a built card, the card shows 'Needs update' by itself, while a wording-only Edit leaves it built.",
   "tags": [
     "build-status",
     "lifecycle"
   ],
   "title": "An approved change makes a built card need an update",
-  "updated_at": "2026-12-16T07:32:10.134Z",
+  "updated_at": "2026-12-16T07:34:07.329Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

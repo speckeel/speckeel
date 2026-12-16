@@ -105,14 +105,14 @@
   "kind": "SM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A wording request is open until an agent answers it with a rewrite; the person then accepts it (done), asks for another try (open again) or keeps the old wording (declined), and a request can also be cancelled or go outdated if the card changes first.",
   "tags": [
     "wording",
     "lifecycle"
   ],
   "title": "Life cycle of a wording request",
-  "updated_at": "2026-12-16T07:30:51.471Z",
+  "updated_at": "2026-12-16T07:34:06.151Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

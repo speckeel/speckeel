@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A card can be marked built only with a commit, pull request link or passing run as proof, and the mark records the card version it was built for, so a later change to the card's details shows it as needing an update.",
   "tags": [
     "build-status",
     "records"
   ],
   "title": "A 'built' mark needs proof and is tied to one card version",
-  "updated_at": "2026-12-16T07:32:09.934Z",
+  "updated_at": "2026-12-16T07:34:05.747Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -47,7 +47,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; DEC-015 approved marks for pending changes and conflicts",
-  "status": "draft",
+  "status": "in-review",
   "summary": "We need to choose how a card shows that a wording request is waiting on it: as a new review status, as a mark next to the status, or not on the card at all.",
   "tags": [
     "wording",
@@ -55,7 +55,7 @@
     "lifecycle"
   ],
   "title": "Is a waiting wording request a status or a mark?",
-  "updated_at": "2026-12-16T07:29:24.206Z",
+  "updated_at": "2026-12-16T07:34:04.196Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

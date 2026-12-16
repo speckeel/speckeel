@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; roles from TERM-017",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Agents, reviewers and owners may set a card's build status; readers may not, and a person's correction is kept as the latest mark like any other.",
   "tags": [
     "build-status",
     "access"
   ],
   "title": "Who may set a card's build status",
-  "updated_at": "2026-12-16T07:31:48.005Z",
+  "updated_at": "2026-12-16T07:34:05.939Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -12,7 +12,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Asking for, cancelling or renewing a wording request only records the request; the card keeps its status, version and every field until a rewrite is written and accepted.",
   "tags": [
     "wording",
@@ -20,7 +20,7 @@
     "lifecycle"
   ],
   "title": "A wording request never changes the card's status or content",
-  "updated_at": "2026-12-16T07:30:00.848Z",
+  "updated_at": "2026-12-16T07:34:04.762Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

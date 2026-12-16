@@ -56,7 +56,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; INV-002 approved cards are frozen",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An approved card can only change through a change request a person approves, so we need to choose whether a wording-only rewrite still needs that approval or may be applied straight away because it keeps the meaning.",
   "tags": [
     "wording",
@@ -64,7 +64,7 @@
     "lifecycle"
   ],
   "title": "How does a rewording of an approved card get applied?",
-  "updated_at": "2026-12-16T07:28:58.533Z",
+  "updated_at": "2026-12-16T07:34:03.390Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

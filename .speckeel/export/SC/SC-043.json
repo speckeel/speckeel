@@ -27,7 +27,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "When an agent answers a wording request with a change that also edits the card's details, the server refuses it as wording-only, and the agent must either drop the detail change or make a normal change request.",
   "tags": [
     "wording",
@@ -35,7 +35,7 @@
     "agents"
   ],
   "title": "A rewrite that changes a card's details is refused as wording",
-  "updated_at": "2026-12-16T07:30:25.813Z",
+  "updated_at": "2026-12-16T07:34:06.547Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

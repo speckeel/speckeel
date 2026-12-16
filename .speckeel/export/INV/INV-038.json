@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; roles from TERM-017",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Owners and reviewers can ask for or cancel a wording request; agents cannot make one, and readers leave a comment instead.",
   "tags": [
     "wording",
     "access"
   ],
   "title": "Only people make or cancel wording requests",
-  "updated_at": "2026-12-16T07:30:01.309Z",
+  "updated_at": "2026-12-16T07:34:05.175Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

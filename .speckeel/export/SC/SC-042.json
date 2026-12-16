@@ -32,7 +32,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz agrees with an approved card but finds it too long, asks for 'Shorter' from the card, and the agent's rewrite comes back as a wording-only Edit he approves in one look, with the card approved the whole time.",
   "tags": [
     "wording",
@@ -40,7 +40,7 @@
     "agents"
   ],
   "title": "Baz asks an agent to shorten an approved card",
-  "updated_at": "2026-12-16T07:30:25.557Z",
+  "updated_at": "2026-12-16T07:34:06.349Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

@@ -12,7 +12,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Setting or correcting a build mark writes only the build marks table and a timeline event, so a card's review status, version and fields stay as they were and nobody has to review a build mark.",
   "tags": [
     "build-status",
@@ -20,7 +20,7 @@
     "lifecycle"
   ],
   "title": "Build status never changes a card's review status or version",
-  "updated_at": "2026-12-16T07:31:24.295Z",
+  "updated_at": "2026-12-16T07:34:05.556Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

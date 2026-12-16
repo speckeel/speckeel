@@ -53,7 +53,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core update() sets status draft on every edit",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Today any edit sends a card in review back to draft, so a rewording would take it out of the review queue; we need to choose whether a wording-only rewrite keeps the card in review instead.",
   "tags": [
     "wording",
@@ -61,7 +61,7 @@
     "lifecycle"
   ],
   "title": "Does a card in review go back to draft when it is reworded?",
-  "updated_at": "2026-12-16T07:28:58.772Z",
+  "updated_at": "2026-12-16T07:34:03.594Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

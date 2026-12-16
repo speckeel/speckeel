@@ -71,7 +71,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; packages/ui/src/diagram.tsx draws SM and FLOW from bodies only",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Today the app only draws diagrams it can build from a card's details (life cycles and journeys), so to answer 'add a diagram' we need to choose where a diagram an agent adds is stored and how the app draws it.",
   "tags": [
     "wording",
@@ -79,7 +79,7 @@
     "records"
   ],
   "title": "Where does a diagram added to a card live?",
-  "updated_at": "2026-12-16T07:29:23.743Z",
+  "updated_at": "2026-12-16T07:34:03.800Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

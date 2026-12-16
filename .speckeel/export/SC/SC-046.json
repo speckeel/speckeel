@@ -34,14 +34,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz tells an agent 'work on the ones we haven't started', the agent finds them from the spec by build status, marks each one in progress, and marks it built with the pull request when done.",
   "tags": [
     "build-status",
     "agents"
   ],
   "title": "Baz asks an agent to build what is not started yet",
-  "updated_at": "2026-12-16T07:31:47.325Z",
+  "updated_at": "2026-12-16T07:34:07.139Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
