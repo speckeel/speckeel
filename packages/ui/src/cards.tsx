@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { isHttpsUrl } from '@speckeel/core/kinds';
 import { call, type Rec } from './api.ts';
-import { FlowDiagram, StateDiagram, fieldDiff } from './diagram.tsx';
+import { StateDiagram, fieldDiff } from './diagram.tsx';
+import { SwimlaneDiagram } from './swimlane.tsx';
 import { useLoad } from './shared.tsx';
 
 const human = (k: string) => (k.replace(/^body\./, '').replace(/[_.-]/g, ' ').replace(/^\w/, (c) => c.toUpperCase()));
@@ -76,7 +77,7 @@ export function KindBody({ r }: { r: Rec }) {
       );
     }
     case 'SM': return <figure className="figure big"><StateDiagram body={b} /></figure>;
-    case 'FLOW': return <figure className="figure big"><FlowDiagram body={b} /></figure>;
+    case 'FLOW': return <figure className="figure big"><SwimlaneDiagram body={b} /></figure>;
     case 'MOD': return (
       <div className="v-mod">
         {(r as any).children && <PartProgress c={(r as any).children} />}

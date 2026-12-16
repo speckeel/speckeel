@@ -65,6 +65,38 @@ it('journey list reads the new shape: actor names, step links and labelled branc
   expect(renderToString(<FlowDiagram body={{}} />)).toBe('');
 });
 
+describe('SC-030: the review journey as swimlanes', async () => {
+  const { SwimlaneDiagram, swimlaneLayout, refLabel } = await import('../src/swimlane.tsx');
+  const { toJourney } = await import('@speckeel/core/flow');
+  const review = {
+    actors: [{ id: 'agent', name: 'Agent', kind: 'agent' }, { id: 'sk', name: 'SpecKeel', kind: 'system' }, { id: 'rev', name: 'Reviewer', kind: 'person' }],
+    start: 's1',
+    steps: [
+      { id: 's1', actor: 'agent', action: 'Agent drafts', next: [{ to: 's2' }] },
+      { id: 's2', actor: 'agent', action: 'Agent submits', next: [{ to: 's3' }] },
+      { id: 's3', actor: 'rev', action: 'Reviewer looks', refs: ['SC-001', 'SM-001:in-review>approved'], next: [{ to: 's4', when: 'approves' }, { to: 's5', when: 'sends back' }] },
+      { id: 's4', actor: 'sk', action: 'SpecKeel marks it approved', end: 'success' },
+      { id: 's5', actor: 'agent', action: 'Agent revises', next: [{ to: 's2' }] },
+    ],
+  };
+
+  it('draws three lanes, five boxes in reach order and arrows labelled approves and sends back', () => {
+    const html = renderToString(<SwimlaneDiagram body={review} />);
+    expect(html.match(/class="lane"/g)).toHaveLength(3);
+    expect(html.match(/class="lane-step/g)).toHaveLength(5);
+    for (const w of ['Agent', 'SpecKeel', 'Reviewer', '>approves<', '>sends back<']) expect(html).toContain(w);
+    expect(html).toContain('lane-step end-success');
+    const { order, pos } = swimlaneLayout(toJourney(review));
+    expect(order).toEqual(['s1', 's2', 's3', 's4', 's5']);
+    expect(pos.get('s3')!.row).toBe(2);
+  });
+
+  it('says a life cycle move in words', () => {
+    expect(refLabel('SM-001:in-review>approved')).toBe('SM-001: in-review to approved');
+    expect(refLabel('SC-001')).toBe('SC-001');
+  });
+});
+
 it('change-request diff lists replaced fields and only the body keys that changed', () => {
   const target = { title: 'Run', body: { definition: 'd', avoid: ['job'] } };
   expect(fieldDiff(target, { title: 'Run!', body: { definition: 'd', avoid: ['job', 'task'] } })).toEqual([

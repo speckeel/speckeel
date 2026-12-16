@@ -9,7 +9,8 @@ import './style.css';
 import { Appearance, applyTheme, loadTheme } from './theme.tsx';
 import { active, call, chosen, loadSession, saved, session, type Ev, type Rec, type Row } from './api.ts';
 import { noteSession, rememberSignInClicks, trackPage, watchCrashes } from './track.ts';
-import { FlowDiagram, StateDiagram } from './diagram.tsx';
+import { StateDiagram } from './diagram.tsx';
+import { SwimlaneDiagram } from './swimlane.tsx';
 import { RecordView, Raw, RuleEdit } from './record.tsx';
 import { Shell } from './nav.tsx';
 import { Projects } from './projects.tsx';
@@ -226,7 +227,7 @@ function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
       {visual ? (full.data ?? []).map((r) => (
         <figure key={r.id} className="figure">
           <figcaption><a href={`#/r/${r.id}`}>{r.title}</a> <Chip status={r.status} /></figcaption>
-          {r.kind === 'SM' ? <StateDiagram body={r.body as any} /> : <FlowDiagram body={r.body as any} />}
+          {r.kind === 'SM' ? <StateDiagram body={r.body as any} /> : <SwimlaneDiagram body={r.body} />}
         </figure>
       )) : <StatusBar rows={rows.data} />}
       <Rows rows={rows.data} empty="No records here yet." />

@@ -168,6 +168,26 @@ q { display: block; color: var(--muted); font-style: italic; quotes: '\201C' '\2
 .transitions li::marker { color: var(--link); font-weight: 700; }
 .transitions span { color: var(--muted); }
 marker path { fill: var(--link); }
+/* Journeys as swimlanes (TERM-048): fixed size, scrolls sideways on a phone */
+.swimlane-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.swimlane svg { display: block; }
+.lane rect { fill: transparent; stroke: var(--line); }
+.lane:nth-child(odd of .lane) rect { fill: var(--grid-dot); fill-opacity: 0.35; }
+.lane text { font: 700 12px var(--sans); fill: var(--muted); }
+.lane-step { cursor: pointer; }
+.lane-step rect { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.4; }
+.lane-step.start rect { stroke: var(--primary); stroke-width: 2.4; }
+.lane-step.end-success rect { stroke: var(--approved); fill: var(--approved-bg); stroke-width: 2; }
+.lane-step.end-failure rect { stroke: var(--rejected); stroke-width: 2; }
+.lane-step.focus rect { stroke: var(--link); stroke-width: 3; }
+.lane-step:focus-visible { outline: none; } .lane-step:focus-visible rect { stroke: var(--link); stroke-width: 3; }
+.lane-step text { font: 600 11.5px var(--sans); fill: var(--ink); pointer-events: none; }
+.lane-arrow path { fill: none; stroke: var(--link); stroke-width: 1.4; }
+.lane-arrow text { font: 700 11px var(--sans); fill: var(--link); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; }
+.lane-detail { margin-top: 10px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--sheet); }
+.lane-detail p { margin: 0 0 6px; }
+.lane-refs { margin: 0 0 6px; padding-left: 1.2em; font: 0.85rem var(--mono); }
+.lane-end.success { color: var(--approved); } .lane-end.failure { color: var(--rejected); }
 .flow { list-style: none; margin: 0; padding: 0 0 0 4px; counter-reset: step; }
 .flow li { position: relative; display: grid; gap: 2px; padding: 0 0 18px 30px; counter-increment: step; }
 .flow li::before {
