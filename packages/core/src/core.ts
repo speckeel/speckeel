@@ -10,7 +10,7 @@ import { z } from 'zod';
 import * as schema from './schema.ts';
 import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks, wordingRequests } from './schema.ts';
 import { shareTokenHash } from './share.ts';
-import { BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
+import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -279,6 +279,8 @@ export function createCore(db: DB, project: string) {
     if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
     if (f.diagram !== undefined) f.diagram = validDiagram(f.diagram);
   };
+  // SC-041: a draft a person added in the app keeps empty details until an agent fills them; any draft whose body does not match its kind needs details.
+  const detailsNeeded = (r: Pick<Rec, 'kind' | 'status' | 'body'>) => r.status === 'draft' && !(KINDS[r.kind as Kind]?.safeParse(r.body).success ?? true);
   /** Send-back tags plus "Need more info" asks: a list of asks always carries the Need more info tag. */
   const askTags = (tags: string[], asks: string[]) => (asks.length && !tags.includes(NEED_INFO) ? [...tags, NEED_INFO] : tags);
   const staleSummary = (a: Actor, f: Fields, confirmed?: boolean) =>
@@ -373,6 +375,12 @@ export function createCore(db: DB, project: string) {
           .filter((e) => !crs.some((cr) => (cr.body as any).target === r.id && cr.created_at >= e.at));
         if (asks.length) out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: asks.map(said),
           next: 'A human changed their mind on this approved record: propose a change with kb_propose_change.' + answer(asks.map(said)) });
+        continue;
+      }
+      if (detailsNeeded(r)) {
+        out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, details_needed: true,
+          feedback: [{ at: r.created_at, by: r.created_by, said: r.explain, tags: ['Details needed'] }],
+          next: 'Fill in the details from the explanation, then submit.' });
         continue;
       }
       const since = mine.findLastIndex((e) => e.type === 'submit');
@@ -542,7 +550,7 @@ export function createCore(db: DB, project: string) {
           const b = built.get(r.id);
           const row = q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags };
           const w = asked.get(r.id);
-          return { ...row, ...(b && { build: b }), ...(w && { wording: w }) };
+          return { ...row, ...(b && { build: b }), ...(w && { wording: w }), ...(detailsNeeded(r) && { details_needed: true }) };
         });
     },
 
@@ -552,6 +560,7 @@ export function createCore(db: DB, project: string) {
         ...rec,
         ...(rec.kind === 'MOD' && { children: children(id) }),
         ...(builds().has(id) && { build: builds().get(id) }),
+        ...(detailsNeeded(rec) && { details_needed: true }),
         wording_requests: wordings(id).filter((w) => ['open', 'answered', 'outdated'].includes(w.state)),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(({ from, rel, to }) => ({ from, rel, to })),
@@ -569,6 +578,28 @@ export function createCore(db: DB, project: string) {
         tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), diagram: validDiagram(i.diagram ?? ''), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       return commit('create', a, [{ rec, isNew: true }])[0];
+    },
+
+    /**
+     * SC-041 (DEC-024 simple form, DEC-028 lands as draft): a person adds a card from inside a part with a title, a summary and
+     * plain text. Details stay empty until an agent fills them in; submit refuses until then.
+     */
+    addCard(a: Actor, i: { kind: Kind; title: string; summary: string; explain: string; part?: string }) {
+      if (a.role !== 'owner' && a.role !== 'reviewer') refuse('humans-only', 'Only owners and reviewers add cards from the app; agents use create');
+      if (!ADD_KINDS.includes(i.kind)) refuse('invalid-input', `Cards of kind ${i.kind} are not added here`, 400);
+      const [title, summary, explain] = [i.title, i.summary, i.explain].map((x) => x.trim());
+      if (!title || !summary || !explain) refuse('invalid-input', 'A title, a one-sentence summary and what the card should say are all needed', 400);
+      if (i.part && get(i.part)?.kind !== 'MOD') refuse('not-found', `${i.part} is not a part (MOD)`, 404);
+      const t = now();
+      const rec: Rec = {
+        project_id: project, id: nextId(i.kind), kind: i.kind, title, summary, explain, body: {}, status: 'draft', scope: 'v1', source: 'Added in the app',
+        version: 1, tags: [], glossary: [], diagram: '', created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
+      };
+      return commit('create', a, [{ rec, isNew: true, data: { added_in_app: true }, then: (tx) => {
+        if (!i.part) return;
+        tx.insert(links).values({ project_id: project, from: rec.id, rel: 'derived-from', to: i.part, created_by: a.id, created_at: t }).onConflictDoNothing().run();
+        event(tx, { actor: a.id, type: 'link', record_id: rec.id, data: { rel: 'derived-from', to: i.part } });
+      } }])[0];
     },
 
     update(a: Actor, id: string, version: number, f: Fields, summary_confirmed?: boolean, wording_request?: number) {
@@ -619,6 +650,7 @@ export function createCore(db: DB, project: string) {
       if (r.status !== 'draft') refuse('not-draft', `${id} is ${r.status}; only drafts can be submitted`, 400);
       checkVersion(r, version);
       if (!r.summary.trim()) refuse('human-layer-present', `${id} needs a one-sentence summary before it leaves draft`);
+      if (detailsNeeded(r)) refuse('details-needed', `${id} has no details yet: fill them in from its explanation with update, then submit`, 400);
       return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
     },
 

@@ -76,6 +76,7 @@ export function RecordView({ id }: { id: string }) {
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
         <WordingMarks list={r.wording_requests} />
+        {r.details_needed && <span className="details-needed" title="An agent fills in the details from the explanation">Details needed</span>}
         <ShareImage card={r} project={me.project.name} onDone={(text) => { setNotice({ ok: !/could not/i.test(text), text }); setTimeout(() => setNotice((n) => n?.text === text ? undefined : n), 4000); }} />
       </p>
       <h1>{r.title}</h1>

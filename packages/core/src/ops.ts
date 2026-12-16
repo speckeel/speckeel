@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { BUILD_MARKS, BUILD_STATES, KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES, WORDING_TYPES } from './kinds.ts';
+import { ADD_KINDS, BUILD_MARKS, BUILD_STATES, KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES, WORDING_TYPES } from './kinds.ts';
+import type { Kind } from './kinds.ts';
 import type { Actor, Core } from './core.ts';
 
 /**
@@ -70,6 +71,12 @@ export const OPS: OpDef[] = [
     description: 'Create a draft record. Body must match the kind schema.',
     input: z.object({ kind: z.enum(KIND_NAMES), ...optional.shape, title: fields.title, body: fields.body }),
     run: (c, a, i) => c.create(a, i),
+  },
+  {
+    name: 'add_card', method: 'POST', path: '/records/add', cli: 'add', args: ['kind', 'title'],
+    description: 'Add a card as a short draft (owners and reviewers): title, one-sentence summary and what it should say; an agent fills in the details.',
+    input: z.object({ kind: z.enum(ADD_KINDS as [Kind, ...Kind[]]), title: fields.title, summary: z.string().min(1).max(400), explain: z.string().min(1).max(4000), part: z.string().optional().describe('The part (MOD id) it belongs to') }),
+    run: (c, a, i) => c.addCard(a, i),
   },
   {
     name: 'update', method: 'PATCH', path: '/records/:id', mcp: 'kb_update', cli: 'edit', args: ['id'],

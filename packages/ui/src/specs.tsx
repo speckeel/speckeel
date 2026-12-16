@@ -8,6 +8,7 @@ import { cardId, highlight, matches, words } from './search.ts';
 import { KindBody } from './cards.tsx';
 import { KindTag, kindOf } from './kinds.tsx';
 import { ShareButton } from './share.tsx';
+import { AddCard } from './add-card.tsx';
 import { Sheet } from './review.tsx';
 import { Chip, Failed, useLoad } from './shared.tsx';
 
@@ -273,6 +274,7 @@ export function SpecDoc() {
               {searching && <p className="note no-print">{g.recs.length} of {g.total} cards</p>}
               {g.mod?.summary && level !== 'titles' && <p className="lede">{g.mod.summary}</p>}
               {!searching && <BuildCounts builds={g.recs.flatMap((r) => (r.build ? [r.build] : []))} />}
+              {g.mod && (me.role === 'owner' || me.role === 'reviewer') && !printing && <AddCard part={g.mod} />}
               {level === 'titles'
                 ? <ul className="outline">{g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} anchor={`card-${r.id}`} />)}</ul>
                 : g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} anchor={`card-${r.id}`} />)}

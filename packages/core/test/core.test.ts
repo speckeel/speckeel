@@ -534,3 +534,47 @@ describe('unlink, withdraw, invites, deck order', () => {
     expect('children' in c.get(t.id)).toBe(false);
   });
 });
+
+describe('SC-041: a person adds a card as a short draft from inside a part', () => {
+  const part = () => {
+    const m = c.create(agent, { kind: 'MOD', title: 'Records core', summary: 'Where records live.', body: { boundary: 'Records', owns: ['records'], interfaces: ['kb_get'] } });
+    const s = c.submit(agent, m.id, m.version);
+    return c.review(owner, s.id, s.version, 'approve');
+  };
+  const invBody = { statement: 'Every invite expires after 7 days.', breaks: 'Old invites would let anyone join.' };
+
+  it('saves a draft with empty details, linked to the part, that waits for an agent and cannot be submitted until filled', () => {
+    const m = part();
+    const r = c.addCard(owner, { kind: 'INV', title: 'Invites expire', summary: 'An invite stops working after a week.', explain: 'Say that invites last 7 days.', part: m.id });
+    expect([r.status, r.version, r.created_by, r.body, r.explain]).toEqual(['draft', 1, 'owner', {}, 'Say that invites last 7 days.']);
+    const g = c.get(r.id);
+    expect(g.details_needed).toBe(true);
+    expect(g.links).toContainEqual({ from: r.id, rel: 'derived-from', to: m.id });
+    expect(c.find({ status: 'draft' }).find((x) => x.id === r.id)?.details_needed).toBe(true);
+    const f = c.briefing('anything').feedback.find((x) => x.id === r.id)!;
+    expect(f.next).toBe('Fill in the details from the explanation, then submit.');
+    expect(refusedBy(() => c.submit(owner, r.id, r.version))).toBe('details-needed');
+    expect(refusedBy(() => c.submit(agent, r.id, r.version))).toBe('details-needed');
+    expect(refusedBy(() => c.update(agent, r.id, r.version, { body: { statement: 'x' }, summary: 'S.' }))).toBe('schema-valid');
+    const u = c.update(agent, r.id, r.version, { body: invBody, summary: 'An invite stops working after a week.' });
+    expect(c.get(u.id).details_needed).toBeUndefined();
+    expect(c.briefing('anything').feedback.some((x) => x.id === r.id)).toBe(false);
+    const s = c.submit(agent, u.id, u.version);
+    expect(s.status).toBe('in-review');
+    expect(c.review(rev, s.id, s.version, 'approve').status).toBe('approved');
+  });
+
+  it('is for owners and reviewers, needs every field, offers seven kinds, and checks the part', () => {
+    const m = part();
+    const ok = { kind: 'INV' as const, title: 'T', summary: 'S.', explain: 'E', part: m.id };
+    expect(refusedBy(() => c.addCard(agent, ok))).toBe('humans-only');
+    expect(refusedBy(() => c.addCard(reader, ok))).toBe('humans-only');
+    expect(refusedBy(() => c.addCard(owner, { ...ok, summary: '  ' }))).toBe('invalid-input');
+    expect(refusedBy(() => c.addCard(owner, { ...ok, kind: 'RULE' as any }))).toBe('invalid-input');
+    expect(refusedBy(() => c.addCard(owner, { ...ok, part: 'TERM-001' }))).toBe('not-found');
+    expect(c.addCard(rev, ok).created_by).toBe('rev');
+    const dir = mkdtempSync(join(tmpdir(), 'sk-add-'));
+    expect(() => exportAll(db, 'p', dir)).not.toThrow();
+  });
+});
+

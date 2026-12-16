@@ -1103,3 +1103,12 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .card-diagram { margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #1b2f48; overflow-x: auto; }
 .card-diagram svg { max-width: 100%; height: auto; }
 .card-diagram pre { margin: 0; white-space: pre-wrap; }
+
+/* SC-041: add a card from a part; a draft whose details an agent still has to fill in. */
+.add-card { margin: 4px 0 12px; }
+.add-card-form { display: grid; gap: 12px; }
+.add-card-form label { display: grid; gap: 4px; font-weight: 600; }
+.add-card-form input, .add-card-form select, .add-card-form textarea { font: inherit; font-weight: 400; }
+.add-card-form small { font-weight: 400; color: var(--muted); }
+.add-card-form small.need { color: var(--danger, #b42318); }
+.details-needed { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; border: 1px dashed var(--line); color: var(--muted); margin-left: 6px; }

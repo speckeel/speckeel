@@ -42,6 +42,7 @@ const ref = (s: string) => /^[A-Z]+-\d+$/.test(s) ? <a href={`#/r/${s}`}>{s}</a>
 
 /** The kind's own picture of the body. DEC and CR have interactive or loaded parts, see DecOptions and CrChanges. */
 export function KindBody({ r }: { r: Rec }) {
+  if (r.details_needed) return null;
   const b = r.body as any;
   switch (r.kind) {
     case 'TERM': return (
@@ -208,6 +209,7 @@ export function CrChanges({ r }: { r: Rec }) {
 
 /** Everything a card says beyond its summary: the kind picture, DEC options, CR changes. */
 export function CardBody({ r, picked, onPick }: { r: Rec; picked?: string; onPick?: (id: string) => void }) {
+  if (r.details_needed) return <p className="note details-needed-note">Details needed: an agent fills them in from the explanation above, then submits the card for review.</p>;
   if (r.kind === 'DEC') return <DecOptions r={r} picked={picked} onPick={onPick} />;
   if (r.kind === 'CR') return <CrChanges r={r} />;
   return <KindBody r={r} />;

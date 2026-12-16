@@ -88,6 +88,8 @@ export const KINDS = {
 
 export type Kind = keyof typeof KINDS;
 export const KIND_NAMES = Object.keys(KINDS) as Kind[];
+/** SC-041: kinds a person may add from a part on the Specs page (word, promise, story, choice, gap, journey, part). */
+export const ADD_KINDS: readonly Kind[] = ['TERM', 'INV', 'SC', 'DEC', 'GAP', 'FLOW', 'MOD'];
 
 // Public read-only links (share.ts): what a link may show. Kept here, free of server code, so the web app can use them too.
 /** How much of each card a link shows: the spec export's levels. */
