@@ -91,7 +91,7 @@ export function kindCard(k: Kind): string {
 .art .strike, .art .stop-x { stroke-width: 3; stroke-linecap: round; fill: none; }
 .art .tick { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .art .arrow, .art .track, .art .post, .art .needle { fill: none; stroke-width: 3; stroke-linecap: round; }
-.art .needle { stroke-width: 4; transform-origin: 120px 110px; }
+.art .needle { stroke-width: 4; transform-box: view-box; transform-origin: 120px 110px; }
 .art .hole { stroke-width: 3; stroke-dasharray: 4 6; }
 .art .plank, .art .gate { stroke: none; }
 .art .mini-card { stroke-width: 1.5; }
@@ -109,7 +109,7 @@ ${colours(PALETTE.dark)}
 .art .mover { display: block; animation: move 3.5s 1s ease-in-out infinite alternate; }
 @keyframes move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .art .needle { animation: needle 3.5s ease-in-out infinite alternate; }
-@keyframes needle { from { transform: rotate(-100deg); } to { transform: rotate(0deg); } }
+@keyframes needle { from { rotate: -100deg; } to { rotate: 0deg; } }
 }
 </style>
 <rect class="card" x="0.75" y="0.75" width="258.5" height="194.5" rx="14"/>
