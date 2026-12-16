@@ -12,7 +12,7 @@ import { projects, records, links, events, identities, runs, invites, grants, gr
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
-import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, stepName, toJourney } from './flow.ts';
+import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, parseRef, readJourney, REF_KINDS, stepName, toJourney } from './flow.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
@@ -273,6 +273,18 @@ export function createCore(db: DB, project: string) {
       const j = toJourney(out);
       const problems = flowShapeProblems(j);
       if (problems.length) refuse('flow-shape', `Journey shape: ${problems.join('; ')}`, 400);
+      // INV-030: every ref names an SC, SM or REQ card in this project, and a life cycle move is a real move of that SM now.
+      for (const st of j.steps) for (const ref of st.refs) {
+        const p = parseRef(ref);
+        const card = p && get(p.id);
+        const bad = !p ? 'is not a card id or SM-id:from>to'
+          : !REF_KINDS.includes(p.kind) ? 'is not a story (SC), life cycle (SM) or target (REQ)'
+          : !card ? 'does not exist in this project'
+          : p.move && (p.kind !== 'SM' || !((card.body as { transitions?: { from: string; to: string }[] }).transitions ?? [])
+            .some((x) => x.from === p.move!.from && x.to === p.move!.to)) ? `is not a move of ${p.id}: it has no transition from ${p.move.from} to ${p.move.to}`
+          : '';
+        if (bad) refuse('flow-bad-ref', `Step ${stepName(st)} ref '${ref}' ${bad}`, 400);
+      }
       // DEC-017 (one shape): a body written in the old shape is saved as the journey it reads as.
       return j as Record<string, unknown>;
     }
@@ -345,10 +357,28 @@ export function createCore(db: DB, project: string) {
           const { effect, message } = r.body as any;
           event(tx as DB, { actor: a.id, type: 'rule-fired', record_id: p.rec.id, reason: message, data: { rule: r.id, effect, op } });
         }
+        if (p.rec.kind === 'FLOW') syncInvolves(tx as DB, a, p.rec);
         p.then?.(tx as DB);
       }
     });
     return saves.map((s) => s.rec);
+  }
+
+  /** INV-030: a journey's 'involves' links match the cards its steps point to, after every save. */
+  function syncInvolves(tx: DB, a: Actor, rec: Rec) {
+    const j = readJourney(rec.body);
+    if (!j) return;
+    const want = new Set(j.steps.flatMap((x) => x.refs.map((r) => parseRef(r)?.id).filter((id): id is string => !!id)));
+    const mine = and(eq(links.project_id, project), eq(links.from, rec.id), eq(links.rel, 'involves'));
+    const have = new Set(tx.select({ to: links.to }).from(links).where(mine).all().map((l) => l.to));
+    for (const to of have) if (!want.has(to)) {
+      tx.delete(links).where(and(mine, eq(links.to, to))).run();
+      event(tx, { actor: a.id, type: 'unlink', record_id: rec.id, data: { rel: 'involves', to } });
+    }
+    for (const to of want) if (!have.has(to)) {
+      tx.insert(links).values({ project_id: project, from: rec.id, rel: 'involves', to, created_by: a.id, created_at: now() }).onConflictDoNothing().run();
+      event(tx, { actor: a.id, type: 'link', record_id: rec.id, data: { rel: 'involves', to } });
+    }
   }
 
   function nextId(kind: string) {

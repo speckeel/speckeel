@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCore, createIdentity, createProject, exportFiles, openDb, Refused, toJourney, type Actor, type Core, type DB } from '../src/index.ts';
-import { records } from '../src/schema.ts';
+import { links, records } from '../src/schema.ts';
+import { eq } from 'drizzle-orm';
 
 // Journeys (MOD-012): the FLOW shape, its checks and how old cards keep working.
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -108,9 +109,10 @@ describe('INV-031: old journeys keep working', () => {
   });
 
   it('DEC-017: a body written in the old shape is saved in the new shape, on create and through a change request', () => {
-    expect(save(oldBody).body).toEqual(toJourney(oldBody));
+    const plain = { steps: oldBody.steps.map(({ actor, action }) => ({ actor, action })) };
+    expect(save(plain).body).toEqual(toJourney(plain));
     storeOld('FLOW-009');
-    const cr = c.proposeChange(agent, 'FLOW-009', 3, { body: { steps: [...oldBody.steps, { actor: 'Person', action: 'Opens the link' }] }, summary: 'x' }, 'Add the last step');
+    const cr = c.proposeChange(agent, 'FLOW-009', 3, { body: { steps: [...plain.steps, { actor: 'Person', action: 'Opens the link' }] }, summary: 'x' }, 'Add the last step');
     c.review(owner, cr.id, cr.version, 'approve');
     const after = c.get('FLOW-009')!;
     expect((after.body as any).actors.map((a: any) => a.name)).toEqual(['Person', 'Server']);
@@ -141,5 +143,46 @@ describe('INV-029: a journey has no dead ends and no unreachable steps', () => {
     const sad = reviewJourney();
     sad.steps[3].end = 'failure';
     expect(refusal(submit(sad)).rule).toBe('flow-dead-end');
+  });
+});
+
+/** SM-001's card life cycle: no move from draft straight to approved. */
+const cardLife = { states: ['draft', 'in-review', 'approved', 'rejected'], transitions: [
+  { from: 'draft', to: 'in-review', event: 'submit' }, { from: 'in-review', to: 'approved', event: 'approve' },
+  { from: 'in-review', to: 'rejected', event: 'send back' }, { from: 'rejected', to: 'draft', event: 'edit' },
+] };
+const story = { level: 'user', given: [], when: ['a reviewer approves'], then: ['the card is approved'], effects: [] };
+const cards = () => {
+  const sm = c.create(agent, { kind: 'SM', title: 'Life cycle of a card', summary: 'Cards move from draft to approved.', body: cardLife as any });
+  const sc = c.create(agent, { kind: 'SC', title: 'Approve a card', summary: 'A reviewer approves.', body: story as any });
+  const term = c.create(agent, { kind: 'TERM', title: 'Card', summary: 'A card.', body: { definition: 'A record.', avoid: [], examples: [] } as any });
+  return { sm: sm.id, sc: sc.id, term: term.id };
+};
+const involves = (id: string) => db.select().from(links).where(eq(links.from, id)).all().filter((l) => l.rel === 'involves').map((l) => l.to).sort();
+
+describe('INV-030: a journey step points only to real cards in the same project', () => {
+  it('accepts stories, life cycles and real moves, and keeps involves links in step with the refs', () => {
+    const { sm, sc } = cards();
+    const j = reviewJourney();
+    j.steps[2].refs = [sc, `${sm}:in-review>approved`];
+    const d = save(j);
+    expect(involves(d.id)).toEqual([sc, sm].sort());
+    j.steps[2].refs = [sc];
+    const u = c.update(agent, d.id, d.version, { body: j, summary: 'Without the life cycle.' });
+    expect(involves(u.id)).toEqual([sc]);
+  });
+
+  it('refuses a missing card, a kind a step cannot point to, a bad ref and a move the life cycle does not have', () => {
+    const { sm, term } = cards();
+    for (const [ref, says] of [
+      ['SC-099', 'does not exist'], [term, 'is not a story (SC), life cycle (SM) or target (REQ)'],
+      ['approve it', 'is not a card id'], [`${sm}:draft>approved`, `is not a move of ${sm}: it has no transition from draft to approved`],
+    ]) {
+      const j = reviewJourney();
+      j.steps[1].refs = [ref];
+      const e = refusal(() => save(j));
+      expect([e.rule, e.status]).toEqual(['flow-bad-ref', 400]);
+      expect(e.message).toContain(`'s2' (Agent submits) ref '${ref}' ${says}`);
+    }
   });
 });

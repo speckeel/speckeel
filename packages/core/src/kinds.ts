@@ -12,7 +12,8 @@ export const isHttpsUrl = (v: string) => {
 };
 const httpsUrl = z.string().refine(isHttpsUrl, 'must be an https URL with no username or password');
 
-export const RELS = ['implements', 'verifies', 'depends-on', 'supersedes', 'derived-from', 'contradicts'] as const;
+// 'involves': from a journey to each card its steps point to, kept in step with the steps' refs (INV-030).
+export const RELS = ['implements', 'verifies', 'depends-on', 'supersedes', 'derived-from', 'contradicts', 'involves'] as const;
 // No 'superseded' (DEC-001): an approved change request updates the same card in place; older versions live on the timeline.
 export const STATUSES = ['draft', 'in-review', 'approved', 'rejected'] as const;
 export const ROLES = ['owner', 'reviewer', 'agent', 'reader'] as const;

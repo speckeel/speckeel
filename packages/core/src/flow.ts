@@ -91,3 +91,10 @@ export function flowPathProblems(j: Journey) {
 }
 /** How a refusal names a step: its id and what happens in it. */
 export const stepName = (x: JourneyStep) => `'${x.id}' (${x.action})`;
+
+/** A step ref: a card id, or a life cycle move written SM-id:from>to (TERM-046). */
+export function parseRef(ref: string) {
+  const m = /^([A-Z]+-\d+)(?::(.+)>(.+))?$/.exec(ref);
+  return m ? { id: m[1], kind: m[1].split('-')[0], move: m[2] !== undefined ? { from: m[2], to: m[3] } : undefined } : undefined;
+}
+export const REF_KINDS: readonly string[] = ['SC', 'SM', 'REQ'];
