@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:05.712Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "comment (the existing single comment event)",
@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A discussion thread is a list of replies attached either to one proposal or to one option of a choice card, so each point is argued where it belongs.",
   "tags": [
     "discussion"
   ],
   "title": "Discussion thread",
-  "updated_at": "2026-12-15T09:19:52.014Z",
+  "updated_at": "2026-12-16T00:40:05.712Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

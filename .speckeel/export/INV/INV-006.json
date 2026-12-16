@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:08.277Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Two writers could silently overwrite each other, and an old change request could undo a newer approved change.",
     "statement": "checkVersion refuses with stale-version (409) when the sent version differs from records.version; approving a CR refuses with stale-version when the target's version is not the CR's base_version."
@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:253",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A write that says it read an older version of a card than the one saved now is refused, so nobody overwrites a change they have not seen.",
   "tags": [
     "records"
   ],
   "title": "Writes from an old version are refused",
-  "updated_at": "2026-12-15T08:22:56.912Z",
+  "updated_at": "2026-12-16T00:40:08.277Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

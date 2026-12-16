@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:06.730Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "table (an entity is not tied to a database)",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An entity (ENTITY card) is one kind of thing the product stores, such as a Project or an Invite, described by its properties and its relations to other entities.",
   "tags": [
     "entities"
   ],
   "title": "Entity",
-  "updated_at": "2026-12-15T09:44:00.125Z",
+  "updated_at": "2026-12-16T00:40:06.730Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

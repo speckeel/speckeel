@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:06.061Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "inbox",
@@ -19,14 +19,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "'Waiting on you' is a list on the Home screen of discussion items that need the signed-in person: choices they were asked to decide, and new replies or proposals on choices they started or joined.",
   "tags": [
     "discussion",
     "ui"
   ],
   "title": "Waiting on you",
-  "updated_at": "2026-12-15T09:19:52.383Z",
+  "updated_at": "2026-12-16T00:40:06.061Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

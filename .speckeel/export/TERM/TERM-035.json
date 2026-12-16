@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:05.552Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "version (that word is used for cards)",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A proposal revision is one saved version of a proposal: every edit by the proposer adds a new numbered revision, and earlier ones stay readable on the card.",
   "tags": [
     "discussion"
   ],
   "title": "Proposal revision",
-  "updated_at": "2026-12-15T09:19:51.840Z",
+  "updated_at": "2026-12-16T00:40:05.552Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

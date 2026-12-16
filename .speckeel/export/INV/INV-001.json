@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:07.424Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent could approve its own drafts, and approved cards would no longer mean a person checked them.",
     "statement": "review() refuses every actor whose role is agent with agents-cannot-approve, and readers with readers-read-only."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:506",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent can never approve, send back or decide a card; only owners and reviewers can.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Agents never approve or send back",
-  "updated_at": "2026-12-15T08:22:55.760Z",
+  "updated_at": "2026-12-16T00:40:07.424Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

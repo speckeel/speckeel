@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:08.769Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A project could be left with nobody able to invite people, change rules or connect a repo.",
     "statement": "member() refuses with last-owner (409) when the target is an owner, the new role is not owner, and the project has one owner or fewer."
@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:630",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The last owner of a project cannot be removed or made something else; another person must become owner first.",
   "tags": [
     "access"
   ],
   "title": "A project always keeps an owner",
-  "updated_at": "2026-12-15T08:22:57.490Z",
+  "updated_at": "2026-12-16T00:40:08.769Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

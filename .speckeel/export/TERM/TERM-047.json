@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:06.410Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "fork",
@@ -18,13 +18,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A branch is a step with more than one possible next step, each with a plain condition such as 'if the reviewer sends it back', so the journey shows every path and not only the happy one.",
   "tags": [
     "flows"
   ],
   "title": "Branch (in a journey)",
-  "updated_at": "2026-12-15T09:43:47.143Z",
+  "updated_at": "2026-12-16T00:40:06.410Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

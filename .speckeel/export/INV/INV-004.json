@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:07.926Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Cards could change with no trace, feedback and git commit messages would be wrong, and custom rules could be skipped.",
     "statement": "All record and link writes call commit(op, actor, saves), which runs applyRules and then one transaction that inserts or updates records and appends events. No code updates or deletes rows in events."
@@ -18,13 +18,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:295",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every change to cards goes through one function that first checks custom rules and then saves the cards and their timeline events together, so a card never changes without an event saying so.",
   "tags": [
     "records"
   ],
   "title": "Every write goes through one path and adds events",
-  "updated_at": "2026-12-15T08:22:56.493Z",
+  "updated_at": "2026-12-16T00:40:07.926Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

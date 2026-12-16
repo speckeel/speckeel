@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:05.881Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "audit log",
@@ -18,14 +18,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The decision trail is what gets saved with an approved choice card: the chosen option, who proposed it, who accepted it, the reason, and a link to the discussion.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Decision trail",
-  "updated_at": "2026-12-15T09:19:52.198Z",
+  "updated_at": "2026-12-16T00:40:05.881Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

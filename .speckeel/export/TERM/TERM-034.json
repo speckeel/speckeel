@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:05.379Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "suggestion",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A proposal is one person's suggested answer to a choice card: the option they would pick and why, shown on the card but not yet a decision.",
   "tags": [
     "discussion"
   ],
   "title": "Proposal",
-  "updated_at": "2026-12-15T09:19:51.621Z",
+  "updated_at": "2026-12-16T00:40:05.379Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
