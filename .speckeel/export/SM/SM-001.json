@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T13:00:21.554Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "draft",
@@ -104,14 +104,14 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:462",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A card starts as a draft, goes to review when submitted, and then is approved or sent back; a sent-back card returns to draft when edited or reopened, and an approved card only changes through a change request.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Life cycle of a card",
-  "updated_at": "2026-12-15T08:23:19.666Z",
+  "updated_at": "2026-12-16T13:00:21.554Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
