@@ -8,3 +8,4 @@ export * from './skills.ts';
 export const VERSION = '0.1.5';
 export * from './insight.ts';
 export * from './share.ts';
+export * from './flow.ts';

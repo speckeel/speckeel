@@ -50,6 +50,21 @@ it('flow diagram renders steps in order with scenario links', () => {
   expect(html).toContain('href="#/r/SC-001"');
 });
 
+it('journey list reads the new shape: actor names, step links and labelled branches (INV-028)', () => {
+  const html = renderToString(<FlowDiagram body={{
+    actors: [{ id: 'a', name: 'Agent', kind: 'agent' }, { id: 'r', name: 'Reviewer', kind: 'person' }], start: 's1',
+    steps: [
+      { id: 's1', actor: 'r', action: 'Reviewer looks', refs: ['SM-001:in-review>approved'], next: [{ to: 's2', when: 'approves' }, { to: 's3', when: 'sends back' }] },
+      { id: 's2', actor: 'a', action: 'Done', end: 'success' },
+      { id: 's3', actor: 'a', action: 'Agent revises', next: [{ to: 's1' }] },
+    ],
+  }} />);
+  expect(html).toContain('Reviewer');
+  expect(html).toContain('href="#/r/SM-001"');
+  expect(html).toMatch(/approves(<!-- -->)?: (<!-- -->)?Done/);
+  expect(renderToString(<FlowDiagram body={{}} />)).toBe('');
+});
+
 it('change-request diff lists replaced fields and only the body keys that changed', () => {
   const target = { title: 'Run', body: { definition: 'd', avoid: ['job'] } };
   expect(fieldDiff(target, { title: 'Run!', body: { definition: 'd', avoid: ['job', 'task'] } })).toEqual([

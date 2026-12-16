@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./ops": "./src/ops.ts",
     "./kinds": "./src/kinds.ts",
+    "./flow": "./src/flow.ts",
     "./schema": "./src/schema.ts"
   },
   "dependencies": {

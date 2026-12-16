@@ -175,6 +175,7 @@ marker path { fill: var(--link); }
   background: var(--primary); color: var(--on-primary); font-size: 0.75rem; font-weight: 700; display: grid; place-items: center;
 }
 .flow li:not(:last-child)::after { content: ''; position: absolute; left: 10px; top: 24px; bottom: 2px; border-left: 2px dashed var(--link); }
+.flow .branch { font-size: 0.85em; color: var(--muted); }
 .actor { justify-self: start; font-size: 0.75rem; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: hsl(var(--h) 45% var(--pill-bg)); color: hsl(var(--h) 50% var(--pill-fg)); }
 .ref { font: 0.78rem var(--mono); }
 

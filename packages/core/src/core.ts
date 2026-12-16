@@ -12,6 +12,7 @@ import { projects, records, links, events, identities, runs, invites, grants, gr
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
+import { flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, toJourney } from './flow.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
@@ -261,9 +262,18 @@ export function createCore(db: DB, project: string) {
   const checkVersion = (r: Rec, v: number) =>
     r.version !== v && refuse('stale-version', `${r.id} is at version ${r.version}, you sent ${v}; re-read it and retry`, 409);
   const validBody = (kind: string, body: unknown) => {
-    const schemaFor = KINDS[kind as Kind] ?? refuse('schema-valid', `Unknown kind ${kind}`, 400);
+    // A journey is checked against the shape it is written in, so the error names the right fields.
+    const schemaFor = kind === 'FLOW' ? (isNewShape(body) ? journeySchema : oldFlowSchema)
+      : KINDS[kind as Kind] ?? refuse('schema-valid', `Unknown kind ${kind}`, 400);
     const r = schemaFor.safeParse(body);
-    return r.success ? (r.data as Record<string, unknown>) : refuse('schema-valid', `${kind} body invalid: ${z.prettifyError(r.error)}`, 400);
+    if (!r.success) refuse('schema-valid', `${kind} body invalid: ${z.prettifyError(r.error)}`, 400);
+    const out = r.data as Record<string, unknown>;
+    if (kind === 'FLOW') {
+      // INV-028: every step has a known actor and known next steps, and every branch says when.
+      const problems = flowShapeProblems(toJourney(out));
+      if (problems.length) refuse('flow-shape', `Journey shape: ${problems.join('; ')}`, 400);
+    }
+    return out;
   };
   const validGlossary = (g: unknown) => {
     const r = glossarySchema.safeParse(g);

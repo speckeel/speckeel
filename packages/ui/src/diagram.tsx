@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { readJourney } from '@speckeel/core/flow';
 
 // Diagrams generated from agent bodies (spec: "Generated only in v1"). Small hand-rolled SVG, no diagram library.
 
 type Transition = { from: string; to: string; event: string; guard?: string };
 export type SmBody = { states: string[]; transitions: Transition[] };
-export type FlowBody = { steps: { actor: string; action: string; scenario?: string }[] };
+/** A FLOW body in either shape (INV-031); readJourney turns it into one journey. */
+export type FlowBody = unknown;
 
 const W = 340, ROW = 92, NODE_H = 34;
 
@@ -103,15 +105,26 @@ export function StateDiagram({ body }: { body: SmBody }) {
 const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
 export function FlowDiagram({ body, onScenario }: { body: FlowBody; onScenario?: (id: string) => void }) {
+  const j = readJourney(body);
+  if (!j) return null;
+  const name = new Map(j.actors.map((a) => [a.id, a.name]));
+  const action = new Map(j.steps.map((s) => [s.id, s.action]));
   return (
-    <ol className="flow" aria-label="Flow steps">
-      {body.steps.map((s, i) => (
-        <li key={i}>
-          <span className="actor" style={{ '--h': hue(s.actor) } as React.CSSProperties}>{s.actor}</span>
-          <span className="action">{s.action}</span>
-          {s.scenario && <a className="ref" href={`#/r/${s.scenario}`} onClick={() => onScenario?.(s.scenario!)}>{s.scenario}</a>}
-        </li>
-      ))}
+    <ol className="flow" aria-label="Journey steps">
+      {j.steps.map((s) => {
+        const actor = name.get(s.actor) ?? s.actor;
+        return (
+          <li key={s.id}>
+            <span className="actor" style={{ '--h': hue(actor) } as React.CSSProperties}>{actor}</span>
+            <span className="action">{s.action}</span>
+            {s.refs.map((r) => {
+              const id = r.split(':')[0];
+              return <a key={r} className="ref" href={`#/r/${id}`} onClick={() => onScenario?.(id)}>{r}</a>;
+            })}
+            {s.next.length > 1 && s.next.map((n) => <span key={n.to} className="branch">{n.when}: {action.get(n.to) ?? n.to}</span>)}
+          </li>
+        );
+      })}
     </ol>
   );
 }

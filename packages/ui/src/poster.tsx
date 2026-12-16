@@ -2,6 +2,7 @@
 // palette, even when the app is in the dark: a shared image has no theme switch.
 import { useRef, useState } from 'react';
 import { toBlob } from 'html-to-image';
+import { readJourney } from '@speckeel/core/flow';
 import type { Rec } from './api.ts';
 import { kindOf } from './kinds.tsx';
 
@@ -71,10 +72,11 @@ export function posterLines(card: PosterCard): PosterLine[] {
       lines = [{ text: list(b.states).join('  →  ') }];
       break;
     case 'FLOW':
-      lines = (Array.isArray(b.steps) ? b.steps : []).slice(0, 5).map((s, i) => {
-        const step = s as { actor?: string; action?: string };
-        return { label: String(i + 1), text: [str(step.actor), str(step.action)].filter(Boolean).join(': ') };
-      });
+    {
+      const j = readJourney(b);
+      const name = new Map(j?.actors.map((a) => [a.id, a.name]));
+      lines = (j?.steps ?? []).slice(0, 5).map((s, i) => ({ label: String(i + 1), text: [name.get(s.actor) ?? s.actor, s.action].filter(Boolean).join(': ') }));
+    }
       break;
     case 'GAP':
       lines = [{ label: str(b.severity), text: trim(str(b.description)) }];

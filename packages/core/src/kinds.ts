@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { flowSchema } from './flow.ts';
 
 const s = z.string().min(1);
 const list = z.array(s).default([]);
@@ -69,7 +70,7 @@ export const KINDS = {
     transitions: z.array(z.object({ from: s, to: s, event: s, guard: z.string().optional(), effects: list }).strict()),
   }).strict(),
   SC: z.object({ level: z.enum(['engine', 'user']), given: list, when: z.array(s).min(1), then: z.array(s).min(1), effects: list }).strict(),
-  FLOW: z.object({ steps: z.array(z.object({ actor: s, action: s, scenario: z.string().optional() }).strict()).min(1) }).strict(),
+  FLOW: flowSchema, // MOD-012: the journey shape, or today's simple shape (INV-031)
   REQ: z.object({ metric: s, target: z.number(), unit: z.string().optional(), method: s }).strict(),
   DEC: z.object({
     question: s,
