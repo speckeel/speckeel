@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:49.109Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "send back (that says the card is wrong)",
@@ -21,14 +21,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A wording request is a person asking an agent to rewrite how one card says something, for example 'make it shorter' or 'add a diagram', while keeping what it means and its review status.",
   "tags": [
     "wording",
     "review"
   ],
   "title": "Wording request",
-  "updated_at": "2026-12-16T07:33:46.879Z",
+  "updated_at": "2026-12-16T07:51:49.109Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
