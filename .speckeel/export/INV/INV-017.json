@@ -1,25 +1,25 @@
 {
-  "approved_at": "2026-12-16T00:40:10.152Z",
+  "approved_at": "2026-12-16T08:09:21.452Z",
   "approved_by": "owner",
   "body": {
-    "breaks": "Someone who cannot approve cards could steer a decision, or an agent could argue its own drafts into approval.",
-    "statement": "assign, propose, revise_proposal, withdraw_proposal, reply and accept_proposal refuse with reviewers-only (403) unless the actor's role is reviewer or owner; assign also refuses when the assignee is not a reviewer or owner."
+    "breaks": "Someone with no say on a card could steer its decision, or an agent could argue its own drafts into approval without anyone asking it to.",
+    "statement": "assign and assignment_cancel refuse with reviewers-only (403) unless the actor is reviewer or owner. propose, revise_proposal, withdraw_proposal and reply refuse with not-assigned (403) unless the actor is reviewer or owner, or holds an open assignment on that DEC. accept_proposal refuses with not-assigned unless the actor may approve the DEC by role, or holds an open assignment on that DEC at level approve. assign refuses with agents-never-approve when the assignee is an agent and the level is approve."
   },
   "created_at": "2026-12-15T09:17:46.049Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Baz set this on 2026-12-15: the feature is for reviewer and above. Readers can still read the discussion on the card. Whether readers may reply, and what agents may do, are open choices on their own cards; until they are decided, both are refused.",
+  "explain": "Baz decided on 2026-12-16 that readers and agents join a discussion only when someone assigns them on that card, and agents do nothing unless assigned. Only reviewers and owners can assign. An assignment at the 'propose' level lets the person propose and reply; the 'propose and approve' level also lets them accept a proposal. Agents can only get the 'propose' level, because agents never approve.",
   "id": "INV-017",
   "kind": "INV",
   "scope": "later",
   "source": "Baz on 2026-12-15: 'available from reviewer and above'",
   "status": "approved",
-  "summary": "Only people with the reviewer or owner role in the project can assign, be assigned, propose, reply or accept; readers and agents are refused.",
+  "summary": "Reviewers and owners take part in any discussion; readers and agents take part only on a card where they hold an open assignment, and only up to that assignment's level.",
   "tags": [
     "discussion",
     "access"
   ],
-  "title": "Only reviewers and owners take part in discussions",
-  "updated_at": "2026-12-16T00:40:10.152Z",
+  "title": "Discussions are open to reviewers, owners and people assigned on the card",
+  "updated_at": "2026-12-16T08:09:21.452Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

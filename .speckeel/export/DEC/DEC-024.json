@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:22.576Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "simple-form",
     "options": [
       {
         "cons": [
@@ -51,6 +52,7 @@
       }
     ],
     "question": "Should the web app let reviewers and owners draft new cards, and how complete should the form be?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T02:56:22.456Z",
@@ -60,14 +62,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on SC-001, 2026-12-16; packages/ui/src/record.tsx:295 creates only RULE cards",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Reviewers and owners can already draft any card through the CLI, but the web app only has a form for rule cards, so we need to choose whether the app gets a way to draft other cards too, and how complete that form is.",
   "tags": [
     "ui",
     "records"
   ],
   "title": "Should people draft cards in the web app?",
-  "updated_at": "2026-12-16T07:33:45.913Z",
+  "updated_at": "2026-12-16T08:09:22.576Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "version": 5
 }

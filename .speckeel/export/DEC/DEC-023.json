@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:22.907Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "target-in-review",
     "options": [
       {
         "cons": [
@@ -39,6 +40,7 @@
       }
     ],
     "question": "How should SpecKeel approve entities that relate to each other in a loop?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T02:56:15.441Z",
@@ -48,14 +50,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on SC-035, 2026-12-16; INV-033 as approved blocks this case",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The approved rule says an entity waits until every entity it points to is approved, so two entities that point to each other (like Project and Invite) could never be approved, and we need to choose how to allow it.",
   "tags": [
     "entities",
     "review"
   ],
   "title": "How are entities that point to each other approved?",
-  "updated_at": "2026-12-16T03:00:52.206Z",
+  "updated_at": "2026-12-16T08:09:22.907Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

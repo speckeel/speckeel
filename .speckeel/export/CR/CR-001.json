@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:21.452Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -22,14 +22,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz's review notes of 2026-12-16 on DEC-003, DEC-007 and SC-021: readers and agents take part only when assigned on that card, and agents do nothing unless assigned.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Change INV-017: Only reviewers and owners take part in discussions",
-  "updated_at": "2026-12-16T03:00:00.494Z",
+  "updated_at": "2026-12-16T08:09:21.452Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

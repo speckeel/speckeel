@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:23.725Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "stays",
     "options": [
       {
         "cons": [
@@ -38,6 +39,7 @@
       }
     ],
     "question": "When an agent rewrites a card that is in review to answer a wording request, what status does the card have afterwards?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T07:28:58.772Z",
@@ -53,7 +55,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core update() sets status draft on every edit",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Today any edit sends a card in review back to draft, so a rewording would take it out of the review queue; we need to choose whether a wording-only rewrite keeps the card in review instead.",
   "tags": [
     "wording",
@@ -61,7 +63,7 @@
     "lifecycle"
   ],
   "title": "Does a card in review go back to draft when it is reworded?",
-  "updated_at": "2026-12-16T07:34:03.594Z",
+  "updated_at": "2026-12-16T08:09:23.725Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

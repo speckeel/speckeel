@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:23.383Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "shown",
     "options": [
       {
         "cons": [
@@ -38,6 +39,7 @@
       }
     ],
     "question": "When search words or filters are on, what should Download put in the PDF or Markdown?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T07:27:50.567Z",
@@ -47,14 +49,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx download() exports the shown groups",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Once the Specs page can be searched and filtered, we need to choose whether Download still exports every card in the status filter or only the cards the person is looking at.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Does Download export the whole spec or only the search results?",
-  "updated_at": "2026-12-16T07:33:45.716Z",
+  "updated_at": "2026-12-16T08:09:23.383Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

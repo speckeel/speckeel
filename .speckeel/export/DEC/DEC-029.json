@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:23.883Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "light-cr",
     "options": [
       {
         "cons": [
@@ -41,6 +42,7 @@
       }
     ],
     "question": "When an agent rewrites an approved card to answer a wording request, how does the new wording become the approved text?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T07:28:58.533Z",
@@ -56,7 +58,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; INV-002 approved cards are frozen",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An approved card can only change through a change request a person approves, so we need to choose whether a wording-only rewrite still needs that approval or may be applied straight away because it keeps the meaning.",
   "tags": [
     "wording",
@@ -64,7 +66,7 @@
     "lifecycle"
   ],
   "title": "How does a rewording of an approved card get applied?",
-  "updated_at": "2026-12-16T07:34:03.390Z",
+  "updated_at": "2026-12-16T08:09:23.883Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

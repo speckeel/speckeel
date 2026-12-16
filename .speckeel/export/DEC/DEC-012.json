@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:09:21.774Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "one-project",
     "options": [
       {
         "cons": [
@@ -29,6 +30,7 @@
       }
     ],
     "question": "Should the conflict scan ever compare approved cards across two projects?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:38:04.562Z",
@@ -56,14 +58,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Each project's cards are separate and SpecKeel has no way to link two projects, so we need to choose whether the conflict scan stays inside one project, or whether we later add a way to mark two projects as related and check them against each other.",
   "tags": [
     "conflicts",
     "access"
   ],
   "title": "Can a conflict span two projects?",
-  "updated_at": "2026-12-16T03:00:48.322Z",
+  "updated_at": "2026-12-16T08:09:21.774Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
