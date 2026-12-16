@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:49.274Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "needs install",
@@ -52,7 +52,7 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/server/src/index.ts:209",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Running 'speckeel init' opens a sign-in link valid for 15 minutes; the person approves it in the browser, SpecKeel makes or finds the project for the repo and an agent token, and the command line collects the token once.",
   "tags": [
     "cli",
@@ -60,7 +60,7 @@
     "lifecycle"
   ],
   "title": "Life cycle of a command line sign-in link",
-  "updated_at": "2026-12-15T08:23:20.306Z",
+  "updated_at": "2026-12-16T09:21:49.274Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

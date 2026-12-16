@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:49.452Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "idle",
@@ -83,14 +83,14 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/server/src/github.ts:116",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The first write after a quiet spell starts a 3-minute timer; when it fires, or at once after an approval, SpecKeel commits the export to the records branch, and runs for one project never overlap.",
   "tags": [
     "git",
     "lifecycle"
   ],
   "title": "Life cycle of git sync for one project",
-  "updated_at": "2026-12-15T08:23:20.494Z",
+  "updated_at": "2026-12-16T09:21:49.452Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

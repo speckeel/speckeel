@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:50.077Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: one refusal event for the bad save and one for the blocked approval"
@@ -46,14 +46,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Saving an entity whose relation points to a card that is not an entity is refused; Baz can approve Invite while Project, which it points to, is still in review, and the diagram draws that line dashed until Project is approved.",
   "tags": [
     "entities",
     "review"
   ],
   "title": "An entity may point to an entity in review, never to a draft or non-entity",
-  "updated_at": "2026-12-16T08:29:20.987Z",
+  "updated_at": "2026-12-16T09:21:50.077Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 8
+  "version": 9
 }

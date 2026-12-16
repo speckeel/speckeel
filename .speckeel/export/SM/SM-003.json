@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:49.090Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "waiting for person",
@@ -67,7 +67,7 @@
   "kind": "SM",
   "scope": "v1",
   "source": "packages/server/src/remote.ts:133",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When an AI tool asks to connect, SpecKeel holds the request for 30 minutes while a person approves or denies it; an approval gives the tool a one-time code valid for 5 minutes, which it trades for its token.",
   "tags": [
     "agents",
@@ -75,7 +75,7 @@
     "lifecycle"
   ],
   "title": "Life cycle of an agent sign-in request",
-  "updated_at": "2026-12-15T08:23:20.098Z",
+  "updated_at": "2026-12-16T09:21:49.090Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

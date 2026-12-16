@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:49.928Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -31,14 +31,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A step that says it moves a card from draft straight to approved is refused, because the card life cycle has no such move.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "A journey step cannot name a life cycle move that does not exist",
-  "updated_at": "2026-12-16T03:00:50.783Z",
+  "updated_at": "2026-12-16T09:21:49.928Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
