@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T09:21:48.846Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "superuser",
@@ -39,13 +39,13 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "packages/core/src/core.ts:111 (isAdmin), core.ts:758 (createProject), packages/server/src/onboard.ts:18 (ensureProject)",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A server admin is an owner of the server's home project (named by SPECKEEL_PROJECT); one SpecKeel server holds many separate projects, each with its own members and roles, and admins are the only ones who can create a project by hand instead of through a GitHub repo.",
   "tags": [
     "access"
   ],
   "title": "Server admin (home project)",
-  "updated_at": "2026-12-16T08:29:34.207Z",
+  "updated_at": "2026-12-16T09:21:48.846Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
