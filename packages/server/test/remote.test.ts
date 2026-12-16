@@ -131,6 +131,16 @@ describe('remote MCP: sign-in and token issuance', () => {
     expect(createCore(db, 'shop').events({})[0]).toMatchObject({ type: 'agent-connected', actor: 'alice' });
   });
 
+  it('GAP-003: refuses a token request whose resource differs from the one asked at the start', async () => {
+    const { client_id } = await register();
+    const asked = (await authorize(client_id, alice, 'shop', { resource: `${BASE}/mcp/shop` })).back!.searchParams.get('code')!;
+    const wrong = await token({ grant_type: 'authorization_code', code: asked, client_id, redirect_uri: REDIRECT, code_verifier: verifier, resource: `${BASE}/mcp` });
+    expect(wrong.status).toBe(400);
+    expect((await wrong.json()).error).toBe('invalid_target');
+    const ok = (await authorize(client_id, alice, 'shop', { resource: `${BASE}/mcp/shop` })).back!.searchParams.get('code')!;
+    expect((await token({ grant_type: 'authorization_code', code: ok, client_id, redirect_uri: REDIRECT, code_verifier: verifier, resource: `${BASE}/mcp/shop/` })).status).toBe(200);
+  });
+
   it('needs the client secret for confidential clients', async () => {
     const c = await register({ client_name: 'claude.ai', redirect_uris: [REDIRECT], token_endpoint_auth_method: 'client_secret_basic' });
     const code = (await authorize(c.client_id, alice)).back!.searchParams.get('code')!;

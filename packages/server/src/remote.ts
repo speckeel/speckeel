@@ -19,7 +19,7 @@ import { sealer } from './seal.ts';
  * Pending consents and authorization codes live in memory for a few minutes: a restart mid-sign-in means signing in again.
  */
 type Client = { r: string[]; n: string; m: 'none' | 'client_secret_post' | 'client_secret_basic' };
-type Pending = { clientId: string; client: Client; redirectUri: string; state?: string; challenge: string; hint?: string; until: number };
+type Pending = { clientId: string; client: Client; redirectUri: string; state?: string; challenge: string; hint?: string; resource?: string; until: number };
 type Code = Pending & { login: string; projects: string[] };
 
 export const pending = new Map<string, Pending>();
@@ -149,7 +149,7 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     sweep(pending);
     if (pending.size >= PENDING_CAP) return refuseCap(c);
     const id = randomBytes(12).toString('base64url');
-    pending.set(id, { clientId: q.client_id!, client, redirectUri, state: q.state, challenge: q.code_challenge, hint, until: Date.now() + PENDING });
+    pending.set(id, { clientId: q.client_id!, client, redirectUri, state: q.state, challenge: q.code_challenge, hint, resource: q.resource ? q.resource.replace(/\/$/, '') : undefined, until: Date.now() + PENDING });
     return c.redirect(`/app#/connect/${id}`);
   });
 
@@ -203,6 +203,8 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
     if (b.redirect_uri && b.redirect_uri !== code.redirectUri) return oauthError(c, 'invalid_grant', 'redirect_uri does not match the authorization request');
     if (!b.code_verifier || s256(b.code_verifier) !== code.challenge) return oauthError(c, 'invalid_grant', 'PKCE verification failed');
     if (resourceHint(c, b.resource) === false) return oauthError(c, 'invalid_target', `resource must be ${base(c)}/mcp`);
+    // GAP-003: the code is bound to the resource asked for at the start; a different one at the token step is refused.
+    if (b.resource && code.resource && b.resource.replace(/\/$/, '') !== code.resource) return oauthError(c, 'invalid_target', `resource must be ${code.resource}, as asked when signing in`);
     // The consent may have been given minutes ago: re-check that the user still may connect agents there.
     if (code.projects.some((project) => !canConnect(db, code.login, project))) return oauthError(c, 'invalid_grant', 'You can no longer connect agents to that project');
     const id = agentId(code.login, client.n, clientId);
