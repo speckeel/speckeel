@@ -333,6 +333,30 @@ export function createCore(db: DB, project: string) {
       }
     }
   };
+  // INV-035: what still points at an entity, or at some of its properties. Withdrawn cards no longer count.
+  const live = (id: string) => { const x = get(id); return x && !x.tags.includes('withdrawn') ? x : undefined; };
+  const entityUsers = (id: string) => {
+    const others = db.select().from(records).where(and(inRecords, eq(records.kind, 'ENTITY'))).all()
+      .filter((e) => e.id !== id && !e.tags.includes('withdrawn') && ((e.body as Entity).relations ?? []).some((x) => x.to === id)).map((e) => e.id);
+    const promises = db.select().from(links).where(and(eq(links.project_id, project), eq(links.rel, 'constrains'), eq(links.to, id))).all()
+      .filter((l) => live(l.from)).map((l) => l.from);
+    return [...new Set([...others, ...promises])];
+  };
+  // A promise still names a property when its link names it and its own words still mention it (SC-036: change the promise, then remove).
+  const promisesNaming = (id: string, gone: string[]) => db.select().from(links)
+    .where(and(eq(links.project_id, project), eq(links.rel, 'constrains'), eq(links.to, id))).all()
+    .flatMap((l) => {
+      const p = live(l.from);
+      if (!p || !gone.includes(l.property)) return [];
+      const words = JSON.stringify(p.body).toLowerCase();
+      return new RegExp(`\\b${l.property.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(words) ? [`${p.id} (${l.property})`] : [];
+    });
+  const inUse = (a: Actor, id: string, users: string[], what: string) => {
+    if (!users.length) return;
+    const reason = `${what} while ${users.join(', ')} still ${users.length === 1 ? 'points' : 'point'} to it`;
+    event(db, { actor: a.id, type: 'refused', record_id: id, reason, data: { rule: 'entity-in-use', cards: users } });
+    refuse('entity-in-use', `${id}: ${reason}`, 409);
+  };
   const checkFields = (kind: string, f: Fields) => {
     if (f.body !== undefined) f.body = validBody(kind, f.body);
     if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
@@ -793,7 +817,12 @@ export function createCore(db: DB, project: string) {
         const tr = must(target);
         if (tr.version !== base_version) refuse('stale-version', `${target} moved to version ${tr.version} after this change request`, 409);
         if (diff.body) validBody(tr.kind, diff.body);
-        if (diff.body && tr.kind === 'ENTITY') { entityRelations(a, diff.body, target); entityTargetsReady(a, target, diff.body); }
+        if (diff.body && tr.kind === 'ENTITY') {
+          entityRelations(a, diff.body, target); entityTargetsReady(a, target, diff.body);
+          const kept = new Set(((diff.body as Entity).properties ?? []).map((x) => x.name));
+          const gone = ((tr.body as Entity).properties ?? []).map((x) => x.name).filter((n) => !kept.has(n));
+          inUse(a, target, promisesNaming(target, gone), `Cannot remove or rename ${gone.join(', ')}`);
+        }
         const applied = { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by };
         const answered = wording_request !== undefined && wordings(target).some((w) => w.id === wording_request && w.state === 'answered' && w.cr_id === id);
         saves.push({
@@ -853,6 +882,7 @@ export function createCore(db: DB, project: string) {
       if (r.created_by !== a.id && a.role !== 'owner') refuse('not-your-record', `Only ${r.created_by} (who wrote ${id}) or an owner withdraws it`);
       if (!['draft', 'in-review', 'rejected'].includes(r.status)) refuse('not-withdrawable', `${id} is ${r.status}; propose a change instead`, 400);
       checkVersion(r, version);
+      if (r.kind === 'ENTITY') inUse(a, id, entityUsers(id), 'Cannot withdraw it');
       const tags = r.tags.includes('withdrawn') ? r.tags : [...r.tags, 'withdrawn'];
       return commit('update', a, [{ rec: bump(r, a, { status: 'rejected', tags }), from: r.version, type: 'withdraw', reason }])[0];
     },

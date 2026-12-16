@@ -210,3 +210,57 @@ describe('INV-034: rules about an entity live in promise cards', () => {
     expect(JSON.parse(files.get(`links/${p2.id}.constrains.${e.id}.json`)!)).not.toHaveProperty('property');
   });
 });
+
+describe('INV-035: an entity cannot be removed while others point to it', () => {
+  const reviewer: Actor = { id: 'sara', role: 'reviewer', project: 'p' };
+  beforeEach(() => createIdentity(db, 'p', reviewer.id, reviewer.role));
+  const ent = (name: string, relations: any[] = []) => c.create(agent, { kind: 'ENTITY', title: name, summary: `A ${name}.`, body: {
+    name, key: ['id'], properties: [{ name: 'id', type: 'id', required: true }], relations } as any });
+  const promise = (statement: string) => c.create(agent, { kind: 'INV', title: 'Rule', summary: 'A rule.', body: { statement, breaks: 'It breaks.' } as any });
+  const withdraw = (id: string) => c.withdraw(agent, id, (c.get(id) as any).version, 'Not needed.');
+  const approve = (id: string) => {
+    c.submit(agent, id, (c.get(id) as any).version);
+    return c.review(reviewer, id, (c.get(id) as any).version, 'approve');
+  };
+
+  it('refuses to withdraw an entity another entity relates to, until that one is withdrawn', () => {
+    const p = ent('Project');
+    const i = ent('Invite', [{ name: 'project', to: p.id, cardinality: 'many-to-one', required: true }]);
+    const e = refusal(() => withdraw(p.id));
+    expect(e.rule).toBe('entity-in-use');
+    expect(e.message).toContain(i.id);
+    withdraw(i.id);
+    expect(withdraw(p.id).tags).toContain('withdrawn');
+  });
+
+  it('refuses to withdraw an entity a promise constrains, until it is unlinked', () => {
+    const i = save(invite()), r = promise('An invite email is used once.');
+    c.link(agent, r.id, 'constrains', i.id, 'email');
+    expect(refusal(() => withdraw(i.id)).message).toContain(r.id);
+    c.unlink(agent, r.id, 'constrains', i.id);
+    expect(withdraw(i.id).status).toBe('rejected');
+  });
+
+  it('a relation to itself does not block withdrawing', () => {
+    const r = ent('Person');
+    const u = c.update(agent, r.id, r.version, { body: { ...(r.body as any), relations: [{ name: 'manager', to: r.id, cardinality: 'many-to-one', required: false }] }, summary: 'A person.' });
+    expect(withdraw(u.id).status).toBe('rejected');
+  });
+
+  it('refuses a change request that renames a property a linked promise still names', () => {
+    const i = save(invite()), r = promise('An invite email is used once per project.');
+    c.link(agent, r.id, 'constrains', i.id, 'email');
+    approve(i.id);
+    const body = invite(); body.properties[1].name = 'address';
+    const cr = c.proposeChange(agent, i.id, (c.get(i.id) as any).version, { body, summary: 'x' }, 'Rename email.');
+    const e = refusal(() => c.review(reviewer, cr.id, cr.version, 'approve'));
+    expect(e.rule).toBe('entity-in-use');
+    expect(e.message).toContain(`${r.id} (email)`);
+    expect(db.select().from(events).all().filter((x) => x.type === 'refused').map((x) => (x.data as any).rule)).toEqual(['entity-in-use']);
+    // Changing other properties is fine.
+    const keep = invite(); keep.properties[3].description = 'A week after it is made.';
+    c.review(reviewer, cr.id, cr.version, 'reject', 'Not now.');
+    const cr2 = c.proposeChange(agent, i.id, (c.get(i.id) as any).version, { body: keep, summary: 'x' }, 'Reword.');
+    expect(c.review(reviewer, cr2.id, cr2.version, 'approve').status).toBe('approved');
+  });
+});
