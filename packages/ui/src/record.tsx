@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BuildPanel } from './build.tsx';
+import { Diagram, WordingMarks, WordingPanel } from './wording.tsx';
 import { active, call, type Ev, type Rec } from './api.ts';
 import { track } from './track.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
@@ -74,6 +75,7 @@ export function RecordView({ id }: { id: string }) {
         <KindTag kind={r.kind} id={r.id} /><KindHelp kind={r.kind} />
         <Chip status={r.status} />
         <span className="ver">version {r.version}</span>
+        <WordingMarks list={r.wording_requests} />
         <ShareImage card={r} project={me.project.name} onDone={(text) => { setNotice({ ok: !/could not/i.test(text), text }); setTimeout(() => setNotice((n) => n?.text === text ? undefined : n), 4000); }} />
       </p>
       <h1>{r.title}</h1>
@@ -84,6 +86,7 @@ export function RecordView({ id }: { id: string }) {
       </div>
       {tab === 'map' ? <MapView id={r.id} /> : <>
         {r.explain && <p className="explain"><Glossed text={r.explain} terms={terms} /></p>}
+        <Diagram text={r.diagram} />
         <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
       </>}
       {tab === 'card' && <Glossary items={r.glossary} />}
@@ -97,6 +100,8 @@ export function RecordView({ id }: { id: string }) {
         <Feedback verb="Ask for a change" busy={busy} onCancel={() => setRejecting(false)}
           onSend={(tags, text, asks) => act('comment', { id, text: text || [...tags, ...asks].join(', '), revisit: true, tags, asks }, 'The agent will propose a change')} />
       )}
+
+      <WordingPanel r={r} me={me} onChange={(text) => { setNotice({ ok: true, text }); setTimeout(() => setNotice((n) => n?.text === text ? undefined : n), 4000); reloadRec(); reloadEvents(); }} />
 
       {r.build && <BuildPanel id={r.id} version={r.version} b={r.build} role={me.role} onChange={() => { reloadRec(); reloadEvents(); }} />}
 

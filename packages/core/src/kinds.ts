@@ -29,9 +29,21 @@ export type BuildState = (typeof BUILD_STATES)[number];
 /** Fields a wording-only change may touch (TERM-054): changing them leaves a built card built. */
 export const WORDING_FIELDS: readonly string[] = ['title', 'summary', 'explain', 'glossary', 'diagram'];
 
+/** Wording request types (TERM-053). */
+export const WORDING_TYPES = ['shorter', 'clearer', 'diagram', 'example', 'complete', 'other'] as const;
+export type WordingType = (typeof WORDING_TYPES)[number];
+
+/** Mermaid diagram types the app draws: a diagram must start with one of these (after optional %% comments or front matter). */
+const MERMAID = /^(flowchart|graph|sequenceDiagram|stateDiagram(-v2)?|classDiagram|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|block-beta|sankey-beta|xychart-beta|C4Context)\b/;
+export const isMermaid = (text: string) => {
+  const lines = text.replace(/^---[\s\S]*?\n---\s*\n/, '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('%%'));
+  return lines.length > 1 && MERMAID.test(lines[0]);
+};
+export const diagram = z.string().max(8000).refine((d) => d === '' || isMermaid(d), 'must be Mermaid text starting with a diagram type, e.g. "flowchart LR" or "stateDiagram-v2"');
+
 const diff = z.object({
   title: s.max(80), summary: z.string(), explain: z.string(), body: z.record(z.string(), z.unknown()),
-  tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(), glossary,
+  tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(), glossary, diagram,
 }).partial().strict();
 
 export const ruleBody = z.object({
@@ -66,7 +78,7 @@ export const KINDS = {
     reason: z.string().optional(),
     reversible: z.boolean(),
   }).strict(),
-  CR: z.object({ target: s, base_version: z.number().int(), diff, reason: s }).strict(),
+  CR: z.object({ target: s, base_version: z.number().int(), diff, reason: s, wording_request: z.number().int().optional() }).strict(),
   GAP: z.object({ description: s, evidence: list, severity: z.enum(['low', 'medium', 'high', 'critical']) }).strict(),
   MOD: z.object({ boundary: s, owns: list, interfaces: list }).strict(),
   SKILL: z.object({ name: s, instructions: s, triggers: list, tools: list }).strict(),

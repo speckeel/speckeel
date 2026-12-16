@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BUILD_MARKS, BUILD_STATES, KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES } from './kinds.ts';
+import { BUILD_MARKS, BUILD_STATES, KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES, WORDING_TYPES } from './kinds.ts';
 import type { Actor, Core } from './core.ts';
 
 /**
@@ -30,7 +30,10 @@ const fields = {
   tags: z.array(z.string()),
   glossary: z.array(z.object({ term: z.string().min(1).max(80), explanation: z.string().min(1).max(2000) }).strict()).max(30)
     .describe('Human layer: plain explanations of terms a reviewer asked about ("Need more info"). Send the whole list; one entry per term.'),
+  diagram: z.string().max(8000).describe('Human layer: Mermaid text that helps people read the card, e.g. "stateDiagram-v2" then its lines. Empty string removes it.'),
 };
+const wordingRequest = z.coerce.number().int().optional()
+  .describe('Id of an open wording request (from briefing feedback) that this rewrite answers. Only wording may change: title, summary, explain, glossary, diagram.');
 const asks = z.array(z.string().min(1).max(200)).max(10).optional()
   .describe('With "Need more info": what the agent should explain, one ask each, e.g. "What is OIDC?"');
 const optional = z.object(fields).partial();
@@ -53,7 +56,7 @@ export const OPS: OpDef[] = [
   {
     name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
     description: 'Find records by kind, status, tag, text, part or build status. Returns one-line summaries; approved behaviour cards also carry their build status.',
-    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), build: z.enum(BUILD_STATES).optional().describe('Approved behaviour cards with this build status, e.g. not-started for what is left to build'), part: z.string().optional().describe('Only cards in this part (a MOD id)'), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last'), full: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Whole records, bodies included') }),
+    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), build: z.enum(BUILD_STATES).optional().describe('Approved behaviour cards with this build status, e.g. not-started for what is left to build'), part: z.string().optional().describe('Only cards in this part (a MOD id)'), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last'), full: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Whole records, bodies included'), wording: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Only cards with a wording request waiting') }),
     run: (c, _a, i) => c.find(i),
   },
   {
@@ -70,15 +73,15 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'update', method: 'PATCH', path: '/records/:id', mcp: 'kb_update', cli: 'edit', args: ['id'],
-    description: 'Edit a draft. Changing body needs an updated summary or summary_confirmed. Answer "Need more info" asks by sending glossary (the whole list) with one { term, explanation } per ask.',
-    input: z.object({ id, version, ...optional.shape, summary_confirmed: z.boolean().optional() }),
-    run: (c, a, { id, version, summary_confirmed, ...f }) => c.update(a, id, version, f, summary_confirmed),
+    description: 'Edit a draft. Changing body needs an updated summary or summary_confirmed. Answer "Need more info" asks by sending glossary (the whole list) with one { term, explanation } per ask. Answer a wording request by passing wording_request and changing wording only; a card in review then stays in review.',
+    input: z.object({ id, version, ...optional.shape, summary_confirmed: z.boolean().optional(), wording_request: wordingRequest }),
+    run: (c, a, { id, version, summary_confirmed, wording_request, ...f }) => c.update(a, id, version, f, summary_confirmed, wording_request),
   },
   {
     name: 'propose', method: 'POST', path: '/records/:id/change-requests', mcp: 'kb_propose_change', cli: 'propose', args: ['id'],
     description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it. To answer "Need more info" on an approved record, put glossary in diff.',
-    input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional() }),
-    run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed),
+    input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional(), wording_request: wordingRequest }),
+    run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed, i.wording_request),
   },
   {
     name: 'submit', method: 'POST', path: '/records/:id/submit', mcp: 'kb_submit', cli: 'submit', args: ['id'],
@@ -199,6 +202,24 @@ export const OPS: OpDef[] = [
     description: 'Set how far the code is with an approved behaviour card: in-progress when you start, built with proof (commit, https pull request link or passing run id) when done. Never changes the card. Owners and reviewers may set not-started.',
     input: z.object({ id, state: z.enum(BUILD_MARKS), commit: z.string().optional(), pr: z.string().optional(), run: z.coerce.number().int().optional(), note: z.string().optional() }),
     run: (c, a, { id, state, note, ...proof }) => c.buildMark(a, id, state, proof, note),
+  },
+  {
+    name: 'wording_request', method: 'POST', path: '/records/:id/wording', cli: 'reword', args: ['id', 'type'],
+    description: 'Ask an agent to reword a card without changing what it means or its status (owners and reviewers). The request shows in the next briefing.',
+    input: z.object({ id, type: z.enum(WORDING_TYPES), note: z.string().max(1000).optional().describe('What you want; required for other') }),
+    run: (c, a, i) => c.wordingRequest(a, i.id, i.type, i.note),
+  },
+  {
+    name: 'wording_cancel', method: 'POST', path: '/wording/:request/cancel', cli: 'reword-cancel', args: ['request'],
+    description: 'Take back a wording request (who asked, or an owner). The card does not change.',
+    input: z.object({ request: z.coerce.number().int() }),
+    run: (c, a, i) => c.wordingCancel(a, i.request),
+  },
+  {
+    name: 'wording_accept', method: 'POST', path: '/wording/:request/accept', cli: 'reword-accept', args: ['request'],
+    description: 'Looks good: accept a rewrite made in place on a draft or in-review card (who asked, or an owner).',
+    input: z.object({ request: z.coerce.number().int() }),
+    run: (c, a, i) => c.wordingAccept(a, i.request),
   },
   {
     name: 'me', method: 'GET', path: '/me', cli: 'whoami',

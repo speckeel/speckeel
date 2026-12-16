@@ -57,6 +57,7 @@
   <tr><td><code>kb_record_run</code></td><td>Report a scenario test result for a commit</td></tr>
   <tr><td><code>kb_mark_build</code></td><td>Set how far the code is with an approved card: in progress, or built with proof (a pull request, commit or passing run). <code>kb_search</code> with <code>build: not-started</code> lists what is left</td></tr>
 </table>
+<p>A person can ask for new wording on any card: shorter, clearer, a diagram, an example. The request shows in the briefing's <code>feedback</code> with a <code>wording_request</code> id. Answer it with <code>kb_update</code> (drafts and cards in review, which stay in review) or <code>kb_propose_change</code> (approved cards), passing <code>wording_request</code>. Only wording may change: title, summary, explanation, words explained and <code>diagram</code> (Mermaid text). A change to the details is refused as <code>wording-only</code>.</p>
 <p>There is no approve tool. Approving, sending back and deciding are human-only, enforced by the server.</p>
 
 <h2>When a write is refused</h2>

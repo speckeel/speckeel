@@ -2,13 +2,20 @@ import { OPS, callOp } from '@speckeel/core/ops';
 import { track } from './track.ts';
 
 export type Status = 'draft' | 'in-review' | 'approved' | 'rejected';
-export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[] };
+export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[]; wording?: Pick<WordingReq, 'id' | 'type' | 'state'>[] };
 export type Rec = Row & {
   explain: string; body: Record<string, any>; scope: string; source: string; created_by: string; updated_by: string;
   glossary: { term: string; explanation: string }[];
+  diagram?: string;
+  wording_requests?: WordingReq[];
   approved_by: string | null; approved_at: string | null; created_at: string; updated_at: string;
   links: { from: string; rel: string; to: string }[];
   build?: Build;
+};
+/** A wording request on a card (TERM-053): asked by a person, answered by a rewrite that keeps the meaning. */
+export type WordingReq = {
+  id: number; record_id: string; type: 'shorter' | 'clearer' | 'diagram' | 'example' | 'complete' | 'other'; note: string; asked_by: string; asked_at: string;
+  card_version: number; state: 'open' | 'answered' | 'done' | 'cancelled' | 'outdated'; cr_id: string | null; answered_version: number | null;
 };
 /** How far the code is with an approved behaviour card (TERM-055). */
 export type Build = {

@@ -30,6 +30,8 @@ export const records = sqliteTable('records', {
   tags: json<string[]>('tags').notNull(),
   // Plain explanations of terms a reviewer asked about ("Need more info: what is OIDC?"), written by agents.
   glossary: json<{ term: string; explanation: string }[]>('glossary').notNull().default([]),
+  // Human layer: an optional Mermaid diagram that helps people read the card (DEC-031). Agents build from body, not this.
+  diagram: text('diagram').notNull().default(''),
   created_by: text('created_by').notNull(),
   updated_by: text('updated_by').notNull(),
   approved_by: text('approved_by'),
@@ -111,6 +113,24 @@ export const buildMarks = sqliteTable('build_marks', {
   note: text('note').notNull().default(''),
   by: text('by').notNull(),
   at: text('at').notNull(),
+});
+
+// Wording requests (TERM-053): a person asks an agent to reword one card without changing what it means or its status.
+// Kept apart from records so asking never changes the card (INV-036). state: open, answered, done, cancelled
+// ('outdated' is worked out on read when the card's content changed some other way first).
+export const wordingRequests = sqliteTable('wording_requests', {
+  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  record_id: text('record_id').notNull(),
+  type: text('type').notNull(),
+  note: text('note').notNull().default(''),
+  asked_by: text('asked_by').notNull(),
+  asked_at: text('asked_at').notNull(),
+  card_version: integer('card_version').notNull(),
+  state: text('state').notNull(),
+  cr_id: text('cr_id'),
+  answered_version: integer('answered_version'),
+  updated_at: text('updated_at').notNull(),
 });
 
 // Invites: an owner hands out a code for a role (to an email, or as a link to share); the first person to open it joins the

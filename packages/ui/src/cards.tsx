@@ -196,6 +196,7 @@ export function CrChanges({ r }: { r: Rec }) {
   return (
     <section className="v-cr" aria-label="Proposed changes">
       <p>Changes to <a href={`#/r/${target}`}>{tgt.data?.title ?? target}</a></p>
+      {r.body.wording_request !== undefined && <p className="wording-note">Same meaning, new wording. Details unchanged: agents build from the same card.</p>}
       {r.body.reason !== r.summary && <p className="explain">{r.body.reason}</p>}
       {applied ? <DiffView changes={changeList((evs.data ?? []).find((e) => e.data?.change_request === r.id)?.data.changes)} />
         : tgt.data && <DiffView changes={fieldDiff(tgt.data, r.body.diff)} />}

@@ -22,10 +22,12 @@ export function exportFiles(db: DB, project: string) {
   const put = (path: string, text: string) => files.set(path, text);
   put('project.json', stableJson({ id: p.id, name: p.name }));
 
-  // An empty glossary is left out, so records nobody asked about export byte for byte as before it existed.
+  // An empty glossary or diagram is left out, so records nobody asked about export byte for byte as before they existed.
+  // A diagram also gets a Markdown file next to its card, so GitHub draws it (SC-045); rebuild reads only the JSON.
   for (const r of db.select().from(records).where(eq(records.project_id, project)).all()) {
-    const { glossary, ...rest } = strip(r);
-    put(`${r.kind}/${r.id}.json`, stableJson(glossary.length ? { ...rest, glossary } : rest));
+    const { glossary, diagram, ...rest } = strip(r);
+    put(`${r.kind}/${r.id}.json`, stableJson({ ...rest, ...(glossary.length && { glossary }), ...(diagram && { diagram }) }));
+    if (diagram) put(`${r.kind}/${r.id}.diagram.md`, `# ${r.id}: ${r.title}\n\n\`\`\`mermaid\n${diagram.trimEnd()}\n\`\`\`\n`);
   }
   for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(strip(l)));
   for (const { token_hash, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())

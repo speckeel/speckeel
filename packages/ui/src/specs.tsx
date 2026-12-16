@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { active, call, type Build, type Rec, type Status } from './api.ts';
 import { BUILD_LABELS, BuildBadge, BuildCounts } from './build.tsx';
+import { Diagram } from './wording.tsx';
 import { cardId, highlight, matches, words } from './search.ts';
 import { KindBody } from './cards.tsx';
 import { KindTag, kindOf } from './kinds.tsx';
@@ -68,7 +69,7 @@ export function toMarkdown(project: string, groups: Group[], level: Level = 'sta
     const full = has(level, 'full');
     const meta = [`${kindOf(r.kind).name} ${r.id}`, r.status, ...(full ? [`version ${r.version}`, r.approved_by && `approved by ${r.approved_by} ${date(r.approved_at)}`] : [])].filter(Boolean).join(', ');
     return [`### ${r.title}`, `*${meta}*`, dec ? `**${decisionText(dec)}**` : '', r.summary,
-      ...(has(level, 'standard') ? [r.explain, mdValue(r.body).trim()] : []),
+      ...(has(level, 'standard') ? [r.explain, r.diagram ? '```mermaid\n' + r.diagram.trimEnd() + '\n```' : '', mdValue(r.body).trim()] : []),
       ...(full ? [
         r.glossary?.length ? `**Words explained**\n${r.glossary.map((g) => `- **${g.term}**: ${g.explanation}`).join('\n')}` : '',
         r.links.length ? `**Related**\n${related(r, byId).map((x) => `- ${x.rel}: ${x.title ?? x.id} (${x.id})`).join('\n')}` : '',
@@ -98,6 +99,7 @@ export function SpecEntry({ r, level, byId, anchor }: { r: Rec; level: Level; by
       {r.summary && <p className="summary">{r.summary}</p>}
       {has(level, 'standard') && <>
         {r.explain && <p>{r.explain}</p>}
+        <Diagram text={r.diagram} />
         {r.kind !== 'TERM' && <KindBody r={r} />}
         {r.kind === 'TERM' && <p>{(r.body as any).definition}</p>}
       </>}

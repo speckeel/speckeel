@@ -8,9 +8,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks } from './schema.ts';
+import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks, wordingRequests } from './schema.ts';
 import { shareTokenHash } from './share.ts';
-import { BUILD_KINDS, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
+import { BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -51,9 +51,10 @@ const pick = (o: unknown, path: string) => path.split('.').reduce<any>((v, k) =>
 
 export type CreateInput = {
   kind: Kind; title: string; summary?: string; explain?: string; body: Record<string, unknown>;
-  scope?: 'v1' | 'later'; source?: string; tags?: string[]; glossary?: Rec['glossary'];
+  scope?: 'v1' | 'later'; source?: string; tags?: string[]; glossary?: Rec['glossary']; diagram?: string;
 };
-export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags' | 'glossary'>>;
+export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags' | 'glossary' | 'diagram'>>;
+export type WordingRequest = Omit<typeof wordingRequests.$inferSelect, 'project_id' | 'state'> & { state: 'open' | 'answered' | 'done' | 'cancelled' | 'outdated' };
 
 export function createProject(db: DB, id: string, name = id) {
   db.insert(projects).values({ id, name, created_at: now() }).onConflictDoNothing().run();
@@ -264,6 +265,16 @@ export function createCore(db: DB, project: string) {
     const r = glossarySchema.safeParse(g);
     return r.success ? r.data : refuse('schema-valid', `glossary invalid: ${z.prettifyError(r.error)}`, 400);
   };
+  // DEC-031: a diagram is Mermaid text the app draws; one that does not look like Mermaid is refused (SC-045).
+  const validDiagram = (d: unknown) => {
+    const r = diagramSchema.safeParse(d);
+    return r.success ? r.data : refuse('invalid-diagram', `diagram invalid: ${z.prettifyError(r.error)}`, 400);
+  };
+  const checkFields = (kind: string, f: Fields) => {
+    if (f.body !== undefined) f.body = validBody(kind, f.body);
+    if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
+    if (f.diagram !== undefined) f.diagram = validDiagram(f.diagram);
+  };
   /** Send-back tags plus "Need more info" asks: a list of asks always carries the Need more info tag. */
   const askTags = (tags: string[], asks: string[]) => (asks.length && !tags.includes(NEED_INFO) ? [...tags, NEED_INFO] : tags);
   const staleSummary = (a: Actor, f: Fields, confirmed?: boolean) =>
@@ -295,7 +306,7 @@ export function createCore(db: DB, project: string) {
   }
 
   // The single write path: rules, then one transaction that saves records and appends events.
-  function commit(op: Op, a: Actor, saves: { rec: Rec; isNew?: boolean; from?: number; type?: string; reason?: string; data?: unknown }[]) {
+  function commit(op: Op, a: Actor, saves: { rec: Rec; isNew?: boolean; from?: number; type?: string; reason?: string; data?: unknown; then?: (tx: DB) => void }[]) {
     const plans = saves.map((s) => {
       const fired = applyRules(op, a, s.rec);
       if (fired.some((r) => (r.body as any).effect === 'require-review') && s.rec.status === 'draft') s.rec.status = 'in-review';
@@ -315,6 +326,7 @@ export function createCore(db: DB, project: string) {
           const { effect, message } = r.body as any;
           event(tx as DB, { actor: a.id, type: 'rule-fired', record_id: p.rec.id, reason: message, data: { rule: r.id, effect, op } });
         }
+        p.then?.(tx as DB);
       }
     });
     return saves.map((s) => s.rec);
@@ -328,7 +340,7 @@ export function createCore(db: DB, project: string) {
 
   // Before/after of the content fields an update touched, kept in the event so history can show a version diff.
   const fieldChanges = (before: Rec, after: Rec) => {
-    const changes = Object.fromEntries((['title', 'summary', 'explain', 'body', 'scope', 'source', 'tags', 'glossary'] as const)
+    const changes = Object.fromEntries((['title', 'summary', 'explain', 'body', 'scope', 'source', 'tags', 'glossary', 'diagram'] as const)
       .filter((k) => !isDeepStrictEqual(before[k], after[k])).map((k) => [k, [before[k], after[k]]]));
     return Object.keys(changes).length ? changes : null;
   };
@@ -366,6 +378,16 @@ export function createCore(db: DB, project: string) {
       out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: items,
         next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.' + answer(items) });
     }
+    // INV-039: open wording requests, each with what to do next; answered, done, cancelled and outdated ones are not listed.
+    const byId = new Map(recs.map((r) => [r.id, r]));
+    for (const w of wordings().filter((w) => w.state === 'open')) {
+      const r = byId.get(w.record_id) ?? get(w.record_id);
+      if (!r) continue;
+      out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version,
+        wording_request: { id: w.id, type: w.type as WordingType, note: w.note, asked_by: w.asked_by, asked_at: w.asked_at, card_version: w.card_version },
+        feedback: [{ at: w.asked_at, by: w.asked_by, said: w.note, tags: [`wording: ${w.type}`] }],
+        next: r.status === 'approved' ? 'Rewrite the wording only and propose a change with kb_propose_change, passing wording_request.' : 'Rewrite the wording only with kb_update, passing wording_request.' });
+    }
     return out;
   }
 
@@ -396,10 +418,47 @@ export function createCore(db: DB, project: string) {
         project_id: project, id: nextId('SKILL'), kind: 'SKILL', title: `Project style: ${i.pattern.toLowerCase()}`.slice(0, 80),
         summary: ADVICE[i.pattern], explain: `Learned from your reviews (${i.evidence}). Approve it and every agent follows it; turn it down and SpecKeel stops suggesting it.`,
         body: validBody('SKILL', { name: tag.replace(':', '-'), instructions: `${ADVICE[i.pattern]}\n\nWhy: ${i.evidence}.`, triggers: ['drafting or revising records'], tools: ['kb_create', 'kb_update'] }),
-        status: 'in-review', scope: 'v1', source: 'learned', version: 1, tags: ['learned', tag], glossary: [],
+        status: 'in-review', scope: 'v1', source: 'learned', version: 1, tags: ['learned', tag], glossary: [], diagram: '',
         created_by: 'speckeel', updated_by: 'speckeel', approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       commit('create', { id: 'speckeel', role: 'agent', project }, [{ rec, isNew: true, type: 'learn', reason: i.evidence }]);
+    }
+  }
+
+  /**
+   * Wording requests (TERM-053) with their state worked out on read: an open request whose card's content was changed by a
+   * write that did not carry it is outdated (the asker sees "The card changed"), and leaves the briefing (INV-039).
+   */
+  function wordings(recordId?: string): WordingRequest[] {
+    const rows = db.select().from(wordingRequests).where(and(eq(wordingRequests.project_id, project), ...(recordId ? [eq(wordingRequests.record_id, recordId)] : []))).orderBy(wordingRequests.id).all();
+    if (!rows.length) return [];
+    const evs = db.select().from(events).where(and(eq(events.project_id, project), inArray(events.type, ['update', 'apply-change']), sql`${events.data} is not null`)).all();
+    return rows.map(({ project_id, ...w }) => {
+      const moved = w.state === 'open' && evs.some((e) => e.record_id === w.record_id && e.at >= w.asked_at && (e.data as any)?.changes && (e.data as any)?.wording_request !== w.id);
+      return { ...w, state: (moved ? 'outdated' : w.state) as WordingRequest['state'] };
+    });
+  }
+  const wording = (id: number) => wordings().find((w) => w.id === id) ?? refuse('not-found', `Wording request ${id} does not exist`, 404);
+  /** INV-037: a rewrite that answers a request needs that request open on this card, and may touch wording fields only. */
+  function wordingRewrite(a: Actor, r: Rec, reqId: number, f: Fields) {
+    const w = wordings(r.id).find((x) => x.id === reqId);
+    if (!w || w.state !== 'open') refuse('request-not-open', `Wording request ${reqId} is ${w ? w.state : `not on ${r.id}`}; only an open request on this card can be answered`, 400);
+    const bad = (Object.keys(f) as (keyof Fields)[]).filter((k) => f[k] !== undefined && !WORDING_FIELDS.includes(k) && !isDeepStrictEqual(f[k], r[k]))
+      .flatMap((k) => k === 'body' ? [...new Set([...Object.keys(r.body), ...Object.keys(f.body!)])].filter((x) => !isDeepStrictEqual(r.body[x], f.body![x])).map((x) => `body.${x}`) : [k]);
+    if (bad.length) {
+      // SC-043: the refusal shows on the card's timeline, so the asker sees the agent tried.
+      event(db, { actor: a.id, type: 'refused', record_id: r.id, reason: `Not wording only: ${bad.join(', ')}`, data: { rule: 'wording-only', wording_request: reqId, fields: bad } });
+    }
+    if (bad.length) refuse('wording-only', `A rewrite for a wording request may change only ${WORDING_FIELDS.join(', ')}; it also changes ${bad.join(', ')}. Send that as a normal change without wording_request.`, 400);
+    return w!;
+  }
+  const setWording = (tx: DB, id: number, patch: Partial<typeof wordingRequests.$inferInsert>) =>
+    tx.update(wordingRequests).set({ ...patch, updated_at: now() }).where(and(eq(wordingRequests.project_id, project), eq(wordingRequests.id, id))).run();
+  /** Marks requests done once their rewrite is accepted, with a wording-done event for each. */
+  function wordingDone(tx: DB, a: Actor, recordId: string, ids: number[], version: number) {
+    for (const id of ids) {
+      setWording(tx, id, { state: 'done' });
+      event(tx, { actor: a.id, type: 'wording-done', record_id: recordId, from_version: version, to_version: version, reason: '', data: { wording_request: id } });
     }
   }
 
@@ -461,22 +520,25 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, [{ rec: bump(r, null, { status, ...(on ? { approved_by: a.id, approved_at: now() } : {}) }), from: r.version, type: on ? 'approve' : 'reject', reason: on ? 'Style on' : 'Style off' }])[0];
     },
 
-    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves'; full?: boolean; build?: BuildState; part?: string }) {
+    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves'; full?: boolean; build?: BuildState; part?: string; wording?: boolean }) {
       const text = q.q?.toLowerCase();
       const recs = allRecs();
       const built = builds(recs);
+      const asked = new Map<string, { id: number; type: string; state: string }[]>();
+      for (const w of wordings()) if (['open', 'answered', 'outdated'].includes(w.state)) asked.set(w.record_id, [...(asked.get(w.record_id) ?? []), { id: w.id, type: w.type, state: w.state }]);
       const part = q.part ? (recs.some((r) => r.id === q.part && r.kind === 'MOD') ? inPart(q.part, recs) : refuse('not-found', `${q.part} is not a part (MOD)`, 404)) : null;
       // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
       return recs
         .filter((r) => (!q.kind || r.kind === q.kind) && (!q.status || r.status === q.status) && (!q.tag || r.tags.includes(q.tag)) &&
-          (!q.build || built.get(r.id)?.state === q.build) && (!part || part.has(r.id)) &&
+          (!q.build || built.get(r.id)?.state === q.build) && (!part || part.has(r.id)) && (!q.wording || asked.has(r.id)) &&
           (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
         .sort((x, y) => (q.order === 'leaves' ? leafRank(x.kind) - leafRank(y.kind) : 0) || x.id.localeCompare(y.id, 'en', { numeric: true }))
         .slice(0, q.limit ?? 200)
         .map(({ project_id, ...r }) => {
           const b = built.get(r.id);
           const row = q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags };
-          return b ? { ...row, build: b } : row;
+          const w = asked.get(r.id);
+          return { ...row, ...(b && { build: b }), ...(w && { wording: w }) };
         });
     },
 
@@ -486,6 +548,7 @@ export function createCore(db: DB, project: string) {
         ...rec,
         ...(rec.kind === 'MOD' && { children: children(id) }),
         ...(builds().has(id) && { build: builds().get(id) }),
+        wording_requests: wordings(id).filter((w) => ['open', 'answered', 'outdated'].includes(w.state)),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(({ from, rel, to }) => ({ from, rel, to })),
       };
@@ -499,12 +562,12 @@ export function createCore(db: DB, project: string) {
       const rec: Rec = {
         project_id: project, id: nextId(i.kind), kind: i.kind, title: i.title, summary: i.summary ?? '', explain: i.explain ?? '',
         body: validBody(i.kind, i.body), status: 'draft', scope: i.scope ?? 'v1', source: i.source ?? '', version: 1,
-        tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
+        tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), diagram: validDiagram(i.diagram ?? ''), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       return commit('create', a, [{ rec, isNew: true }])[0];
     },
 
-    update(a: Actor, id: string, version: number, f: Fields, summary_confirmed?: boolean) {
+    update(a: Actor, id: string, version: number, f: Fields, summary_confirmed?: boolean, wording_request?: number) {
       const r = must(id);
       canWrite(a);
       rulesOwnerOnly(a, r.kind);
@@ -512,13 +575,19 @@ export function createCore(db: DB, project: string) {
         refuse('approved-frozen', `${id} is ${r.status}; propose a change request instead`);
       checkVersion(r, version);
       staleSummary(a, f, summary_confirmed);
-      if (f.body !== undefined) f.body = validBody(r.kind, f.body);
-      if (f.glossary !== undefined) f.glossary = validGlossary(f.glossary);
+      checkFields(r.kind, f);
+      if (wording_request !== undefined) {
+        const w = wordingRewrite(a, r, wording_request, f);
+        // DEC-030: a wording-only rewrite of a card in review stays in review at a new version; anything else goes to draft.
+        const rec = bump(r, a, { ...f, status: r.status === 'in-review' ? 'in-review' : 'draft' });
+        return commit('update', a, [{ rec, from: r.version, data: { wording_request: w.id, wording_only: true },
+          then: (tx) => setWording(tx, w.id, { state: 'answered', answered_version: rec.version }) }])[0];
+      }
       // Editing anything in review or rejected sends it back to draft.
       return commit('update', a, [{ rec: bump(r, a, { ...f, status: 'draft' }), from: r.version }])[0];
     },
 
-    proposeChange(a: Actor, id: string, version: number, diff: Fields, reason: string, summary_confirmed?: boolean) {
+    proposeChange(a: Actor, id: string, version: number, diff: Fields, reason: string, summary_confirmed?: boolean, wording_request?: number) {
       const r = must(id);
       canWrite(a);
       rulesOwnerOnly(a, r.kind);
@@ -526,14 +595,17 @@ export function createCore(db: DB, project: string) {
       checkVersion(r, version);
       staleSummary(a, diff, summary_confirmed);
       if (diff.body !== undefined) validBody(r.kind, diff.body);
+      if (diff.glossary !== undefined) validGlossary(diff.glossary);
+      if (diff.diagram !== undefined) validDiagram(diff.diagram);
+      const w = wording_request !== undefined ? wordingRewrite(a, r, wording_request, diff) : undefined;
       const t = now();
       const rec: Rec = {
         project_id: project, id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
-        explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason }), status: 'in-review',
-        scope: r.scope, source: a.id, version: 1, tags: r.tags, glossary: [], created_by: a.id, updated_by: a.id,
+        explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason, ...(w && { wording_request: w.id }) }), status: 'in-review',
+        scope: r.scope, source: a.id, version: 1, tags: w ? [...r.tags.filter((x) => x !== 'wording-only'), 'wording-only'] : r.tags, glossary: [], diagram: '', created_by: a.id, updated_by: a.id,
         approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
-      return commit('propose', a, [{ rec, isNew: true, reason }])[0];
+      return commit('propose', a, [{ rec, isNew: true, reason, ...(w && { data: { wording_request: w.id }, then: (tx: DB) => setWording(tx, w.id, { state: 'answered', cr_id: rec.id }) }) }])[0];
     },
 
     submit(a: Actor, id: string, version: number) {
@@ -578,17 +650,24 @@ export function createCore(db: DB, project: string) {
           refuse('decision-needs-option', `Approving ${id} needs option set to one of its option ids`, 400);
         body = { ...body, chosen, reason: body.reason ?? comment };
       }
+      const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
+      // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.
+      const inPlace = wordings(id).filter((w) => w.state === 'answered' && !w.cr_id && w.answered_version === r.version).map((w) => w.id);
       const saves: Parameters<typeof commit>[2] = [{
-        rec: bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t }), from: r.version, type: 'approve', reason: comment, data: self_approved ? flag : null,
+        rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved ? flag : null,
+        ...(inPlace.length && { then: (tx: DB) => wordingDone(tx, a, id, inPlace, approvedRec.version) }),
       }];
       if (r.kind === 'CR') {
-        const { target, base_version, diff } = r.body as { target: string; base_version: number; diff: Fields };
+        const { target, base_version, diff, wording_request } = r.body as { target: string; base_version: number; diff: Fields; wording_request?: number };
         const tr = must(target);
         if (tr.version !== base_version) refuse('stale-version', `${target} moved to version ${tr.version} after this change request`, 409);
         if (diff.body) validBody(tr.kind, diff.body);
+        const applied = { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by };
+        const answered = wording_request !== undefined && wordings(target).some((w) => w.id === wording_request && w.state === 'answered' && w.cr_id === id);
         saves.push({
-          rec: { ...bump(tr, null, { ...diff, approved_by: a.id, approved_at: t }), updated_by: r.created_by },
-          from: tr.version, type: 'apply-change', reason: comment, data: { change_request: id, ...flag },
+          rec: applied, from: tr.version, type: 'apply-change', reason: comment,
+          data: { change_request: id, ...flag, ...(wording_request !== undefined && { wording_request }) },
+          ...(answered && { then: (tx: DB) => wordingDone(tx, a, target, [wording_request!], applied.version) }),
         });
       }
       return commit('review', a, saves)[0];
@@ -765,6 +844,44 @@ export function createCore(db: DB, project: string) {
         event(tx as DB, { actor: a.id, type: 'build', record_id: id, from_version: r.version, to_version: r.version, reason: note, data: { state, proof: clean } });
         return { id, ...builds().get(id)!, mark: row.id };
       });
+    },
+
+    /** A person asks an agent to reword a card (TERM-053). Writes a request row and an event, never the card (INV-036, INV-038). */
+    wordingRequest(a: Actor, id: string, type: WordingType, note = '') {
+      if (a.role !== 'owner' && a.role !== 'reviewer') refuse('reviewers-only', 'Only owners and reviewers ask an agent to reword a card');
+      const r = must(id);
+      if (!['draft', 'in-review', 'approved'].includes(r.status)) refuse('not-wordable', `${id} is ${r.status}; ask for wording on a draft, in-review or approved card`, 400);
+      note = note.trim().slice(0, 1000);
+      if (type === 'other' && !note) refuse('schema-valid', 'Say what you want in the note when the type is other', 400);
+      return db.transaction((tx) => {
+        const t = now();
+        const row = tx.insert(wordingRequests).values({ project_id: project, record_id: id, type, note, asked_by: a.id, asked_at: t, card_version: r.version, state: 'open', updated_at: t }).returning().get();
+        event(tx as DB, { actor: a.id, type: 'wording-request', record_id: id, from_version: r.version, to_version: r.version, reason: note, data: { wording_request: row.id, type } });
+        const { project_id, ...w } = row;
+        return w;
+      });
+    },
+
+    /** The asker or an owner takes a wording request back (INV-038). The card does not change (INV-036). */
+    wordingCancel(a: Actor, reqId: number) {
+      const w = wording(reqId);
+      if (w.asked_by !== a.id && a.role !== 'owner') refuse('not-yours', `Only ${w.asked_by} (who asked) or an owner cancels this request`);
+      if (!['open', 'answered', 'outdated'].includes(w.state)) refuse('request-not-open', `Wording request ${reqId} is ${w.state}`, 400);
+      db.transaction((tx) => {
+        setWording(tx as DB, reqId, { state: 'cancelled' });
+        event(tx as DB, { actor: a.id, type: 'wording-cancel', record_id: w.record_id, reason: '', data: { wording_request: reqId } });
+      });
+      return { ...w, state: 'cancelled' };
+    },
+
+    /** "Looks good": the asker (or an owner) accepts a rewrite made in place on a draft or in-review card (SC-044). */
+    wordingAccept(a: Actor, reqId: number) {
+      const w = wording(reqId);
+      if (w.asked_by !== a.id && a.role !== 'owner') refuse('not-yours', `Only ${w.asked_by} (who asked) or an owner accepts this rewrite`);
+      if (w.state !== 'answered') refuse('request-not-open', `Wording request ${reqId} is ${w.state}; only a rewrite waiting for you can be accepted`, 400);
+      if (w.cr_id) refuse('use-review', `This rewrite is the change request ${w.cr_id}; approve it in review`, 400);
+      db.transaction((tx) => wordingDone(tx as DB, a, w.record_id, [reqId], must(w.record_id).version));
+      return { ...w, state: 'done' };
     },
 
     // Approved truth for a task, agent layer only, sized to a character budget.

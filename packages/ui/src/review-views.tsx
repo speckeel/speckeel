@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Row } from './api.ts';
 import { KIND, KindIcon, KindTag, hueStyle } from './kinds.tsx';
 import { NEED_INFO, type Staged, type Verdict } from './review.tsx';
+import { WordingNote } from './wording.tsx';
 
 export type View = 'swipe' | 'list' | 'table';
 export const VIEWS: [View, string, string][] = [
@@ -117,6 +118,7 @@ function CardList({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
             <p className="lcard-meta"><KindTag kind={r.kind} id={r.id} />{d && <span className="lmark">{MARK[d.verdict]}</span>}</p>
             <a className="lcard-title" href={`#/r/${r.id}?from=review`}>{r.title}</a>
             {r.summary && <p className="lcard-summary">{r.summary}</p>}
+            <WordingNote row={r} />
             {d?.verdict === 'reject' && why(d) && <p className="lcard-why">{why(d)}</p>}
             {d?.error && <p className="error">{d.error}</p>}
             <div className="lcard-actions">

@@ -22,7 +22,7 @@ export function liveShareLink(db: DB, token: string) {
 
 export type PublicRecord = {
   id: string; kind: string; title: string; status: string;
-  summary?: string; explain?: string; body?: Record<string, unknown>;
+  summary?: string; explain?: string; body?: Record<string, unknown>; diagram?: string;
   glossary?: { term: string; explanation: string }[]; links?: { from: string; rel: string; to: string }[];
   tags?: string[]; source?: string; version?: number; approved_at?: string | null;
 };
@@ -57,7 +57,7 @@ export function publicSpec(db: DB, token: string) {
     const base: PublicRecord = { id: r.id, kind: r.kind, title: r.title, status: r.status };
     if (r.kind === 'DEC' && rank(level) < rank('standard')) base.body = decisionOnly(r.body, rank(level) >= rank('summaries'));
     if (rank(level) >= rank('summaries')) base.summary = r.summary;
-    if (rank(level) >= rank('standard')) Object.assign(base, { explain: r.explain, body: r.body });
+    if (rank(level) >= rank('standard')) Object.assign(base, { explain: r.explain, body: r.body, ...(r.diagram && { diagram: r.diagram }) });
     if (level === 'full') Object.assign(base, {
       glossary: r.glossary, tags: r.tags, source: r.source, version: r.version, approved_at: r.approved_at,
       links: allLinks.filter((x) => x.from === r.id || x.to === r.id),

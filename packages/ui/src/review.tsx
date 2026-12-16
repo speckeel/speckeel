@@ -9,6 +9,7 @@ import { Chip, Failed, useLoad } from './shared.tsx';
 import { Calm } from './tour.tsx';
 import { Explainer, KindHelp, firstSighting } from './explain.tsx';
 import { ListViews, ViewPick, loadView, saveView, type View } from './review-views.tsx';
+import { WordingNote } from './wording.tsx';
 
 export type Verdict = 'approve' | 'reject' | 'skip';
 export type Staged = {
@@ -275,6 +276,7 @@ const CardHead = ({ row }: { row: Row }) => (
     <span className="card-meta"><KindTag kind={row.kind} id={row.id} /><KindHelp kind={row.kind} /><Chip status={row.status} /></span>
     <h2>{row.title}</h2>
     {row.summary && <p className="summary">{row.summary}</p>}
+    <WordingNote row={row} />
   </header>
 );
 

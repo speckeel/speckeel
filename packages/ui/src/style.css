@@ -1085,3 +1085,21 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .build-edit { margin-top: 8px; }
 .build-edit label { display: grid; gap: 4px; margin: 8px 0; font-size: 0.85rem; }
 .build-edit .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Wording requests (TERM-053) and diagrams (DEC-031) */
+.wording { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; border: 1px dashed var(--line); color: var(--muted); margin-left: 6px; }
+.wording-answered { border-style: solid; color: var(--review); background: var(--review-bg); }
+.wording-outdated { opacity: 0.75; }
+.wording-panel { margin-top: 18px; }
+.wording-panel h2 { font-size: 1rem; margin: 0 0 6px; }
+.wording-item { margin: 0 0 10px; }
+.wording-item q { display: block; margin: 4px 0; color: var(--muted); }
+.wording-item .wording { margin-left: 0; }
+.wording-types { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+.wording-types legend { margin-bottom: 6px; }
+.wording-types .option { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; }
+.wording-types .option.picked { border-color: var(--ink); }
+.wording-note { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); font-style: italic; }
+.card-diagram { margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #1b2f48; overflow-x: auto; }
+.card-diagram svg { max-width: 100%; height: auto; }
+.card-diagram pre { margin: 0; white-space: pre-wrap; }
