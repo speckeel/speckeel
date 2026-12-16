@@ -1,6 +1,6 @@
 {
   "name": "@speckeel/cli",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "SpecKeel: one approved, human-readable source of truth for specs that your coding agents read and draft into.",
   "license": "AGPL-3.0-only",
   "homepage": "https://speckeel.trugraph.io",
