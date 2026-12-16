@@ -99,6 +99,20 @@ export const runs = sqliteTable('runs', {
   details: text('details').notNull().default(''),
 });
 
+// Build marks: how far the code is with an approved behaviour card (TERM-055). Never edited or deleted; the latest counts.
+// Kept apart from records so marking a card built never changes its review status or version (INV-040).
+export const buildMarks = sqliteTable('build_marks', {
+  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  record_id: text('record_id').notNull(),
+  state: text('state').notNull(),
+  card_version: integer('card_version').notNull(),
+  proof: json<{ commit?: string; pr?: string; run?: number }>('proof').notNull(),
+  note: text('note').notNull().default(''),
+  by: text('by').notNull(),
+  at: text('at').notNull(),
+});
+
 // Invites: an owner hands out a code for a role (to an email, or as a link to share); the first person to open it joins the
 // project. Single use, 7 days. `code` holds the sha256 of the code, never the code itself.
 export const invites = sqliteTable('invites', {

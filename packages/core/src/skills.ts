@@ -15,6 +15,7 @@ description: Use at the start of every task in a repo that has a .speckeel/ fold
 6. Drafts change with \`kb_update\`; approved records only through \`kb_propose_change\` with a reason. Always send the \`version\` you read. On \`stale-version\`, re-read with \`kb_get\` and retry.
 7. When you change \`body\`, send an updated \`summary\` too, or \`summary_confirmed: true\` if it still holds.
 8. Log meaningful work with \`kb_log\` (pass the record id when there is one). Report scenario test results with \`kb_record_run\`.
+8a. Building from approved cards: \`kb_search\` with \`build: not-started\` (and \`part\` for one part) shows what is left. Before you start a card, \`kb_mark_build\` it \`in-progress\` so other agents skip it; when its code is in, mark it \`built\` with proof (\`pr\` link, \`commit\` or a passing \`run\` id). \`needs-update\` means the card changed after it was built.
 9. When a draft is ready: one plain-sentence summary, then \`kb_submit\`. You cannot approve or reject; humans do.
 10. A refused write names the rule and the reason. Fix the cause; never work around a rule.
 `,
@@ -54,6 +55,7 @@ export const WORKFLOW = [
   'Made a duplicate or a mistake that is not approved yet? kb_withdraw it with a reason. A wrong link: kb_unlink.',
   'When body changes, send a new summary (one plain sentence) or summary_confirmed: true.',
   'Submit finished drafts with kb_submit. Only humans approve, on the SpecKeel site. Log meaningful work with kb_log.',
+  'Building approved cards? kb_search with build: not-started finds what is left; kb_mark_build in-progress before you start, built with proof (pr, commit or run) when done.',
   'A refused call names the rule and the reason: fix the cause, never work around a rule.',
   'Empty project? Use the sk-backfill prompt to draft records from the codebase in reviewed passes.',
 ];

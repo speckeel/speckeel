@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES } from './kinds.ts';
+import { BUILD_MARKS, BUILD_STATES, KIND_NAMES, RELS, ROLES, SHARE_KINDS, SHARE_LEVELS, SHARE_MAX_DAYS, STATUSES } from './kinds.ts';
 import type { Actor, Core } from './core.ts';
 
 /**
@@ -52,8 +52,8 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'find', method: 'GET', path: '/records', mcp: 'kb_search', cli: 'find',
-    description: 'Find records by kind, status, tag or text. Returns one-line summaries.',
-    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last'), full: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Whole records, bodies included') }),
+    description: 'Find records by kind, status, tag, text, part or build status. Returns one-line summaries; approved behaviour cards also carry their build status.',
+    input: z.object({ kind: z.enum(KIND_NAMES).optional(), status: z.enum(STATUSES).optional(), tag: z.string().optional(), q: z.string().optional(), build: z.enum(BUILD_STATES).optional().describe('Approved behaviour cards with this build status, e.g. not-started for what is left to build'), part: z.string().optional().describe('Only cards in this part (a MOD id)'), limit: z.coerce.number().int().optional(), order: z.enum(['id', 'leaves']).optional().describe('leaves: words and promises first, modules last'), full: z.preprocess((v) => v === 'true' || v === true, z.boolean()).optional().describe('Whole records, bodies included') }),
     run: (c, _a, i) => c.find(i),
   },
   {
@@ -193,6 +193,12 @@ export const OPS: OpDef[] = [
     description: 'Record a scenario test result for a target system and commit.',
     input: z.object({ scenario: z.string(), target: z.enum(['old', 'new']), commit: z.string(), result: z.enum(['pass', 'fail', 'skip', 'error']), details: z.string().optional() }),
     run: (c, a, i) => c.recordRun(a, i),
+  },
+  {
+    name: 'build_mark', method: 'POST', path: '/records/:id/build', mcp: 'kb_mark_build', cli: 'build', args: ['id', 'state'],
+    description: 'Set how far the code is with an approved behaviour card: in-progress when you start, built with proof (commit, https pull request link or passing run id) when done. Never changes the card. Owners and reviewers may set not-started.',
+    input: z.object({ id, state: z.enum(BUILD_MARKS), commit: z.string().optional(), pr: z.string().optional(), run: z.coerce.number().int().optional(), note: z.string().optional() }),
+    run: (c, a, { id, state, note, ...proof }) => c.buildMark(a, id, state, proof, note),
   },
   {
     name: 'me', method: 'GET', path: '/me', cli: 'whoami',

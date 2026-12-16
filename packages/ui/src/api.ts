@@ -8,6 +8,12 @@ export type Rec = Row & {
   glossary: { term: string; explanation: string }[];
   approved_by: string | null; approved_at: string | null; created_at: string; updated_at: string;
   links: { from: string; rel: string; to: string }[];
+  build?: Build;
+};
+/** How far the code is with an approved behaviour card (TERM-055). */
+export type Build = {
+  state: 'not-started' | 'in-progress' | 'built' | 'needs-update'; card_version?: number;
+  proof?: { commit?: string; pr?: string; run?: number }; confirmed?: boolean; note?: string; by?: string; at?: string;
 };
 export type Ev = {
   id: number; at: string; actor: string; type: string; record_id: string | null;

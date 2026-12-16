@@ -21,6 +21,14 @@ export type Role = (typeof ROLES)[number];
 export const glossary = z.array(z.object({ term: s.max(80), explanation: s.max(2000) }).strict()).max(30);
 export const NEED_INFO = 'Need more info';
 
+/** Build status (TERM-055): only approved behaviour cards and gaps carry one (DEC-035). 'needs-update' is worked out, never set. */
+export const BUILD_KINDS: readonly string[] = ['INV', 'SM', 'SC', 'FLOW', 'REQ', 'GAP'];
+export const BUILD_MARKS = ['not-started', 'in-progress', 'built'] as const;
+export const BUILD_STATES = [...BUILD_MARKS, 'needs-update'] as const;
+export type BuildState = (typeof BUILD_STATES)[number];
+/** Fields a wording-only change may touch (TERM-054): changing them leaves a built card built. */
+export const WORDING_FIELDS: readonly string[] = ['title', 'summary', 'explain', 'glossary', 'diagram'];
+
 const diff = z.object({
   title: s.max(80), summary: z.string(), explain: z.string(), body: z.record(z.string(), z.unknown()),
   tags: z.array(s), scope: z.enum(['v1', 'later']), source: z.string(), glossary,

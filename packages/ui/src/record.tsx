@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BuildPanel } from './build.tsx';
 import { active, call, type Ev, type Rec } from './api.ts';
 import { track } from './track.ts';
 import { AllFields, CardBody, DiffView, changeList } from './cards.tsx';
@@ -96,6 +97,8 @@ export function RecordView({ id }: { id: string }) {
         <Feedback verb="Ask for a change" busy={busy} onCancel={() => setRejecting(false)}
           onSend={(tags, text, asks) => act('comment', { id, text: text || [...tags, ...asks].join(', '), revisit: true, tags, asks }, 'The agent will propose a change')} />
       )}
+
+      {r.build && <BuildPanel id={r.id} version={r.version} b={r.build} role={me.role} onChange={() => { reloadRec(); reloadEvents(); }} />}
 
       {!!r.links.length && (
         <section aria-labelledby="links-h">

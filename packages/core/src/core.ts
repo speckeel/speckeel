@@ -8,9 +8,9 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks } from './schema.ts';
+import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks } from './schema.ts';
 import { shareTokenHash } from './share.ts';
-import { KINDS, NEED_INFO, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
+import { BUILD_KINDS, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -403,6 +403,39 @@ export function createCore(db: DB, project: string) {
     }
   }
 
+  /**
+   * Build status of every approved behaviour card (TERM-055), worked out on each read from the latest build mark:
+   * needs-update when an approved change after the marked version touched more than wording (INV-041), and a built
+   * claim is confirmed once GitHub reports its pull request merged or its proof is a passing run (DEC-034).
+   */
+  type Build = { state: BuildState; card_version?: number; proof?: { commit?: string; pr?: string; run?: number }; confirmed?: boolean; note?: string; by?: string; at?: string };
+  function builds(recs = allRecs()): Map<string, Build> {
+    const latest = new Map<string, typeof buildMarks.$inferSelect>();
+    for (const m of db.select().from(buildMarks).where(eq(buildMarks.project_id, project)).orderBy(buildMarks.id).all()) latest.set(m.record_id, m);
+    const evs = db.select().from(events).where(and(eq(events.project_id, project), inArray(events.type, ['apply-change', 'git-pr']))).all();
+    const merged = new Set(evs.filter((e) => e.type === 'git-pr' && (e.data as any)?.action === 'merged').map((e) => (e.data as any).url as string));
+    const out = new Map<string, Build>();
+    for (const r of recs) {
+      if (r.status !== 'approved' || !BUILD_KINDS.includes(r.kind)) continue;
+      const m = latest.get(r.id);
+      if (!m || m.state === 'not-started') { out.set(r.id, { state: 'not-started', ...(m && { card_version: m.card_version, note: m.note, by: m.by, at: m.at }) }); continue; }
+      const moved = m.state === 'built' && evs.some((e) => e.type === 'apply-change' && e.record_id === r.id && (e.to_version ?? 0) > m.card_version &&
+        Object.keys((e.data as any)?.changes ?? { body: 1 }).some((k) => !WORDING_FIELDS.includes(k)));
+      out.set(r.id, {
+        state: moved ? 'needs-update' : (m.state as BuildState), card_version: m.card_version, proof: m.proof, note: m.note, by: m.by, at: m.at,
+        ...(m.state === 'built' && { confirmed: m.proof.run !== undefined || (!!m.proof.pr && merged.has(m.proof.pr)) }),
+      });
+    }
+    return out;
+  }
+  /** Cards a part (MOD) holds: linked to it or naming it, other parts left out, as children() counts them. */
+  function inPart(mod: string, recs = allRecs()) {
+    const kind = new Map(recs.map((r) => [r.id, r.kind]));
+    return new Set(allEdges(recs, db.select().from(links).where(eq(links.project_id, project)).all())
+      .filter((e) => e.source !== 'term' && (e.from === mod || e.to === mod)).map((e) => (e.from === mod ? e.to : e.from))
+      .filter((x) => kind.get(x) !== 'MOD'));
+  }
+
   return {
     db,
     connectionProjects,
@@ -428,15 +461,23 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, [{ rec: bump(r, null, { status, ...(on ? { approved_by: a.id, approved_at: now() } : {}) }), from: r.version, type: on ? 'approve' : 'reject', reason: on ? 'Style on' : 'Style off' }])[0];
     },
 
-    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves'; full?: boolean }) {
+    find(q: { kind?: string; status?: string; tag?: string; q?: string; limit?: number; order?: 'id' | 'leaves'; full?: boolean; build?: BuildState; part?: string }) {
       const text = q.q?.toLowerCase();
+      const recs = allRecs();
+      const built = builds(recs);
+      const part = q.part ? (recs.some((r) => r.id === q.part && r.kind === 'MOD') ? inPart(q.part, recs) : refuse('not-found', `${q.part} is not a part (MOD)`, 404)) : null;
       // ponytail: filters in JS over all rows; move tag/q into SQL (json_each, FTS5) when a project passes ~10k records.
-      return db.select().from(records).where(inRecords).all()
+      return recs
         .filter((r) => (!q.kind || r.kind === q.kind) && (!q.status || r.status === q.status) && (!q.tag || r.tags.includes(q.tag)) &&
+          (!q.build || built.get(r.id)?.state === q.build) && (!part || part.has(r.id)) &&
           (!text || [r.id, r.title, r.summary, JSON.stringify(r.body)].join(' ').toLowerCase().includes(text)))
         .sort((x, y) => (q.order === 'leaves' ? leafRank(x.kind) - leafRank(y.kind) : 0) || x.id.localeCompare(y.id, 'en', { numeric: true }))
         .slice(0, q.limit ?? 200)
-        .map(({ project_id, ...r }) => (q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags }));
+        .map(({ project_id, ...r }) => {
+          const b = built.get(r.id);
+          const row = q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags };
+          return b ? { ...row, build: b } : row;
+        });
     },
 
     get(id: string) {
@@ -444,6 +485,7 @@ export function createCore(db: DB, project: string) {
       return {
         ...rec,
         ...(rec.kind === 'MOD' && { children: children(id) }),
+        ...(builds().has(id) && { build: builds().get(id) }),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(({ from, rel, to }) => ({ from, rel, to })),
       };
@@ -699,6 +741,32 @@ export function createCore(db: DB, project: string) {
       });
     },
 
+    /** Set how far the code is with an approved behaviour card (INV-040..042). Writes a build mark and an event, never the card. */
+    buildMark(a: Actor, id: string, state: 'not-started' | 'in-progress' | 'built', proof: { commit?: string; pr?: string; run?: number } = {}, note = '') {
+      canWrite(a);
+      const r = must(id);
+      if (r.status !== 'approved') refuse('not-approved', `${id} is ${r.status}: only approved cards get a build status`, 400);
+      if (!BUILD_KINDS.includes(r.kind)) refuse('not-approved', `${r.kind} cards carry no build status; only ${BUILD_KINDS.join(', ')} do`, 400);
+      if (state === 'not-started' && a.role !== 'owner' && a.role !== 'reviewer') refuse('humans-only', 'Only owners and reviewers set a card back to not started');
+      const clean = Object.fromEntries(Object.entries(proof).filter(([, v]) => v !== undefined && v !== '')) as typeof proof;
+      if (state === 'built') {
+        if (!clean.commit && !clean.pr && clean.run === undefined) refuse('proof-required', 'A built mark needs proof: a commit, a pull request link or a passing run', 400);
+        if (clean.commit && !/^[0-9a-f]{7,40}$/i.test(clean.commit)) refuse('invalid-proof', 'commit must be 7 to 40 hex characters', 400);
+        if (clean.pr && !isHttpsUrl(clean.pr)) refuse('invalid-proof', 'pr must be an https link', 400);
+        if (clean.run !== undefined) {
+          const run = db.select().from(runs).where(and(eq(runs.project_id, project), eq(runs.id, clean.run))).get();
+          const tied = run && (run.scenario === id || db.select().from(links).where(and(eq(links.project_id, project),
+            or(and(eq(links.from, run.scenario), eq(links.to, id)), and(eq(links.from, id), eq(links.to, run.scenario))))).get());
+          if (!run || run.result !== 'pass' || !tied) refuse('invalid-proof', `run ${clean.run} is not a passing run of a scenario linked to ${id}`, 400);
+        }
+      }
+      return db.transaction((tx) => {
+        const row = tx.insert(buildMarks).values({ project_id: project, record_id: id, state, card_version: r.version, proof: clean, note: note.slice(0, 500), by: a.id, at: now() }).returning().get();
+        event(tx as DB, { actor: a.id, type: 'build', record_id: id, from_version: r.version, to_version: r.version, reason: note, data: { state, proof: clean } });
+        return { id, ...builds().get(id)!, mark: row.id };
+      });
+    },
+
     // Approved truth for a task, agent layer only, sized to a character budget.
     feedback,
     briefing(task: string, maxChars = 24_000) {
@@ -710,12 +778,14 @@ export function createCore(db: DB, project: string) {
         const hay = [r.id, r.title, r.tags.join(' '), JSON.stringify(r.body)].join(' ').toLowerCase();
         return words.filter((w) => hay.includes(w)).length;
       };
+      const built = builds(approved);
       const out = [];
       let used = 0;
       for (const r of approved.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s || x.r.id.localeCompare(y.r.id))) {
         const item = {
           id: r.r.id, kind: r.r.kind, title: r.r.title, version: r.r.version, tags: r.r.tags, body: r.r.body,
           links: allLinks.filter((l) => l.from === r.r.id || l.to === r.r.id).map(({ from, rel, to }) => ({ from, rel, to })),
+          ...(built.has(r.r.id) && { build: built.get(r.r.id)!.state }),
         };
         const size = JSON.stringify(item).length;
         if (used + size > maxChars) continue;

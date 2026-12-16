@@ -1,7 +1,9 @@
 // The spec as a document: approved cards grouped by the part of the app (MOD) they belong to, readable top to bottom,
 // printable to PDF (print stylesheet) and downloadable as Markdown, each at a chosen level of detail.
-import { useEffect, useState } from 'react';
-import { active, call, type Rec, type Status } from './api.ts';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { active, call, type Build, type Rec, type Status } from './api.ts';
+import { BUILD_LABELS, BuildBadge, BuildCounts } from './build.tsx';
+import { cardId, highlight, matches, words } from './search.ts';
 import { KindBody } from './cards.tsx';
 import { KindTag, kindOf } from './kinds.tsx';
 import { ShareButton } from './share.tsx';
@@ -12,7 +14,7 @@ type Edge = { from: string; to: string; source: 'link' | 'body' | 'term' };
 type Filter = 'approved' | 'in-review' | 'rejected' | 'all';
 const FILTERS: [Filter, string][] = [['approved', 'Approved'], ['in-review', 'In review'], ['rejected', 'Sent back'], ['all', 'All']];
 const HIDDEN = new Set(['CR', 'RULE', 'SKILL', 'WORK']); // how agents work, not what the app is
-type Group = { mod: Rec | null; recs: Rec[] };
+type Group = { mod: Rec | null; recs: Rec[]; total?: number };
 
 /** How much of each card goes into a PDF or Markdown export. The page on screen is always 'standard'. */
 export type Level = 'titles' | 'summaries' | 'standard' | 'full';
@@ -82,13 +84,13 @@ export function toMarkdown(project: string, groups: Group[], level: Level = 'sta
 export function SpecEntry({ r, level, byId, anchor }: { r: Rec; level: Level; byId: Map<string, Rec>; anchor?: string }) {
   const dec = decision(r);
   if (level === 'titles') return (
-    <li className="entry-line" id={anchor}><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}
+    <li className="entry-line" id={anchor}><span>{r.title}</span> <KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}{r.build && <BuildBadge b={r.build} version={r.version} />}
       {dec && <span className={`entry-dec${dec === 'open' ? ' open' : ''}`}>{dec === 'open' ? 'Not decided yet' : <>Chose <b>{dec.label}</b></>}</span>}</li>
   );
   const full = level === 'full';
   return (
     <section className="entry" id={anchor}>
-      <p className="entry-meta"><KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}</p>
+      <p className="entry-meta"><KindTag kind={r.kind} id={r.id} />{r.status !== 'approved' && <Chip status={r.status as Status} />}{r.build && <BuildBadge b={r.build} version={r.version} />}</p>
       <h3><a href={`#/r/${r.id}`}>{r.title}</a></h3>
       {dec && (dec === 'open'
         ? <p className="entry-dec open">Not decided yet</p>
@@ -136,11 +138,29 @@ function ExportSheet({ onPdf, onMarkdown, onClose }: { onPdf: (l: Level) => void
   );
 }
 
+/** Search words and filters, kept in the page address: #/specs?q=invite&kind=INV&part=MOD-001&build=not-started. */
+type Find = { q: string; kind: string; part: string; build: string };
+const NONE: Find = { q: '', kind: '', part: '', build: '' };
+const readFind = (): Find => {
+  const p = new URLSearchParams(location.hash.split('?')[1] ?? '');
+  return { q: p.get('q') ?? '', kind: p.get('kind') ?? '', part: p.get('part') ?? '', build: p.get('build') ?? '' };
+};
+const writeFind = (f: Find) => {
+  const p = new URLSearchParams(Object.entries(f).filter(([, v]) => v));
+  const route = location.hash.replace(/^#\/?/, '').split('?')[0];
+  // replaceState: no hashchange, so the page neither scrolls to the top nor re-renders on every key.
+  history.replaceState(null, '', `#/${route || (p.size ? 'specs' : '')}${p.size ? `?${p}` : ''}`);
+};
+
 export function SpecDoc() {
   const me = active()!;
   const [filter, setFilter] = useState<Filter>('approved');
+  const [find, setFindState] = useState<Find>(readFind);
+  const [filtersOpen, setFiltersOpen] = useState(() => !!(find.kind || find.part || find.build));
   const [exporting, setExporting] = useState(false);
   const [printing, setPrinting] = useState<Level>();
+  const page = useRef<HTMLElement>(null);
+  const setFind = (patch: Partial<Find>) => setFindState((f) => { const n = { ...f, ...patch }; writeFind(n); return n; });
   // Render the chosen level, then open the print window; put the page back once it closes.
   useEffect(() => {
     if (!printing) return;
@@ -150,12 +170,25 @@ export function SpecDoc() {
     return () => { clearTimeout(t); removeEventListener('afterprint', done); };
   }, [printing]);
   const [data] = useLoad(() => Promise.all([call<Rec[]>('find', { full: true, limit: 5000 }), call<{ edges: Edge[] }>('graph', {})]), []);
+  const ws = words(find.q);
+  const id = cardId(find.q);
+  useLayoutEffect(() => { highlight(page.current, id ? [] : ws); });
+  useEffect(() => () => highlight(null, []), []);
+  useEffect(() => { if (id) document.getElementById(`card-${id}`)?.scrollIntoView({ block: 'center' }); }, [id, data.data]);
   if (!data.data) return <Failed error={data.error} />;
   const [all, { edges }] = data.data;
-  const shown = all.filter((r) => !HIDDEN.has(r.kind) && (filter === 'all' || r.status === filter));
-  const groups = groupByPart(shown, edges).filter((g) => g.recs.length || g.mod);
-  const count = (f: Filter) => all.filter((r) => !HIDDEN.has(r.kind) && (f === 'all' || r.status === f)).length;
+  const visible = all.filter((r) => !HIDDEN.has(r.kind));
+  const shown = visible.filter((r) => filter === 'all' || r.status === filter);
   const byId = new Map(all.map((r) => [r.id, r]));
+  const searching = !!(ws.length || find.kind || find.part || find.build);
+  const hit = (r: Rec) => (id && byId.has(id) ? r.id === id : !ws.length || matches(r, ws)) &&
+    (!find.kind || r.kind === find.kind) && (!find.build || r.build?.state === find.build);
+  const groups = groupByPart(shown, edges)
+    .filter((g) => !find.part || g.mod?.id === find.part)
+    .map((g) => ({ ...g, total: g.recs.length, recs: g.recs.filter(hit) }))
+    .filter((g) => (searching ? g.recs.length : g.recs.length || g.mod));
+  const found = groups.reduce((n, g) => n + g.recs.length, 0);
+  const count = (f: Filter) => visible.filter((r) => f === 'all' || r.status === f).length;
   const level: Level = printing ?? 'standard';
   const download = (l: Level) => {
     setExporting(false);
@@ -167,8 +200,14 @@ export function SpecDoc() {
     URL.revokeObjectURL(a.href);
   };
   const slug = (g: Group) => `part-${g.mod?.id ?? 'rest'}`;
+  const kinds = [...new Set(shown.map((r) => r.kind))].filter((k) => k !== 'MOD').sort();
+  const parts = visible.filter((r) => r.kind === 'MOD');
+  const buildable = shown.some((r) => r.build);
+  const active_ = ([['kind', find.kind && kindOf(find.kind).name], ['part', find.part && (byId.get(find.part)?.title ?? find.part)],
+    ['build', find.build && BUILD_LABELS[find.build as Build['state']]]] as [keyof Find, string][]).filter(([, v]) => v);
+  const clear = () => { setFind(NONE); setFiltersOpen(false); };
   return (
-    <article className="spec" data-level={level}>
+    <article className="spec" data-level={level} ref={page}>
       <header className="spec-head">
         <h1>{me.project.name}</h1>
         <div className="spec-tools no-print">
@@ -176,29 +215,65 @@ export function SpecDoc() {
           <button className="small secondary" onClick={() => setExporting(true)}>Download</button>
         </div>
       </header>
-      {printing && <p className="print-only print-note">{LEVELS.find(([l]) => l === printing)![1]}, {FILTERS.find(([f]) => f === filter)![1].toLowerCase()} cards, {new Date().toISOString().slice(0, 10)}</p>}
+      {printing && <p className="print-only print-note">{LEVELS.find(([l]) => l === printing)![1]}, {FILTERS.find(([f]) => f === filter)![1].toLowerCase()} cards{searching ? `, ${found} matching the search` : ''}, {new Date().toISOString().slice(0, 10)}</p>}
       {exporting && <ExportSheet onClose={() => setExporting(false)} onMarkdown={download} onPdf={(l) => { setExporting(false); setPrinting(l); }} />}
+      <div className="spec-find no-print" role="search">
+        <input type="search" aria-label="Search the spec" placeholder="Search words or a card id" value={find.q}
+          onChange={(e) => setFind({ q: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') setFind({ q: '' }); }} />
+        <button className={`small secondary${active_.length ? ' on' : ''}`} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+          Filters{active_.length ? ` (${active_.length})` : ''}
+        </button>
+      </div>
+      {filtersOpen && (
+        <div className="spec-filter-panel no-print">
+          <label>Kind<select value={find.kind} onChange={(e) => setFind({ kind: e.target.value })}>
+            <option value="">Any kind</option>{kinds.map((k) => <option key={k} value={k}>{kindOf(k).name} ({k})</option>)}
+          </select></label>
+          <label>Part<select value={find.part} onChange={(e) => setFind({ part: e.target.value })}>
+            <option value="">Any part</option>{parts.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+          </select></label>
+          {buildable && <label>Build status<select value={find.build} onChange={(e) => setFind({ build: e.target.value })}>
+            <option value="">Any build status</option>{Object.entries(BUILD_LABELS).map(([s, l]) => <option key={s} value={s}>{l}</option>)}
+          </select></label>}
+        </div>
+      )}
+      {(active_.length > 0 || find.q) && (
+        <p className="spec-chips no-print">
+          {active_.map(([k, v]) => <button key={k} className="chip-x" onClick={() => setFind({ [k]: '' })} aria-label={`Remove filter ${v}`}>{v} ×</button>)}
+          <button className="quiet small" onClick={clear}>Clear all</button>
+        </p>
+      )}
       <fieldset className="filters no-print">
         <legend className="sr">Show</legend>
         {FILTERS.map(([f, label]) => (
           <label key={f} className="filter"><input type="radio" name="spec-filter" checked={filter === f} onChange={() => setFilter(f)} />{label} <b>{count(f)}</b></label>
         ))}
       </fieldset>
-      {!shown.length ? <p className="empty">{filter === 'approved' ? 'Nothing approved yet. Approve cards in Review and they appear here as your spec.' : 'No cards here.'}</p> : (
+      {searching && found > 0 && <p className="note no-print" aria-live="polite">{found} {found === 1 ? 'card matches' : 'cards match'}</p>}
+      {!groups.length || (searching && !found) ? (
+        searching ? (
+          <div className="empty no-print" aria-live="polite">
+            <p>{find.q ? `No cards match "${find.q}"` : 'No cards match these filters'}{filter !== 'all' ? ` in ${FILTERS.find(([f]) => f === filter)![1].toLowerCase()}` : ''}.</p>
+            <p>{filter !== 'all' && <button className="small secondary" onClick={() => setFilter('all')}>Search all statuses</button>} <button className="small quiet" onClick={clear}>Clear search</button></p>
+          </div>
+        ) : <p className="empty">{filter === 'approved' ? 'Nothing approved yet. Approve cards in Review and they appear here as your spec.' : 'No cards here.'}</p>
+      ) : (
         <>
           {groups.length > 1 && level !== 'titles' && (
             <nav className="toc" aria-label="Contents">
               <h2>Contents</h2>
-              <ol>{groups.map((g) => <li key={slug(g)}><a href={`#${slug(g)}`} onClick={(e) => { e.preventDefault(); document.getElementById(slug(g))?.scrollIntoView(); }}>{g.mod?.title ?? 'Not in a part yet'}</a> <small>{g.recs.length}</small></li>)}</ol>
+              <ol>{groups.map((g) => <li key={slug(g)}><a href={`#${slug(g)}`} onClick={(e) => { e.preventDefault(); document.getElementById(slug(g))?.scrollIntoView(); }}>{g.mod?.title ?? 'Not in a part yet'}</a> <small>{searching ? `${g.recs.length} of ${g.total}` : g.recs.length}</small></li>)}</ol>
             </nav>
           )}
           {groups.map((g) => (
             <section key={slug(g)} id={slug(g)} className="part">
               <h2>{g.mod ? <a href={`#/r/${g.mod.id}`}>{g.mod.title}</a> : 'Not in a part yet'}</h2>
+              {searching && <p className="note no-print">{g.recs.length} of {g.total} cards</p>}
               {g.mod?.summary && level !== 'titles' && <p className="lede">{g.mod.summary}</p>}
+              {!searching && <BuildCounts builds={g.recs.flatMap((r) => (r.build ? [r.build] : []))} />}
               {level === 'titles'
-                ? <ul className="outline">{g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} />)}</ul>
-                : g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} />)}
+                ? <ul className="outline">{g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} anchor={`card-${r.id}`} />)}</ul>
+                : g.recs.map((r) => <SpecEntry key={r.id} r={r} level={level} byId={byId} anchor={`card-${r.id}`} />)}
               {!g.recs.length && <p className="note">Nothing in this part matches the filter.</p>}
             </section>
           ))}
