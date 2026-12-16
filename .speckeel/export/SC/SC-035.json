@@ -35,14 +35,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Saving an entity whose relation points to a card that is not an entity is refused, and Baz cannot approve Invite until Project, which it points to, is approved.",
   "tags": [
     "entities",
     "review"
   ],
   "title": "An entity cannot point to a missing or unapproved entity",
-  "updated_at": "2026-12-16T03:00:51.230Z",
+  "updated_at": "2026-12-16T08:20:59.996Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:57.612Z",
+  "approved_by": "owner",
   "body": {
     "description": "Docs and code disagree on what one agent token can reach. Code: issueGrant stores one token hash on the grant and one grant_projects row per picked project; the agent identities have no token of their own. Docs: one identity with its own token, scope is one project.",
     "evidence": [
@@ -18,7 +18,7 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/site/src/docs/security.html:30",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The security page says each connected agent gets its own token limited to one project, but the code gives one token per connection that can cover several projects.",
   "tags": [
     "access",
@@ -26,7 +26,7 @@
     "docs"
   ],
   "title": "Security page describes one token per project; code gives one per connection",
-  "updated_at": "2026-12-15T08:23:24.733Z",
+  "updated_at": "2026-12-16T08:20:57.612Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

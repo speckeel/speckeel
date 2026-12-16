@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:59.382Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "create, submit and approve events on the timeline",
@@ -33,14 +33,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/server.test.ts:25",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent creates a draft, submits it with a summary, and a reviewer approves it, so it becomes approved truth that shows up in the next briefing.",
   "tags": [
     "review",
     "records"
   ],
   "title": "An agent drafts a card and a reviewer approves it",
-  "updated_at": "2026-12-16T03:00:49.954Z",
+  "updated_at": "2026-12-16T08:20:59.382Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

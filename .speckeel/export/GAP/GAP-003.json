@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:57.888Z",
+  "approved_by": "owner",
   "body": {
     "description": "The authorize step stores a resource hint with the pending request, but the token step does not compare the resource it receives with the stored one; it only checks that it is a valid resource for this server.",
     "evidence": [
@@ -17,7 +17,7 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/server/src/remote.ts:197",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The security page says sign-in codes are tied to the client, the redirect and the resource, but the code only ties them to the client and the redirect.",
   "tags": [
     "agents",
@@ -25,7 +25,7 @@
     "docs"
   ],
   "title": "Sign-in codes are not tied to the resource, as the docs say",
-  "updated_at": "2026-12-15T08:23:24.922Z",
+  "updated_at": "2026-12-16T08:20:57.888Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

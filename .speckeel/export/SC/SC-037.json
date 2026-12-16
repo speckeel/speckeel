@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:59.156Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "create, submit and approve events on the timeline, each naming the person"
@@ -29,14 +29,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/src/core.ts:253 and :527 (readers-read-only, no-self-approval)",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Sara, a reviewer, drafts and submits a card herself through the CLI, cannot approve her own card, and Baz approves it; a reader who tries to draft is refused.",
   "tags": [
     "review",
     "records"
   ],
   "title": "A person drafts a card and someone else approves it",
-  "updated_at": "2026-12-16T03:00:51.623Z",
+  "updated_at": "2026-12-16T08:20:59.156Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

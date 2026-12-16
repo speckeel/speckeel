@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:59.629Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "one rolling PR named 'SpecKeel records'"
@@ -40,13 +40,13 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/phase4.test.ts:212",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Several edits within the batch window become one commit on the records branch, an approval is committed straight away, and two runs for the same project never overlap.",
   "tags": [
     "git"
   ],
   "title": "Writes are batched into one commit, approvals commit at once",
-  "updated_at": "2026-12-16T03:00:50.165Z",
+  "updated_at": "2026-12-16T08:20:59.629Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

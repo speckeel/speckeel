@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:58.944Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "approve event carries the decision trail with the assignment id",
@@ -32,14 +32,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's note on SC-019, 2026-12-16: two levels of assignment, the higher includes the lower",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz assigns a choice to Sara at the 'propose and approve' level and to Omar at the 'propose' level; Sara proposes too, then approves Omar's proposal for Baz, and the decision trail records that she decided under Baz's assignment.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner hands a choice to a reviewer to decide for him",
-  "updated_at": "2026-12-16T03:00:51.831Z",
+  "updated_at": "2026-12-16T08:20:58.944Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

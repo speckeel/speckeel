@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:59.820Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "approve event carries the decision trail",
@@ -39,14 +39,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz asks Sara to propose an answer to a choice (the 'propose' level), Sara proposes an option, Baz questions it in a reply, Sara revises it, and Baz accepts the revised proposal, which approves the choice with the full decision trail.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner asks a reviewer to decide, then accepts the revised proposal",
-  "updated_at": "2026-12-16T03:00:50.415Z",
+  "updated_at": "2026-12-16T08:20:59.820Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

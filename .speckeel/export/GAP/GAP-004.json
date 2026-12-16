@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:58.136Z",
+  "approved_by": "owner",
   "body": {
     "description": "comment() has no role check, and feedback() lists every revisit comment on an approved record as 'A human changed their mind' without checking the commenter's role.",
     "evidence": [
@@ -17,14 +17,14 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/core/src/core.ts:721",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Any role, agents and readers included, can comment with 'changed my mind' on an approved card, and the briefing then tells agents that a human changed their mind.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Anyone can post 'changed my mind', even agents and readers",
-  "updated_at": "2026-12-15T08:23:25.113Z",
+  "updated_at": "2026-12-16T08:20:58.136Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

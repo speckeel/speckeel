@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:57.452Z",
+  "approved_by": "owner",
   "body": {
     "description": "core.configure() writes repo, branch and name straight to the projects row after an owner check only. It does not check write access to the repo, that the app is installed, that the repo is not already linked to another project (repo-taken), or the repo name format. linkRepo() in onboard.ts does all four.",
     "evidence": [
@@ -36,7 +36,7 @@
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/core/src/core.ts:690",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An owner can set a project's repo through the project settings call to any owner/name, skipping the checks that the normal 'link a repo' path makes.",
   "tags": [
     "git",
@@ -44,7 +44,7 @@
     "security"
   ],
   "title": "Project settings can point a project at any repo with no checks",
-  "updated_at": "2026-12-16T03:00:48.929Z",
+  "updated_at": "2026-12-16T08:20:57.452Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

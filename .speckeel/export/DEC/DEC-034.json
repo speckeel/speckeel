@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:20:57.289Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "agent-with-proof",
     "options": [
       {
         "cons": [
@@ -41,6 +42,7 @@
       }
     ],
     "question": "Who or what sets a card's build status, and how do we stop it from lying?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-16T07:31:23.809Z",
@@ -60,14 +62,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "We need to choose whether agents set a card's build status as they work (with proof), whether SpecKeel works it out only from evidence like merged pull requests and passing runs, or whether only people set it by hand.",
   "tags": [
     "build-status",
     "agents"
   ],
   "title": "How is build status recorded and kept honest?",
-  "updated_at": "2026-12-16T07:34:04.383Z",
+  "updated_at": "2026-12-16T08:20:57.289Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
