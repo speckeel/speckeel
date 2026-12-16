@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:49.351Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "edit (an Edit is any change request)",
@@ -25,14 +25,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A wording-only change is a rewrite that answers a wording request and is allowed to touch only the fields that say things to people, so the server can check that the card's meaning for agents did not move.",
   "tags": [
     "wording",
     "records"
   ],
   "title": "Wording-only change",
-  "updated_at": "2026-12-16T07:33:47.068Z",
+  "updated_at": "2026-12-16T07:51:49.351Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

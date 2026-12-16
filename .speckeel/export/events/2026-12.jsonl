@@ -1385,3 +1385,22 @@
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-16T07:45:07.309Z","data":{"conclusion":"success","sha":"10c82e098fe84c01fcab0696f341f790f1db1894","url":"https://github.com/speckeel/speckeel/actions/runs/49746483733"},"from_version":null,"id":1385,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-16T07:45:10.232Z","data":{"conclusion":"success","sha":"a6d89214b3ba943ad41b140ffa9ef4cb33318849","url":"https://github.com/speckeel/speckeel/actions/runs/49746506355"},"from_version":null,"id":1386,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"owner","at":"2026-12-16T07:51:49.113Z","data":null,"from_version":2,"id":1387,"reason":"","record_id":"TERM-053","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:49.353Z","data":null,"from_version":2,"id":1388,"reason":"","record_id":"TERM-054","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:49.515Z","data":null,"from_version":2,"id":1389,"reason":"","record_id":"TERM-055","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:49.681Z","data":null,"from_version":2,"id":1390,"reason":"","record_id":"TERM-056","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:49.842Z","data":null,"from_version":2,"id":1391,"reason":"","record_id":"INV-036","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.015Z","data":null,"from_version":2,"id":1392,"reason":"","record_id":"INV-037","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.175Z","data":null,"from_version":2,"id":1393,"reason":"","record_id":"INV-038","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.334Z","data":null,"from_version":2,"id":1394,"reason":"","record_id":"INV-039","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.487Z","data":null,"from_version":2,"id":1395,"reason":"","record_id":"INV-040","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.647Z","data":null,"from_version":3,"id":1396,"reason":"","record_id":"INV-041","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.804Z","data":null,"from_version":3,"id":1397,"reason":"","record_id":"INV-042","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:50.964Z","data":null,"from_version":5,"id":1398,"reason":"","record_id":"SC-021","to_version":6,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.134Z","data":null,"from_version":2,"id":1399,"reason":"","record_id":"SC-039","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.291Z","data":null,"from_version":2,"id":1400,"reason":"","record_id":"SC-040","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.470Z","data":null,"from_version":2,"id":1401,"reason":"","record_id":"SC-043","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.631Z","data":null,"from_version":2,"id":1402,"reason":"","record_id":"SC-044","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.796Z","data":null,"from_version":2,"id":1403,"reason":"","record_id":"SC-045","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:51.961Z","data":null,"from_version":2,"id":1404,"reason":"","record_id":"SC-046","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:52.114Z","data":null,"from_version":3,"id":1405,"reason":"","record_id":"SC-047","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:51:52.288Z","data":null,"from_version":3,"id":1406,"reason":"","record_id":"SC-048","to_version":4,"type":"approve"}

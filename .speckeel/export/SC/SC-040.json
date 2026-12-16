@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.290Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "no server call and no timeline event"
@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Next to the search box, the Specs page has filters for card kind, part and build status, so a person can show, for example, only the rules in the Records core that are not built yet.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Narrow the Specs page by kind, part and build status",
-  "updated_at": "2026-12-16T07:33:45.533Z",
+  "updated_at": "2026-12-16T07:51:51.290Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

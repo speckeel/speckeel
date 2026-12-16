@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:52.113Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: apply-change only"
@@ -29,14 +29,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When an approved Edit changes the details of a built card, the card shows 'Needs update' by itself, while a wording-only Edit leaves it built.",
   "tags": [
     "build-status",
     "lifecycle"
   ],
   "title": "An approved change makes a built card need an update",
-  "updated_at": "2026-12-16T07:34:07.329Z",
+  "updated_at": "2026-12-16T07:51:52.113Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

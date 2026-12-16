@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:49.840Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A card would change status or version just because someone asked for nicer wording, and agents or reviewers would see a change that never happened.",
     "statement": "The wording_request and wording_cancel operations write only a request row and a timeline event; they never write the records row of the card, so its status, version, updated_by and fields stay as they were."
@@ -12,7 +12,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Asking for, cancelling or renewing a wording request only records the request; the card keeps its status, version and every field until a rewrite is written and accepted.",
   "tags": [
     "wording",
@@ -20,7 +20,7 @@
     "lifecycle"
   ],
   "title": "A wording request never changes the card's status or content",
-  "updated_at": "2026-12-16T07:34:04.762Z",
+  "updated_at": "2026-12-16T07:51:49.840Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:50.486Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Marking a card built would bump its version or send it back to review, and approved truth would seem to change when only the code did.",
     "statement": "build_mark inserts one row into build_marks and one timeline event of type build; it never writes the records row, so status, version, updated_by and fields are unchanged. It is refused with not-approved (400) unless the card's status is approved and its kind carries a build status (DEC-035)."
@@ -12,7 +12,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Setting or correcting a build mark writes only the build marks table and a timeline event, so a card's review status, version and fields stay as they were and nobody has to review a build mark.",
   "tags": [
     "build-status",
@@ -20,7 +20,7 @@
     "lifecycle"
   ],
   "title": "Build status never changes a card's review status or version",
-  "updated_at": "2026-12-16T07:34:05.556Z",
+  "updated_at": "2026-12-16T07:51:50.486Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

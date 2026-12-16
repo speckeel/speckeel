@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.133Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "no server call and no timeline event: searching never changes anything"
@@ -42,14 +42,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx has a status filter and contents only",
-  "status": "in-review",
+  "status": "approved",
   "summary": "On the Specs page a person types words or a card id into a search box and the page shows only the cards that match, still grouped under their parts, with the matching words highlighted.",
   "tags": [
     "ui",
     "search"
   ],
   "title": "Search the Specs page by words or card id",
-  "updated_at": "2026-12-16T07:33:45.340Z",
+  "updated_at": "2026-12-16T07:51:51.133Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

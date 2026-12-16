@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:49.513Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "implemented status (sounds like a review status)",
@@ -27,14 +27,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A card's build status says how far the code is with it: not started, in progress, built, or needs update (built for an older version of the card); it sits next to the review status and never changes it.",
   "tags": [
     "build-status",
     "records"
   ],
   "title": "Build status",
-  "updated_at": "2026-12-16T07:33:47.277Z",
+  "updated_at": "2026-12-16T07:51:49.513Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

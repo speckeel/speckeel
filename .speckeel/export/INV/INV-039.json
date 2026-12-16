@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:50.333Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A person's request would sit unseen, or an agent would keep answering a request that was already answered, cancelled or outdated.",
     "statement": "feedback() lists each request in state open with id, card id, kind, title, card version, type, note, asked_by, asked_at and next. next for an approved card: 'Rewrite the wording only and propose a change with kb_propose_change, passing wording_request.' For any other status: 'Rewrite the wording only with kb_update, passing wording_request.' Requests in any other state are not listed."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core.ts feedback() handles revisit comments the same way",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every open wording request appears in the feedback part of the agent's briefing, with the card, the type, the note and what to do, until an agent answers it or a person cancels it.",
   "tags": [
     "wording",
     "agents"
   ],
   "title": "An open wording request stays in the briefing until answered",
-  "updated_at": "2026-12-16T07:34:05.354Z",
+  "updated_at": "2026-12-16T07:51:50.333Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

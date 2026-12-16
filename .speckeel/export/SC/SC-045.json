@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.794Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: wording-request, propose, apply-change, wording-done"
@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz asks for 'Add a diagram' on an approved promise card, the agent adds a Mermaid diagram as a wording-only Edit, and after Baz approves it the card shows the drawing above its details.",
   "tags": [
     "wording",
     "ui"
   ],
   "title": "Baz asks for a diagram on an approved card",
-  "updated_at": "2026-12-16T07:34:06.935Z",
+  "updated_at": "2026-12-16T07:51:51.794Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

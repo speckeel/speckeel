@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:50.174Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Agents could fill each other's briefings with rewording work nobody asked for, or a reader could steer agents without a reviewer.",
     "statement": "wording_request refuses with reviewers-only (403) unless the actor's role is owner or reviewer. wording_cancel refuses with not-yours (403) unless the actor asked for that request or is an owner."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; roles from TERM-017",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Owners and reviewers can ask for or cancel a wording request; agents cannot make one, and readers leave a comment instead.",
   "tags": [
     "wording",
     "access"
   ],
   "title": "Only people make or cancel wording requests",
-  "updated_at": "2026-12-16T07:34:05.175Z",
+  "updated_at": "2026-12-16T07:51:50.174Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

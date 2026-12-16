@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:49.680Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "evidence link (too vague)",
@@ -30,14 +30,14 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; runs table from kb_record_run",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Build proof is what backs a 'built' mark: a commit id, a pull request link, or a passing scenario run, so anyone can check the claim instead of trusting it.",
   "tags": [
     "build-status",
     "git"
   ],
   "title": "Build proof",
-  "updated_at": "2026-12-16T07:33:47.482Z",
+  "updated_at": "2026-12-16T07:51:49.680Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.959Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: two build events and a GitHub pull request merged notice"
@@ -34,14 +34,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz tells an agent 'work on the ones we haven't started', the agent finds them from the spec by build status, marks each one in progress, and marks it built with the pull request when done.",
   "tags": [
     "build-status",
     "agents"
   ],
   "title": "Baz asks an agent to build what is not started yet",
-  "updated_at": "2026-12-16T07:34:07.139Z",
+  "updated_at": "2026-12-16T07:51:51.959Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

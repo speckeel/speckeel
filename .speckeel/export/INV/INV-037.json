@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:50.014Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A rewrite labelled 'same meaning' could change what agents build from, and a person approving it on one look would approve a real change unseen.",
     "condition": "Only when the write carries a wording_request id.",
@@ -13,7 +13,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When an agent's update or change request names a wording request, the server refuses it if it changes any field outside the wording fields, or if the request is not open on that card.",
   "tags": [
     "wording",
@@ -21,7 +21,7 @@
     "agents"
   ],
   "title": "A rewrite for a wording request may change only wording",
-  "updated_at": "2026-12-16T07:34:04.969Z",
+  "updated_at": "2026-12-16T07:51:50.014Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

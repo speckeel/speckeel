@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.468Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: one refusal event"
@@ -27,7 +27,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When an agent answers a wording request with a change that also edits the card's details, the server refuses it as wording-only, and the agent must either drop the detail change or make a normal change request.",
   "tags": [
     "wording",
@@ -35,7 +35,7 @@
     "agents"
   ],
   "title": "A rewrite that changes a card's details is refused as wording",
-  "updated_at": "2026-12-16T07:34:06.547Z",
+  "updated_at": "2026-12-16T07:51:51.468Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

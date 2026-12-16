@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:51.627Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: wording-request, update (status stays in-review), wording-done"
@@ -28,7 +28,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; core update() today sets status draft",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz asks for 'Clearer' on a card waiting in his review queue; the agent rewrites it in place and the card stays in review at a new version, showing what changed.",
   "tags": [
     "wording",
@@ -36,7 +36,7 @@
     "lifecycle"
   ],
   "title": "Rewording a card in review keeps it in the review queue",
-  "updated_at": "2026-12-16T07:34:06.748Z",
+  "updated_at": "2026-12-16T07:51:51.627Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

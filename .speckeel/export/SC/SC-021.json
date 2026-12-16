@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:51:50.963Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "assign and propose events on the timeline naming who assigned whom, and the level"
@@ -34,14 +34,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz on 2026-12-15: 'available from reviewer and above'",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A reader and an agent are refused when they try to propose or reply on a choice they were not assigned to, can propose and reply once a reviewer assigns them on that card, and stay refused on every other card.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Readers and agents take part only where they are assigned",
-  "updated_at": "2026-12-16T03:00:50.598Z",
+  "updated_at": "2026-12-16T07:51:50.963Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
