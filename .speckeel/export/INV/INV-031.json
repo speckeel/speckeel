@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:44:16.357Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An old FLOW card fails to open, export or appear in a briefing.",
     "statement": "A FLOW body of the old shape { steps: [{ actor, action, scenario? }] } is read as: actors made from the distinct actor names, steps s1..sN in order each pointing to the next, scenario as refs, last step end 'success'. Reading never rewrites the stored card."
@@ -22,14 +22,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "FLOW cards saved in today's simple shape (a list of actor, action and story) still open, export and show in briefings after the change, drawn as a straight line of steps.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "Old journeys keep working",
-  "updated_at": "2026-12-16T03:00:49.741Z",
+  "updated_at": "2026-12-16T07:44:16.357Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

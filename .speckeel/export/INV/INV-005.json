@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:44:15.825Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "One project's cards or people could leak into or be changed from another project.",
     "statement": "createCore(db, project) filters every query by project_id; resolveActor(token, project) returns an actor only for a project the token's identity or grant covers; calls without a project on a multi-project token are refused with project-required."
@@ -22,13 +22,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:155",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A call can only read or change cards, links, events and people of the one project it names, and a token only works in projects it was given for.",
   "tags": [
     "access"
   ],
   "title": "Every call stays inside one project",
-  "updated_at": "2026-12-16T03:00:49.125Z",
+  "updated_at": "2026-12-16T07:44:15.825Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

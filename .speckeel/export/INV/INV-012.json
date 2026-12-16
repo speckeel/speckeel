@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:44:16.182Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Someone could change approved cards by pushing to git, skipping review.",
     "condition": "Applies to the running server. The rebuild command is a separate, manual restore.",
@@ -27,13 +27,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "in-review",
+  "status": "approved",
   "summary": "While SpecKeel runs, it only writes its export files to the repo's records branch and never reads cards back from git, so the database stays the one source of truth; reading an export back happens only through the manual rebuild command, into an empty project.",
   "tags": [
     "git"
   ],
   "title": "Git is written to, never read from",
-  "updated_at": "2026-12-16T03:00:49.534Z",
+  "updated_at": "2026-12-16T07:44:16.182Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

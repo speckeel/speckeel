@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:44:16.008Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent or reviewer could loosen or switch off the project's own safety rules.",
     "statement": "create, update, proposeChange and submit call rulesOwnerOnly, which refuses with rules-owner-only when the kind is RULE and the actor is not an owner."
@@ -22,14 +22,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:251",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Only a project owner can create, edit, submit or propose changes to RULE cards; reviewers and agents are refused.",
   "tags": [
     "rules",
     "access"
   ],
   "title": "Only owners write RULE cards",
-  "updated_at": "2026-12-16T03:00:49.310Z",
+  "updated_at": "2026-12-16T07:44:16.008Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

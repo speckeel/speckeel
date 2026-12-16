@@ -1368,3 +1368,7 @@
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-16T07:37:41.827Z","data":{"conclusion":"success","sha":"8b58afb6910d6cf29d98717bfd06d7b9b76e32bc","url":"https://github.com/speckeel/speckeel/actions/runs/49745395906"},"from_version":null,"id":1368,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-16T07:37:52.587Z","data":{"conclusion":"success","sha":"8b58afb6910d6cf29d98717bfd06d7b9b76e32bc","url":"https://github.com/speckeel/speckeel/actions/runs/49745387866"},"from_version":null,"id":1369,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"owner","at":"2026-12-16T07:44:15.589Z","data":null,"from_version":2,"id":1370,"reason":"","record_id":"TERM-045","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:44:15.827Z","data":null,"from_version":5,"id":1371,"reason":"","record_id":"INV-005","to_version":6,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:44:16.009Z","data":null,"from_version":5,"id":1372,"reason":"","record_id":"INV-010","to_version":6,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:44:16.185Z","data":null,"from_version":5,"id":1373,"reason":"","record_id":"INV-012","to_version":6,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T07:44:16.359Z","data":null,"from_version":5,"id":1374,"reason":"","record_id":"INV-031","to_version":6,"type":"approve"}
