@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:17.999Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -23,14 +23,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent working on invites gets the 7-day promise in its briefing with a warning that its statement is in an open conflict, so it does not build on that part until Baz decides.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "Agents get a warning on cards in an open conflict",
-  "updated_at": "2026-12-15T09:39:27.514Z",
+  "updated_at": "2026-12-16T00:40:17.999Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:17.012Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "no update event on DEC-002"
@@ -25,14 +25,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Writing and revising a proposal leaves the choice card's version, status and chosen option exactly as they were, so a reviewer's staged decision on it is not dropped.",
   "tags": [
     "discussion",
     "records"
   ],
   "title": "A proposal does not touch the choice card",
-  "updated_at": "2026-12-15T09:19:54.701Z",
+  "updated_at": "2026-12-16T00:40:17.012Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

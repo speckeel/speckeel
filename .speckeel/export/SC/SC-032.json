@@ -21,14 +21,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "A step that says it moves a card from draft straight to approved is refused, because the card life cycle has no such move.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "A journey step cannot name a life cycle move that does not exist",
-  "updated_at": "2026-12-15T09:43:48.756Z",
+  "updated_at": "2026-12-16T00:40:18.497Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

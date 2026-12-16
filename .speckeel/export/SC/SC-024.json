@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:17.177Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: one kb_log entry with the scan's counts"
@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent scanning a project finds that an approved promise says invites last 7 days while an approved story says one still works on day 10, and files a conflict with both quotes and a choice for Baz to decide.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "A scan finds two approved cards that disagree and files a conflict",
-  "updated_at": "2026-12-15T09:39:26.527Z",
+  "updated_at": "2026-12-16T00:40:17.177Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:19.195Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A change request that removes Invite's email is refused at approval while the 'email used once' promise still points to it; once that promise is changed, the removal can be approved.",
   "tags": [
     "entities",
     "lifecycle"
   ],
   "title": "A property a promise depends on cannot be removed first",
-  "updated_at": "2026-12-15T09:44:02.046Z",
+  "updated_at": "2026-12-16T00:40:19.195Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

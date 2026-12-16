@@ -905,3 +905,21 @@
 {"actor":"owner","at":"2026-12-16T00:40:15.974Z","data":null,"from_version":2,"id":905,"reason":"","record_id":"SC-017","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-16T00:40:16.138Z","data":null,"from_version":2,"id":906,"reason":"","record_id":"SC-018","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-16T00:40:16.302Z","data":{"tags":["Missing a case"]},"from_version":2,"id":907,"reason":"There should be two levels of assignment: the assigned can only propose, or can approve as well for the owner. The higher grants also the lower meaning of that a permission to approves means you can also just propose.","record_id":"SC-019","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:16.490Z","data":null,"from_version":2,"id":908,"reason":"","record_id":"SC-020","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:16.658Z","data":{"tags":["Wrong"]},"from_version":2,"id":909,"reason":"They can, when they are assigned by a reviewer. The assignment is per card so it's intentional","record_id":"SC-021","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:16.851Z","data":null,"from_version":2,"id":910,"reason":"","record_id":"SC-022","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:17.015Z","data":null,"from_version":2,"id":911,"reason":"","record_id":"SC-023","to_version":3,"type":"approve"}
+{"actor":"github:speckeel-sync[bot]","at":"2026-12-16T00:40:17.101Z","data":{"commits":[{"message":"reject INV-010, INV-012, INV-031, SC-001; approve INV-011, INV-013, I...","sha":"83741ea6137c460231002a23520b1d08693e32be"}],"ref":"refs/heads/speckeel/records","sha":"83741ea6137c460231002a23520b1d08693e32be","url":"https://github.com/speckeel/speckeel/compare/cf944721857c...83741ea6137c"},"from_version":null,"id":912,"reason":"1 commit to speckeel/records: reject INV-010, INV-012, INV-031, SC-001; approve INV-011, INV-013, I...","record_id":null,"to_version":null,"type":"git-push"}
+{"actor":"owner","at":"2026-12-16T00:40:17.179Z","data":null,"from_version":2,"id":913,"reason":"","record_id":"SC-024","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:17.345Z","data":null,"from_version":2,"id":914,"reason":"","record_id":"SC-025","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:17.510Z","data":null,"from_version":2,"id":915,"reason":"","record_id":"SC-026","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:17.675Z","data":null,"from_version":2,"id":916,"reason":"","record_id":"SC-027","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:17.838Z","data":null,"from_version":2,"id":917,"reason":"","record_id":"SC-028","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:18.001Z","data":null,"from_version":2,"id":918,"reason":"","record_id":"SC-029","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:18.164Z","data":null,"from_version":3,"id":919,"reason":"","record_id":"SC-030","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:18.333Z","data":null,"from_version":2,"id":920,"reason":"","record_id":"SC-031","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:18.498Z","data":{"asks":["What does life cycle move mean here?"],"tags":["Need more info"]},"from_version":2,"id":921,"reason":"Need more info","record_id":"SC-032","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:18.675Z","data":{"tags":["Duplicate"]},"from_version":2,"id":922,"reason":"Make sure this same spec is not written before","record_id":"SC-033","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:18.855Z","data":null,"from_version":2,"id":923,"reason":"","record_id":"SC-034","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T00:40:19.020Z","data":{"tags":["Missing a case"]},"from_version":2,"id":924,"reason":"What would happen if there is a cyclic dependency? Two entities that relate to each other. Can either be approved?","record_id":"SC-035","to_version":3,"type":"reject"}
+{"actor":"owner","at":"2026-12-16T00:40:19.197Z","data":null,"from_version":2,"id":925,"reason":"","record_id":"SC-036","to_version":3,"type":"approve"}

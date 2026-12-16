@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:16.849Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -24,14 +24,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "After a choice card is approved, new proposals, replies and assignments on it are refused, and the whole discussion stays readable.",
   "tags": [
     "discussion",
     "lifecycle"
   ],
   "title": "The discussion closes when the choice is approved",
-  "updated_at": "2026-12-15T09:19:54.532Z",
+  "updated_at": "2026-12-16T00:40:16.849Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:17.343Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: conflict decided, follow-up change proposed, conflict resolved"
@@ -28,14 +28,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz approves the conflict's choice with 'Keep the 7-day promise', the agent proposes a change request on the story, and the conflict is resolved when Baz approves that change.",
   "tags": [
     "conflicts",
     "review"
   ],
   "title": "Baz picks a side and the losing card is changed",
-  "updated_at": "2026-12-15T09:39:26.716Z",
+  "updated_at": "2026-12-16T00:40:17.343Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

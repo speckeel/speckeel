@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:16.486Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -25,14 +25,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "When Baz disagrees with Sara's proposal and picks another option, he must write his own reason, Sara's proposal is set aside but kept, and the trail shows no proposer.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner picks a different option than the one proposed",
-  "updated_at": "2026-12-15T09:19:54.144Z",
+  "updated_at": "2026-12-16T00:40:16.486Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

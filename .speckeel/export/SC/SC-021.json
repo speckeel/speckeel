@@ -29,14 +29,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz on 2026-12-15: 'available from reviewer and above'",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "A reader and an agent both try to propose and reply on a choice card in review, and both are refused, while the reader can still read the discussion.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Readers and agents cannot propose or reply",
-  "updated_at": "2026-12-15T09:19:54.309Z",
+  "updated_at": "2026-12-16T00:40:16.656Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
