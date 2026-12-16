@@ -20,19 +20,29 @@
   },
   "created_at": "2026-12-15T09:42:04.101Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "",
+  "explain": "This story covers an entity that points one way only: Invite points to Project, Project does not point back. If two entities point to each other, the approved rule INV-033 means neither can ever be approved, because each waits for the other. Choice DEC-023 decides how to handle that loop; this story will gain a loop case once it is decided.",
+  "glossary": [
+    {
+      "explanation": "Two entities that point to each other, for example Project has many Invites and each Invite belongs to a Project, with both relations written on both cards.",
+      "term": "Cyclic dependency"
+    },
+    {
+      "explanation": "No. The approved rule says an entity can only be approved once every entity it points to is approved. In a loop each waits for the other, so both stay stuck in review. That is why DEC-023 exists.",
+      "term": "Can either be approved today?"
+    }
+  ],
   "id": "SC-035",
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "rejected",
+  "status": "in-review",
   "summary": "Saving an entity whose relation points to a card that is not an entity is refused, and Baz cannot approve Invite until Project, which it points to, is approved.",
   "tags": [
     "entities",
     "review"
   ],
   "title": "An entity cannot point to a missing or unapproved entity",
-  "updated_at": "2026-12-16T00:40:19.018Z",
+  "updated_at": "2026-12-16T03:00:51.230Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 5
 }

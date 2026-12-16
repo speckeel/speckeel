@@ -1,0 +1,35 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "breaks": "Someone with no say on a card could steer its decision, or an agent could argue its own drafts into approval without anyone asking it to.",
+        "statement": "assign and assignment_cancel refuse with reviewers-only (403) unless the actor is reviewer or owner. propose, revise_proposal, withdraw_proposal and reply refuse with not-assigned (403) unless the actor is reviewer or owner, or holds an open assignment on that DEC. accept_proposal refuses with not-assigned unless the actor may approve the DEC by role, or holds an open assignment on that DEC at level approve. assign refuses with agents-never-approve when the assignee is an agent and the level is approve."
+      },
+      "explain": "Baz decided on 2026-12-16 that readers and agents join a discussion only when someone assigns them on that card, and agents do nothing unless assigned. Only reviewers and owners can assign. An assignment at the 'propose' level lets the person propose and reply; the 'propose and approve' level also lets them accept a proposal. Agents can only get the 'propose' level, because agents never approve.",
+      "summary": "Reviewers and owners take part in any discussion; readers and agents take part only on a card where they hold an open assignment, and only up to that assignment's level.",
+      "title": "Discussions are open to reviewers, owners and people assigned on the card"
+    },
+    "reason": "Baz's review notes of 2026-12-16 on DEC-003, DEC-007 and SC-021: readers and agents take part only when assigned on that card, and agents do nothing unless assigned. Assignment now has two levels, propose and propose-and-approve. This rule still says only reviewers and owners take part, so it no longer matches his decision.",
+    "target": "INV-017"
+  },
+  "created_at": "2026-12-16T03:00:00.494Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-001",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "in-review",
+  "summary": "Baz's review notes of 2026-12-16 on DEC-003, DEC-007 and SC-021: readers and agents take part only when assigned on that card, and agents do nothing unless assigned.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "Change INV-017: Only reviewers and owners take part in discussions",
+  "updated_at": "2026-12-16T03:00:00.494Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

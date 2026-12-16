@@ -13,12 +13,30 @@
   },
   "created_at": "2026-12-15T08:19:35.282Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Linking a repo from the app checks that the person is owner, that they can write to the repo, that the SpecKeel app is installed there, and that no other project already uses it. The configure operation (PATCH /project, also 'speckeel project config') only checks that the caller is owner and then saves whatever repo, branch or name it was sent. If the SpecKeel app happens to be installed on that repo, the project's cards would be committed there, and that repo's GitHub notices would land on this project's timeline too.",
+  "explain": "Linking a repo from the app checks that the person is owner, that they can write to the repo, that the SpecKeel app is installed there, and that no other project already uses it. The configure operation (PATCH /project, also 'speckeel project config') only checks that the caller is owner and then saves whatever repo, branch or name it was sent. If the SpecKeel app happens to be installed on that repo, the project's cards would be committed there, and that repo's GitHub notices would land on this project's timeline too. Approving this card means 'yes, this is a real problem and should be fixed'; it never makes the behaviour part of the spec.",
+  "glossary": [
+    {
+      "explanation": "You agree the problem is real and should be fixed. A gap describes something wrong in today's code, not how SpecKeel should behave, so approving it never turns the wrong behaviour into the spec. The rule for how it should behave comes from separate cards (a rule or a decision) written for the fix.",
+      "term": "What approving a gap means"
+    },
+    {
+      "explanation": "The description is wrong, or you think it is not a problem at all. If it is intended behaviour, send it back and say so, and the agent turns it into a normal card that documents the behaviour instead.",
+      "term": "What sending a gap back means"
+    },
+    {
+      "explanation": "That is exactly what approving does. Approve it, and it stays on the list of known problems until the fix lands.",
+      "term": "Saying 'not intended, should be fixed'"
+    },
+    {
+      "explanation": "There is no way to close a gap today: an approved gap stays open forever, even after the code is fixed. Choice DEC-022 asks how a fixed gap should be closed.",
+      "term": "Closing a gap after the fix"
+    }
+  ],
   "id": "GAP-001",
   "kind": "GAP",
   "scope": "v1",
   "source": "packages/core/src/core.ts:690",
-  "status": "rejected",
+  "status": "in-review",
   "summary": "An owner can set a project's repo through the project settings call to any owner/name, skipping the checks that the normal 'link a repo' path makes.",
   "tags": [
     "git",
@@ -26,7 +44,7 @@
     "security"
   ],
   "title": "Project settings can point a project at any repo with no checks",
-  "updated_at": "2026-12-16T01:30:03.997Z",
+  "updated_at": "2026-12-16T03:00:48.929Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 5
 }

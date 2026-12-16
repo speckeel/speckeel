@@ -29,14 +29,14 @@
   "kind": "SC",
   "scope": "v1",
   "source": "packages/core/src/core.ts:253 and :527 (readers-read-only, no-self-approval)",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Sara, a reviewer, drafts and submits a card herself through the CLI, cannot approve her own card, and Baz approves it; a reader who tries to draft is refused.",
   "tags": [
     "review",
     "records"
   ],
   "title": "A person drafts a card and someone else approves it",
-  "updated_at": "2026-12-16T02:55:59.255Z",
+  "updated_at": "2026-12-16T03:00:51.623Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

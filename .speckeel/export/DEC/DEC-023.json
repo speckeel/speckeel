@@ -48,14 +48,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on SC-035, 2026-12-16; INV-033 as approved blocks this case",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The approved rule says an entity waits until every entity it points to is approved, so two entities that point to each other (like Project and Invite) could never be approved, and we need to choose how to allow it.",
   "tags": [
     "entities",
     "review"
   ],
   "title": "How are entities that point to each other approved?",
-  "updated_at": "2026-12-16T02:56:15.441Z",
+  "updated_at": "2026-12-16T03:00:52.206Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

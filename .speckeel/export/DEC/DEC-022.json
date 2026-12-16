@@ -47,14 +47,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on GAP-001, 2026-12-16; today SpecKeel has no way to mark a gap as fixed",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Approving a gap records a real problem that should be fixed, but SpecKeel has no way to mark it fixed afterwards, so we need to choose how a gap gets closed.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "How does a gap get closed once it is fixed?",
-  "updated_at": "2026-12-16T02:56:07.594Z",
+  "updated_at": "2026-12-16T03:00:52.032Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

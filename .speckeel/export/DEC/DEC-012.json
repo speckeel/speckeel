@@ -56,14 +56,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Each project's cards are separate and SpecKeel has no way to link two projects, so we need to choose whether the conflict scan stays inside one project, or whether we later add a way to mark two projects as related and check them against each other.",
   "tags": [
     "conflicts",
     "access"
   ],
   "title": "Can a conflict span two projects?",
-  "updated_at": "2026-12-16T02:55:09.421Z",
+  "updated_at": "2026-12-16T03:00:48.322Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "version": 5
 }

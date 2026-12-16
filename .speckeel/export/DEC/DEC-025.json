@@ -37,7 +37,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's note on SC-019, 2026-12-16 (two assignment levels); DEC-005 as approved",
-  "status": "draft",
+  "status": "in-review",
   "summary": "With the new 'propose and approve' assignment level, the person asked may decide for the owner, but the approved rule DEC-005 says nobody accepts their own proposal, so we need to choose which wins.",
   "tags": [
     "discussion",
@@ -45,7 +45,7 @@
     "access"
   ],
   "title": "Can someone asked to approve also approve their own proposal?",
-  "updated_at": "2026-12-16T02:56:35.320Z",
+  "updated_at": "2026-12-16T03:00:52.587Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

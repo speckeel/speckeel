@@ -22,13 +22,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:155",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A call can only read or change cards, links, events and people of the one project it names, and a token only works in projects it was given for.",
   "tags": [
     "access"
   ],
   "title": "Every call stays inside one project",
-  "updated_at": "2026-12-16T02:55:27.437Z",
+  "updated_at": "2026-12-16T03:00:49.125Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "version": 5
 }

@@ -36,14 +36,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's notes on SC-019 and SC-021, 2026-12-16; INV-001 (agents never approve)",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Readers and agents can now take part in a choice when a reviewer assigns them on that card; agents can never approve (INV-001), but we need to choose whether a reader may get the approve level or only the propose level.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Can a reader be given the 'propose and approve' level?",
-  "updated_at": "2026-12-16T02:56:42.560Z",
+  "updated_at": "2026-12-16T03:00:52.781Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

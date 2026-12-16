@@ -5,55 +5,73 @@
     "options": [
       {
         "cons": [
-          "people who do not open the app miss it"
+          "a busy project and a quiet one get the same settings"
         ],
-        "id": "in-app",
-        "label": "Waiting on you list only",
+        "id": "account",
+        "label": "Once for the whole account, used in every project",
         "pros": [
-          "no email to build",
-          "no inbox noise"
+          "set it once",
+          "simplest settings page"
         ]
       },
       {
         "cons": [
-          "many emails in a busy discussion"
+          "set it again in every project you join"
         ],
-        "id": "email-each",
-        "label": "List plus one email per assignment, and per reply to your proposal",
+        "id": "per-project",
+        "label": "Separately in each project",
         "pros": [
-          "people find out right away"
+          "each project can be tuned"
         ]
       },
       {
         "cons": [
-          "up to a day late",
-          "needs a daily job"
+          "two settings pages",
+          "harder to see why an email came"
         ],
-        "id": "email-digest",
-        "label": "List plus one daily email with everything waiting",
+        "id": "account-with-override",
+        "label": "Account settings as the default, and any project can override them",
         "pros": [
-          "one email a day at most"
+          "set once, tune only the projects that need it"
         ]
       }
     ],
-    "question": "How should SpecKeel tell people about new assignments, proposals and replies?",
+    "question": "Where should a person's notification settings be kept?",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:47.218Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "The server can already send email for invites and sign-in links, so email is possible without a new service.",
+  "explain": "Baz decided on 2026-12-16 that notifications are fully configurable for in-app and email, including conditions like 'only for my proposals'. Each person picks, for each event, one of: in-app, email right away, daily email, or off. The events are listed in the glossary. The remaining choice is where those settings are kept.",
+  "glossary": [
+    {
+      "explanation": "Someone assigned me to a card. Someone proposed on a card I assigned. Someone replied to my proposal. Someone replied in a discussion I took part in. My proposal was accepted or set aside. A card I am assigned to was approved or sent back. Each event can be set separately.",
+      "term": "Events you can set"
+    },
+    {
+      "explanation": "In-app means the item shows in your Waiting on you list and the bell. Email right away sends one email per event. Daily email collects that day's events into one email. Off sends nothing for that event.",
+      "term": "Channels"
+    },
+    {
+      "explanation": "A condition narrows an event to the cases you care about, for example 'only when it is my proposal' or 'only in discussions I started'. The events above already carry the most common conditions; more can be added later.",
+      "term": "Conditions"
+    },
+    {
+      "explanation": "What a new person gets before they change anything: in-app for every event, and email right away only for 'someone assigned me to a card'.",
+      "term": "Default"
+    }
+  ],
   "id": "DEC-008",
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "rejected",
-  "summary": "An assignment or reply only helps if the person notices it, so we need to choose between the in-app 'Waiting on you' list alone and adding email.",
+  "status": "in-review",
+  "summary": "Baz wants every notification fully configurable by event, channel and condition, so the open choice is whether those settings are set once for the whole account, once per project, or both.",
   "tags": [
     "discussion",
     "ui"
   ],
-  "title": "How does someone learn they were asked or replied to?",
-  "updated_at": "2026-12-16T01:30:00.575Z",
+  "title": "Where do a person's notification settings live?",
+  "updated_at": "2026-12-16T03:00:48.109Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 5
 }

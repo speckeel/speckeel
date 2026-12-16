@@ -27,13 +27,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "draft",
+  "status": "in-review",
   "summary": "While SpecKeel runs, it only writes its export files to the repo's records branch and never reads cards back from git, so the database stays the one source of truth; reading an export back happens only through the manual rebuild command, into an empty project.",
   "tags": [
     "git"
   ],
   "title": "Git is written to, never read from",
-  "updated_at": "2026-12-16T02:55:48.296Z",
+  "updated_at": "2026-12-16T03:00:49.534Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "version": 5
 }

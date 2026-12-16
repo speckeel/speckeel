@@ -45,14 +45,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Agents should do nothing in a discussion unless a reviewer or owner assigns them on that card, so we need to choose what an assigned agent may then do.",
   "tags": [
     "discussion",
     "agents"
   ],
   "title": "What may agents do in a discussion?",
-  "updated_at": "2026-12-16T02:56:55.706Z",
+  "updated_at": "2026-12-16T03:00:47.888Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "version": 5
 }

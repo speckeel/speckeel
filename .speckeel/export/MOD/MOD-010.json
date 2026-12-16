@@ -9,16 +9,16 @@
       "app: a Discussion section on the choice card and a 'Waiting on you' list on Home"
     ],
     "owns": [
-      "assignments: who asked whom to decide which choice card, with a note",
+      "assignments: who asked whom to work on which choice card, at which level (propose, or propose and approve), with a note",
       "proposals: one person's pick of one option on a choice card, with reasons, kept as numbered revisions",
       "discussion threads anchored to a proposal or to one option, with replies in time order",
-      "decision trail: proposer, accepter, accepted revision and discussion link saved with the approval",
+      "decision trail: proposer, accepter, accepted revision, assignment and discussion link saved with the approval",
       "'Waiting on you' entries for assignments and new replies"
     ]
   },
   "created_at": "2026-12-15T09:17:10.878Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Today the only way to talk about a card is a send-back note or one 'changed my mind' comment, so there is no place to argue a choice before deciding it. This part adds that place without changing who decides: the decision is still an approval of the choice card, so every existing review rule still applies. It is open to reviewers and owners only. Readers and agents do not take part (see the open choices on readers and agents). Nothing here exists in code yet.",
+  "explain": "Today the only way to talk about a card is a send-back note or one 'changed my mind' comment, so there is no place to argue a choice before deciding it. This part adds that place without changing how a decision is recorded: the decision is still an approval of the choice card, so every existing review rule still applies. Reviewers and owners take part on any card. Readers and agents take part only on a card where they are assigned, up to the assignment's level, and agents can never get the approve level. Nothing here exists in code yet.",
   "id": "MOD-010",
   "kind": "MOD",
   "scope": "later",
@@ -31,7 +31,7 @@
     "review"
   ],
   "title": "Team discussions and decision proposals",
-  "updated_at": "2026-12-15T09:19:51.256Z",
+  "updated_at": "2026-12-16T03:00:51.416Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 5
 }
