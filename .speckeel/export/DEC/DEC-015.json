@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:02.140Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "both",
     "options": [
       {
         "cons": [
@@ -35,6 +36,7 @@
       }
     ],
     "question": "Should an approved card show a mark when a change request or an open conflict is waiting on it?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:38:05.224Z",
@@ -44,7 +46,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An approved card looks the same whether or not a change request or a conflict is waiting on it, so we need to choose whether the app shows a mark for those.",
   "tags": [
     "conflicts",
@@ -52,7 +54,7 @@
     "lifecycle"
   ],
   "title": "Should an approved card show a mark when something is pending on it?",
-  "updated_at": "2026-12-15T09:39:28.754Z",
+  "updated_at": "2026-12-16T01:30:02.140Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

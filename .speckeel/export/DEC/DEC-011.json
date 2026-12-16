@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:01.218Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "on-approval",
     "options": [
       {
         "cons": [
@@ -38,6 +39,7 @@
       }
     ],
     "question": "Besides scans an agent runs when asked, should SpecKeel check for conflicts at other times?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:38:04.360Z",
@@ -47,14 +49,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "We need to choose whether conflict scans run only when someone asks an agent, or also check each card as it is approved, or also run on a schedule.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "When do conflict scans run?",
-  "updated_at": "2026-12-15T09:39:27.894Z",
+  "updated_at": "2026-12-16T01:30:01.218Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

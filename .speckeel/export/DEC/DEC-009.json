@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:00.781Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "dec-only",
     "options": [
       {
         "cons": [
@@ -37,6 +38,7 @@
       }
     ],
     "question": "Which card kinds should have discussion threads?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:47.406Z",
@@ -46,13 +48,13 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This spec puts discussions on choice cards only, but people may want to argue a rule or a word too, so we need to choose whether other card kinds get threads.",
   "tags": [
     "discussion"
   ],
   "title": "Discussions on choice cards only, or on any card?",
-  "updated_at": "2026-12-15T09:19:56.112Z",
+  "updated_at": "2026-12-16T01:30:00.782Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

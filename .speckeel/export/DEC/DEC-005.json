@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:29:59.964Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "other-person",
     "options": [
       {
         "cons": [
@@ -38,6 +39,7 @@
       }
     ],
     "question": "May the person who wrote a proposal also accept it?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:46.612Z",
@@ -47,7 +49,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A reviewer can approve choice cards, so without an extra rule they could propose an option and then accept it themselves; we need to choose whether that is allowed.",
   "tags": [
     "discussion",
@@ -55,7 +57,7 @@
     "access"
   ],
   "title": "Can a reviewer accept their own proposal?",
-  "updated_at": "2026-12-15T09:19:55.282Z",
+  "updated_at": "2026-12-16T01:29:59.964Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

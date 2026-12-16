@@ -47,14 +47,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "The feature is for reviewers and owners, but readers can see the discussion, so we need to choose whether they may also reply in threads.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "May readers reply in discussions?",
-  "updated_at": "2026-12-15T09:19:54.909Z",
+  "updated_at": "2026-12-16T01:29:59.544Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

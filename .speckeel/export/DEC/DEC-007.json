@@ -47,14 +47,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Agents cannot propose or accept, but they could help, for example by drafting a two-line summary of the threads for the decision trail; we need to choose how far that goes.",
   "tags": [
     "discussion",
     "agents"
   ],
   "title": "What may agents do in a discussion?",
-  "updated_at": "2026-12-15T09:19:55.691Z",
+  "updated_at": "2026-12-16T01:30:00.351Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

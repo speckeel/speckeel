@@ -46,14 +46,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "An assignment or reply only helps if the person notices it, so we need to choose between the in-app 'Waiting on you' list alone and adding email.",
   "tags": [
     "discussion",
     "ui"
   ],
   "title": "How does someone learn they were asked or replied to?",
-  "updated_at": "2026-12-15T09:19:55.912Z",
+  "updated_at": "2026-12-16T01:30:00.575Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

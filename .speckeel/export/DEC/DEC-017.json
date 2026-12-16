@@ -36,14 +36,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Old FLOW cards can either be read in the old shape forever or be converted once through change requests, so we need to choose which.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "Should old journeys be converted to the new shape?",
-  "updated_at": "2026-12-15T09:43:49.171Z",
+  "updated_at": "2026-12-16T01:30:02.509Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
