@@ -97,6 +97,20 @@ describe('SC-030: the review journey as swimlanes', async () => {
   });
 });
 
+it('SC-033: an old journey opens as a straight row in its actors\' lanes, the second step ending in success with SC-010', async () => {
+  const { SwimlaneDiagram } = await import('../src/swimlane.tsx');
+  const old = { steps: [{ actor: 'Person', action: 'Signs up' }, { actor: 'Server', action: 'Sends email', scenario: 'SC-010' }] };
+  const before = JSON.stringify(old);
+  const html = renderToString(<SwimlaneDiagram body={old} />);
+  expect(html.match(/class="lane"/g)).toHaveLength(2);
+  expect(html).toContain('>Person<');
+  expect(html).toContain('>Server<');
+  expect(html.match(/class="lane-step/g)).toHaveLength(2);
+  expect(html.match(/class="lane-arrow"/g)).toHaveLength(1);
+  expect(html).toMatch(/lane-step end-success[^"]*" role="button"[^>]*aria-label="Server: Sends email/);
+  expect(JSON.stringify(old)).toBe(before);
+});
+
 it('change-request diff lists replaced fields and only the body keys that changed', () => {
   const target = { title: 'Run', body: { definition: 'd', avoid: ['job'] } };
   expect(fieldDiff(target, { title: 'Run!', body: { definition: 'd', avoid: ['job', 'task'] } })).toEqual([
