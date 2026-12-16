@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T07:44:15.587Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "role (a role is a permission in a project; an actor is who acts in one journey)",
@@ -19,13 +19,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A journey actor is one person, system or agent that takes steps in a journey, such as 'Reviewer', 'SpecKeel server' or 'GitHub', and gets its own lane in the swimlane diagram.",
   "tags": [
     "flows"
   ],
   "title": "Journey actor (lane)",
-  "updated_at": "2026-12-15T09:43:46.776Z",
+  "updated_at": "2026-12-16T07:44:15.587Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
