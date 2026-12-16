@@ -266,9 +266,9 @@ pre code { font-size: 0.85rem; }
 
 /* Kinds: each kind with the app's own looping picture (same scenes as the "?" explainer), its icon and hue. */
 .kinds { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 14px; }
-.kind { --k-line: hsl(var(--h) 45% 48%); --k-fill: hsl(var(--h) 60% 92%); --k-ink: hsl(var(--h) 50% 34%);
-  display: grid; gap: 4px 18px; align-items: center; padding: 14px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 80px; }
-@media (prefers-color-scheme: dark) { .kind { --k-line: hsl(var(--h) 50% 62%); --k-fill: hsl(var(--h) 32% 24%); --k-ink: hsl(var(--h) 60% 76%); } }
+.kind, .ktile { --k-line: hsl(var(--h) 45% 48%); --k-fill: hsl(var(--h) 60% 92%); --k-ink: hsl(var(--h) 50% 34%); }
+.kind { display: grid; gap: 4px 18px; align-items: center; padding: 14px 18px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 80px; }
+@media (prefers-color-scheme: dark) { .kind, .ktile { --k-line: hsl(var(--h) 50% 62%); --k-fill: hsl(var(--h) 32% 24%); --k-ink: hsl(var(--h) 60% 76%); } }
 @media (min-width: 640px) { .kind { grid-template-columns: 210px 1fr; } }
 .kind h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
 .kind h3 code { font-size: 0.78em; }
@@ -298,6 +298,28 @@ pre code { font-size: 0.85rem; }
   .kart .needle { animation: k-needle 3.5s ease-in-out infinite alternate; }
   @keyframes k-needle { from { rotate: -100deg; } to { rotate: 0deg; } }
 }
+
+/* Landing: every kind as a tile with its moving picture. One column on phones, then two, then three (four for the group of four). */
+.kgroup { font-size: 1.1rem; margin: 30px 0 12px; color: var(--muted); }
+.ktiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ktile a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 16px 16px; background: var(--sheet); border: 1px solid var(--line);
+  border-radius: var(--radius); color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.ktile a:hover { border-color: var(--k-line); box-shadow: 0 8px 22px -10px var(--shadow); }
+.ktile .kart { max-width: 240px; margin: 0 auto 4px; }
+.kname { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.08rem; }
+.kname code { font-size: 0.78em; font-weight: 400; }
+.ksays { color: var(--muted); font-size: 0.95rem; }
+@media (min-width: 560px) {
+  .ktiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ktiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  .ktiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ktiles > :last-child:nth-child(odd) { grid-column: auto; }
+  .ktiles[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* landing.js pauses the pictures that are off screen. */
+.ktile.off .kart * { animation-play-state: paused; }
 
 /* The change cycle, animated on one 20 s clock (the send-back figure on 10 s). Without motion each figure shows its end state. */
 .cc .t { opacity: 0; }

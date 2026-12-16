@@ -8,6 +8,7 @@ python -m http.server 4600 -d packages/site/dist   # preview at http://localhost
 ```
 
 - `src/index.html` is the landing page; `src/docs/<slug>.html` are docs pages. Each starts with `<!-- title: … -->` and `<!-- description: … -->`.
+- The kinds of record are drawn once, in `src/docs/kinds.html`. `src/kinds.ts` reads them for the landing page's kinds section (the `<!-- kinds -->` line in `src/index.html`) and for the README's cards in `brand/kinds/` (`node scripts/kinds-art.ts`).
 - The docs menu (audience layers) is `NAV` in `build.ts`; add a page there and as a file.
 - The build fails on any broken internal link or asset (except `/auth/*` and `/app*`, which the server owns).
 - Everything is served from `/` (landing) and `/docs/…` (docs pages and `/docs/assets/…`), so the app keeps `/assets/*` and its API paths.
