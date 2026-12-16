@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.011Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -34,14 +34,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An approved FLOW saved in today's simple shape opens in the app as a straight row of steps in its actors' lanes, appears in briefings and exports, and its stored body is not changed.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "An old journey still opens after the change",
-  "updated_at": "2026-12-16T03:00:51.012Z",
+  "updated_at": "2026-12-16T08:59:14.012Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }
