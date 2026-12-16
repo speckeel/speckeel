@@ -1154,3 +1154,5 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .erd-mark.focus circle, .erd-mark:focus-visible circle { stroke: var(--link); stroke-width: 3; }
 .erd-mark:focus-visible { outline: none; }
 .erd-promises { margin: 0 0 6px; padding-left: 1.2em; }
+.erd-line.pending > path:first-of-type { stroke-dasharray: 6 4; }
+.erd-line .why { font-style: italic; }

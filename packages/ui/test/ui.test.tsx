@@ -388,7 +388,7 @@ describe('SC-034: the data diagram', () => {
     const { DataDiagram, erdLayout, propertyOrder, manyEnds } = await import('../src/erd.tsx');
     const html = renderToString(<DataDiagram entities={[project, invite] as any} promises={new Map([['INV-040', { id: 'INV-040', title: 'An invite email is used once per open invite in a project' }]])} />);
     expect(html.match(/class="erd-box pending"/g)).toHaveLength(2);
-    expect(html.match(/class="erd-line"/g)).toHaveLength(1);
+    expect(html.match(/class="erd-line pending"/g)).toHaveLength(1);
     expect(html.match(/class="many"/g)).toHaveLength(1);
     expect(html).toContain('aria-label="1 promise about Invite email"');
     expect(html.match(/class="erd-mark/g)).toHaveLength(1);
@@ -407,5 +407,23 @@ describe('SC-034: the data diagram', () => {
     const html = renderToString(<DataDiagram entities={[{ ...project, status: 'approved' }] as any} />);
     expect(html).toContain('class="erd-box"');
     expect(html).not.toContain('pending');
+  });
+});
+
+describe('SC-035: lines to entities that are not approved', () => {
+  const ent = (id: string, name: string, status: string, to?: string) => ({ id, title: name, status, links: [], body: { name, key: ['id'],
+    properties: [{ name: 'id', type: 'id', required: true }], relations: to ? [{ name: 'other', to, cardinality: 'many-to-one', required: true }] : [] } });
+
+  it('draws a dashed line marked with why, and solid lines once both ends are approved', async () => {
+    const { DataDiagram } = await import('../src/erd.tsx');
+    const text = (h: string) => h.replace(/<!-- -->/g, '');
+    const review = text(renderToString(<DataDiagram entities={[ent('ENTITY-1', 'Invite', 'approved', 'ENTITY-2'), ent('ENTITY-2', 'Project', 'in-review', 'ENTITY-1')] as any} />));
+    expect(review.match(/class="erd-line pending"/g)).toHaveLength(1);
+    expect(review).toContain('>Project is in review<');
+    const back = text(renderToString(<DataDiagram entities={[ent('ENTITY-1', 'Invite', 'approved', 'ENTITY-2'), ent('ENTITY-2', 'Project', 'rejected')] as any} />));
+    expect(back).toContain('>Project was sent back<');
+    const solid = renderToString(<DataDiagram entities={[ent('ENTITY-1', 'Invite', 'approved', 'ENTITY-2'), ent('ENTITY-2', 'Project', 'approved', 'ENTITY-1')] as any} />);
+    expect(solid.match(/class="erd-line"/g)).toHaveLength(2);
+    expect(solid).not.toContain('pending');
   });
 });

@@ -298,3 +298,50 @@ describe('SC-036: a property a promise depends on cannot be removed first', () =
     expect(after.body.properties.map((x: any) => x.name)).not.toContain('email');
   });
 });
+
+describe('SC-035: an entity may point to an entity in review, never to a draft or non-entity', () => {
+  const reviewer: Actor = { id: 'sara', role: 'reviewer', project: 'p' };
+  beforeEach(() => createIdentity(db, 'p', reviewer.id, reviewer.role));
+  const ent = (name: string, relations: any[] = []) => c.create(agent, { kind: 'ENTITY', title: name, summary: `A ${name}.`, body: {
+    name, key: ['id'], properties: [{ name: 'id', type: 'id', required: true }], relations } as any });
+  const rel = (name: string, to: string, cardinality = 'many-to-one') => ({ name, to, cardinality, required: true });
+  const v = (id: string) => (c.get(id) as any).version;
+  const submit = (id: string) => c.submit(agent, id, v(id));
+  const approve = (id: string) => c.review(reviewer, id, v(id), 'approve');
+  const refused = () => db.select().from(events).all().filter((e) => e.type === 'refused').map((e) => (e.data as any).rule);
+
+  /** Invite and Project point to each other and are both in review; Session points to Token, a draft. */
+  const given = () => {
+    const project = ent('Project'), invite = ent('Invite', [rel('project', project.id)]);
+    c.update(agent, project.id, project.version, { body: { ...(project.body as any), relations: [rel('invites', invite.id, 'one-to-many')] }, summary: 'A project.' });
+    submit(project.id); submit(invite.id);
+    const token = ent('Token'), session = ent('Session', [rel('token', token.id)]);
+    submit(session.id);
+    return { project: project.id, invite: invite.id, token: token.id, session: session.id };
+  };
+
+  it('runs the story: a bad save, a loop approved in any order, a draft target blocked', () => {
+    const g = given();
+    const term = c.create(agent, { kind: 'TERM', title: 'Run', summary: 'One run.', body: { definition: 'One run.' } as any });
+    const inv = c.get(g.invite) as any;
+    const bad = refusal(() => c.update(agent, g.invite, inv.version, { body: { ...inv.body, relations: [rel('project', term.id)] }, summary: 'x' }));
+    expect(bad.rule).toBe('entity-bad-relation');
+    expect(bad.message).toContain(term.id);
+    expect(c.get(g.invite)!.status).toBe('in-review');
+
+    expect(approve(g.invite).status).toBe('approved');
+    const blocked = refusal(() => approve(g.session));
+    expect(blocked.rule).toBe('entity-target-not-approved');
+    expect(blocked.message).toContain(`'token' points to ${g.token}, which is a draft`);
+    expect(approve(g.project).status).toBe('approved');
+    expect(refused()).toEqual(['entity-bad-relation', 'entity-target-not-approved']);
+  });
+
+  it('in a second run, sending Project back leaves Invite approved', () => {
+    const g = given();
+    approve(g.invite);
+    c.review(reviewer, g.project, v(g.project), 'reject', 'Not yet.');
+    expect(c.get(g.invite)!.status).toBe('approved');
+    expect(c.get(g.project)!.status).toBe('rejected');
+  });
+});

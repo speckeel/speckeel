@@ -17,6 +17,10 @@ export const propertyOrder = (e: Entity) => {
   return e.properties.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
 };
 
+/** A line to an entity that is not approved yet is dashed and says why (SC-035); undefined when the target is approved. */
+export const pendingTarget = (name: string, status: string) =>
+  status === 'approved' ? undefined : status === 'rejected' ? `${name} was sent back` : status === 'draft' ? `${name} is a draft` : `${name} is in review`;
+
 /** Which ends of a relation are "many", seen from the entity that holds it. */
 export const manyEnds = (cardinality: string) => ({ from: cardinality.startsWith('many'), to: cardinality.endsWith('many') });
 
@@ -82,13 +86,16 @@ export function DataDiagram({ entities, promises = new Map() }: { entities: Enti
     const off = n * 14 - 7 * (n > 0 ? 1 : 0), ox = -uy * off, oy = ux * off;
     const p1 = edge(a, cb.x + ox, cb.y + oy), p2 = edge(b, ca.x + ox, ca.y + oy);
     const [x1, y1, x2, y2] = [p1.x + ox, p1.y + oy, p2.x + ox, p2.y + oy];
+    const target = byId.get(rel.to)!;
+    const why = pendingTarget(target.body.name, target.status);
     return (
-      <g key={key + rel.name} className="erd-line">
+      <g key={key + rel.name} className={`erd-line${why ? ' pending' : ''}`}>
         <title>{`${e.body.name} ${rel.name}: ${rel.cardinality.replace(/-/g, ' ')} ${byId.get(rel.to)?.body.name ?? rel.to}`}</title>
         <path d={`M${x1} ${y1} L${x2} ${y2}`} />
         {many.from && <><path className="foot" d={crowsFoot(x1, y1, -ux, -uy)} /><text className="many" x={x1 + ux * 22} y={y1 + uy * 22 - 6} textAnchor="middle">many</text></>}
         {many.to && <><path className="foot" d={crowsFoot(x2, y2, ux, uy)} /><text className="many" x={x2 - ux * 22} y={y2 - uy * 22 - 6} textAnchor="middle">many</text></>}
         <text className="rel" x={(x1 + x2) / 2} y={(y1 + y2) / 2} textAnchor="middle" dy="1.1em">{rel.name}</text>
+        {why && <text className="why" x={(x1 + x2) / 2} y={(y1 + y2) / 2} textAnchor="middle" dy="-0.5em">{why}</text>}
       </g>
     );
   }));
@@ -148,7 +155,7 @@ export function DataDiagram({ entities, promises = new Map() }: { entities: Enti
           </ul>
           <button type="button" className="quiet" onClick={() => setOpen(undefined)}>Close</button>
         </div>
-      ) : <p className="note">Dashed boxes are still in review. Tap a number to see the promises about a property.</p>}
+      ) : <p className="note">Dashed boxes and lines are not approved yet. Tap a number to see the promises about a property.</p>}
     </div>
   );
 }
