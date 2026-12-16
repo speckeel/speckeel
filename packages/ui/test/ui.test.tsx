@@ -165,6 +165,20 @@ it('kind pictures show nested bodies as readable text, never JSON', async () => 
   expect(nested).toContain('<dt>Kind</dt>');
 });
 
+it('an entity card shows its properties as a table and its relations in words', async () => {
+  const { KindBody } = await import('../src/cards.tsx');
+  const body = { name: 'Invite', description: 'A way in.', key: ['id'], properties: [
+    { name: 'id', type: 'id', required: true },
+    { name: 'role', type: 'enum', required: true, limits: { values: ['owner', 'reader'] }, default: 'reader' },
+  ], relations: [{ name: 'project', to: 'ENTITY-002', cardinality: 'many-to-one', required: true }] };
+  const html = renderToString(<KindBody r={{ id: 'ENTITY-001', kind: 'ENTITY', title: 'Invite', summary: '', status: 'in-review', version: 1, tags: [], body } as any} />);
+  const text = html.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  expect(text).toContain('id (key)');
+  expect(text).toContain('one of owner, reader; default &quot;reader&quot;');
+  expect(text).toMatch(/project: many to one ENTITY-002/);
+  expect(text).not.toMatch(/[{}]/);
+});
+
 it('glossary words in text link to their map, longest word first, plurals included', async () => {
   const { Glossed } = await import('../src/graph.tsx');
   const html = renderToString(<Glossed text="Retry runs after a run step fails." terms={[{ id: 'TERM-1', title: 'Run' }, { id: 'TERM-2', title: 'Run step' }]} />);

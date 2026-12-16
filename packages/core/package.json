@@ -8,6 +8,7 @@
     "./ops": "./src/ops.ts",
     "./kinds": "./src/kinds.ts",
     "./flow": "./src/flow.ts",
+    "./entity": "./src/entity.ts",
     "./schema": "./src/schema.ts"
   },
   "dependencies": {

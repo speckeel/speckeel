@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { flowSchema } from './flow.ts';
+import { entitySchema } from './entity.ts';
 
 const s = z.string().min(1);
 const list = z.array(s).default([]);
@@ -86,6 +87,7 @@ export const KINDS = {
   SKILL: z.object({ name: s, instructions: s, triggers: list, tools: list }).strict(),
   RULE: ruleBody,
   WORK: z.object({ task: s, assignee: z.string().optional(), records: list, pr: httpsUrl.optional() }).strict(),
+  ENTITY: entitySchema, // MOD-013: one thing the product stores, with its properties and relations
 } as const;
 
 export type Kind = keyof typeof KINDS;

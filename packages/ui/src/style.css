@@ -395,6 +395,9 @@ blockquote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--line
 .v-req .metric { font-weight: 700; margin: 12px 0 2px; }
 .v-rule p, .v-work p { margin: 6px 0; font-size: 1.05rem; }
 .v-skill .instructions { white-space: pre-wrap; }
+.v-entity table.props { width: 100%; border-collapse: collapse; font-size: .9em; }
+.v-entity table.props th, .v-entity table.props td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line, #ddd); vertical-align: top; }
+.v-entity .relations { padding-left: 1.2em; }
 .v-dec .question { font-size: 1.2rem; font-weight: 700; margin: 12px 0 10px; }
 .v-cr > p:first-child { font-weight: 700; }
 .figure.big .diagram { max-width: 640px; }

@@ -30,6 +30,20 @@ export function Value({ v }: { v: unknown }) {
   return <Fields obj={v as Record<string, unknown>} />;
 }
 
+// Limits and a default, in plain words, for one entity property.
+function limitText(x: { limits?: Record<string, unknown>; default?: unknown; unique?: boolean }) {
+  const l = x.limits ?? {}, out: string[] = [];
+  if (l.values) out.push(`one of ${(l.values as string[]).join(', ')}`);
+  if (l.min !== undefined) out.push(`at least ${l.min}`);
+  if (l.max !== undefined) out.push(`at most ${l.max}`);
+  if (l.min_length !== undefined) out.push(`${l.min_length}+ characters`);
+  if (l.max_length !== undefined) out.push(`up to ${l.max_length} characters`);
+  if (l.pattern) out.push(`matches ${l.pattern}`);
+  if (x.unique) out.push('unique');
+  if (x.default !== undefined) out.push(`default ${JSON.stringify(x.default)}`);
+  return out.join('; ');
+}
+
 export const Fields = ({ obj }: { obj: Record<string, unknown> }) => (
   <dl className="fields">
     {Object.entries(obj).map(([k, v]) => <div key={k}><dt>{human(k)}</dt><dd><Value v={v} /></dd></div>)}
@@ -137,6 +151,23 @@ export function KindBody({ r }: { r: Rec }) {
         {b.pr && (isHttpsUrl(b.pr)
           ? <p><a href={b.pr} target="_blank" rel="noreferrer">Pull request</a></p>
           : <p className="note">Pull request: {b.pr}</p>)}
+      </div>
+    );
+    case 'ENTITY': return (
+      <div className="v-entity">
+        {b.description && <p>{b.description}</p>}
+        {!!b.properties?.length && <table className="props">
+          <thead><tr><th>Property</th><th>Type</th><th>Required</th><th>Limits</th></tr></thead>
+          <tbody>{b.properties.map((x: any) => (
+            <tr key={x.name}>
+              <td>{x.name}{b.key?.includes(x.name) && <span className="note"> (key)</span>}{x.description && <div className="note">{x.description}</div>}</td>
+              <td>{x.type}</td>
+              <td>{x.required ? 'yes' : 'no'}</td>
+              <td>{limitText(x)}</td>
+            </tr>))}</tbody>
+        </table>}
+        {!!b.relations?.length && <><h3>Belongs with</h3><ul className="relations">{b.relations.map((x: any) => (
+          <li key={x.name}>{x.name}: {x.cardinality.replace(/-/g, ' ')} {ref(x.to)}{x.required ? '' : ' (optional)'}</li>))}</ul></>}
       </div>
     );
     case 'DEC': case 'CR': return null;

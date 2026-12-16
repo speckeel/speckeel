@@ -12,6 +12,7 @@ import { projects, records, links, events, identities, runs, invites, grants, gr
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
+import { entityShapeProblems, type Entity } from './entity.ts';
 import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, parseRef, readJourney, REF_KINDS, stepName, toJourney } from './flow.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -43,7 +44,7 @@ export function openDb(path = ':memory:'): DB {
 
 const now = () => new Date().toISOString();
 // Review order for the deck: the words and promises a module is built from come before the module that sums them up.
-const LEAVES = ['TERM', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP'];
+const LEAVES = ['TERM', 'ENTITY', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP'];
 const leafRank = (kind: string) => (kind === 'MOD' ? 99 : LEAVES.includes(kind) ? LEAVES.indexOf(kind) : LEAVES.length);
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 /** Records branch only: never the repo default branch (sync refuses that too). */
@@ -268,6 +269,11 @@ export function createCore(db: DB, project: string) {
     const r = schemaFor.safeParse(body);
     if (!r.success) refuse('schema-valid', `${kind} body invalid: ${z.prettifyError(r.error)}`, 400);
     const out = r.data as Record<string, unknown>;
+    if (kind === 'ENTITY') {
+      // INV-032: names are unique, types are on the list, the key names real properties, limits and defaults fit their type.
+      const problems = entityShapeProblems(out as Entity);
+      if (problems.length) refuse('entity-shape', `Entity shape: ${problems.join('; ')}`, 400);
+    }
     if (kind === 'FLOW') {
       // INV-028: every step has a known actor and known next steps, and every branch says when.
       const j = toJourney(out);

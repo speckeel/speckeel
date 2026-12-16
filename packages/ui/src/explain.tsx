@@ -35,6 +35,11 @@ const SCENES: Record<string, { line: string; art: React.ReactNode }> = {
     <B i={0}><circle className="stop" cx="20" cy="110" r="9" /></B><B i={1}><circle className="stop" cx="120" cy="30" r="9" /></B><B i={2}><circle className="stop" cx="220" cy="110" r="9" /></B>
     <Mover d="M20 110 C60 110 60 30 120 30 S180 110 220 110" />
   </> },
+  ENTITY: { line: 'A kind of thing the app stores: what it holds, and how it belongs to other things.', art: <>
+    <B i={0}><rect className="part-box" x="20" y="40" width="80" height="70" rx="8" /><text x="60" y="58">Project</text></B>
+    <B i={1}><rect className="part-box" x="140" y="40" width="80" height="70" rx="8" /><text x="180" y="58">Invite</text></B>
+    <B i={2}><path className="arrow" d="M100 75h40M132 67l8 8-8 8" /></B>
+  </> },
   DEC: { line: 'A choice only you can make. Pick an option; agents build what you chose and remember why.', art: <>
     <B i={0}><path className="post" d="M120 20v110" /></B>
     <B i={1}><Box x={40} y={30} w={76} t="Option A" /></B>

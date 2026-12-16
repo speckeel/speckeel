@@ -35,6 +35,11 @@ export const KIND: Record<string, KindInfo> = {
     example: 'Sign up, confirm email, pick a plan, land on the dashboard.',
     icon: <><circle cx="5.5" cy="18.5" r="2" /><circle cx="18.5" cy="5.5" r="2" /><path d="M7.5 18.5h6a3 3 0 0 0 0-6h-3a3 3 0 0 1 0-6h6" /></>,
   },
+  ENTITY: {
+    name: 'Entity', plural: 'Entities', says: 'A kind of thing the app stores', hue: 150,
+    example: 'An Invite has an email, a role and a date it expires, and belongs to one Project.',
+    icon: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9h16M8 13h8M8 16.5h5" /></>,
+  },
   DEC: {
     name: 'Choice', plural: 'Choices', says: 'A choice only you can make', hue: 44,
     example: 'Retry failed runs automatically, or ask a person first?',
