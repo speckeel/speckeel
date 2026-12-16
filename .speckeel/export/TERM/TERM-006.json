@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:04.586Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "state (used for life cycle cards)",
@@ -22,14 +22,14 @@
   "kind": "TERM",
   "scope": "v1",
   "source": "DEC-001",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A card's status says where it is in review: draft, in review, approved, or rejected (shown as Sent back).",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Status",
-  "updated_at": "2026-12-15T13:47:35.718Z",
+  "updated_at": "2026-12-16T00:40:04.586Z",
   "updated_by": "agent-bazokhan-cursor-3a583c",
-  "version": 5
+  "version": 6
 }

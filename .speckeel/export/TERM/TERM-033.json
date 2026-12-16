@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:04.937Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "task",
@@ -20,13 +20,13 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An assignment is an owner or reviewer asking one named teammate to think about a choice card and come back with a proposal, with an optional note such as 'Look at cost first'.",
   "tags": [
     "discussion"
   ],
   "title": "Assignment (ask to decide)",
-  "updated_at": "2026-12-15T09:19:51.434Z",
+  "updated_at": "2026-12-16T00:40:04.937Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
