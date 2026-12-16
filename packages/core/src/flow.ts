@@ -72,3 +72,22 @@ export function flowShapeProblems(j: Journey): string[] {
   }
   return out;
 }
+
+/** INV-029: the submit checks. Steps not reachable from start, and steps that neither go on nor end; plus whether any path ends well. */
+export function flowPathProblems(j: Journey) {
+  const byId = new Map(j.steps.map((x) => [x.id, x]));
+  const seen = new Set<string>();
+  for (const queue = [j.start]; queue.length;) {
+    const id = queue.shift()!;
+    if (seen.has(id) || !byId.has(id)) continue;
+    seen.add(id);
+    queue.push(...byId.get(id)!.next.map((n) => n.to));
+  }
+  return {
+    unreachable: j.steps.filter((x) => !seen.has(x.id)),
+    deadEnds: j.steps.filter((x) => !x.next.length && !x.end),
+    noSuccess: !j.steps.some((x) => x.end === 'success'),
+  };
+}
+/** How a refusal names a step: its id and what happens in it. */
+export const stepName = (x: JourneyStep) => `'${x.id}' (${x.action})`;

@@ -12,7 +12,7 @@ import { projects, records, links, events, identities, runs, invites, grants, gr
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
-import { flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, toJourney } from './flow.ts';
+import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, stepName, toJourney } from './flow.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
 export type DB = BetterSQLite3Database<typeof schema>;
@@ -667,6 +667,17 @@ export function createCore(db: DB, project: string) {
       checkVersion(r, version);
       if (!r.summary.trim()) refuse('human-layer-present', `${id} needs a one-sentence summary before it leaves draft`);
       if (detailsNeeded(r)) refuse('details-needed', `${id} has no details yet: fill them in from its explanation with update, then submit`, 400);
+      if (r.kind === 'FLOW') {
+        // INV-029: a journey leaves draft only with no dead ends, no unreachable steps and at least one path that ends well.
+        const { unreachable, deadEnds, noSuccess } = flowPathProblems(toJourney(r.body));
+        const why = deadEnds.length ? ['flow-dead-end', `Nothing happens after ${deadEnds.map(stepName).join(', ')}: add a next step or mark it as an end`]
+          : unreachable.length ? ['flow-unreachable', `No path from the start reaches ${unreachable.map(stepName).join(', ')}`]
+          : noSuccess ? ['flow-dead-end', 'No step ends in success: mark the step where the journey ends well with end success'] : null;
+        if (why) {
+          event(db, { actor: a.id, type: 'refused', record_id: id, reason: why[1], data: { rule: why[0] } });
+          refuse(why[0], `${id}: ${why[1]}`, 400);
+        }
+      }
       return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
     },
 

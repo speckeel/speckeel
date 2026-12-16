@@ -117,3 +117,29 @@ describe('INV-031: old journeys keep working', () => {
     expect((after.body as any).steps.map((s: any) => s.action)).toEqual(['Signs up', 'Sends email', 'Opens the link']);
   });
 });
+
+describe('INV-029: a journey has no dead ends and no unreachable steps', () => {
+  const submit = (body: unknown) => { const d = save(body); return () => c.submit(agent, d.id, d.version); };
+
+  it('accepts a journey where every step is reachable and the approve path ends in success, loops included', () => {
+    expect(submit(reviewJourney())().status).toBe('in-review');
+  });
+
+  it('drafts may be incomplete; submit refuses a dead end, an unreachable step and a journey with no success, naming the steps', () => {
+    const dead = reviewJourney();
+    delete dead.steps[3].end;
+    let e = refusal(submit(dead));
+    expect([e.rule, e.status]).toEqual(['flow-dead-end', 400]);
+    expect(e.message).toContain("'s4' (SpecKeel marks it approved)");
+
+    const lost = reviewJourney();
+    lost.steps.push({ id: 's6', actor: 'sk', action: 'Nobody gets here', end: 'failure' });
+    e = refusal(submit(lost));
+    expect(e.rule).toBe('flow-unreachable');
+    expect(e.message).toContain("'s6' (Nobody gets here)");
+
+    const sad = reviewJourney();
+    sad.steps[3].end = 'failure';
+    expect(refusal(submit(sad)).rule).toBe('flow-dead-end');
+  });
+});
