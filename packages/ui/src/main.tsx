@@ -1,3 +1,4 @@
+import { DataDiagram } from './erd.tsx';
 import { StrictMode, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -215,16 +216,26 @@ const BY_LABEL = { k: (v: string) => kindOf(v).plural, t: (v: string) => `Tagged
 
 function Area({ by, value }: { by: 'k' | 't' | 's'; value: string }) {
   const [rows] = useLoad(() => call<Row[]>('find', { [{ k: 'kind', t: 'tag', s: 'status' }[by]]: value, limit: 2000 }), [by, value]);
-  const visual = by === 'k' && (value === 'SM' || value === 'FLOW');
+  const entities = by === 'k' && value === 'ENTITY';
+  const visual = by === 'k' && (value === 'SM' || value === 'FLOW' || entities);
   // Diagrams need bodies, which find leaves out; areas are small, so read each record.
-  const [full] = useLoad(() => visual && rows.data ? Promise.all(rows.data.filter((r) => r.status !== 'rejected').map((r) => call<Rec>('get', { id: r.id }))) : Promise.resolve([]), [visual, rows.data]);
+  // The data diagram keeps sent-back entities (not withdrawn ones), so a line to one still shows (SC-035).
+  const [full] = useLoad(() => visual && rows.data ? Promise.all(rows.data.filter((r) => entities ? !r.tags?.includes('withdrawn') : r.status !== 'rejected')
+    .map((r) => call<Rec>('get', { id: r.id }))) : Promise.resolve([]), [visual, rows.data]);
+  // The promises behind the data diagram's marks, read once for their titles.
+  const [promises] = useLoad(async () => {
+    const ids = [...new Set((entities ? full.data ?? [] : []).flatMap((r) => r.links.filter((l) => l.rel === 'constrains' && l.to === r.id).map((l) => l.from)))];
+    const got = await Promise.all(ids.map((id) => call<Rec>('get', { id }).catch(() => undefined)));
+    return new Map(got.filter((x): x is Rec => !!x).map((x) => [x.id, { id: x.id, title: x.title, statement: (x.body as { statement?: string }).statement }]));
+  }, [entities, full.data]);
   if (!rows.data) return <Failed error={rows.error} />;
   const owner = active()!.role === 'owner';
   return (
     <>
       <PageHead back={['#/browse', 'Browse']} title={<span className="area-h">{by === 'k' && <KindIcon kind={value} size="l" />}{BY_LABEL[by](value)}</span>}
         action={by === 'k' && value === 'RULE' && owner && <a className="button small" href="#/rule">New rule</a>} />
-      {visual ? (full.data ?? []).map((r) => (
+      {entities ? <figure className="figure"><DataDiagram entities={full.data ?? []} promises={promises.data ?? undefined} /></figure>
+      : visual ? (full.data ?? []).map((r) => (
         <figure key={r.id} className="figure">
           <figcaption><a href={`#/r/${r.id}`}>{r.title}</a> <Chip status={r.status} /></figcaption>
           {r.kind === 'SM' ? <StateDiagram body={r.body as any} /> : <SwimlaneDiagram body={r.body} />}

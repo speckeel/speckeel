@@ -1136,3 +1136,21 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .add-card-form small { font-weight: 400; color: var(--muted); }
 .add-card-form small.need { color: var(--danger, #b42318); }
 .details-needed { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; border: 1px dashed var(--line); color: var(--muted); margin-left: 6px; }
+
+/* Data diagram (TERM-052): entities as boxes, relations as lines, crow's feet for "many" */
+.erd svg { display: block; }
+.erd-box rect { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.4; }
+.erd-box.pending rect { stroke-dasharray: 6 4; }
+.erd-box .rule { stroke: var(--line); }
+.erd-box .name { font: 700 13px var(--sans); fill: var(--link); }
+.erd-prop text { font: 12px var(--mono); fill: var(--ink); }
+.erd-prop.key text:first-child { font-weight: 700; text-decoration: underline; }
+.erd-prop .type { fill: var(--muted); }
+.erd-line path { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.erd-line text { font: 600 11px var(--sans); fill: var(--muted); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; }
+.erd-mark { cursor: pointer; }
+.erd-mark circle { fill: var(--primary); }
+.erd-mark text { font: 700 10px var(--sans); fill: var(--sheet); pointer-events: none; }
+.erd-mark.focus circle, .erd-mark:focus-visible circle { stroke: var(--link); stroke-width: 3; }
+.erd-mark:focus-visible { outline: none; }
+.erd-promises { margin: 0 0 6px; padding-left: 1.2em; }

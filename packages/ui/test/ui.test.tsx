@@ -375,3 +375,37 @@ describe('public read-only links', async () => {
     expect(titles).not.toContain('Money going back to the payer.');
   });
 });
+
+describe('SC-034: the data diagram', () => {
+  const project = { id: 'ENTITY-001', title: 'Project', status: 'in-review', body: { name: 'Project', key: ['id'], properties: [{ name: 'name', type: 'string', required: true }, { name: 'id', type: 'id', required: true }], relations: [] }, links: [] };
+  const invite = { id: 'ENTITY-002', title: 'Invite', status: 'in-review', body: { name: 'Invite', key: ['id'], properties: [
+    { name: 'role', type: 'enum', required: false, limits: { values: ['owner', 'reviewer', 'reader'] } },
+    { name: 'id', type: 'id', required: true }, { name: 'email', type: 'email', required: true }, { name: 'expires_at', type: 'datetime', required: true },
+  ], relations: [{ name: 'project', to: 'ENTITY-001', cardinality: 'many-to-one', required: true, on_delete: 'cascade' }] },
+  links: [{ from: 'INV-040', rel: 'constrains', to: 'ENTITY-002', property: 'email' }] };
+
+  it('draws both entities dashed, joined by one line with many on the Invite side, and marks email', async () => {
+    const { DataDiagram, erdLayout, propertyOrder, manyEnds } = await import('../src/erd.tsx');
+    const html = renderToString(<DataDiagram entities={[project, invite] as any} promises={new Map([['INV-040', { id: 'INV-040', title: 'An invite email is used once per open invite in a project' }]])} />);
+    expect(html.match(/class="erd-box pending"/g)).toHaveLength(2);
+    expect(html.match(/class="erd-line"/g)).toHaveLength(1);
+    expect(html.match(/class="many"/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="1 promise about Invite email"');
+    expect(html.match(/class="erd-mark/g)).toHaveLength(1);
+    // The "many" end sits at the Invite box.
+    const { box } = erdLayout([project, invite] as any);
+    const m = html.match(/class="many" x="([\d.]+)" y="([\d.]+)"/)!;
+    const [mx] = [Number(m[1])], inv = box.get('ENTITY-002')!, pro = box.get('ENTITY-001')!;
+    expect(Math.abs(mx - (inv.x + inv.w / 2))).toBeLessThan(Math.abs(mx - (pro.x + pro.w / 2)));
+    expect(manyEnds('many-to-one')).toEqual({ from: true, to: false });
+    // Key, then required, then the rest.
+    expect(propertyOrder(invite.body as any).map((p) => p.name)).toEqual(['id', 'email', 'expires_at', 'role']);
+  });
+
+  it('draws approved entities solid', async () => {
+    const { DataDiagram } = await import('../src/erd.tsx');
+    const html = renderToString(<DataDiagram entities={[{ ...project, status: 'approved' }] as any} />);
+    expect(html).toContain('class="erd-box"');
+    expect(html).not.toContain('pending');
+  });
+});
