@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.712Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "A new kind of request on a card, kept apart from review: stored as events and a request row, read by the briefing, shown as a mark in the app. The rewrite itself still goes through existing writes (update for drafts and cards in review, change request for approved cards), with an extra check that only wording changed.",
     "interfaces": [
@@ -25,14 +25,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; today only send back, Need more info and changed-my-mind exist (core.ts feedback())",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This planned part lets a person ask an agent to rewrite how a card says something, such as shorter, clearer or with a diagram, without approving, sending back or changing what the card means.",
   "tags": [
     "module",
     "wording"
   ],
   "title": "Wording requests (ask an agent to reword a card)",
-  "updated_at": "2026-12-16T07:33:46.501Z",
+  "updated_at": "2026-12-16T08:59:14.712Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

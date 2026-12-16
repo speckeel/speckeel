@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:17.318Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "New tables and ops next to the records core: assignments, proposals with their revisions, discussion threads and replies. The final decision still goes through the existing review approve on the DEC card, so approval rules stay in the records core.",
     "interfaces": [
@@ -23,7 +23,7 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This planned part lets an owner or reviewer ask a teammate to think about a choice card, lets that teammate propose an option with their reasons, lets both discuss it in threads, and ends with one person accepting a proposal or picking another option.",
   "tags": [
     "module",
@@ -31,7 +31,7 @@
     "review"
   ],
   "title": "Team discussions and decision proposals",
-  "updated_at": "2026-12-16T03:00:51.416Z",
+  "updated_at": "2026-12-16T08:59:17.318Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 5
+  "version": 6
 }

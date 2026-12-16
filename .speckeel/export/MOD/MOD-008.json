@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:17.600Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/cli/src/main.ts and packages/speckeel/bin.js. Runs ops through callOp; the only things it does itself are init, serve, export, rebuild, project add --db and mcp.",
     "interfaces": [
@@ -23,14 +23,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/cli/src/main.ts:66",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The speckeel command sets a repository up for SpecKeel, runs a local server, exports or rebuilds a project, and runs any operation from the terminal.",
   "tags": [
     "module",
     "cli"
   ],
   "title": "Command line (speckeel / sk)",
-  "updated_at": "2026-12-15T08:22:55.390Z",
+  "updated_at": "2026-12-16T08:59:17.600Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

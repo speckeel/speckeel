@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.562Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "A table of build marks per card, kept outside the records row, plus reads in search, briefing, the Specs page and the export. It never touches review status, versions or the review rules.",
     "interfaces": [
@@ -24,14 +24,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Baz's request, 2026-12-16; today only scenario runs (kb_record_run), Task cards and the unused 'implements' link touch this",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This planned part gives each approved card a side mark saying whether the code does what it says yet (not started, in progress, built, or needs update), backed by a commit or pull request, so people and agents can ask for 'the ones we have not started'.",
   "tags": [
     "module",
     "build-status"
   ],
   "title": "Build status (is a card in the code yet)",
-  "updated_at": "2026-12-16T07:33:46.688Z",
+  "updated_at": "2026-12-16T08:59:14.562Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

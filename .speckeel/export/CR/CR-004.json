@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.412Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -49,7 +49,7 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Align with the approved choices DEC-024 (simple-form) and DEC-028 (draft): the story assumed the required-fields form and straight-to-review, which were not picked.",
   "tags": [
     "ui",
@@ -57,7 +57,7 @@
     "review"
   ],
   "title": "Change SC-041: A person adds a card from inside a part on the Specs page",
-  "updated_at": "2026-12-16T08:29:34.469Z",
+  "updated_at": "2026-12-16T08:59:14.412Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

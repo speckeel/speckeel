@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.859Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "A new card kind and its checks in the records core, plus a data diagram in the review app. An entity describes shape only; rules about it are INV cards linked to it.",
     "interfaces": [
@@ -24,14 +24,14 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This planned part adds a new card kind, ENTITY (shown as Entity), that describes one thing the product stores, such as a User or an Invoice, with a table of its properties and its relations to other entities, drawn in the app as a data (ER) diagram.",
   "tags": [
     "module",
     "entities"
   ],
   "title": "Data entities (ENTITY) with a data diagram",
-  "updated_at": "2026-12-15T09:43:59.939Z",
+  "updated_at": "2026-12-16T08:59:14.859Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

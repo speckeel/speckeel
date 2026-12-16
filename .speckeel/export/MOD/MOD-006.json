@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:17.883Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/core/src/export.ts (exportFiles, exportAll, rebuild) and packages/server/src/github.ts (syncProject, createSync, webhooks), plus installationChange in packages/server/src/onboard.ts.",
     "interfaces": [
@@ -37,14 +37,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This part writes each project's cards to its GitHub repository as plain files on a records branch, opens one pull request for them, and turns pushes, pull requests and CI results into timeline entries.",
   "tags": [
     "module",
     "git"
   ],
   "title": "Git export and GitHub sync",
-  "updated_at": "2026-12-15T08:22:54.995Z",
+  "updated_at": "2026-12-16T08:59:17.883Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

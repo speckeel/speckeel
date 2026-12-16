@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:14.224Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -21,14 +21,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Align with the approved choice DEC-023 (target-in-review): a relation may point to an entity that is in review, so entities in a loop can be approved in any order.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "Change INV-033: Relations point to entities in the same project",
-  "updated_at": "2026-12-16T08:29:04.610Z",
+  "updated_at": "2026-12-16T08:59:14.224Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

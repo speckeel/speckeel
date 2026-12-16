@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:17.742Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/ui/src (React, Vite). Talks to the server only through call(op) with the session cookie and the x-speckeel-project header; holds no rules of its own beyond staging decisions locally.",
     "interfaces": [
@@ -33,14 +33,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/ui/src/review.tsx:95",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The review app is the phone-first website where people review cards in a swipe deck, list or table, read the approved spec as a document, and manage projects, people and agent connections.",
   "tags": [
     "module",
     "ui"
   ],
   "title": "Review app (web UI)",
-  "updated_at": "2026-12-15T08:22:55.188Z",
+  "updated_at": "2026-12-16T08:59:17.742Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

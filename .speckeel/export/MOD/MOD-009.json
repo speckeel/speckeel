@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:17.460Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/core/src/insight.ts (allEdges, buildGraph, preferences, ADVICE) and learn/setLearned/children inside createCore. Read models only, except learn, which creates SKILL cards.",
     "interfaces": [
@@ -25,14 +25,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/insight.ts:72",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This part draws how cards relate to each other and learns what reviewers keep sending back, turning repeated reasons into plain instructions and style cards for agents.",
   "tags": [
     "module",
     "insight"
   ],
   "title": "Map and learning from reviews",
-  "updated_at": "2026-12-15T08:22:55.564Z",
+  "updated_at": "2026-12-16T08:59:17.460Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
