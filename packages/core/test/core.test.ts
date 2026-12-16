@@ -195,6 +195,19 @@ describe('history, comments, me', () => {
     expect(refusedBy(() => c.comment(reader, 'TERM-999', 'x'))).toBe('not-found');
   });
 
+  it('GAP-004: only owners and reviewers flag changed my mind or ask; feedback ignores revisit comments from others', () => {
+    const a = approved();
+    expect(refusedBy(() => c.comment(agent, a.id, 'Changed', true))).toBe('reviewers-only');
+    expect(refusedBy(() => c.comment(reader, a.id, '', false, [], ['What is a run?']))).toBe('reviewers-only');
+    c.comment(reader, a.id, 'Plain comment is fine');
+    expect(c.briefing('anything').feedback).toEqual([]);
+    // an old revisit comment written by an agent before this check is not shown as a human's change of mind
+    c.db.insert(events).values({ project_id: 'p', id: 9999, at: new Date().toISOString(), actor: 'agent', type: 'comment', record_id: a.id, reason: 'old', data: { revisit: true } }).run();
+    expect(c.briefing('anything').feedback).toEqual([]);
+    c.comment(rev, a.id, 'Runs can be paused', true);
+    expect(c.briefing('anything').feedback.map((f) => f.id)).toEqual([a.id]);
+  });
+
   it('me names the identity, role and project', () => {
     expect(c.me(rev)).toEqual({ id: 'rev', role: 'reviewer', project: { id: 'p', name: 'p', repo: null, branch: 'speckeel/records', connected: true } });
   });

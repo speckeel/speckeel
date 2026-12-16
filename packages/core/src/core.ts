@@ -250,6 +250,10 @@ export function createCore(db: DB, project: string) {
   const get = (id: string) => db.select().from(records).where(and(inRecords, eq(records.id, id))).get();
   const must = (id: string) => get(id) ?? refuse('not-found', `${id} does not exist`, 404);
 
+  const isHuman = (role: string | undefined) => role === 'owner' || role === 'reviewer';
+  // The role an identity holds in this project now (GAP-004: feedback trusts only owners' and reviewers' revisit comments).
+  const roleOf = (id: string) => db.select({ role: identities.role }).from(identities)
+    .where(and(eq(identities.project_id, project), eq(identities.id, id))).get()?.role;
   const ownerOnly = (a: Actor, what: string) => a.role !== 'owner' && refuse('owner-only', `Only an owner ${what}`);
   const canWrite = (a: Actor) => a.role === 'reader' && refuse('readers-read-only', 'Readers can read and comment only');
   const rulesOwnerOnly = (a: Actor, kind: string) =>
@@ -365,7 +369,7 @@ export function createCore(db: DB, project: string) {
       const mine = evs.filter((e) => e.record_id === r.id);
       if (r.status === 'approved') {
         const since = mine.findLastIndex((e) => e.type === 'approve' || e.type === 'apply-change');
-        const asks = mine.slice(since + 1).filter((e) => e.type === 'comment' && (e.data as any)?.revisit)
+        const asks = mine.slice(since + 1).filter((e) => e.type === 'comment' && (e.data as any)?.revisit && isHuman(roleOf(e.actor)))
           .filter((e) => !crs.some((cr) => (cr.body as any).target === r.id && cr.created_at >= e.at));
         if (asks.length) out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: asks.map(said),
           next: 'A human changed their mind on this approved record: propose a change with kb_propose_change.' + answer(asks.map(said)) });
@@ -959,9 +963,12 @@ export function createCore(db: DB, project: string) {
 
     // Comments are events: every role may comment, readers included; they never change a record.
     // revisit: a human's "changed my mind" on an approved record; it waits in the briefing until a change request answers it.
+    // GAP-004: only owners and reviewers may flag "changed my mind" or ask for terms to be explained.
     comment(a: Actor, id: string, text: string, revisit = false, tags: string[] = [], asks: string[] = []) {
       must(id);
       asks = asks.map((x) => x.trim()).filter(Boolean);
+      if ((revisit || asks.length) && !isHuman(a.role))
+        refuse('reviewers-only', 'Only an owner or reviewer can flag "changed my mind" or ask for terms to be explained; plain comments are open to every role');
       tags = askTags(tags, asks);
       const data = revisit || tags.length ? { ...(revisit && { revisit }), ...(tags.length && { tags }), ...(asks.length && { asks }) } : null;
       event(db, { actor: a.id, type: 'comment', record_id: id, reason: text, data });

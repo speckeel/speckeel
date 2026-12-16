@@ -235,7 +235,7 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'comment', method: 'POST', path: '/records/:id/comments', cli: 'comment', args: ['id', 'text'],
-    description: 'Comment on a record (any role, readers included). Stored as an event.',
+    description: 'Comment on a record (any role, readers included). Stored as an event. Only owners and reviewers may set revisit or asks.',
     input: z.object({ id, text: z.string().min(1).max(2000), revisit: z.boolean().optional().describe('Changed my mind: ask the agent to propose a change to this approved record'), tags: z.array(z.string().max(40)).max(10).optional(), asks }),
     run: (c, a, i) => c.comment(a, i.id, i.text, i.revisit, i.tags, i.asks),
   },
