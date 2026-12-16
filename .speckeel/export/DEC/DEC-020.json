@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:03.643Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "flag",
     "options": [
       {
         "cons": [
@@ -28,6 +29,7 @@
       }
     ],
     "question": "Should uniqueness be a flag on a property, or always a promise card linked to it?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T09:42:04.471Z",
@@ -37,13 +39,13 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The plan keeps rules like 'an email is never used twice' as promise cards, but uniqueness is so common that a simple 'unique' tick on the property may be easier, so we need to choose.",
   "tags": [
     "entities"
   ],
   "title": "Is 'unique' a property flag or a promise card?",
-  "updated_at": "2026-12-15T09:44:02.235Z",
+  "updated_at": "2026-12-16T01:30:03.643Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

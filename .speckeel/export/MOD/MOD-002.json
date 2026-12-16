@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:04.368Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/core/src/ops.ts: the OPS array and callOp. Holds no rules of its own: every op calls the records core, which does the checking.",
     "interfaces": [
@@ -30,14 +30,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/ops.ts:38",
-  "status": "in-review",
+  "status": "approved",
   "summary": "One list of operations defines every action once, and the web API, the agent tools and the terminal commands are all generated from it, so the three cannot drift apart.",
   "tags": [
     "module",
     "interfaces"
   ],
   "title": "Shared operation list",
-  "updated_at": "2026-12-15T08:22:54.213Z",
+  "updated_at": "2026-12-16T01:30:04.368Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

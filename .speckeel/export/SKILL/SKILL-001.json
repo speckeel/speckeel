@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:04.182Z",
+  "approved_by": "owner",
   "body": {
     "instructions": "1. kb_projects; scan each project the person named (all of them if they said 'my projects'), one at a time. Never put cards of two projects in one conflict.\n2. kb_briefing with 'conflict scan'. Handle its feedback first: recheck every outdated conflict (update clash points to the new versions, or withdraw it with reason 'fixed elsewhere'), and propose follow-up changes for decided conflicts.\n3. kb_search status approved, full. Also kb_search kind CONFLICT to load open and dismissed fingerprints.\n4. Group cards that talk about the same thing: same TERM word used in title, summary or body; shared tag; same parent part (derived-from MOD); a link between them; same number with the same unit. Compare cards only inside a group.\n5. A conflict is one of the conflict types (promise-clash, story-breaks-promise, story-breaks-lifecycle, word-clash, decision-ignored, number-clash, flow-order) where both statements cannot be true in the same version of the product. NOT a conflict: one card is scope 'later' and the other 'v1' about different releases; one card is more detailed than the other but agrees; something is missing (file a GAP instead); wording or style; a draft or in-review card (it is still in review).\n6. For each conflict, build the fingerprint; skip it if an open conflict has it, or a dismissed one has it at the same versions. Count skips.\n7. File the CONFLICT: type, severity (critical: cannot build both, or data or money would be lost; high: agents would build different behaviour; medium: a person would be confused or a test would fail; low: wording only), at least two clash points with exact quotes, and a plain explanation of what goes wrong if nobody fixes it. Link it 'involves' to each card.\n8. File its DEC: one option per side ('Keep INV-x, change SC-y'), each with must_change listing the cards that would change; one 'Not a conflict' option with no must_change; add a merged option only if a clear wording satisfies both. Link the DEC derived-from the conflict. Do not pick an option.\n9. kb_submit both. Never decide, dismiss or approve anything.\n10. kb_log per project: cards read, groups compared, conflicts filed (ids and severity), skipped as duplicate, skipped as dismissed. Tell the person the counts and the critical and high ones.",
     "name": "sk-conflict-scan",
@@ -29,14 +29,14 @@
   "kind": "SKILL",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This skill tells an agent how to scan each project it can reach for conflicts between approved cards, what counts and what does not, how to avoid filing duplicates, and what to file for each real conflict.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "sk-conflict-scan: find conflicts in approved cards",
-  "updated_at": "2026-12-15T09:39:26.318Z",
+  "updated_at": "2026-12-16T01:30:04.182Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

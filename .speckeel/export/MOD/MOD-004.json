@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:30:04.565Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/server/src/index.ts createApp, packages/server/src/onboard.ts, packages/server/src/mail.ts, packages/server/src/seal.ts. Turns HTTP into op calls on the records core; holds no record rules.",
     "interfaces": [
@@ -35,14 +35,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/server/src/index.ts:29",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The web server serves the site, the app and the API from one process, signs people in with GitHub or an emailed link, and walks them through creating a project for a repository.",
   "tags": [
     "module",
     "server"
   ],
   "title": "Web server and sign-in",
-  "updated_at": "2026-12-15T08:22:54.620Z",
+  "updated_at": "2026-12-16T01:30:04.565Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

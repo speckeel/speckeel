@@ -46,7 +46,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Swimlanes for journeys and the data diagram for entities are drawn in the app; we need to choose whether exports also carry the pictures or only the text.",
   "tags": [
     "flows",
@@ -54,7 +54,7 @@
     "ui"
   ],
   "title": "Should diagrams go into the PDF and Markdown export?",
-  "updated_at": "2026-12-15T09:43:49.557Z",
+  "updated_at": "2026-12-16T01:30:03.354Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
