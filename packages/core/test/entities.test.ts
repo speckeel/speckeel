@@ -264,3 +264,37 @@ describe('INV-035: an entity cannot be removed while others point to it', () => 
     expect(c.review(reviewer, cr2.id, cr2.version, 'approve').status).toBe('approved');
   });
 });
+
+describe('SC-036: a property a promise depends on cannot be removed first', () => {
+  const reviewer: Actor = { id: 'sara', role: 'reviewer', project: 'p' };
+  beforeEach(() => createIdentity(db, 'p', reviewer.id, reviewer.role));
+  const approve = (id: string) => {
+    c.submit(agent, id, (c.get(id) as any).version);
+    return c.review(reviewer, id, (c.get(id) as any).version, 'approve');
+  };
+
+  it('refuses removing email while the promise names it, then allows it once the promise changes', () => {
+    const i = save(invite());
+    const p = c.create(agent, { kind: 'INV', title: 'Email used once', summary: 'An invite email is used once per project.',
+      body: { statement: 'An invite email is used once per open invite in a project.', breaks: 'A second open invite for the same email.' } as any });
+    c.link(agent, p.id, 'constrains', i.id, 'email');
+    approve(i.id); approve(p.id);
+
+    const noEmail = invite(); noEmail.properties.splice(1, 1);
+    const cr = c.proposeChange(agent, i.id, (c.get(i.id) as any).version, { body: noEmail, summary: 'An invite without an email.' }, 'Invites are links only.');
+    const e = refusal(() => c.review(reviewer, cr.id, cr.version, 'approve'));
+    expect(e.rule).toBe('entity-in-use');
+    expect(e.message).toContain(p.id);
+
+    // The promise changes through its own approved change request to stop naming email.
+    const pv = c.get(p.id) as any;
+    const pcr = c.proposeChange(agent, p.id, pv.version, { body: { statement: 'An open invite link is used once.', breaks: 'A link used twice.' }, summary: 'An open invite link is used once.' }, 'Invites are links only.');
+    c.review(reviewer, pcr.id, pcr.version, 'approve');
+
+    const before = (c.get(i.id) as any).version;
+    expect(c.review(reviewer, cr.id, cr.version, 'approve').status).toBe('approved');
+    const after = c.get(i.id) as any;
+    expect(after.version).toBe(before + 1);
+    expect(after.body.properties.map((x: any) => x.name)).not.toContain('email');
+  });
+});
