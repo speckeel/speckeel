@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:18.362Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/core/src/core.ts createCore(db, project): records, links, events, runs of one project, scoped by project_id. It decides who may change what; it does not handle sign-in, HTTP, git or the screens.",
     "interfaces": [
@@ -31,14 +31,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/core.ts:239",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The records core stores every card of a project, checks every change against the built-in guards and the project's own rules, and writes each change together with a timeline entry.",
   "tags": [
     "module",
     "core"
   ],
   "title": "Records core",
-  "updated_at": "2026-12-15T08:22:54.028Z",
+  "updated_at": "2026-12-16T08:59:18.362Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

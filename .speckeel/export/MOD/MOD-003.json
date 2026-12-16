@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T08:59:18.211Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "packages/core/src/core.ts lines 55-236 and the people functions inside createCore (invite, invites, inviteChange, member, createIdentity, identities, revokeIdentity, createProject); tables identities, invites, grants, grant_projects in packages/core/src/schema.ts.",
     "interfaces": [
@@ -35,14 +35,14 @@
   "kind": "MOD",
   "scope": "v1",
   "source": "packages/core/src/core.ts:155",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This part knows who may act in each project: people and agents with a role, invites that let new people join, and agent connections that can cover several projects with one token.",
   "tags": [
     "module",
     "access"
   ],
   "title": "People, roles and access",
-  "updated_at": "2026-12-15T08:22:54.406Z",
+  "updated_at": "2026-12-16T08:59:18.211Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
