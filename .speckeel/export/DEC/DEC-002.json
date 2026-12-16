@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T01:29:59.293Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "refresh",
     "options": [
       {
         "cons": [
@@ -39,6 +40,7 @@
       }
     ],
     "question": "Should agent tokens from the connect screen and the command line expire?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-15T08:19:36.307Z",
@@ -48,7 +50,7 @@
   "kind": "DEC",
   "scope": "v1",
   "source": "packages/site/src/docs/security.html:55",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Agent tokens never expire and there are no refresh tokens, which the security page lists as a known gap, so we need to choose whether to keep it that way.",
   "tags": [
     "access",
@@ -56,7 +58,7 @@
     "security"
   ],
   "title": "Should agent tokens expire?",
-  "updated_at": "2026-12-15T08:23:25.498Z",
+  "updated_at": "2026-12-16T01:29:59.294Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
