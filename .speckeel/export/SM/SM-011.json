@@ -1,0 +1,109 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "states": [
+      "open",
+      "answered",
+      "done",
+      "declined",
+      "cancelled",
+      "outdated"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "mark on the card changes to 'Reworded: waiting for you'"
+        ],
+        "event": "an agent writes an update or change request carrying this request id",
+        "from": "open",
+        "guard": "wording-only check passes (see 'A rewrite for a wording request may change only wording')",
+        "to": "answered"
+      },
+      {
+        "effects": [
+          "mark removed",
+          "timeline event wording-done"
+        ],
+        "event": "the rewrite is accepted",
+        "from": "answered",
+        "guard": "approved card: its wording-only Edit is approved; other cards: the asker taps Looks good, or the card is approved at the rewritten version",
+        "to": "done"
+      },
+      {
+        "effects": [
+          "the note is added to the request and shows in the next briefing"
+        ],
+        "event": "the asker taps 'Try again' with a note, or the Edit is sent back",
+        "from": "answered",
+        "to": "open"
+      },
+      {
+        "effects": [
+          "a waiting Edit is withdrawn; an in-place rewrite is undone as a new version",
+          "mark removed"
+        ],
+        "event": "the asker taps 'Keep the old wording'",
+        "from": "answered",
+        "to": "declined"
+      },
+      {
+        "effects": [
+          "mark removed"
+        ],
+        "event": "the asker or an owner cancels it",
+        "from": "open",
+        "to": "cancelled"
+      },
+      {
+        "effects": [
+          "a waiting Edit is withdrawn",
+          "mark removed"
+        ],
+        "event": "the asker or an owner cancels it",
+        "from": "answered",
+        "to": "cancelled"
+      },
+      {
+        "effects": [
+          "leaves the briefing",
+          "the asker sees 'The card changed; still want this?'"
+        ],
+        "event": "the card's version changes by any write that does not carry this request id",
+        "from": "open",
+        "to": "outdated"
+      },
+      {
+        "effects": [
+          "the request now points at the current version"
+        ],
+        "event": "the asker taps Renew",
+        "from": "outdated",
+        "to": "open"
+      },
+      {
+        "effects": [],
+        "event": "the asker taps Drop it",
+        "from": "outdated",
+        "to": "cancelled"
+      }
+    ]
+  },
+  "created_at": "2026-12-16T07:30:01.751Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The request has its own small life cycle so the card's review status never has to move. 'Accepted' means the rewrite is in effect: for an approved card, its wording-only Edit was approved; for any other card, the asker tapped 'Looks good' or the card was approved at the rewritten version.",
+  "id": "SM-011",
+  "kind": "SM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "draft",
+  "summary": "A wording request is open until an agent answers it with a rewrite; the person then accepts it (done), asks for another try (open again) or keeps the old wording (declined), and a request can also be cancelled or go outdated if the card changes first.",
+  "tags": [
+    "wording",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a wording request",
+  "updated_at": "2026-12-16T07:30:01.751Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

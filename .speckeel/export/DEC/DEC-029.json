@@ -1,0 +1,70 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "still one approval per rewrite"
+        ],
+        "id": "light-cr",
+        "label": "Through a change request marked wording-only; the card stays approved and a person approves the Edit, shown as 'Same meaning, new wording'",
+        "pros": [
+          "keeps INV-002: nothing approved changes without a person",
+          "the card's status never moves",
+          "quick to review: before and after side by side"
+        ]
+      },
+      {
+        "cons": [
+          "approved text no person read; agents may build from a rewrite that quietly changed the meaning",
+          "needs an exception to INV-002"
+        ],
+        "id": "apply-now",
+        "label": "Applied at once as a new version, with an Undo for people; no review",
+        "pros": [
+          "no extra approval",
+          "fastest"
+        ]
+      },
+      {
+        "cons": [
+          "a new exception to INV-003 for wording-only Edits",
+          "in a team, the rewrite is checked by one person only"
+        ],
+        "id": "asker-confirms",
+        "label": "Applied when the person who asked taps 'Looks good' on the rewrite, even if they wrote the last change (no-self-approval does not apply to wording-only Edits)",
+        "pros": [
+          "the person who asked decides, in one tap",
+          "a person still reads it before it counts"
+        ]
+      }
+    ],
+    "question": "When an agent rewrites an approved card to answer a wording request, how does the new wording become the approved text?",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:28:58.533Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz wants rewording that does not touch approval. With a change request, the card itself stays approved the whole time and agents keep building from the old wording until the new one is approved; only the small Edit card is reviewed. Applying at once is faster but means words no person read become the approved text, which the approved rule INV-002 exists to stop. I suggest the light change request: it keeps INV-002 whole, the card never leaves approved, and the review app can show it as 'Same meaning, new wording' so approving it takes one look.",
+  "glossary": [
+    {
+      "explanation": "A small separate card that holds the new values for an approved card and a reason. The approved card changes only when a person approves the Edit; until then everyone keeps reading the old approved text.",
+      "term": "Change request (Edit)"
+    }
+  ],
+  "id": "DEC-029",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; INV-002 approved cards are frozen",
+  "status": "draft",
+  "summary": "An approved card can only change through a change request a person approves, so we need to choose whether a wording-only rewrite still needs that approval or may be applied straight away because it keeps the meaning.",
+  "tags": [
+    "wording",
+    "review",
+    "lifecycle"
+  ],
+  "title": "How does a rewording of an approved card get applied?",
+  "updated_at": "2026-12-16T07:28:58.533Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

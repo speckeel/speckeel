@@ -16,13 +16,27 @@
       },
       {
         "cons": [
-          "the card is not complete until an agent or the author fills the details"
+          "the card is not complete until an agent or the author fills the details",
+          "needs a way to save a card whose details are still empty"
         ],
         "id": "simple-form",
         "label": "A 'New card' form with title, summary and plain text; an agent fills in the details later",
         "pros": [
           "quick to capture an idea",
           "works on a phone"
+        ]
+      },
+      {
+        "cons": [
+          "7 small forms to build and keep in step with the schemas",
+          "fields like a story's given/when/then need a list editor"
+        ],
+        "id": "required-fields",
+        "label": "A short form per common kind (word, promise, story, choice, gap, journey, part) with only the fields its schema requires, and an optional 'Ask an agent to complete it'",
+        "pros": [
+          "the card is valid and reviewable the moment it is saved",
+          "still short enough for a phone",
+          "the agent can add examples, diagrams and words explained afterwards"
         ]
       },
       {
@@ -36,24 +50,24 @@
         ]
       }
     ],
-    "question": "Should the web app let reviewers and owners draft new cards?",
+    "question": "Should the web app let reviewers and owners draft new cards, and how complete should the form be?",
     "reversible": true
   },
   "created_at": "2026-12-16T02:56:22.456Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "The same review rules would apply whichever way a card is drafted: someone else must approve it. The question is only how easy the app makes it.",
+  "explain": "The same review rules would apply whichever way a card is drafted: someone else must approve it, except in solo mode. A card's details must always match its kind's schema, so a form that only takes plain text needs an agent to fill the details before the card can be reviewed. Baz asked for this on 2026-12-16 ('there is no UI for a person to add a new spec'). I suggest the required-fields form: each common kind gets a short form with only the fields its schema needs, plus a tick 'Ask an agent to complete it' that uses the wording request (see the wording requests part).",
   "id": "DEC-024",
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's question on SC-001, 2026-12-16; packages/ui/src/record.tsx:295 creates only RULE cards",
-  "status": "in-review",
-  "summary": "Reviewers and owners can already draft any card through the CLI, but the web app only has a form for rule cards, so we need to choose whether the app gets a way to draft other cards too.",
+  "status": "draft",
+  "summary": "Reviewers and owners can already draft any card through the CLI, but the web app only has a form for rule cards, so we need to choose whether the app gets a way to draft other cards too, and how complete that form is.",
   "tags": [
     "ui",
     "records"
   ],
   "title": "Should people draft cards in the web app?",
-  "updated_at": "2026-12-16T03:00:52.405Z",
+  "updated_at": "2026-12-16T07:28:15.559Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

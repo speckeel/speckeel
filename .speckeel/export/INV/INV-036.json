@@ -1,0 +1,26 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "A card would change status or version just because someone asked for nicer wording, and agents or reviewers would see a change that never happened.",
+    "statement": "The wording_request and wording_cancel operations write only a request row and a timeline event; they never write the records row of the card, so its status, version, updated_by and fields stay as they were."
+  },
+  "created_at": "2026-12-16T07:30:00.848Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is the promise behind Baz's ask that rewording must not touch approve or send back. The request is stored apart from the card, like a comment. Only the rewrite changes the card, and that goes through the normal write path with its own checks.",
+  "id": "INV-036",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "draft",
+  "summary": "Asking for, cancelling or renewing a wording request only records the request; the card keeps its status, version and every field until a rewrite is written and accepted.",
+  "tags": [
+    "wording",
+    "records",
+    "lifecycle"
+  ],
+  "title": "A wording request never changes the card's status or content",
+  "updated_at": "2026-12-16T07:30:00.848Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

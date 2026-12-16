@@ -1,0 +1,48 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: create and submit events by Baz",
+      "a comment event carrying the wording request"
+    ],
+    "given": [
+      "a project with Baz as owner and Sara as reviewer",
+      "the Specs page shows the part 'Records core' (MOD-001)"
+    ],
+    "level": "user",
+    "then": [
+      "a new INV card is created with Baz as author, status in-review, version 1",
+      "it is linked derived-from MOD-001",
+      "it appears in the review queue; Sara can approve it, Baz cannot (INV-003)",
+      "a wording request 'Complete: add an example' is open on it and appears in the next agent briefing",
+      "if a required field is empty, Save is disabled and the empty field says what it needs",
+      "if the server refuses (for example a custom rule), the form stays filled and shows the refusal's plain reason",
+      "the kinds offered are word, promise, story, choice, gap, journey and part; Edit, Rule, Skill and Task are not offered here"
+    ],
+    "when": [
+      "Baz presses 'Add a card' under 'Records core'",
+      "he picks kind Promise, fills title, statement, what breaks if it fails and a one-sentence summary",
+      "he ticks 'Ask an agent to complete it' with the note 'add an example'",
+      "he presses Save"
+    ]
+  },
+  "created_at": "2026-12-16T07:28:15.959Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This story assumes the required-fields form and 'straight to review' (DEC-024 and DEC-028); if those choices go another way, this story changes with them. Adding from inside a part saves the person from linking the card by hand. The server checks a person's card exactly like an agent's: the details must match the kind, and the same rules and refusals apply.",
+  "id": "SC-041",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "draft",
+  "summary": "A reviewer presses 'Add a card' under a part on the Specs page, fills the short form for the kind they picked, and the new card is saved under that part and follows the normal review rules.",
+  "tags": [
+    "ui",
+    "records",
+    "review"
+  ],
+  "title": "A person adds a card from inside a part on the Specs page",
+  "updated_at": "2026-12-16T07:28:15.959Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

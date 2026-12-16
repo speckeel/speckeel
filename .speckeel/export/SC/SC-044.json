@@ -1,0 +1,42 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: wording-request, update (status stays in-review), wording-done"
+    ],
+    "given": [
+      "SC-020 is in review at version 2",
+      "Baz has staged nothing on it yet"
+    ],
+    "level": "user",
+    "then": [
+      "SC-020 is version 3 and still in review; it never shows as draft",
+      "in the review queue SC-020 shows 'Reworded since you last looked' with old and new text",
+      "the request is answered; Baz taps 'Looks good' and it is done, or approves the card, which also marks it done",
+      "had Baz staged an approve on version 2, the staged decision is cleared and he is asked to look again"
+    ],
+    "when": [
+      "Baz taps 'Ask the agent' on SC-020 and picks 'Clearer' with the note 'I don't know what a grant is'",
+      "the agent calls kb_update on SC-020 version 2 with a new explanation, a words explained entry for 'grant', and wording_request set"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:26.033Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This story assumes 'stays in review' for DEC-030 and 'human layer only' for DEC-032. Without a wording request, an edit still sends a card in review back to draft, as today.",
+  "id": "SC-044",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; core update() today sets status draft",
+  "status": "draft",
+  "summary": "Baz asks for 'Clearer' on a card waiting in his review queue; the agent rewrites it in place and the card stays in review at a new version, showing what changed.",
+  "tags": [
+    "wording",
+    "review",
+    "lifecycle"
+  ],
+  "title": "Rewording a card in review keeps it in the review queue",
+  "updated_at": "2026-12-16T07:30:26.033Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

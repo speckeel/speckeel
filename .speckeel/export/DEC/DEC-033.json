@@ -1,0 +1,61 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "one more mark on busy cards"
+        ],
+        "id": "mark",
+        "label": "A mark next to the status: 'Wording requested: shorter', and a Browse filter for it",
+        "pros": [
+          "status keeps meaning only approve or send back, as Baz asked",
+          "same pattern as the approved 'Change pending' and 'In conflict' marks",
+          "no rule that reads status changes"
+        ]
+      },
+      {
+        "cons": [
+          "an approved card would stop counting as approved while being reworded",
+          "every rule, export and briefing that reads status must change"
+        ],
+        "id": "status",
+        "label": "A new status 'rewording' between in-review or approved and the rewrite",
+        "pros": [
+          "impossible to miss"
+        ]
+      },
+      {
+        "cons": [
+          "people cannot see what they asked for or whether it is still waiting"
+        ],
+        "id": "briefing-only",
+        "label": "Nothing on the card; the request only shows in the agent's briefing and the card's timeline",
+        "pros": [
+          "nothing to build in the app"
+        ]
+      }
+    ],
+    "question": "How should a card show that a wording request is waiting on it?",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:29:24.206Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz noted there is no main or side state that says a rewording is wanted. A new status would mix 'how is it worded' into 'is it approved', and every rule that reads status would need to know it. A mark sits next to the status, like the approved 'Change pending' and 'In conflict' marks (DEC-015), and never changes what agents may build from. I suggest the mark, with the request type in it ('Wording requested: shorter') and a filter for it in Browse.",
+  "id": "DEC-033",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; DEC-015 approved marks for pending changes and conflicts",
+  "status": "draft",
+  "summary": "We need to choose how a card shows that a wording request is waiting on it: as a new review status, as a mark next to the status, or not on the card at all.",
+  "tags": [
+    "wording",
+    "ui",
+    "lifecycle"
+  ],
+  "title": "Is a waiting wording request a status or a mark?",
+  "updated_at": "2026-12-16T07:29:24.206Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

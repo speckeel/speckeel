@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "no way to export just one topic"
+        ],
+        "id": "whole",
+        "label": "Always the whole spec for the status filter; search never affects Download",
+        "pros": [
+          "no surprise partial copies",
+          "nothing new in the sheet"
+        ]
+      },
+      {
+        "cons": [
+          "easy to forget the search is on and send a partial spec"
+        ],
+        "id": "shown",
+        "label": "Exactly what the page shows, search included",
+        "pros": [
+          "what you see is what you get",
+          "easy to send one topic"
+        ]
+      },
+      {
+        "cons": [
+          "one more choice in the sheet"
+        ],
+        "id": "ask",
+        "label": "Ask in the download sheet: 'Whole spec (140 cards)' or 'Only the 12 cards shown', whole spec picked by default",
+        "pros": [
+          "both needs covered",
+          "the default is the safe one"
+        ]
+      }
+    ],
+    "question": "When search words or filters are on, what should Download put in the PDF or Markdown?",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:27:50.567Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today Download exports exactly what the page shows, because the page only has a status filter. With search, a person may download right after searching and be surprised by a 3-card PDF, or may want exactly that small PDF to send someone. I suggest asking in the download sheet, with the whole spec picked by default, so nobody gets a partial copy by accident.",
+  "id": "DEC-027",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx download() exports the shown groups",
+  "status": "draft",
+  "summary": "Once the Specs page can be searched and filtered, we need to choose whether Download still exports every card in the status filter or only the cards the person is looking at.",
+  "tags": [
+    "ui",
+    "search"
+  ],
+  "title": "Does Download export the whole spec or only the search results?",
+  "updated_at": "2026-12-16T07:27:50.567Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
