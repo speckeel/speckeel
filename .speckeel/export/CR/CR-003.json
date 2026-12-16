@@ -1,0 +1,34 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "breaks": "Refused with entity-bad-relation on save, or entity-target-not-approved on approve, naming the relation and the target's status.",
+        "statement": "Every relation.to names an ENTITY in the same project (checked on save). Approving an ENTITY is refused while any entity it relates to is a draft or rejected, except itself (a relation to itself is allowed). A target that is in review or approved is allowed."
+      },
+      "explain": "A relation to something that does not exist, or that nobody has put forward yet, makes the approved data shape depend on a draft. Since DEC-023, a target that is in review is allowed, so two entities that point to each other can be approved in any order; the diagram draws such a line dashed until the target is approved.",
+      "summary": "Every relation must point to an ENTITY card in the same project, and an entity can only be approved once every entity it points to is approved or in review."
+    },
+    "reason": "Align with the approved choice DEC-023 (target-in-review): a relation may point to an entity that is in review, so entities in a loop can be approved in any order.",
+    "target": "INV-033"
+  },
+  "created_at": "2026-12-16T08:29:04.610Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-003",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "in-review",
+  "summary": "Align with the approved choice DEC-023 (target-in-review): a relation may point to an entity that is in review, so entities in a loop can be approved in any order.",
+  "tags": [
+    "entities",
+    "records"
+  ],
+  "title": "Change INV-033: Relations point to entities in the same project",
+  "updated_at": "2026-12-16T08:29:04.610Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
