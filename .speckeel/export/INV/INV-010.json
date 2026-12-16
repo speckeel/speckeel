@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:251",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "Only a project owner can create, edit, submit or propose changes to RULE cards; reviewers and agents are refused.",
   "tags": [
     "rules",
     "access"
   ],
   "title": "Only owners write RULE cards",
-  "updated_at": "2026-12-15T08:22:57.677Z",
+  "updated_at": "2026-12-16T00:40:08.939Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

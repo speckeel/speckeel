@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:09.482Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Anyone with read access to the database or its backups could act as any agent or join any project.",
     "statement": "Identity tokens, grant tokens and invite codes are saved as hashToken() (sha256) values; the plain value is returned only in the response that created it."
@@ -18,14 +18,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:46",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Tokens and invite codes are shown once when made and stored only as a one-way fingerprint, so a copy of the database does not reveal them.",
   "tags": [
     "access",
     "security"
   ],
   "title": "Secrets are stored only as hashes",
-  "updated_at": "2026-12-15T08:22:58.216Z",
+  "updated_at": "2026-12-16T00:40:09.482Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

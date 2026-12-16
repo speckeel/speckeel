@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:11.312Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with duplicate-conflict or dismissed-conflict, naming the existing conflict's id.",
     "statement": "Creating a CONFLICT is refused when another conflict in the project has the same fingerprint and is reported, outdated or fixing; or is dismissed and every clash point's version equals the version it was dismissed at."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A new conflict is refused if one with the same fingerprint is still open, or if a person dismissed one with the same fingerprint and none of its cards has changed since.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "The same conflict is never open twice",
-  "updated_at": "2026-12-15T09:39:25.319Z",
+  "updated_at": "2026-12-16T00:40:11.312Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

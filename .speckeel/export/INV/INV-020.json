@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:10.656Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Someone could rewrite what they argued after the decision, and the decision trail would no longer match the discussion.",
     "statement": "No op updates or deletes rows in proposal revisions; editing a reply saves the old text with its time before writing the new one; withdraw_proposal only sets status withdrawn."
@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every proposal revision and every earlier text of an edited reply stays saved and readable; nothing in a discussion is deleted.",
   "tags": [
     "discussion"
   ],
   "title": "Proposal revisions and replies are never lost",
-  "updated_at": "2026-12-15T09:19:53.196Z",
+  "updated_at": "2026-12-16T00:40:10.656Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

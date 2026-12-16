@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:10.982Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with conflict-not-approved, conflict-stale-version or conflict-quote-mismatch, naming the clash point.",
     "statement": "Creating a CONFLICT card is refused unless it has at least two clash points, every clash point names a card in the same project whose status is approved, its version equals that card's current version, and its quote appears word for word in the named field at that version."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A conflict can only name approved cards, at the version they had when the agent read them, and needs at least two clash points with exact quotes.",
   "tags": [
     "conflicts",
     "records"
   ],
   "title": "A conflict names only approved cards, pinned to a version",
-  "updated_at": "2026-12-15T09:39:24.746Z",
+  "updated_at": "2026-12-16T00:40:10.982Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

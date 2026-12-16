@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:12.643Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with entity-shape, naming the property and the problem.",
     "statement": "On every ENTITY write: property and relation names are unique within the entity; every type is from the fixed list; key is non-empty and names existing properties; limits fit the type (min and max for numbers and dates, lengths and pattern for strings, values only and required for enum); a default matches its type and limits."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Saving an entity is refused if two properties share a name, a type is not on the list, a key names a missing property, or a limit does not fit its type.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "An entity's shape is checked on every save",
-  "updated_at": "2026-12-15T09:44:00.907Z",
+  "updated_at": "2026-12-16T00:40:12.643Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

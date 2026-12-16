@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:12.809Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with entity-bad-relation on save, or entity-target-not-approved on approve, naming the relation.",
     "statement": "Every relation.to names an ENTITY in the same project (checked on save). Approving an ENTITY is refused while any entity it relates to is not approved, except itself (a relation to itself is allowed)."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every relation must point to an ENTITY card in the same project, and an entity can only be approved once every entity it points to is approved too.",
   "tags": [
     "entities",
     "records"
   ],
   "title": "Relations point to entities in the same project",
-  "updated_at": "2026-12-15T09:44:01.098Z",
+  "updated_at": "2026-12-16T00:40:12.809Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

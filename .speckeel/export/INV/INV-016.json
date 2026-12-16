@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:09.990Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Change requests could point at nothing, or be applied without knowing which version they changed.",
     "statement": "create() refuses kind CR with use-propose (400); proposeChange() refuses non-approved targets with not-approved (400) and stores target and base_version in the CR body."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:452",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A change request can only come from proposing a change to an approved card; creating a CR card directly is refused.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change requests are made by proposing, not creating",
-  "updated_at": "2026-12-15T08:22:58.741Z",
+  "updated_at": "2026-12-16T00:40:09.990Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

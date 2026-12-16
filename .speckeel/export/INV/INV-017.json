@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:10.152Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Someone who cannot approve cards could steer a decision, or an agent could argue its own drafts into approval.",
     "statement": "assign, propose, revise_proposal, withdraw_proposal, reply and accept_proposal refuse with reviewers-only (403) unless the actor's role is reviewer or owner; assign also refuses when the assignee is not a reviewer or owner."
@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz on 2026-12-15: 'available from reviewer and above'",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Only people with the reviewer or owner role in the project can assign, be assigned, propose, reply or accept; readers and agents are refused.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Only reviewers and owners take part in discussions",
-  "updated_at": "2026-12-15T09:19:52.560Z",
+  "updated_at": "2026-12-16T00:40:10.152Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

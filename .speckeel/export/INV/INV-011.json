@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:09.120Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A decision could be approved without anyone saying which way it was decided.",
     "statement": "Approving a DEC refuses with decision-needs-option (400) unless option matches one of body.options[].id; the approved body gets chosen set to that id."
@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:531",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A decision card (DEC) can only be approved together with one of its options, which is saved as the chosen option.",
   "tags": [
     "review"
   ],
   "title": "Approving a choice needs a picked option",
-  "updated_at": "2026-12-15T08:22:57.850Z",
+  "updated_at": "2026-12-16T00:40:09.120Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

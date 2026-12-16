@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:11.644Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A conflict shows resolved while a must-change card has no approved follow-up change.",
     "condition": "A choice whose chosen option marks no card as must-change is resolved at approval.",
@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A decided conflict counts as resolved only once each card the decision says must change has an approved follow-up change request naming the conflict.",
   "tags": [
     "conflicts",
     "lifecycle"
   ],
   "title": "A conflict is resolved only when every follow-up change is approved",
-  "updated_at": "2026-12-15T09:39:25.748Z",
+  "updated_at": "2026-12-16T00:40:11.644Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

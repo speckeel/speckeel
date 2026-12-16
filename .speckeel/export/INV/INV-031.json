@@ -12,14 +12,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "rejected",
   "summary": "FLOW cards saved in today's simple shape (a list of actor, action and story) still open, export and show in briefings after the change, drawn as a straight line of steps.",
   "tags": [
     "flows",
     "records"
   ],
   "title": "Old journeys keep working",
-  "updated_at": "2026-12-15T09:43:48.204Z",
+  "updated_at": "2026-12-16T00:40:12.466Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

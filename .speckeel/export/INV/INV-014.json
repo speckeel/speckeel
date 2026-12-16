@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:09.655Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Every sync would show noise changes in git and hide real ones.",
     "statement": "exportFiles writes every file with stableJson (sorted keys, 2-space indent, trailing newline) and omits empty glossary arrays."
@@ -12,13 +12,13 @@
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/export.ts:12",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Exporting the same cards twice gives byte-for-byte the same files, so git only shows a change when a card really changed.",
   "tags": [
     "git"
   ],
   "title": "The export is the same for the same cards",
-  "updated_at": "2026-12-15T08:22:58.392Z",
+  "updated_at": "2026-12-16T00:40:09.655Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

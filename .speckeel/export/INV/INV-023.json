@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:11.148Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "A named card's version or status changes as a side effect of a conflict operation.",
     "condition": "Applies to every card named in a conflict, approved or not.",
@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Filing, deciding or dismissing a conflict leaves the cards it names exactly as they were: still approved, same version, same content.",
   "tags": [
     "conflicts",
     "records"
   ],
   "title": "Filing a conflict never changes the cards it names",
-  "updated_at": "2026-12-15T09:39:25.127Z",
+  "updated_at": "2026-12-16T00:40:11.148Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

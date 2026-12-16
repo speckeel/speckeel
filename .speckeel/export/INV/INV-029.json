@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T00:40:12.130Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Refused with flow-dead-end or flow-unreachable, naming the steps.",
     "condition": "Checked at submit, not on draft saves.",
@@ -13,14 +13,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A journey cannot be submitted while any step is unreachable from the start, or any path stops at a step that is neither marked as an end nor has a next step.",
   "tags": [
     "flows",
     "review"
   ],
   "title": "A journey has no dead ends and no unreachable steps",
-  "updated_at": "2026-12-15T09:43:47.786Z",
+  "updated_at": "2026-12-16T00:40:12.130Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
