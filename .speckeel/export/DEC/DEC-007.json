@@ -5,56 +5,54 @@
     "options": [
       {
         "cons": [
-          "needs an op to fetch threads for agents"
+          "an agent's argument can sway people; its proposal is labelled as an agent's"
         ],
-        "id": "summary-only",
-        "label": "Agents may draft the thread summary only",
+        "id": "assigned-propose",
+        "label": "Propose an option with reasons and reply in threads, like a person with the propose level",
         "pros": [
-          "short reason in the trail and the PDF without reading every reply",
+          "an owner can ask an agent for a worked-out recommendation on one card",
+          "same model as readers (DEC-003)"
+        ]
+      },
+      {
+        "cons": [
+          "the owner cannot ask an agent for a recommendation"
+        ],
+        "id": "assigned-reply",
+        "label": "Reply with facts only; no proposals",
+        "pros": [
+          "agents inform, people propose"
+        ]
+      },
+      {
+        "cons": [
+          "the least help"
+        ],
+        "id": "assigned-summary",
+        "label": "Only draft the thread summary for the decision trail",
+        "pros": [
           "agents never argue"
-        ]
-      },
-      {
-        "cons": [
-          "accepter writes every summary by hand"
-        ],
-        "id": "none",
-        "label": "Agents stay out entirely",
-        "pros": [
-          "simplest",
-          "nothing to misread"
-        ]
-      },
-      {
-        "cons": [
-          "threads fill with agent text",
-          "harder to keep the decision human"
-        ],
-        "id": "reply",
-        "label": "Agents may also reply with facts from the code",
-        "pros": [
-          "answers like 'the code already does X' arrive fast"
         ]
       }
     ],
-    "question": "What part, if any, should agents have in discussions?",
+    "question": "What may an agent do on a choice card where it has been assigned?",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:47.011Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "In every option the summary is kept only if the person accepting keeps or edits it, so the decision stays with people.",
+  "explain": "Baz's note: agents don't do anything unless assigned. Assignment is per card. An assigned agent can only ever have the propose level, because agents never approve (INV-001). Unassigned agents can still read a discussion, like any member.",
   "id": "DEC-007",
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "rejected",
-  "summary": "Agents cannot propose or accept, but they could help, for example by drafting a two-line summary of the threads for the decision trail; we need to choose how far that goes.",
+  "status": "draft",
+  "summary": "Agents should do nothing in a discussion unless a reviewer or owner assigns them on that card, so we need to choose what an assigned agent may then do.",
   "tags": [
     "discussion",
     "agents"
   ],
   "title": "What may agents do in a discussion?",
-  "updated_at": "2026-12-16T01:30:00.351Z",
+  "updated_at": "2026-12-16T02:56:55.706Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

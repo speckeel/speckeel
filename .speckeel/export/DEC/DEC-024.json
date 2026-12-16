@@ -1,0 +1,59 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "a reviewer on a phone cannot write down an idea as a card"
+        ],
+        "id": "cli-only",
+        "label": "No: people draft through the CLI or ask an agent",
+        "pros": [
+          "nothing to build",
+          "agents write cards in the expected shape"
+        ]
+      },
+      {
+        "cons": [
+          "the card is not complete until an agent or the author fills the details"
+        ],
+        "id": "simple-form",
+        "label": "A 'New card' form with title, summary and plain text; an agent fills in the details later",
+        "pros": [
+          "quick to capture an idea",
+          "works on a phone"
+        ]
+      },
+      {
+        "cons": [
+          "13 kinds of form to build and keep in step with the rules"
+        ],
+        "id": "full-form",
+        "label": "A full form for each kind, with every field",
+        "pros": [
+          "people can write a finished card alone"
+        ]
+      }
+    ],
+    "question": "Should the web app let reviewers and owners draft new cards?",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T02:56:22.456Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The same review rules would apply whichever way a card is drafted: someone else must approve it. The question is only how easy the app makes it.",
+  "id": "DEC-024",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's question on SC-001, 2026-12-16; packages/ui/src/record.tsx:295 creates only RULE cards",
+  "status": "draft",
+  "summary": "Reviewers and owners can already draft any card through the CLI, but the web app only has a form for rule cards, so we need to choose whether the app gets a way to draft other cards too.",
+  "tags": [
+    "ui",
+    "records"
+  ],
+  "title": "Should people draft cards in the web app?",
+  "updated_at": "2026-12-16T02:56:22.456Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

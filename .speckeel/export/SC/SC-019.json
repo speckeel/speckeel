@@ -12,14 +12,14 @@
     ],
     "level": "user",
     "then": [
-      "Sara saw the assignment in Waiting on you, and Baz saw her proposal and revision in his",
+      "Sara saw the assignment, with its level, in Waiting on you, and Baz saw her proposal and revision in his",
       "DEC-002 is approved with chosen idle",
       "the decision trail shows proposed by Sara (revision 2), accepted by Baz, her reason, and a link to the discussion",
       "revision 1 and Baz's reply are still readable on the card",
       "the assignment is closed"
     ],
     "when": [
-      "Baz assigns DEC-002 to Sara with note 'Look at cost first'",
+      "Baz assigns DEC-002 to Sara at level 'propose' with note 'Look at cost first'",
       "Sara proposes option keep with her reason",
       "Baz replies under her proposal: 'What if a laptop is stolen?'",
       "Sara revises her proposal to option idle",
@@ -28,19 +28,25 @@
   },
   "created_at": "2026-12-15T09:18:45.218Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "This is the main path the feature is built for.",
+  "explain": "This is the main path for the 'propose' level: the person asked comes back with an answer and the owner decides. The other level, 'propose and approve', lets the person asked decide for the owner; that path is SC-038. The higher level always includes the lower one.",
+  "glossary": [
+    {
+      "explanation": "What the person asked may do on that one card. 'Propose': write a proposal and take part in the discussion. 'Propose and approve': all of that, and also approve the choice for the owner. Giving the higher level always gives the lower one too.",
+      "term": "Assignment level"
+    }
+  ],
   "id": "SC-019",
   "kind": "SC",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "rejected",
-  "summary": "Baz asks Sara to decide a choice, Sara proposes an option, Baz questions it in a reply, Sara revises it, and Baz accepts the revised proposal, which approves the choice with the full decision trail.",
+  "status": "draft",
+  "summary": "Baz asks Sara to propose an answer to a choice (the 'propose' level), Sara proposes an option, Baz questions it in a reply, Sara revises it, and Baz accepts the revised proposal, which approves the choice with the full decision trail.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner asks a reviewer to decide, then accepts the revised proposal",
-  "updated_at": "2026-12-16T00:40:16.300Z",
+  "updated_at": "2026-12-16T02:57:17.996Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

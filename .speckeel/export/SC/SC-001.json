@@ -23,18 +23,24 @@
   "created_at": "2026-12-15T08:18:48.586Z",
   "created_by": "agent-bazokhan-claude-3af426",
   "explain": "",
+  "glossary": [
+    {
+      "explanation": "Today any reviewer or owner can draft a card the same way an agent does, through the CLI ('speckeel new') or the API; readers cannot. The web app only has a form for rule cards. The same rules apply as for agents: whoever last changed the card cannot approve it, so a second reviewer approves it, except an owner working alone. That case is its own story, SC-037, and whether the web app should get a 'New card' form is choice DEC-024.",
+      "term": "What if a person wants to draft a card?"
+    }
+  ],
   "id": "SC-001",
   "kind": "SC",
   "scope": "v1",
   "source": "packages/server/test/server.test.ts:25",
-  "status": "rejected",
+  "status": "draft",
   "summary": "An agent creates a draft, submits it with a summary, and a reviewer approves it, so it becomes approved truth that shows up in the next briefing.",
   "tags": [
     "review",
     "records"
   ],
   "title": "An agent drafts a card and a reviewer approves it",
-  "updated_at": "2026-12-16T00:40:13.313Z",
+  "updated_at": "2026-12-16T02:55:48.562Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

@@ -3,22 +3,37 @@
   "approved_by": null,
   "body": {
     "breaks": "Someone could change approved cards by pushing to git, skipping review.",
-    "statement": "syncProject writes exportFiles() under .speckeel/export/ on projects.branch; no server code reads records from a repo; webhook handlers only call external() to append git-push, git-pr, git-ci or git-connected events."
+    "condition": "Applies to the running server. The rebuild command is a separate, manual restore.",
+    "statement": "syncProject writes exportFiles() under .speckeel/export/ on projects.branch; no server code reads records from a repo; webhook handlers only call external() to append git-push, git-pr, git-ci or git-connected events. The only path from an export back into a database is the CLI command 'speckeel rebuild --from DIR', run by a person, which refuses a project that already has records."
   },
   "created_at": "2026-12-15T08:16:48.866Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Editing the exported files in the repo changes nothing in SpecKeel. GitHub webhooks only add notices to the timeline. Rebuilding a database from an export is a separate, manual command.",
+  "explain": "Editing the exported files in the repo changes nothing in SpecKeel, so nobody can change an approved card by pushing to git and skipping review. GitHub notices only add lines to the timeline. The git copy is still useful: developers and agents can read the spec next to the code, and it is the backup. If the database is lost, the command 'speckeel rebuild' rebuilds the project from that copy.",
+  "glossary": [
+    {
+      "explanation": "One place decides what is true: the SpecKeel database, where every change goes through review. If SpecKeel also read cards from git, anyone who can push to the repo could change an approved card without a reviewer seeing it. The git copy is a read-only mirror for developers, agents and backups.",
+      "term": "What is the benefit?"
+    },
+    {
+      "explanation": "'speckeel init --local' runs everything on your own machine: a database file in the .speckeel folder, and 'speckeel serve' opens the web app at localhost:4545. No server and no GitHub are needed. 'speckeel export' writes the same export files into .speckeel/export, which you can commit yourself.",
+      "term": "Working offline or only locally"
+    },
+    {
+      "explanation": "'speckeel rebuild --from <export folder>' rebuilds the project from the export files, for example from the records branch: all cards, links, people and the timeline come back. Tokens do not come back, because only their fingerprints are stored, so agents and people need new ones. It only runs into a project that has no cards yet, so it can't overwrite live data.",
+      "term": "If I lose the database"
+    }
+  ],
   "id": "INV-012",
   "kind": "INV",
   "scope": "v1",
   "source": "packages/server/src/github.ts:72",
-  "status": "rejected",
-  "summary": "SpecKeel only writes its export files to the repo's records branch under .speckeel/export/ and never reads cards back from git; the database is the only source of truth.",
+  "status": "draft",
+  "summary": "While SpecKeel runs, it only writes its export files to the repo's records branch and never reads cards back from git, so the database stays the one source of truth; reading an export back happens only through the manual rebuild command, into an empty project.",
   "tags": [
     "git"
   ],
   "title": "Git is written to, never read from",
-  "updated_at": "2026-12-16T00:40:09.291Z",
+  "updated_at": "2026-12-16T02:55:48.296Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

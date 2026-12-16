@@ -1,0 +1,60 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "a fix with no promise or story to point to cannot close its gap"
+        ],
+        "id": "fixed-by-link",
+        "label": "Link the gap to the approved promise or story that now covers the fix; the gap then shows as closed",
+        "pros": [
+          "no new status",
+          "the fix is tied to a reviewed rule that agents keep following"
+        ]
+      },
+      {
+        "cons": [
+          "needs a closed flag on gaps",
+          "one more review per gap"
+        ],
+        "id": "close-by-cr",
+        "label": "An agent proposes a change request that marks the gap closed, with the commit or PR as proof; a person approves it",
+        "pros": [
+          "works for any fix",
+          "a person confirms it is really fixed"
+        ]
+      },
+      {
+        "cons": [
+          "the most to build and review"
+        ],
+        "id": "both",
+        "label": "Both: close by a change request, and ask for a linked promise or story when one makes sense",
+        "pros": [
+          "the strongest record"
+        ]
+      }
+    ],
+    "question": "When the problem a gap describes is fixed, how should SpecKeel record that?",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T02:56:07.594Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today a gap card is approved like any other card and then stays approved forever, even after the code is fixed. Agents and readers then cannot tell open problems from solved ones. Each option keeps the decision with a person.",
+  "id": "DEC-022",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's question on GAP-001, 2026-12-16; today SpecKeel has no way to mark a gap as fixed",
+  "status": "draft",
+  "summary": "Approving a gap records a real problem that should be fixed, but SpecKeel has no way to mark it fixed afterwards, so we need to choose how a gap gets closed.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "How does a gap get closed once it is fixed?",
+  "updated_at": "2026-12-16T02:56:07.594Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

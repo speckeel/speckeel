@@ -5,56 +5,56 @@
     "options": [
       {
         "cons": [
-          "a reader who knows something useful has to ask a reviewer to post it"
+          "a reader who knows something useful on another card must ask to be assigned"
+        ],
+        "id": "assigned-only",
+        "label": "Only on a card where a reviewer or owner assigned them; there they may propose and reply like any assignee",
+        "pros": [
+          "every reader who takes part was picked on purpose for that card",
+          "same assignment model as agents (DEC-007)",
+          "no project-wide setting"
+        ]
+      },
+      {
+        "cons": [
+          "an expert with a reader seat can never take part"
         ],
         "id": "no",
-        "label": "No, readers only read",
+        "label": "Never: readers only read",
         "pros": [
-          "matches 'reviewer and above' as set on 2026-12-15",
           "no new rights for readers"
         ]
       },
       {
         "cons": [
           "more noise in threads",
-          "readers gain a write right for the first time"
+          "readers gain a write right on every choice"
         ],
         "id": "reply",
-        "label": "Readers may reply, but not propose or accept",
+        "label": "Readers may always reply, but propose only when assigned",
         "pros": [
-          "more people can add facts",
-          "decision still stays with reviewers"
-        ]
-      },
-      {
-        "cons": [
-          "one more setting to build and explain"
-        ],
-        "id": "owner-setting",
-        "label": "Owner turns reader replies on or off per project",
-        "pros": [
-          "fits both small and open projects"
+          "anyone can add a fact"
         ]
       }
     ],
-    "question": "Should readers be able to reply in discussion threads on a choice card?",
+    "question": "When may readers propose and reply in a choice card's discussion?",
     "reversible": true
   },
   "created_at": "2026-12-15T09:18:46.222Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Readers today can only read and export. Proposing and accepting stay with reviewers and owners in every option here.",
+  "explain": "Baz's note: a reader takes part only if assigned on that card, and then may propose and discuss like any assignee. Assignment is per card, so it is always on purpose. Whether a reader may also approve is a separate choice, DEC-026.",
   "id": "DEC-003",
   "kind": "DEC",
   "scope": "later",
   "source": "Open question from the discussion with Baz on 2026-12-15",
-  "status": "rejected",
-  "summary": "The feature is for reviewers and owners, but readers can see the discussion, so we need to choose whether they may also reply in threads.",
+  "status": "draft",
+  "summary": "Readers can see a choice's discussion; the missing case was letting them take part only on a card where a reviewer or owner assigned them, so we need to choose between that and the other ways.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "May readers reply in discussions?",
-  "updated_at": "2026-12-16T01:29:59.544Z",
+  "updated_at": "2026-12-16T02:56:55.481Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

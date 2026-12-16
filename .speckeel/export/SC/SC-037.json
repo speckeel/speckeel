@@ -1,0 +1,42 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "create, submit and approve events on the timeline, each naming the person"
+    ],
+    "given": [
+      "a project with owner Baz, reviewer Sara and reader Omar"
+    ],
+    "level": "user",
+    "then": [
+      "Sara's card is created as a draft and moves to in review",
+      "Sara's approval is refused with no-self-approval",
+      "Baz's approval succeeds and the card is approved with approved_by Baz",
+      "Omar's create is refused with readers-read-only"
+    ],
+    "when": [
+      "Sara runs 'speckeel new TERM' with a title, body and summary, then submits it",
+      "Sara tries to approve it",
+      "Baz approves it",
+      "Omar runs 'speckeel new TERM'"
+    ]
+  },
+  "created_at": "2026-12-16T02:55:59.255Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "People can draft cards just like agents, with the same rules. The web app has no form for this yet except for rule cards, so today it goes through the CLI or the API.",
+  "id": "SC-037",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:253 and :527 (readers-read-only, no-self-approval)",
+  "status": "draft",
+  "summary": "Sara, a reviewer, drafts and submits a card herself through the CLI, cannot approve her own card, and Baz approves it; a reader who tries to draft is refused.",
+  "tags": [
+    "review",
+    "records"
+  ],
+  "title": "A person drafts a card and someone else approves it",
+  "updated_at": "2026-12-16T02:55:59.255Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

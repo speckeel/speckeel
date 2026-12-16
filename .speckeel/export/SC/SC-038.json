@@ -1,0 +1,45 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "approve event carries the decision trail with the assignment id",
+      "git sync runs at once"
+    ],
+    "given": [
+      "owner Baz, reviewer Sara and reader Omar",
+      "DEC-002 in review with options keep, refresh, idle"
+    ],
+    "level": "user",
+    "then": [
+      "both assignments show their level in Waiting on you",
+      "Sara's own proposal is saved, because the approve level includes proposing",
+      "DEC-002 is approved with chosen refresh",
+      "the decision trail shows proposed by Omar, accepted by Sara, decided under Baz's assignment, and Sara's proposal is set aside but readable",
+      "both assignments are closed and Baz sees the decision in Waiting on you"
+    ],
+    "when": [
+      "Baz assigns DEC-002 to Sara at level 'propose and approve' and to Omar at level 'propose'",
+      "Omar proposes option refresh with his reason",
+      "Sara proposes option idle with her reason",
+      "Sara replies under Omar's proposal, then accepts Omar's proposal"
+    ]
+  },
+  "created_at": "2026-12-16T02:57:29.103Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The approve level includes the propose level, so Sara may also write her own proposal. Whether she may approve her own proposal is choice DEC-025; this story avoids that case.",
+  "id": "SC-038",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's note on SC-019, 2026-12-16: two levels of assignment, the higher includes the lower",
+  "status": "draft",
+  "summary": "Baz assigns a choice to Sara at the 'propose and approve' level and to Omar at the 'propose' level; Sara proposes too, then approves Omar's proposal for Baz, and the decision trail records that she decided under Baz's assignment.",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "Owner hands a choice to a reviewer to decide for him",
+  "updated_at": "2026-12-16T02:57:29.103Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}

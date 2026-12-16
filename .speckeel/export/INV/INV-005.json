@@ -8,17 +8,27 @@
   "created_at": "2026-12-15T08:16:47.364Z",
   "created_by": "agent-bazokhan-claude-3af426",
   "explain": "The core is created for one project and adds that project to every query. A token sent with a project it does not cover gets no actor, so the call is refused as not signed in. A connection covering several projects must name the project on every call.",
+  "glossary": [
+    {
+      "explanation": "One request sent to the SpecKeel server: an agent using one tool (like creating a card or getting a briefing), one CLI command (like 'speckeel find'), or one action in the web app that saves or loads something. Every call says which project it is for, and the server only lets it touch that project.",
+      "term": "Call"
+    },
+    {
+      "explanation": "The secret key an agent or the CLI sends with each call to prove who it is. A token is given for one or more named projects and does nothing anywhere else.",
+      "term": "Token"
+    }
+  ],
   "id": "INV-005",
   "kind": "INV",
   "scope": "v1",
   "source": "packages/core/src/core.ts:155",
-  "status": "rejected",
+  "status": "draft",
   "summary": "A call can only read or change cards, links, events and people of the one project it names, and a token only works in projects it was given for.",
   "tags": [
     "access"
   ],
   "title": "Every call stays inside one project",
-  "updated_at": "2026-12-16T00:40:08.094Z",
+  "updated_at": "2026-12-16T02:55:27.437Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }
