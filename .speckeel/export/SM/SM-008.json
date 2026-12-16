@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T13:00:22.074Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "open",
@@ -53,14 +53,14 @@
   "kind": "SM",
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A proposal is open from the moment it is written, can be revised any number of times, and ends as accepted, set aside (another answer was chosen) or withdrawn by its author.",
   "tags": [
     "discussion",
     "lifecycle"
   ],
   "title": "Life cycle of a proposal",
-  "updated_at": "2026-12-15T09:19:53.560Z",
+  "updated_at": "2026-12-16T13:00:22.074Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

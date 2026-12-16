@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-16T13:00:22.676Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "open",
@@ -105,14 +105,14 @@
   "kind": "SM",
   "scope": "later",
   "source": "Baz's request, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A wording request is open until an agent answers it with a rewrite; the person then accepts it (done), asks for another try (open again) or keeps the old wording (declined), and a request can also be cancelled or go outdated if the card changes first.",
   "tags": [
     "wording",
     "lifecycle"
   ],
   "title": "Life cycle of a wording request",
-  "updated_at": "2026-12-16T07:34:06.151Z",
+  "updated_at": "2026-12-16T13:00:22.676Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

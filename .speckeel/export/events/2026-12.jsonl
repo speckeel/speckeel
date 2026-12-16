@@ -1846,3 +1846,7 @@
 {"actor":"agent-bazokhan-claude-3af426","at":"2026-12-16T11:52:55.977Z","data":{"proof":{"commit":"dc177fe"},"state":"built"},"from_version":9,"id":1846,"reason":"Engine behaviour from INV-033; tests run the whole story (bad save, loop approved in any order, draft target blocked, two refusal events, Invite stays approved when Project is sent back). Browser check: line drawn dashed and marked 'Project was sent back'.","record_id":"SC-035","to_version":9,"type":"build"}
 {"actor":"owner","at":"2026-12-16T13:00:21.567Z","data":null,"from_version":2,"id":1847,"reason":"","record_id":"SM-001","to_version":3,"type":"approve"}
 {"actor":"owner","at":"2026-12-16T13:00:21.797Z","data":null,"from_version":3,"id":1848,"reason":"","record_id":"SM-006","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T13:00:22.076Z","data":null,"from_version":2,"id":1849,"reason":"","record_id":"SM-008","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T13:00:22.284Z","data":null,"from_version":2,"id":1850,"reason":"","record_id":"SM-009","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T13:00:22.480Z","data":null,"from_version":2,"id":1851,"reason":"","record_id":"SM-010","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-16T13:00:22.680Z","data":null,"from_version":3,"id":1852,"reason":"","record_id":"SM-011","to_version":4,"type":"approve"}
