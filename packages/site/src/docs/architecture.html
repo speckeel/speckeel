@@ -58,7 +58,7 @@
   <li><b>identities</b>: people and agents with a role, a hashed token and an optional GitHub login.</li>
   <li><b>runs</b>: scenario results per target (old, new) per commit.</li>
 </ul>
-<p>Every row carries a <code>project_id</code>. A token belongs to one identity in one project, and that project scopes every call.</p>
+<p>Every row carries a <code>project_id</code>. A personal token belongs to one identity in one project. An agent connection's token can cover several projects (one agent identity in each); every call names the project it is for, and that project scopes the call.</p>
 
 <h2>Agent body by kind</h2>
 <table>

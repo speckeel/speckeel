@@ -36,8 +36,8 @@
   <li>Clients register themselves (RFC 7591). Registrations aren't stored: the client id is the registration, sealed with AES-256-GCM under <code>SESSION_SECRET</code>. Redirects must be HTTPS, a loopback <code>http</code> address, or <code>cursor://</code> / <code>vscode://</code>.</li>
   <li>PKCE with S256 is required. Codes are single use, expire after 5 minutes and are bound to the client, the redirect and the resource.</li>
   <li>Only a signed-in owner or reviewer of the project can tap <b>Allow</b>. The consent page names the app and where it sends you back. Projects start unchecked, except the one named by the MCP resource URL.</li>
-  <li>Each approval creates one agent identity per person and app, such as <code>agent-alice-claude-code-3f2a1c</code>, with its own token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve.</li>
-  <li>The single scope is <code>speckeel</code>: the agent role in one project.</li>
+  <li>Each approval creates one connection per person and app, with one token. The connection covers every project ticked on the consent page, and in each of them it acts as one agent identity, such as <code>agent-alice-claude-code-3f2a1c</code>. Connecting the same app again replaces the old connection and its token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve.</li>
+  <li>The single scope is <code>speckeel</code>: the agent role in each project the connection covers, and nothing outside them. A leaked token reaches every project ticked when it was approved, so tick only the projects the agent needs, and revoke the connection if a token leaks.</li>
   <li>Revoking: owners revoke any token in the app under Project settings, Agent tokens (<code>sk identity revoke ID</code>); a client can revoke its own at <code>/oauth/revoke</code> (RFC 7009). Revocation takes effect on the next request.</li>
   <li>Existing tokens keep working: <code>/mcp</code> accepts any agent token as a bearer token.</li>
 </ul>
