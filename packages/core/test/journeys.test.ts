@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCore, createIdentity, createProject, exportFiles, openDb, Refused, toJourney, type Actor, type Core, type DB } from '../src/index.ts';
-import { links, records } from '../src/schema.ts';
+import { events, links, records } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 
 // Journeys (MOD-012): the FLOW shape, its checks and how old cards keep working.
@@ -198,5 +198,30 @@ describe('SC-032: a journey step cannot name a life cycle move that does not exi
     expect(e.message).toContain("'s4' (SpecKeel marks it approved) ref 'SM-001:draft>approved'");
     j.steps[3].refs = ['SM-001:in-review>approved'];
     expect(save(j).status).toBe('draft');
+  });
+});
+
+describe('SC-031: a journey with a dead end cannot be submitted', () => {
+  it('refuses the first submit naming Link expired, logs it, and accepts once the step loops back', () => {
+    const signIn = {
+      actors: [{ id: 'p', name: 'Person', kind: 'person' }, { id: 'sk', name: 'SpecKeel', kind: 'system' }],
+      start: 's1',
+      steps: [
+        { id: 's1', actor: 'p', action: 'Person asks for a sign-in link', next: [{ to: 's2' }] },
+        { id: 's2', actor: 'sk', action: 'SpecKeel emails the link', next: [{ to: 's3', when: 'the email arrives' }, { to: 's4', when: 'the email never arrives' }] },
+        { id: 's3', actor: 'p', action: 'Person opens the link', end: 'success' },
+        { id: 's4', actor: 'p', action: 'Link expired' },
+      ],
+    } as any;
+    const d = save(signIn);
+    const e = refusal(() => c.submit(agent, d.id, d.version));
+    expect(e.rule).toBe('flow-dead-end');
+    expect(e.message).toContain('Link expired');
+    expect(db.select().from(events).all().filter((x) => x.type === 'refused' && x.record_id === d.id).map((x) => (x.data as any).rule)).toEqual(['flow-dead-end']);
+
+    signIn.steps[3].next = [{ to: 's5' }];
+    signIn.steps.push({ id: 's5', actor: 'p', action: 'Person asks for a new link', next: [{ to: 's2' }] });
+    const u = c.update(agent, d.id, d.version, { body: signIn, summary: 'Sign in, with a way back when the link expires.' });
+    expect(c.submit(agent, u.id, u.version).status).toBe('in-review');
   });
 });
