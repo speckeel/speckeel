@@ -186,3 +186,17 @@ describe('INV-030: a journey step points only to real cards in the same project'
     }
   });
 });
+
+describe('SC-032: a journey step cannot name a life cycle move that does not exist', () => {
+  it('refuses SM-001:draft>approved, naming the step and the ref', () => {
+    const { sm } = cards();
+    expect(sm).toBe('SM-001');
+    const j = reviewJourney();
+    j.steps[3].refs = ['SM-001:draft>approved'];
+    const e = refusal(() => save(j));
+    expect(e.rule).toBe('flow-bad-ref');
+    expect(e.message).toContain("'s4' (SpecKeel marks it approved) ref 'SM-001:draft>approved'");
+    j.steps[3].refs = ['SM-001:in-review>approved'];
+    expect(save(j).status).toBe('draft');
+  });
+});
