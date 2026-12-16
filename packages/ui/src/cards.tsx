@@ -153,14 +153,19 @@ export function KindBody({ r }: { r: Rec }) {
           : <p className="note">Pull request: {b.pr}</p>)}
       </div>
     );
-    case 'ENTITY': return (
+    case 'ENTITY': {
+      // INV-034: promises that rule over this entity show next to the property they name.
+      const ruled = (r.links ?? []).filter((l) => l.rel === 'constrains' && l.to === r.id);
+      const about = (p?: string) => ruled.filter((l) => (l.property ?? '') === (p ?? '')).map((l) => l.from);
+      return (
       <div className="v-entity">
         {b.description && <p>{b.description}</p>}
         {!!b.properties?.length && <table className="props">
           <thead><tr><th>Property</th><th>Type</th><th>Required</th><th>Limits</th></tr></thead>
           <tbody>{b.properties.map((x: any) => (
             <tr key={x.name}>
-              <td>{x.name}{b.key?.includes(x.name) && <span className="note"> (key)</span>}{x.description && <div className="note">{x.description}</div>}</td>
+              <td>{x.name}{b.key?.includes(x.name) && <span className="note"> (key)</span>}{x.description && <div className="note">{x.description}</div>}
+                {about(x.name).length > 0 && <div className="promises">{about(x.name).map((id) => <span key={id}>{ref(id)} </span>)}</div>}</td>
               <td>{x.type}</td>
               <td>{x.required ? 'yes' : 'no'}</td>
               <td>{limitText(x)}</td>
@@ -168,8 +173,9 @@ export function KindBody({ r }: { r: Rec }) {
         </table>}
         {!!b.relations?.length && <><h3>Belongs with</h3><ul className="relations">{b.relations.map((x: any) => (
           <li key={x.name}>{x.name}: {x.cardinality.replace(/-/g, ' ')} {ref(x.to)}{x.required ? '' : ' (optional)'}</li>))}</ul></>}
+        {about().length > 0 && <><h3>Promises about it</h3><ul className="chips">{about().map((id) => <li key={id}>{ref(id)}</li>)}</ul></>}
       </div>
-    );
+    ); }
     case 'DEC': case 'CR': return null;
     default: return <Fields obj={b} />;
   }

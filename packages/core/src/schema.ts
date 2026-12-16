@@ -45,6 +45,8 @@ export const links = sqliteTable('links', {
   from: text('from').notNull(),
   rel: text('rel').notNull(),
   to: text('to').notNull(),
+  // INV-034: a 'constrains' link may name the entity property a promise is about; '' when it names none.
+  property: text('property').notNull().default(''),
   created_by: text('created_by').notNull(),
   created_at: text('created_at').notNull(),
 }, (t) => [primaryKey({ columns: [t.project_id, t.from, t.rel, t.to] })]);

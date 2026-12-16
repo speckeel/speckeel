@@ -29,7 +29,10 @@ export function exportFiles(db: DB, project: string) {
     put(`${r.kind}/${r.id}.json`, stableJson({ ...rest, ...(glossary.length && { glossary }), ...(diagram && { diagram }) }));
     if (diagram) put(`${r.kind}/${r.id}.diagram.md`, `# ${r.id}: ${r.title}\n\n\`\`\`mermaid\n${diagram.trimEnd()}\n\`\`\`\n`);
   }
-  for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(strip(l)));
+  for (const l of db.select().from(links).where(eq(links.project_id, project)).all()) {
+    const { property, ...rest } = strip(l); // a link that names no property is written as it was before INV-034
+    put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(property ? { ...rest, property } : rest));
+  }
   for (const { token_hash, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())
     put(`identities/${i.id}.json`, stableJson(strip(i)));
 

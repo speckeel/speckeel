@@ -128,9 +128,9 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'link', method: 'POST', path: '/links', mcp: 'kb_link', cli: 'link', args: ['from', 'rel', 'to'],
-    description: 'Link two existing records.',
-    input: z.object({ from: z.string(), rel: z.enum(RELS), to: z.string() }),
-    run: (c, a, i) => c.link(a, i.from, i.rel, i.to),
+    description: 'Link two existing records. A promise (INV) constrains an entity (ENTITY); property names the one property it is about.',
+    input: z.object({ from: z.string(), rel: z.enum(RELS), to: z.string(), property: z.string().optional().describe("Only with rel constrains: the entity property the promise is about") }),
+    run: (c, a, i) => c.link(a, i.from, i.rel, i.to, i.property),
   },
   {
     name: 'unlink', method: 'POST', path: '/links/remove', mcp: 'kb_unlink', cli: 'unlink', args: ['from', 'rel', 'to'],

@@ -9,7 +9,7 @@ export type Rec = Row & {
   diagram?: string;
   wording_requests?: WordingReq[];
   approved_by: string | null; approved_at: string | null; created_at: string; updated_at: string;
-  links: { from: string; rel: string; to: string }[];
+  links: { from: string; rel: string; to: string; property?: string }[];
   build?: Build;
 };
 /** A wording request on a card (TERM-053): asked by a person, answered by a rewrite that keeps the meaning. */

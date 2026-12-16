@@ -78,6 +78,13 @@
       "when": 1797600000000,
       "tag": "0010_wording_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797700000000,
+      "tag": "0011_link_property",
+      "breakpoints": true
     }
   ]
 }

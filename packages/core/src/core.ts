@@ -21,6 +21,9 @@ export type Rec = typeof records.$inferSelect;
 export type Actor = { id: string; role: Role; project: string };
 type Op = 'create' | 'update' | 'propose' | 'submit' | 'review' | 'link';
 
+/** A link as callers see it: property only when it names one (INV-034). */
+const linkOut = ({ from, rel, to, property }: { from: string; rel: string; to: string; property?: string }) => ({ from, rel, to, ...(property && { property }) });
+
 export class Refused extends Error {
   rule: string;
   status: number;
@@ -637,7 +640,7 @@ export function createCore(db: DB, project: string) {
         ...(detailsNeeded(rec) && { details_needed: true }),
         wording_requests: wordings(id).filter((w) => ['open', 'answered', 'outdated'].includes(w.state)),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
-          .map(({ from, rel, to }) => ({ from, rel, to })),
+          .map(linkOut),
       };
     },
 
@@ -811,14 +814,23 @@ export function createCore(db: DB, project: string) {
       return commit('review', a, [{ rec: bump(r, null, { status: 'draft' }), from: r.version, type: 'reopen', reason: comment }])[0];
     },
 
-    link(a: Actor, from: string, rel: string, to: string) {
+    link(a: Actor, from: string, rel: string, to: string, property = '') {
       canWrite(a);
       for (const id of [from, to]) if (!get(id)) refuse('links-resolve', `Cannot link: ${id} does not exist`, 400);
+      property = property.trim();
+      if (rel === 'constrains') {
+        // INV-034: a promise rules over an entity, and the property it names must be one the entity has.
+        const f = get(from)!, t = get(to)!;
+        if (f.kind !== 'INV' || t.kind !== 'ENTITY') refuse('constrains-kinds', `constrains goes from a promise (INV) to an entity (ENTITY); ${from} is a ${f.kind} and ${to} is a ${t.kind}`, 400);
+        if (property && !((t.body as Entity).properties ?? []).some((x) => x.name === property))
+          refuse('constrains-unknown-property', `${to} has no property '${property}'`, 400);
+      } else if (property) refuse('invalid-input', 'property goes only with rel constrains', 400);
       db.transaction((tx) => {
-        tx.insert(links).values({ project_id: project, from, rel, to, created_by: a.id, created_at: now() }).onConflictDoNothing().run();
-        event(tx as DB, { actor: a.id, type: 'link', record_id: from, data: { rel, to } });
+        tx.insert(links).values({ project_id: project, from, rel, to, property, created_by: a.id, created_at: now() })
+          .onConflictDoUpdate({ target: [links.project_id, links.from, links.rel, links.to], set: { property } }).run();
+        event(tx as DB, { actor: a.id, type: 'link', record_id: from, data: { rel, to, ...(property && { property }) } });
       });
-      return { from, rel, to };
+      return { from, rel, to, ...(property && { property }) };
     },
 
     /** Remove a link: its author, or an owner or reviewer. */
@@ -1030,7 +1042,12 @@ export function createCore(db: DB, project: string) {
       for (const r of approved.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s || x.r.id.localeCompare(y.r.id))) {
         const item = {
           id: r.r.id, kind: r.r.kind, title: r.r.title, version: r.r.version, tags: r.r.tags, body: r.r.body,
-          links: allLinks.filter((l) => l.from === r.r.id || l.to === r.r.id).map(({ from, rel, to }) => ({ from, rel, to })),
+          links: allLinks.filter((l) => l.from === r.r.id || l.to === r.r.id).map(linkOut),
+          // INV-034: an entity comes with the approved promises that rule over it, next to the property each names.
+          ...(r.r.kind === 'ENTITY' && { promises: allLinks.filter((l) => l.rel === 'constrains' && l.to === r.r.id).flatMap((l) => {
+            const p = approved.find((x) => x.id === l.from);
+            return p ? [{ id: p.id, title: p.title, statement: (p.body as { statement?: string }).statement, ...(l.property && { property: l.property }) }] : [];
+          }) }),
           ...(built.has(r.r.id) && { build: built.get(r.r.id)!.state }),
         };
         const size = JSON.stringify(item).length;

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createCore, createIdentity, createProject, openDb, Refused, type Actor, type Core, type DB } from '../src/index.ts';
+import { createCore, createIdentity, createProject, exportFiles, openDb, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events } from '../src/schema.ts';
 
 // Entities (MOD-013): the ENTITY shape and its checks.
@@ -156,5 +156,57 @@ describe('INV-033: relations point to entities in the same project', () => {
     toReview(p.id);
     expect(approve(i.id).status).toBe('approved');
     expect(approve(p.id).status).toBe('approved');
+  });
+});
+
+describe('INV-034: rules about an entity live in promise cards', () => {
+  const reviewer: Actor = { id: 'sara', role: 'reviewer', project: 'p' };
+  beforeEach(() => createIdentity(db, 'p', reviewer.id, reviewer.role));
+  const promise = () => c.create(agent, { kind: 'INV', title: 'Email used once', summary: 'An invite email is used once per project.',
+    body: { statement: 'An invite email is used once per open invite in a project.', breaks: 'A second open invite for the same email.' } as any });
+
+  it('refuses a free-text rule stored inside an entity', () => {
+    const b = invite(); b.rules = ['email is unique per project'];
+    expect(refusal(() => save(b)).rule).toBe('schema-valid');
+    const b2 = invite(); b2.properties[1].rule = 'unique per project';
+    expect(refusal(() => save(b2)).rule).toBe('schema-valid');
+  });
+
+  it('links a promise to an entity property, and refuses a property the entity does not have', () => {
+    const e = save(invite()), p = promise();
+    expect(c.link(agent, p.id, 'constrains', e.id, 'email')).toEqual({ from: p.id, rel: 'constrains', to: e.id, property: 'email' });
+    expect((c.get(e.id) as any).links).toContainEqual({ from: p.id, rel: 'constrains', to: e.id, property: 'email' });
+    const bad = refusal(() => c.link(agent, p.id, 'constrains', e.id, 'phone'));
+    expect(bad.rule).toBe('constrains-unknown-property');
+    expect(bad.message).toContain("no property 'phone'");
+  });
+
+  it('constrains goes only from a promise to an entity, and property goes only with constrains', () => {
+    const e = save(invite()), p = promise();
+    const term = c.create(agent, { kind: 'TERM', title: 'Run', summary: 'One run.', body: { definition: 'One run.' } as any });
+    expect(refusal(() => c.link(agent, term.id, 'constrains', e.id)).rule).toBe('constrains-kinds');
+    expect(refusal(() => c.link(agent, p.id, 'constrains', term.id)).rule).toBe('constrains-kinds');
+    expect(refusal(() => c.link(agent, p.id, 'depends-on', e.id, 'email')).rule).toBe('invalid-input');
+    expect(c.link(agent, p.id, 'constrains', e.id)).toEqual({ from: p.id, rel: 'constrains', to: e.id });
+  });
+
+  it('the briefing shows an entity with its approved promises', () => {
+    const e = save(invite()), p = promise();
+    c.link(agent, p.id, 'constrains', e.id, 'email');
+    for (const id of [e.id, p.id]) {
+      c.submit(agent, id, (c.get(id) as any).version);
+      c.review(reviewer, id, (c.get(id) as any).version, 'approve');
+    }
+    const item = c.briefing('invite email').records.find((r: any) => r.id === e.id) as any;
+    expect(item.promises).toEqual([{ id: p.id, title: 'Email used once', statement: 'An invite email is used once per open invite in a project.', property: 'email' }]);
+  });
+
+  it('exports a property only when the link names one', () => {
+    const e = save(invite()), p = promise(), p2 = promise();
+    c.link(agent, p.id, 'constrains', e.id, 'email');
+    c.link(agent, p2.id, 'constrains', e.id);
+    const files = exportFiles(db, 'p');
+    expect(JSON.parse(files.get(`links/${p.id}.constrains.${e.id}.json`)!).property).toBe('email');
+    expect(JSON.parse(files.get(`links/${p2.id}.constrains.${e.id}.json`)!)).not.toHaveProperty('property');
   });
 });
