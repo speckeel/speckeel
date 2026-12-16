@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { kindsSection, parseKinds } from './src/kinds.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const src = join(root, 'src');
@@ -92,7 +93,9 @@ const write = (rel: string, html: string) => {
   writeFileSync(join(out, rel), html);
 };
 
-const landing = readFileSync(join(src, 'index.html'), 'utf8');
+// The landing page's kinds section is drawn from the kinds docs page, so the pictures live in one place.
+const kinds = parseKinds(readFileSync(join(src, 'docs', 'kinds.html'), 'utf8'));
+const landing = readFileSync(join(src, 'index.html'), 'utf8').replace('<!-- kinds -->', kindsSection(kinds));
 write('index.html', page(meta(landing, 'title'), meta(landing, 'description'), landing, 'landing'));
 
 for (const { slug, group } of FLAT) {

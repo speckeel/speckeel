@@ -27,7 +27,7 @@ node packages/cli/src/main.ts serve --db demo.db     # open http://localhost:454
 | `speckeel` | One-line wrapper so `npx speckeel` works |
 | `site` | Landing page and docs, plain HTML ([README](packages/site/README.md)) |
 
-HTTP routes, MCP tools and CLI commands are all generated from `OPS`, so a new operation goes there first. Every row carries `project_id`, and the project scopes every call. Brand assets live in `brand/`.
+HTTP routes, MCP tools and CLI commands are all generated from `OPS`, so a new operation goes there first. Every row carries `project_id`, and the project scopes every call. Brand assets live in `brand/`. The README's animated kind cards in `brand/kinds/` are made from the kinds docs page by `node scripts/kinds-art.ts`; a test fails when they are out of date.
 
 The [architecture](https://speckeel.trugraph.io/docs/architecture/), [guards](https://speckeel.trugraph.io/docs/guards/) and [self-hosting](https://speckeel.trugraph.io/docs/self-hosting/) docs go deeper, including every environment variable the server reads.
 

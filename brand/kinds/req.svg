@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 196" width="260" height="196" role="img" aria-label="Target (REQ): A target: how fast or how much, as a number you can measure.">
+<title>Target (REQ): A target: how fast or how much, as a number you can measure.</title>
+<style>
+* { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.card { stroke-width: 1.5; }
+.art rect, .art .shield, .art .part-box { stroke-width: 2.5; }
+.art text { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.art .strike, .art .stop-x { stroke-width: 3; stroke-linecap: round; fill: none; }
+.art .tick { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.art .arrow, .art .track, .art .post, .art .needle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.art .needle { stroke-width: 4; transform-box: view-box; transform-origin: 120px 110px; }
+.art .hole { stroke-width: 3; stroke-dasharray: 4 6; }
+.art .plank, .art .gate { stroke: none; }
+.art .mini-card { stroke-width: 1.5; }
+.art .mover { display: none; }
+.icon { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.name { font-size: 17px; font-weight: 700; }
+.code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.card { fill: #fffaf2; stroke: #e2d5bf; }
+.art rect, .art .shield, .art .part-box { fill: #fffaf2; stroke: hsl(96 45% 48%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(96 60% 92%); }
+.art text, .name { fill: #1b2f48; }
+.code { fill: #5a6677; }
+.art .arrow, .art .track, .art .post { stroke: #5a6677; }
+.art .strike, .art .stop-x, .art .hole { stroke: #af3936; }
+.art .tick { stroke: #2c7350; }
+.art .plank { fill: #2c7350; }
+.art .needle { stroke: hsl(96 45% 48%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(96 45% 48%); }
+.art .mover { fill: #af3936; }
+.icon { stroke: hsl(96 50% 34%); }
+@media (prefers-color-scheme: dark) {
+.card { fill: #16243a; stroke: #2b3d55; }
+.art rect, .art .shield, .art .part-box { fill: #16243a; stroke: hsl(96 50% 62%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(96 32% 24%); }
+.art text, .name { fill: #efe4d0; }
+.code { fill: #a3b0c0; }
+.art .arrow, .art .track, .art .post { stroke: #a3b0c0; }
+.art .strike, .art .stop-x, .art .hole { stroke: #e5726b; }
+.art .tick { stroke: #63c494; }
+.art .plank { fill: #63c494; }
+.art .needle { stroke: hsl(96 50% 62%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(96 50% 62%); }
+.art .mover { fill: #e5726b; }
+.icon { stroke: hsl(96 60% 76%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+.art .beat { animation: beat 7s calc(var(--i) * 1.1s) infinite both; }
+@keyframes beat { 0% { opacity: 0; transform: translateY(8px); } 9%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+.art .mover { display: block; animation: move 3.5s 1s ease-in-out infinite alternate; }
+@keyframes move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.art .needle { animation: needle 3.5s ease-in-out infinite alternate; }
+@keyframes needle { from { rotate: -100deg; } to { rotate: 0deg; } }
+}
+</style>
+<rect class="card" x="0.75" y="0.75" width="258.5" height="194.5" rx="14"/>
+<svg class="art" x="10" y="8" width="240" height="140" viewBox="0 0 240 140"><g class="beat" style="--i:0"><path class="track" d="M50 110a70 70 0 0 1 140 0"/></g><g class="beat" style="--i:1"><path class="needle" d="M120 110l40-48"/></g><g class="beat" style="--i:2"><text x="120" y="134">under 2 s</text></g></svg>
+<rect class="badge" x="16" y="156" width="28" height="28" rx="8"/>
+<svg class="icon" x="19" y="159" width="22" height="22" viewBox="0 0 24 24"><path d="M3.8 17.5a8.2 8.2 0 1 1 16.4 0"/><path d="M12 17.5l4.2-5.2"/><circle cx="12" cy="17.5" r="1.4"/><path d="M6.5 11.5l1 .8M12 7.2v1.3M17.5 11.5l-1 .8"/></svg>
+<text x="54" y="176"><tspan class="name">Target</tspan><tspan class="code" dx="8">REQ</tspan></text>
+</svg>

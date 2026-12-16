@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 196" width="260" height="196" role="img" aria-label="Life cycle (SM): A life cycle: the stages one thing moves through, and what moves it on.">
+<title>Life cycle (SM): A life cycle: the stages one thing moves through, and what moves it on.</title>
+<style>
+* { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.card { stroke-width: 1.5; }
+.art rect, .art .shield, .art .part-box { stroke-width: 2.5; }
+.art text { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.art .strike, .art .stop-x { stroke-width: 3; stroke-linecap: round; fill: none; }
+.art .tick { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.art .arrow, .art .track, .art .post, .art .needle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.art .needle { stroke-width: 4; transform-box: view-box; transform-origin: 120px 110px; }
+.art .hole { stroke-width: 3; stroke-dasharray: 4 6; }
+.art .plank, .art .gate { stroke: none; }
+.art .mini-card { stroke-width: 1.5; }
+.art .mover { display: none; }
+.icon { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.name { font-size: 17px; font-weight: 700; }
+.code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.card { fill: #fffaf2; stroke: #e2d5bf; }
+.art rect, .art .shield, .art .part-box { fill: #fffaf2; stroke: hsl(262 45% 48%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(262 60% 92%); }
+.art text, .name { fill: #1b2f48; }
+.code { fill: #5a6677; }
+.art .arrow, .art .track, .art .post { stroke: #5a6677; }
+.art .strike, .art .stop-x, .art .hole { stroke: #af3936; }
+.art .tick { stroke: #2c7350; }
+.art .plank { fill: #2c7350; }
+.art .needle { stroke: hsl(262 45% 48%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(262 45% 48%); }
+.art .mover { fill: #af3936; }
+.icon { stroke: hsl(262 50% 34%); }
+@media (prefers-color-scheme: dark) {
+.card { fill: #16243a; stroke: #2b3d55; }
+.art rect, .art .shield, .art .part-box { fill: #16243a; stroke: hsl(262 50% 62%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(262 32% 24%); }
+.art text, .name { fill: #efe4d0; }
+.code { fill: #a3b0c0; }
+.art .arrow, .art .track, .art .post { stroke: #a3b0c0; }
+.art .strike, .art .stop-x, .art .hole { stroke: #e5726b; }
+.art .tick { stroke: #63c494; }
+.art .plank { fill: #63c494; }
+.art .needle { stroke: hsl(262 50% 62%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(262 50% 62%); }
+.art .mover { fill: #e5726b; }
+.icon { stroke: hsl(262 60% 76%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+.art .beat { animation: beat 7s calc(var(--i) * 1.1s) infinite both; }
+@keyframes beat { 0% { opacity: 0; transform: translateY(8px); } 9%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+.art .mover { display: block; animation: move 3.5s 1s ease-in-out infinite alternate; }
+@keyframes move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.art .needle { animation: needle 3.5s ease-in-out infinite alternate; }
+@keyframes needle { from { rotate: -100deg; } to { rotate: 0deg; } }
+}
+</style>
+<rect class="card" x="0.75" y="0.75" width="258.5" height="194.5" rx="14"/>
+<svg class="art" x="10" y="8" width="240" height="140" viewBox="0 0 240 140"><g class="beat" style="--i:0"><g><rect x="10" y="54" width="60" height="30" rx="8"/><text x="40" y="74">placed</text></g></g><g class="beat" style="--i:1"><g class="on"><rect x="90" y="54" width="60" height="30" rx="8"/><text x="120" y="74">paid</text></g></g><g class="beat" style="--i:2"><g><rect x="170" y="54" width="60" height="30" rx="8"/><text x="200" y="74">shipped</text></g></g><path class="arrow" d="M70 69h20M150 69h20"/><circle class="mover" r="6" style="offset-path: path('M40 69 L120 69 L200 69')"/></svg>
+<rect class="badge" x="16" y="156" width="28" height="28" rx="8"/>
+<svg class="icon" x="19" y="159" width="22" height="22" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6.5h7M16.9 8.8l-3.7 7M7.1 8.8l3.7 7"/></svg>
+<text x="54" y="176"><tspan class="name">Life cycle</tspan><tspan class="code" dx="8">SM</tspan></text>
+</svg>
