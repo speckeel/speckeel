@@ -13,6 +13,7 @@ import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
 import { entityShapeProblems, type Entity } from './entity.ts';
+import { fieldText, fingerprint, isNotAConflict, OPEN_STATES, readConflict, type Conflict, type ConflictState } from './conflict.ts';
 import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, parseRef, readJourney, REF_KINDS, stepName, toJourney } from './flow.ts';
 import { ADVICE, allEdges, buildGraph, learnedTag, preferences } from './insight.ts';
 
@@ -47,7 +48,7 @@ export function openDb(path = ':memory:'): DB {
 
 const now = () => new Date().toISOString();
 // Review order for the deck: the words and promises a module is built from come before the module that sums them up.
-const LEAVES = ['TERM', 'ENTITY', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP'];
+const LEAVES = ['TERM', 'ENTITY', 'INV', 'SC', 'SM', 'FLOW', 'DEC', 'GAP', 'CONFLICT'];
 const leafRank = (kind: string) => (kind === 'MOD' ? 99 : LEAVES.includes(kind) ? LEAVES.indexOf(kind) : LEAVES.length);
 export const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 /** Records branch only: never the repo default branch (sync refuses that too). */
@@ -308,6 +309,71 @@ export function createCore(db: DB, project: string) {
     const r = diagramSchema.safeParse(d);
     return r.success ? r.data : refuse('invalid-diagram', `diagram invalid: ${z.prettifyError(r.error)}`, 400);
   };
+  // ---- MOD-011: conflicts ----
+  type DecOption = { id: string; label: string; must_change?: string[] };
+  /** The choice card that decides a conflict: a DEC linked derived-from it, newest first, withdrawn ones last. */
+  const choiceOf = (conflictId: string) => db.select().from(links).where(and(eq(links.project_id, project), eq(links.rel, 'derived-from'), eq(links.to, conflictId))).all()
+    .map((l) => get(l.from)).filter((r): r is Rec => r?.kind === 'DEC')
+    .sort((x, y) => Number(x.tags.includes('withdrawn')) - Number(y.tags.includes('withdrawn')) || y.id.localeCompare(x.id, 'en', { numeric: true }))[0];
+  /** The conflict a choice card decides, if it decides one. */
+  const conflictOfChoice = (decId: string) => db.select().from(links).where(and(eq(links.project_id, project), eq(links.rel, 'derived-from'), eq(links.from, decId))).all()
+    .map((l) => get(l.to)).find((r): r is Rec => r?.kind === 'CONFLICT');
+  const chosenOption = (dec: Rec) => (dec.body.options as DecOption[]).find((o) => o.id === dec.body.chosen);
+  /** INV-026: the must-change cards that still have no approved follow-up change naming this conflict. */
+  function followUpsLeft(conflictId: string, mustChange: string[]) {
+    const done = new Set(db.select().from(records).where(and(inRecords, eq(records.kind, 'CR'), eq(records.status, 'approved'))).all()
+      .filter((cr) => (cr.body as { conflict?: string }).conflict === conflictId).map((cr) => (cr.body as { target: string }).target));
+    return mustChange.filter((id) => !done.has(id));
+  }
+  /** SM-010, worked out on each read from the conflict card, its choice and the cards it names. */
+  function conflictState(r: Rec): ConflictState {
+    if (r.status === 'rejected' && r.tags.includes('dismissed')) return 'dismissed';
+    if (r.status === 'rejected' && r.tags.includes('withdrawn')) return r.tags.includes('fixed-elsewhere') ? 'resolved' : 'withdrawn';
+    const dec = choiceOf(r.id);
+    const opt = dec?.status === 'approved' ? chosenOption(dec) : undefined;
+    if (opt) {
+      if (isNotAConflict(opt)) return 'dismissed';
+      return followUpsLeft(r.id, opt.must_change ?? []).length ? 'fixing' : 'resolved';
+    }
+    const c = readConflict(r.body);
+    return c?.clash_points.some((p) => get(p.record)?.version !== p.version) ? 'outdated' : 'reported';
+  }
+  const conflictRefused = (a: Actor, rule: string, reason: string, recordId: string | null, data: Record<string, unknown> = {}): never => {
+    event(db, { actor: a.id, type: 'refused', record_id: recordId, reason, data: { rule, ...data } });
+    return refuse(rule, reason, rule.startsWith('duplicate') || rule.startsWith('dismissed') ? 409 : 400);
+  };
+  /**
+   * INV-022: every clash point names an approved card, at its current version, quoting the named field word for word.
+   * INV-024: no other conflict with the same fingerprint is open, or was dismissed with every card still at that version.
+   */
+  function checkConflict(a: Actor, body: Conflict, self?: string) {
+    body.clash_points.forEach((p, i) => {
+      const at = `Clash point ${i + 1} (${p.record} ${p.field})`;
+      const t = get(p.record);
+      if (!t || t.status !== 'approved' || t.kind === 'CONFLICT')
+        conflictRefused(a, 'conflict-not-approved', `${at}: ${!t ? `${p.record} does not exist in this project` : t.kind === 'CONFLICT' ? `${p.record} is a conflict` : `${p.record} is ${t.status}, not approved`}`, self ?? null, { clash_point: i + 1 });
+      if (t!.version !== p.version)
+        conflictRefused(a, 'conflict-stale-version', `${at}: ${p.record} is at version ${t!.version}, not ${p.version}; read it again`, self ?? null, { clash_point: i + 1 });
+      const text = fieldText(t as unknown as Record<string, unknown>, p.field);
+      if (text === undefined || !text.includes(p.quote))
+        conflictRefused(a, 'conflict-quote-mismatch', `${at}: ${text === undefined ? `${p.record} has no field ${p.field}` : `the quote is not word for word in ${p.field} at version ${p.version}`}`, self ?? null, { clash_point: i + 1 });
+    });
+    const fp = fingerprint(body);
+    for (const o of db.select().from(records).where(and(inRecords, eq(records.kind, 'CONFLICT'))).all()) {
+      if (o.id === self) continue;
+      const oc = readConflict(o.body);
+      if (!oc || fingerprint(oc) !== fp) continue;
+      const st = conflictState(o);
+      if (OPEN_STATES.includes(st)) conflictRefused(a, 'duplicate-conflict', `${o.id} already reports this conflict and is ${st}`, o.id, { existing: o.id });
+      if (st === 'dismissed') {
+        const was = new Map(oc.clash_points.map((p) => [`${p.record}:${p.field}`, p.version]));
+        if (body.clash_points.every((p) => was.get(`${p.record}:${p.field}`) === p.version))
+          conflictRefused(a, 'dismissed-conflict', `${o.id} was dismissed as not a conflict, and none of its cards has changed since`, o.id, { existing: o.id });
+      }
+    }
+  }
+  /** INV-025: cards whose approval decides or closes a conflict. */
+  const decidesConflict = (r: Rec) => r.kind === 'CONFLICT' || (r.kind === 'DEC' && !!conflictOfChoice(r.id)) || (r.kind === 'CR' && !!(r.body as { conflict?: string }).conflict);
   // INV-033: every relation names an ENTITY in this project (a relation to itself is allowed). Logged, then refused.
   const entityRelations = (a: Actor, body: unknown, self: string) => {
     for (const rel of (body as Entity).relations ?? []) {
@@ -415,7 +481,7 @@ export function createCore(db: DB, project: string) {
           const { effect, message } = r.body as any;
           event(tx as DB, { actor: a.id, type: 'rule-fired', record_id: p.rec.id, reason: message, data: { rule: r.id, effect, op } });
         }
-        if (p.rec.kind === 'FLOW') syncInvolves(tx as DB, a, p.rec);
+        if (p.rec.kind === 'FLOW' || p.rec.kind === 'CONFLICT') syncInvolves(tx as DB, a, p.rec);
         p.then?.(tx as DB);
       }
     });
@@ -424,9 +490,11 @@ export function createCore(db: DB, project: string) {
 
   /** INV-030: a journey's 'involves' links match the cards its steps point to, after every save. */
   function syncInvolves(tx: DB, a: Actor, rec: Rec) {
-    const j = readJourney(rec.body);
-    if (!j) return;
-    const want = new Set(j.steps.flatMap((x) => x.refs.map((r) => parseRef(r)?.id).filter((id): id is string => !!id)));
+    // A journey involves the cards its steps point to (INV-030); a conflict involves the cards it quotes (SKILL-001).
+    const j = rec.kind === 'FLOW' ? readJourney(rec.body) : undefined;
+    const c = rec.kind === 'CONFLICT' ? readConflict(rec.body) : undefined;
+    if (!j && !c) return;
+    const want = new Set(j ? j.steps.flatMap((x) => x.refs.map((r) => parseRef(r)?.id).filter((id): id is string => !!id)) : c!.clash_points.map((p) => p.record));
     const mine = and(eq(links.project_id, project), eq(links.from, rec.id), eq(links.rel, 'involves'));
     const have = new Set(tx.select({ to: links.to }).from(links).where(mine).all().map((l) => l.to));
     for (const to of have) if (!want.has(to)) {
@@ -501,7 +569,40 @@ export function createCore(db: DB, project: string) {
         feedback: [{ at: w.asked_at, by: w.asked_by, said: w.note, tags: [`wording: ${w.type}`] }],
         next: r.status === 'approved' ? 'Rewrite the wording only and propose a change with kb_propose_change, passing wording_request.' : 'Rewrite the wording only with kb_update, passing wording_request.' });
     }
+    // SM-010, INV-027: outdated conflicts need a recheck; decided ones list the cards still waiting for a follow-up change.
+    for (const r of db.select().from(records).where(and(inRecords, eq(records.kind, 'CONFLICT'))).all()) {
+      const st = conflictState(r);
+      if (st === 'outdated') {
+        const moved = (readConflict(r.body)?.clash_points ?? []).filter((p) => get(p.record)?.version !== p.version)
+          .map((p) => `${p.record} is now version ${get(p.record)?.version ?? '?'} (was ${p.version})`);
+        out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, conflict: { state: st },
+          feedback: [{ at: r.updated_at, by: 'speckeel', said: `A card it names changed before it was decided: ${moved.join('; ')}.`, tags: ['Conflict outdated'] }],
+          next: 'Recheck it. If the cards still disagree, update the clash points to the new versions and quotes with kb_update, then kb_submit. If they no longer disagree, kb_withdraw it with reason "fixed elsewhere".' });
+      } else if (st === 'fixing') {
+        const dec = choiceOf(r.id)!;
+        const opt = chosenOption(dec)!;
+        const left = followUpsLeft(r.id, opt.must_change ?? []);
+        out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, conflict: { state: st, choice: dec.id, option: opt.label, must_change: left },
+          feedback: [{ at: dec.approved_at ?? dec.updated_at, by: dec.approved_by ?? '', said: `Decided on ${dec.id}: ${opt.label}.`, tags: ['Conflict decided'] }],
+          next: `Propose a change with kb_propose_change on each of ${left.join(', ')}, passing conflict: "${r.id}", so it says what the chosen option needs.` });
+      }
+    }
     return out;
+  }
+
+  /** INV-027: for each card, the open conflicts (reported, outdated, fixing) that name it. */
+  function openConflicts() {
+    const by = new Map<string, { conflict: string; state: ConflictState; field: string; other_cards: string[] }[]>();
+    for (const r of db.select().from(records).where(and(inRecords, eq(records.kind, 'CONFLICT'))).all()) {
+      const st = conflictState(r);
+      const c = readConflict(r.body);
+      if (!c || !OPEN_STATES.includes(st)) continue;
+      for (const p of c.clash_points) {
+        const others = [...new Set(c.clash_points.map((q) => q.record).filter((x) => x !== p.record))];
+        by.set(p.record, [...(by.get(p.record) ?? []), { conflict: r.id, state: st, field: p.field, other_cards: others }]);
+      }
+    }
+    return by;
   }
 
   const allRecs = () => db.select().from(records).where(inRecords).all();
@@ -672,6 +773,8 @@ export function createCore(db: DB, project: string) {
         ...(rec.kind === 'MOD' && { children: children(id) }),
         ...(builds().has(id) && { build: builds().get(id) }),
         ...(detailsNeeded(rec) && { details_needed: true }),
+        // SM-010: a conflict's life cycle is worked out on each read.
+        ...(rec.kind === 'CONFLICT' && { conflict: { state: conflictState(must(id)), fingerprint: readConflict(rec.body) ? fingerprint(readConflict(rec.body)!) : '', choice: choiceOf(id)?.id ?? null } }),
         wording_requests: wordings(id).filter((w) => ['open', 'answered', 'outdated'].includes(w.state)),
         links: db.select().from(links).where(and(eq(links.project_id, project), or(eq(links.from, id), eq(links.to, id)))).all()
           .map(linkOut),
@@ -689,6 +792,7 @@ export function createCore(db: DB, project: string) {
         tags: i.tags ?? [], glossary: validGlossary(i.glossary ?? []), diagram: validDiagram(i.diagram ?? ''), created_by: a.id, updated_by: a.id, approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
       if (rec.kind === 'ENTITY') entityRelations(a, rec.body, rec.id);
+      if (rec.kind === 'CONFLICT') checkConflict(a, rec.body as Conflict);
       return commit('create', a, [{ rec, isNew: true }])[0];
     },
 
@@ -724,6 +828,11 @@ export function createCore(db: DB, project: string) {
       staleSummary(a, f, summary_confirmed);
       checkFields(r.kind, f);
       if (r.kind === 'ENTITY' && f.body !== undefined) entityRelations(a, f.body, id);
+      if (r.kind === 'CONFLICT') {
+        const st = conflictState(r);
+        if (st === 'dismissed' || st === 'withdrawn' || st === 'resolved') refuse('conflict-closed', `${id} is ${st}; file a new conflict if the cards still disagree`, 400);
+        if (f.body !== undefined) checkConflict(a, f.body as Conflict, id);
+      }
       if (wording_request !== undefined) {
         const w = wordingRewrite(a, r, wording_request, f);
         // DEC-030: a wording-only rewrite of a card in review stays in review at a new version; anything else goes to draft.
@@ -735,10 +844,21 @@ export function createCore(db: DB, project: string) {
       return commit('update', a, [{ rec: bump(r, a, { ...f, status: 'draft' }), from: r.version }])[0];
     },
 
-    proposeChange(a: Actor, id: string, version: number, diff: Fields, reason: string, summary_confirmed?: boolean, wording_request?: number) {
+    proposeChange(a: Actor, id: string, version: number, diff: Fields, reason: string, summary_confirmed?: boolean, wording_request?: number, conflict?: string) {
       const r = must(id);
       canWrite(a);
       rulesOwnerOnly(a, r.kind);
+      // A conflict card is a report: it is withdrawn and filed again, never changed once decided.
+      if (r.kind === 'CONFLICT') refuse('conflict-closed', `${id} is a conflict; withdraw it and file a new one instead of changing it`, 400);
+      if (conflict !== undefined) {
+        // INV-026: a follow-up change names a conflict in fixing, and a card its chosen option said must change.
+        const cf = get(conflict);
+        if (!cf || cf.kind !== 'CONFLICT') refuse('conflict-not-found', `${conflict} is not a conflict in this project`, 400);
+        const st = conflictState(cf!);
+        if (st !== 'fixing') refuse('conflict-not-fixing', `${conflict} is ${st}; follow-up changes go only to a conflict whose choice is approved and has cards left to change`, 400);
+        const must_change = chosenOption(choiceOf(conflict)!)?.must_change ?? [];
+        if (!must_change.includes(id)) refuse('conflict-not-must-change', `${conflict}'s chosen option does not name ${id} among the cards that must change (${must_change.join(', ')})`, 400);
+      }
       if (r.status !== 'approved') refuse('not-approved', `${id} is ${r.status}; edit it directly`, 400);
       checkVersion(r, version);
       staleSummary(a, diff, summary_confirmed);
@@ -753,7 +873,7 @@ export function createCore(db: DB, project: string) {
       const t = now();
       const rec: Rec = {
         project_id: project, id: nextId('CR'), kind: 'CR', title: `Change ${id}: ${r.title}`.slice(0, 80), summary: reason.split(/(?<=\.)\s/)[0],
-        explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason, ...(w && { wording_request: w.id }) }), status: 'in-review',
+        explain: '', body: validBody('CR', { target: id, base_version: r.version, diff, reason, ...(w && { wording_request: w.id }), ...(conflict && { conflict }) }), status: 'in-review',
         scope: r.scope, source: a.id, version: 1, tags: w ? [...r.tags.filter((x) => x !== 'wording-only'), 'wording-only'] : r.tags, glossary: [], diagram: '', created_by: a.id, updated_by: a.id,
         approved_by: null, approved_at: null, created_at: t, updated_at: t,
       };
@@ -784,7 +904,8 @@ export function createCore(db: DB, project: string) {
 
     review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = [], asks: string[] = []) {
       const r = must(id);
-      if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
+      // INV-025: agents file conflicts, their choices and follow-up changes, but never decide, dismiss or close them.
+      if (a.role === 'agent') refuse(decidesConflict(r) ? 'agents-cannot-decide' : 'agents-cannot-approve', 'Approve, reject and decide are human-only actions');
       canWrite(a);
       if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
       checkVersion(r, version);
@@ -818,6 +939,14 @@ export function createCore(db: DB, project: string) {
           refuse('decision-needs-option', `Approving ${id} needs option set to one of its option ids`, 400);
         body = { ...body, chosen, reason: body.reason ?? comment };
       }
+      // DEC-010: a conflict is decided on its choice card, never by approving the conflict card itself.
+      if (r.kind === 'CONFLICT') refuse('decide-on-choice', `${id} is decided on its choice card${choiceOf(id) ? ` ${choiceOf(id)!.id}` : ''}: approve that with an option`, 400);
+      const decided = r.kind === 'DEC' ? conflictOfChoice(id) : undefined;
+      if (decided) {
+        const st = conflictState(decided);
+        if (st === 'outdated') refuse('conflict-outdated', `${decided.id} names a card that changed since it was filed: an agent rechecks it before it is decided`, 409);
+        if (st !== 'reported') refuse('conflict-closed', `${decided.id} is ${st}`, 400);
+      }
       if (r.kind === 'ENTITY') { entityRelations(a, body, id); entityTargetsReady(a, id, body); }
       const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
       // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.
@@ -826,6 +955,18 @@ export function createCore(db: DB, project: string) {
         rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved ? flag : null,
         ...(inPlace.length && { then: (tx: DB) => wordingDone(tx, a, id, inPlace, approvedRec.version) }),
       }];
+      if (decided) {
+        // SM-010: 'not a conflict' sends the conflict card back tagged dismissed (its fingerprint and versions stay on it);
+        // any other option approves the conflict card. INV-023: the cards it names do not change.
+        const opt = (body.options as DecOption[]).find((o) => o.id === body.chosen)!;
+        const dismiss = isNotAConflict(opt);
+        const conflictRec = dismiss
+          ? bump(decided, null, { status: 'rejected', tags: decided.tags.includes('dismissed') ? decided.tags : [...decided.tags, 'dismissed'] })
+          : bump(decided, null, { status: 'approved', approved_by: a.id, approved_at: t });
+        const resolved = !dismiss && !(opt.must_change ?? []).length;
+        saves.push({ rec: conflictRec, from: decided.version, type: dismiss ? 'conflict-dismissed' : 'conflict-decided', reason: comment, data: { choice: id, option: opt.id },
+          ...(resolved && { then: (tx: DB) => event(tx, { actor: a.id, type: 'conflict-resolved', record_id: decided.id, reason: '', data: { choice: id } }) }) });
+      }
       if (r.kind === 'CR') {
         const { target, base_version, diff, wording_request } = r.body as { target: string; base_version: number; diff: Fields; wording_request?: number };
         const tr = must(target);
@@ -845,7 +986,14 @@ export function createCore(db: DB, project: string) {
           ...(answered && { then: (tx: DB) => wordingDone(tx, a, target, [wording_request!], applied.version) }),
         });
       }
+      const fixes = r.kind === 'CR' ? (r.body as { conflict?: string }).conflict : undefined;
+      const wasFixing = fixes ? (get(fixes) && conflictState(get(fixes)!)) === 'fixing' : false;
       const out = commit('review', a, saves)[0];
+      if (fixes && wasFixing) {
+        // SM-010: the last follow-up change approved resolves the conflict.
+        const cf = get(fixes);
+        if (cf && conflictState(cf) === 'resolved') event(db, { actor: a.id, type: 'conflict-resolved', record_id: cf.id, reason: '', data: { change_request: id } });
+      }
       if (r.kind === 'CR') {
         // SM-011: another change got to the card first, so waiting wording-only Edits on it can no longer apply.
         const { target } = r.body as { target: string };
@@ -906,8 +1054,16 @@ export function createCore(db: DB, project: string) {
       if (!['draft', 'in-review', 'rejected'].includes(r.status)) refuse('not-withdrawable', `${id} is ${r.status}; propose a change instead`, 400);
       checkVersion(r, version);
       if (r.kind === 'ENTITY') inUse(a, id, entityUsers(id), 'Cannot withdraw it');
-      const tags = r.tags.includes('withdrawn') ? r.tags : [...r.tags, 'withdrawn'];
-      return commit('update', a, [{ rec: bump(r, a, { status: 'rejected', tags }), from: r.version, type: 'withdraw', reason }])[0];
+      let tags = r.tags.includes('withdrawn') ? r.tags : [...r.tags, 'withdrawn'];
+      const saves: Parameters<typeof commit>[2] = [];
+      if (r.kind === 'CONFLICT') {
+        // SM-010: an agent that rechecks and finds the disagreement gone withdraws it as 'fixed elsewhere': resolved, and its choice goes too.
+        if (/fixed elsewhere/i.test(reason) && !tags.includes('fixed-elsewhere')) tags = [...tags, 'fixed-elsewhere'];
+        const dec = choiceOf(id);
+        if (dec && ['draft', 'in-review'].includes(dec.status))
+          saves.push({ rec: bump(dec, a, { status: 'rejected', tags: dec.tags.includes('withdrawn') ? dec.tags : [...dec.tags, 'withdrawn'] }), from: dec.version, type: 'withdraw', reason: `${id} was withdrawn: ${reason}` });
+      }
+      return commit('update', a, [{ rec: bump(r, a, { status: 'rejected', tags }), from: r.version, type: 'withdraw', reason }, ...saves])[0];
     },
 
     /** Owner: a single-use invite for a role, valid 7 days: to an email (the server mails it), or a link to share. The code is returned once. */
@@ -1142,6 +1298,7 @@ export function createCore(db: DB, project: string) {
         return words.filter((w) => hay.includes(w)).length;
       };
       const built = builds(approved);
+      const inConflict = openConflicts();
       const out = [];
       let used = 0;
       for (const r of approved.map((r) => ({ r, s: score(r) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s || x.r.id.localeCompare(y.r.id))) {
@@ -1154,6 +1311,7 @@ export function createCore(db: DB, project: string) {
             return p ? [{ id: p.id, title: p.title, statement: (p.body as { statement?: string }).statement, ...(l.property && { property: l.property }) }] : [];
           }) }),
           ...(built.has(r.r.id) && { build: built.get(r.r.id)!.state }),
+          ...(inConflict.has(r.r.id) && { conflicts: inConflict.get(r.r.id) }),
         };
         const size = JSON.stringify(item).length;
         if (used + size > maxChars) continue;

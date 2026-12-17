@@ -9,6 +9,7 @@
     "./kinds": "./src/kinds.ts",
     "./flow": "./src/flow.ts",
     "./entity": "./src/entity.ts",
+    "./conflict": "./src/conflict.ts",
     "./schema": "./src/schema.ts"
   },
   "dependencies": {

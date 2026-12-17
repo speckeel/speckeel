@@ -87,8 +87,9 @@ export const OPS: OpDef[] = [
   {
     name: 'propose', method: 'POST', path: '/records/:id/change-requests', mcp: 'kb_propose_change', cli: 'propose', args: ['id'],
     description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it. To answer "Need more info" on an approved record, put glossary in diff.',
-    input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional(), wording_request: wordingRequest }),
-    run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed, i.wording_request),
+    input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional(), wording_request: wordingRequest,
+      conflict: z.string().optional().describe('A follow-up change for a decided conflict: its CONFLICT id. The card must be one its chosen option says must change.') }),
+    run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed, i.wording_request, i.conflict),
   },
   {
     name: 'submit', method: 'POST', path: '/records/:id/submit', mcp: 'kb_submit', cli: 'submit', args: ['id'],

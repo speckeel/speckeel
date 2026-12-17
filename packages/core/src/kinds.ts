@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { flowSchema } from './flow.ts';
 import { entitySchema } from './entity.ts';
+import { conflictSchema } from './conflict.ts';
 
 const s = z.string().min(1);
 const list = z.array(s).default([]);
@@ -77,18 +78,19 @@ export const KINDS = {
   REQ: z.object({ metric: s, target: z.number(), unit: z.string().optional(), method: s }).strict(),
   DEC: z.object({
     question: s,
-    options: z.array(z.object({ id: s, label: s, pros: list, cons: list }).strict()).min(2),
+    options: z.array(z.object({ id: s, label: s, pros: list, cons: list, must_change: z.array(s).optional() }).strict()).min(2), // must_change: cards a conflict's option would change (DEC-010)
     chosen: z.string().optional(),
     reason: z.string().optional(),
     reversible: z.boolean(),
   }).strict(),
-  CR: z.object({ target: s, base_version: z.number().int(), diff, reason: s, wording_request: z.number().int().optional() }).strict(),
+  CR: z.object({ target: s, base_version: z.number().int(), diff, reason: s, wording_request: z.number().int().optional(), conflict: s.optional() }).strict(), // conflict: the CONFLICT this follow-up change fixes (TERM-044)
   GAP: z.object({ description: s, evidence: list, severity: z.enum(['low', 'medium', 'high', 'critical']) }).strict(),
   MOD: z.object({ boundary: s, owns: list, interfaces: list }).strict(),
   SKILL: z.object({ name: s, instructions: s, triggers: list, tools: list }).strict(),
   RULE: ruleBody,
   WORK: z.object({ task: s, assignee: z.string().optional(), records: list, pr: httpsUrl.optional() }).strict(),
   ENTITY: entitySchema, // MOD-013: one thing the product stores, with its properties and relations
+  CONFLICT: conflictSchema, // MOD-011: approved cards that cannot all be true, with a quote from each side
 } as const;
 
 export type Kind = keyof typeof KINDS;
