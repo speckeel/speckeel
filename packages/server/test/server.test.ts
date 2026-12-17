@@ -88,6 +88,27 @@ describe('HTTP API', () => {
     expect(await (await createApp(db, dir, {}, undefined, join(site, 'missing')).request('/')).text()).toBe('app');
   });
 
+  it('serves a video in byte ranges, so Safari can play it', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ui-')), site = mkdtempSync(join(tmpdir(), 'site-'));
+    mkdirSync(join(site, 'docs', 'assets'), { recursive: true });
+    writeFileSync(join(site, 'docs', 'assets', 'demo.mp4'), '0123456789');
+    const web = createApp(db, dir, {}, undefined, site);
+    const whole = await web.request('/docs/assets/demo.mp4');
+    expect(whole.status).toBe(200);
+    expect(whole.headers.get('content-type')).toBe('video/mp4');
+    expect(whole.headers.get('accept-ranges')).toBe('bytes');
+    expect(await whole.text()).toBe('0123456789');
+    const part = await web.request('/docs/assets/demo.mp4', { headers: { range: 'bytes=2-5' } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get('content-range')).toBe('bytes 2-5/10');
+    expect(await part.text()).toBe('2345');
+    const open = await web.request('/docs/assets/demo.mp4', { headers: { range: 'bytes=7-' } });
+    expect(await open.text()).toBe('789');
+    const tail = await web.request('/docs/assets/demo.mp4', { headers: { range: 'bytes=-3' } });
+    expect(await tail.text()).toBe('789');
+    expect((await web.request('/docs/assets/demo.mp4', { headers: { range: 'bytes=20-' } })).status).toBe(416);
+  });
+
   it('adds the tracker on the hosted site, and heatmaps only on public pages', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'ui-')), site = mkdtempSync(join(tmpdir(), 'site-'));
     writeFileSync(join(dir, 'index.html'), '<head></head>app');

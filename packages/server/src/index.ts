@@ -4,7 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { serve } from '@hono/node-server';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OPS, Refused, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, hashToken, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
@@ -23,7 +23,22 @@ const SITE_DIST = dist('../../site/dist');
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
+  '.mp4': 'video/mp4',
 };
+
+/** A video is served in byte ranges: Safari will not play one from a server that answers a Range request with the whole file. */
+function mediaResponse(path: string, type: string, range: string | undefined) {
+  const size = statSync(path).size;
+  const headers = { 'content-type': type, 'accept-ranges': 'bytes' };
+  const m = range?.match(/^bytes=(\d*)-(\d*)$/);
+  if (!m || (!m[1] && !m[2])) return new Response(readFileSync(path), { headers: { ...headers, 'content-length': String(size) } });
+  // bytes=a-b, bytes=a- (to the end), bytes=-n (the last n bytes).
+  let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  let end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${size}` } });
+  const body = readFileSync(path).subarray(start, end + 1);
+  return new Response(body, { status: 206, headers: { ...headers, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(body.length) } });
+}
 // TruGraph (Umami). Inserted only when this process is serving the hosted site, so a self-hosted server never loads them.
 // The recorder (heatmaps and replays) is public pages only: the app holds other people's records.
 const HOSTED_HOST = 'speckeel.trugraph.io';
@@ -99,10 +114,11 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     if (!stars || Date.now() - stars.at > stars.ttl) refreshStars();
     return html.replace(STAR_SLOT, stars?.html ?? STAR_SLOT);
   };
-  const serveFrom = (root: string, replay: boolean) => (rel: string, inject = false) => {
+  const serveFrom = (root: string, replay: boolean) => (rel: string, inject = false, range?: string) => {
     const path = normalize(join(root, rel.endsWith('/') ? rel + 'index.html' : rel));
     if (!path.startsWith(normalize(root)) || !existsSync(path)) return null;
     const type = TYPES[extname(path)] ?? 'application/octet-stream';
+    if (type.startsWith('video/')) return mediaResponse(path, type, range);
     if (!inject || extname(path) !== '.html') return new Response(readFileSync(path), { headers: { 'content-type': type } });
     const tags = replay ? `${TRACKER}\n${RECORDER}` : TRACKER;
     let html = readFileSync(path, 'utf8');
@@ -115,7 +131,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
   const missing = () => new Response('UI not built: run `pnpm build`', { status: 404 });
   app.get('/app', (c) => file('index.html', isHosted()) ?? missing());
   app.get('/docs', (c) => c.redirect('/docs/'));
-  app.get('/docs/*', (c) => siteFile(c.req.path, isHosted()) ?? c.notFound());
+  app.get('/docs/*', (c) => siteFile(c.req.path, isHosted(), c.req.header('range')) ?? c.notFound());
   app.get('/assets/*', (c) => file(c.req.path) ?? c.notFound());
   app.get('/favicon.ico', (c) => file('favicon.ico') ?? c.notFound());
 

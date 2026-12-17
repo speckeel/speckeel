@@ -116,6 +116,14 @@ section h2 { font-size: clamp(1.6rem, 4.6vw, 2.3rem); margin: 0 0 14px; }
   .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 }
 
+/* Demo video: right under the hero, so it is seen early. 4:5, silent, plays only when pressed (preload none). */
+.demo { padding-top: 24px; }
+.demo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; }
+.demo-video { margin: 0; justify-self: center; width: min(420px, 100%); }
+.demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--radius); background: #223c5d;
+  box-shadow: 0 30px 60px -24px var(--shadow), 0 0 0 1px var(--line); }
+@media (min-width: 900px) { .demo-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; } }
+
 /* Problem: what goes wrong without it, and what changes with it. */
 .contrast { display: grid; gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; }
 .contrast li { display: grid; gap: 16px 28px; padding: 18px 20px; background: var(--sheet); border-radius: var(--radius); border: 1px solid var(--line); }

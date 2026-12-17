@@ -29,8 +29,11 @@
 </p>
 
 <p align="center">
-  <img src="brand/hero-light.gif" alt="Signing in, picking a repository and adding SpecKeel to an agent" width="400">
+  <a href="https://speckeel.trugraph.io/?from=readme-speckeel#demo"><img src="brand/demo-poster.jpg" alt="Play the 55-second SpecKeel demo: an agent drafts spec cards, you approve them on your phone, and it builds what you approved" width="320"></a>
+  <img src="brand/hero-light.gif" alt="Signing in, picking a repository and adding SpecKeel to an agent" width="320">
 </p>
+
+<p align="center"><a href="https://speckeel.trugraph.io/?from=readme-speckeel#demo"><strong>▶ Watch the 55-second demo</strong></a></p>
 
 ## Why
 
