@@ -175,3 +175,68 @@ export const shareLinks = sqliteTable('share_links', {
   opens: integer('opens').notNull().default(0),
   last_opened_at: text('last_opened_at'),
 });
+
+// Discussions on choice cards (MOD-010). Kept apart from records so a discussion never changes the card (INV-018).
+// Assignment (TERM-033): a reviewer or owner asks someone to propose (or propose and approve) on one DEC.
+// status: open, proposed, closed, cancelled (SM-009).
+export const assignments = sqliteTable('assignments', {
+  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  record: text('record').notNull(),
+  assigned_by: text('assigned_by').notNull(),
+  assignee: text('assignee').notNull(),
+  level: text('level').notNull(),
+  note: text('note').notNull().default(''),
+  status: text('status').notNull(),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+});
+// Proposal (TERM-034): one option with a reason. status: open, accepted, set-aside, withdrawn (SM-008).
+export const proposals = sqliteTable('proposals', {
+  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  record: text('record').notNull(),
+  author: text('author').notNull(),
+  option: text('option').notNull(),
+  reason: text('reason').notNull(),
+  revision: integer('revision').notNull(),
+  status: text('status').notNull(),
+  assignment: integer('assignment'),
+  created_at: text('created_at').notNull(),
+  updated_at: text('updated_at').notNull(),
+});
+// Proposal revision (TERM-035): never changed or deleted (INV-020).
+export const proposalRevisions = sqliteTable('proposal_revisions', {
+  proposal: integer('proposal').notNull(),
+  revision: integer('revision').notNull(),
+  option: text('option').notNull(),
+  reason: text('reason').notNull(),
+  created_at: text('created_at').notNull(),
+}, (t) => [primaryKey({ columns: [t.proposal, t.revision] })]);
+// Discussion thread (TERM-036): under a proposal or an option of one DEC.
+export const threads = sqliteTable('threads', {
+  id: integer('id').primaryKey(),
+  project_id: project_id(),
+  record: text('record').notNull(),
+  proposal: integer('proposal'),
+  option: text('option'),
+  created_at: text('created_at').notNull(),
+});
+// A reply; editing keeps each earlier text with its time in history (INV-020).
+export const replies = sqliteTable('replies', {
+  id: integer('id').primaryKey(),
+  thread: integer('thread').notNull(),
+  author: text('author').notNull(),
+  text: text('text').notNull(),
+  proposal_revision: integer('proposal_revision'),
+  history: json<{ text: string; at: string }[]>('history').notNull(),
+  created_at: text('created_at').notNull(),
+  edited_at: text('edited_at'),
+});
+// When a person last opened a choice card's discussion: what came after shows in their Waiting on you (TERM-038).
+export const discussionSeen = sqliteTable('discussion_seen', {
+  project_id: project_id(),
+  who: text('who').notNull(),
+  record: text('record').notNull(),
+  at: text('at').notNull(),
+}, (t) => [primaryKey({ columns: [t.project_id, t.who, t.record] })]);

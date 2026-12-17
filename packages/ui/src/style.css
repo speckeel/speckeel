@@ -1156,3 +1156,21 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .erd-promises { margin: 0 0 6px; padding-left: 1.2em; }
 .erd-line.pending > path:first-of-type { stroke-dasharray: 6 4; }
 .erd-line .why { font-style: italic; }
+
+/* MOD-010 discussions on choice cards */
+.discussion { margin: 20px 0; }
+.discussion .assignments { list-style: none; padding: 0; margin: 0 0 12px; }
+.discussion .assignments li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.discussion .state { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.discussion .proposal { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 10px; }
+.discussion .proposal.withdrawn, .discussion .proposal.set-aside { opacity: 0.7; }
+.discussion .proposal.accepted { border-color: var(--approved); }
+.discussion .by { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.discussion .when { font-size: 0.75rem; color: var(--muted); }
+.discussion .who-tag { font-size: 0.7rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; color: var(--muted); }
+.discussion .reason { margin: 4px 0 8px; white-space: pre-wrap; }
+.discussion .replies { border-left: 2px solid var(--line); padding-left: 12px; margin-top: 8px; }
+.discussion .reply p { margin: 2px 0; }
+.discussion .revisions { font-size: 0.9rem; margin: 4px 0; }
+.discussion .error { color: var(--rejected); }
+.actions .why { display: grid; gap: 4px; margin-bottom: 8px; }

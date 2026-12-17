@@ -54,6 +54,7 @@ export const WORKFLOW = [
   'No approved record covers what you need? Do not guess: draft a DEC (a choice, with options) or a GAP with kb_create and tell the human.',
   'Edit drafts with kb_update; change approved records only with kb_propose_change and a reason. Always send the version you read.',
   'Made a duplicate or a mistake that is not approved yet? kb_withdraw it with a reason. A wrong link: kb_unlink.',
+  'Briefing waiting lists choice cards a person asked you to propose on: read them with kb_discussion, then kb_propose_option or kb_reply. Only people decide.',
   'When body changes, send a new summary (one plain sentence) or summary_confirmed: true.',
   'Submit finished drafts with kb_submit. Only humans approve, on the SpecKeel site. Log meaningful work with kb_log.',
   'Building approved cards? kb_search with build: not-started finds what is left; kb_mark_build in-progress before you start, built with proof (pr, commit or run) when done.',

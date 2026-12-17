@@ -46,7 +46,8 @@ export const OPS: OpDef[] = [
     name: 'briefing', method: 'GET', path: '/briefing', mcp: 'kb_briefing', cli: 'brief', args: ['task'],
     description: 'Call this first, at the start of every task: the workflow, feedback humans left on your records (handle it first), the reviewers\' preferences (follow them when drafting), plus the approved records, rules and skills relevant to the task (agent layer only).',
     input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
-    run: (c, _a, i) => c.briefing(i.task, i.max_chars),
+    // DEC-007: an agent learns here which choice cards a person asked it to propose on.
+    run: (c, a, i) => { const b = c.briefing(i.task, i.max_chars); const w = c.waiting(a); return w.length ? { ...b, waiting: w } : b; },
   },
   {
     name: 'projects', method: 'GET', path: '/projects', mcp: 'kb_projects', cli: 'projects',
@@ -99,9 +100,10 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
-    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option.',
-    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"'), asks }),
-    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags, i.asks),
+    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option, and the comment is the reason (required unless a proposal is accepted).',
+    input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"'), asks,
+      proposal: z.coerce.number().int().optional().describe('For a DEC: the proposal being accepted'), summary: z.string().max(400).optional().describe('For a DEC: a short summary of the discussion for the decision trail') }),
+    run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags, i.asks, { proposal: i.proposal, summary: i.summary }),
   },
   {
     name: 'reopen', method: 'POST', path: '/records/:id/reopen', cli: 'reopen', args: ['id'],
@@ -210,6 +212,73 @@ export const OPS: OpDef[] = [
     description: 'Set how far the code is with an approved behaviour card: in-progress when you start, built with proof (commit, https pull request link or passing run id) when done. Never changes the card. Owners and reviewers may set not-started.',
     input: z.object({ id, state: z.enum(BUILD_MARKS), commit: z.string().optional(), pr: z.string().optional(), run: z.coerce.number().int().optional(), note: z.string().optional() }),
     run: (c, a, { id, state, note, ...proof }) => c.buildMark(a, id, state, proof, note),
+  },
+  // ---- MOD-010: discussions on choice cards ----
+  {
+    name: 'discussion', method: 'GET', path: '/records/:id/discussion', mcp: 'kb_discussion', cli: 'discussion', args: ['id'],
+    description: 'Read the discussion on a choice card (DEC): who was asked, every proposal with its revisions, and the threads of replies.',
+    input: z.object({ id }),
+    run: (c, _a, i) => c.discussion(i.id),
+  },
+  {
+    name: 'assign', method: 'POST', path: '/records/:id/assignments', cli: 'assign', args: ['id', 'assignee', 'level'],
+    description: 'Ask someone to propose, or to propose and approve, on a choice card in review (reviewers and owners). replaces reassigns an open assignment.',
+    input: z.object({ id, assignee: z.string().min(1), level: z.enum(['propose', 'approve']), note: z.string().max(500).optional(), replaces: z.coerce.number().int().optional() }),
+    run: (c, a, i) => c.assign(a, i.id, i.assignee, i.level, i.note, i.replaces),
+  },
+  {
+    name: 'assignment_cancel', method: 'POST', path: '/assignments/:assignment/cancel', cli: 'unassign', args: ['assignment'],
+    description: 'Cancel an assignment nobody has answered yet (who assigned it, or an owner).',
+    input: z.object({ assignment: z.coerce.number().int() }),
+    run: (c, a, i) => c.cancelAssignment(a, i.assignment),
+  },
+  {
+    name: 'propose_option', method: 'POST', path: '/records/:id/proposals', mcp: 'kb_propose_option', cli: 'propose-option', args: ['id', 'option', 'reason'],
+    description: 'Propose one option of a choice card in review, with your reason. Agents only where a person assigned them on that card. One open proposal each; revise it to change it. A proposal never changes the card.',
+    input: z.object({ id, option: z.string().min(1), reason: z.string().min(1).max(2000) }),
+    run: (c, a, i) => c.proposeOption(a, i.id, i.option, i.reason),
+  },
+  {
+    name: 'proposal_revise', method: 'POST', path: '/proposals/:proposal/revisions', mcp: 'kb_revise_proposal', cli: 'revise-proposal', args: ['proposal', 'option', 'reason'],
+    description: 'Revise your open proposal: a new revision; earlier ones stay readable.',
+    input: z.object({ proposal: z.coerce.number().int(), option: z.string().min(1), reason: z.string().min(1).max(2000) }),
+    run: (c, a, i) => c.reviseProposal(a, i.proposal, i.option, i.reason),
+  },
+  {
+    name: 'proposal_withdraw', method: 'POST', path: '/proposals/:proposal/withdraw', mcp: 'kb_withdraw_proposal', cli: 'withdraw-proposal', args: ['proposal'],
+    description: 'Withdraw your open proposal. It stays on the card, folded.',
+    input: z.object({ proposal: z.coerce.number().int() }),
+    run: (c, a, i) => c.withdrawProposal(a, i.proposal),
+  },
+  {
+    name: 'reply', method: 'POST', path: '/records/:id/replies', mcp: 'kb_reply', cli: 'reply', args: ['id', 'text'],
+    description: 'Reply in a choice card\'s discussion, under one proposal or one option. Agents only where a person assigned them on that card.',
+    input: z.object({ id, text: z.string().min(1).max(4000), proposal: z.coerce.number().int().optional(), option: z.string().optional() }),
+    run: (c, a, i) => c.reply(a, i.id, { proposal: i.proposal, option: i.option }, i.text),
+  },
+  {
+    name: 'reply_edit', method: 'PATCH', path: '/replies/:reply', cli: 'edit-reply', args: ['reply', 'text'],
+    description: 'Edit your reply. The earlier text is kept with its time.',
+    input: z.object({ reply: z.coerce.number().int(), text: z.string().min(1).max(4000) }),
+    run: (c, a, i) => c.editReply(a, i.reply, i.text),
+  },
+  {
+    name: 'accept_proposal', method: 'POST', path: '/proposals/:proposal/accept', cli: 'accept', args: ['proposal'],
+    description: 'Accept a proposal: approves its choice card with that option and saves the decision trail (owners, reviewers, or someone asked to approve on that card). Someone else accepts your own proposal, unless you were asked to propose and approve.',
+    input: z.object({ proposal: z.coerce.number().int(), version, comment: z.string().optional(), summary: z.string().max(400).optional() }),
+    run: (c, a, i) => c.acceptProposal(a, i.proposal, i.version, i.comment, i.summary),
+  },
+  {
+    name: 'discussion_seen', method: 'POST', path: '/records/:id/discussion/seen', cli: 'seen', args: ['id'],
+    description: 'Mark a choice card\'s discussion as read, so earlier activity leaves Waiting on you.',
+    input: z.object({ id }),
+    run: (c, a, i) => c.seenDiscussion(a, i.id),
+  },
+  {
+    name: 'waiting', method: 'GET', path: '/waiting', cli: 'waiting',
+    description: 'Waiting on you: choice cards you were asked to decide, and new proposals, revisions, replies and decisions on choice cards you take part in.',
+    input: z.object({}),
+    run: (c, a) => c.waiting(a),
   },
   {
     name: 'wording_request', method: 'POST', path: '/records/:id/wording', cli: 'reword', args: ['id', 'type'],

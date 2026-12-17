@@ -31,7 +31,7 @@ describe('public read-only links', () => {
     if (to === 'draft') return r;
     const s = await (await call(as, 'POST', `/records/${r.id}/submit`, { version: r.version })).json();
     if (to === 'in-review') return s;
-    return (await call(as === otherAgent ? otherOwner : reviewer, 'POST', `/records/${r.id}/review`, { version: s.version, decision: 'approve', ...(kind === 'DEC' ? { option: 'a' } : {}) })).json();
+    return (await call(as === otherAgent ? otherOwner : reviewer, 'POST', `/records/${r.id}/review`, { version: s.version, decision: 'approve', ...(kind === 'DEC' ? { option: 'a', comment: 'Picked a' } : {}) })).json();
   };
 
   let term: any, inv: any, dec: any, mod: any, waiting: any, draft: any;

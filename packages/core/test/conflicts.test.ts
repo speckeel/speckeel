@@ -128,7 +128,7 @@ describe('SM-010 life cycle of a conflict', () => {
     const opts = (d.body.options as { id: string; must_change?: string[] }[]).map((o) => (o.id === 'keep-promise' ? { ...o, must_change: [] } : o));
     const u = c.update(agent, dec.id, d.version, { body: { ...d.body, options: opts } }, true);
     const s = c.submit(agent, u.id, u.version);
-    c.review(owner, s.id, s.version, 'approve', '', 'keep-promise');
+    c.review(owner, s.id, s.version, 'approve', 'Promise wins', 'keep-promise');
     expect(state(cf.id)).toBe('resolved');
     expect(types(cf.id)).toContain('conflict-resolved');
   });
@@ -147,9 +147,9 @@ describe('SM-010 life cycle of a conflict', () => {
 describe('INV-025 agents file conflicts but never decide or close them', () => {
   it('agents cannot approve a choice, dismiss a conflict or approve its follow-up change', () => {
     const { cf, dec } = reported();
-    expect(refusedBy(() => c.review(agent, dec.id, dec.version, 'approve', '', 'not-a-conflict'))).toBe('agents-cannot-decide');
+    expect(refusedBy(() => c.review(agent, dec.id, dec.version, 'approve', 'They agree', 'not-a-conflict'))).toBe('agents-cannot-decide');
     expect(refusedBy(() => c.review(agent, cf.id, cf.version, 'reject'))).toBe('agents-cannot-decide');
-    c.review(owner, dec.id, dec.version, 'approve', '', 'keep-promise');
+    c.review(owner, dec.id, dec.version, 'approve', 'Promise wins', 'keep-promise');
     const { cr } = changeStory('an invite used on day 6 lets the person join', cf.id);
     expect(refusedBy(() => c.review(agent, cr.id, cr.version, 'approve'))).toBe('agents-cannot-decide');
   });
@@ -177,14 +177,14 @@ describe('INV-026 and SC-025 a conflict is resolved only when every follow-up ch
   it('a follow-up change needs a conflict in fixing and a card its chosen option names', () => {
     const { cf, dec } = reported();
     expect(refusedBy(() => changeStory('x', cf.id))).toBe('conflict-not-fixing');
-    c.review(owner, dec.id, dec.version, 'approve', '', 'keep-promise');
+    c.review(owner, dec.id, dec.version, 'approve', 'Promise wins', 'keep-promise');
     const p = c.get(inv.id);
     expect(refusedBy(() => c.proposeChange(agent, inv.id, p.version, { summary: 'x' }, 'r', true, undefined, cf.id))).toBe('conflict-not-must-change');
     expect(refusedBy(() => c.proposeChange(agent, story.id, c.get(story.id).version, { summary: 'x' }, 'r', true, undefined, inv.id))).toBe('conflict-not-found');
   });
   it('a change on the story that names no conflict does not resolve it', () => {
     const { cf, dec } = reported();
-    c.review(owner, dec.id, dec.version, 'approve', '', 'keep-promise');
+    c.review(owner, dec.id, dec.version, 'approve', 'Promise wins', 'keep-promise');
     changeStory('an invite used on day 6 lets the person join').applied();
     expect(state(cf.id)).toBe('fixing');
   });
@@ -215,7 +215,7 @@ describe('SC-028 a named card changes before the conflict is decided', () => {
     const fb = c.feedback().find((f) => f.id === cf.id) as { next: string; feedback: { said: string }[] };
     expect(fb.next).toContain('fixed elsewhere');
     expect(fb.feedback[0].said).toContain(story.id);
-    expect(refusedBy(() => c.review(owner, dec.id, dec.version, 'approve', '', 'keep-promise'))).toBe('conflict-outdated');
+    expect(refusedBy(() => c.review(owner, dec.id, dec.version, 'approve', 'Promise wins', 'keep-promise'))).toBe('conflict-outdated');
   });
   it('still holds: the agent updates the clash point to the new version and quote, and it is reported again', () => {
     const { cf } = reported();
@@ -243,11 +243,11 @@ describe('INV-027 and SC-029 the briefing warns about cards in an open conflict'
     const b = c.briefing('invite valid days');
     const p = b.records.find((r) => r.id === inv.id) as { conflicts?: unknown[] };
     expect(p.conflicts).toEqual([{ conflict: cf.id, state: 'reported', field: 'body.statement', other_cards: [story.id] }]);
-    expect(refusedBy(() => c.review(agent, dec.id, dec.version, 'approve', '', 'keep-promise'))).toBe('agents-cannot-decide');
+    expect(refusedBy(() => c.review(agent, dec.id, dec.version, 'approve', 'Promise wins', 'keep-promise'))).toBe('agents-cannot-decide');
   });
   it('no warning once the conflict is dismissed', () => {
     const { dec } = reported();
-    c.review(owner, dec.id, dec.version, 'approve', '', 'not-a-conflict');
+    c.review(owner, dec.id, dec.version, 'approve', 'They agree', 'not-a-conflict');
     const p = c.briefing('invite valid days').records.find((r) => r.id === inv.id) as { conflicts?: unknown[] };
     expect(p.conflicts).toBeUndefined();
   });

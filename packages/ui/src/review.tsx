@@ -143,7 +143,7 @@ export function Deck() {
     for (const d of sendable) {
       try {
         await call('review', d.verdict === 'approve'
-          ? { id: d.id, version: d.version, decision: 'approve', option: d.option }
+          ? { id: d.id, version: d.version, decision: 'approve', option: d.option, ...(d.comment && { comment: d.comment }) }
           : { id: d.id, version: d.version, decision: 'reject', comment: d.comment ?? '', tags: d.tags ?? [], ...(d.asks?.length && { asks: d.asks }) });
         l = unstage(l, d.id);
       } catch (e: any) {

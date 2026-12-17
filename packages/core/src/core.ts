@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import * as schema from './schema.ts';
-import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks, wordingRequests } from './schema.ts';
+import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks, wordingRequests, assignments, proposals, proposalRevisions, threads, replies, discussionSeen } from './schema.ts';
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
 import { WORKFLOW } from './skills.ts';
@@ -523,6 +523,54 @@ export function createCore(db: DB, project: string) {
   const bump = (r: Rec, a: Actor | null, patch: Partial<Rec>): Rec =>
     ({ ...r, ...patch, version: r.version + 1, updated_at: now(), ...(a ? { updated_by: a.id } : {}) });
 
+  // ---- MOD-010: discussions on choice cards ----
+  type Assignment = typeof assignments.$inferSelect;
+  type Proposal = typeof proposals.$inferSelect;
+  const ACTIVE = ['open', 'proposed'];
+  const assignmentsOn = (record: string) => db.select().from(assignments).where(and(eq(assignments.project_id, project), eq(assignments.record, record))).all();
+  /** The person's open (or proposed) assignment on this choice card, the approve level first. */
+  const activeAssignment = (who: string, record: string) => assignmentsOn(record).filter((x) => x.assignee === who && ACTIVE.includes(x.status))
+    .sort((x, y) => Number(y.level === 'approve') - Number(x.level === 'approve'))[0];
+  const proposalsOn = (record: string) => db.select().from(proposals).where(and(eq(proposals.project_id, project), eq(proposals.record, record))).all();
+  const proposalById = (pid: number) => db.select().from(proposals).where(and(eq(proposals.project_id, project), eq(proposals.id, pid))).get();
+  /** DEC-009: discussions live on choice cards only. */
+  const choiceCard = (id: string) => {
+    const r = must(id);
+    if (r.kind !== 'DEC') refuse('discussion-dec-only', `${id} is a ${r.kind}; discussions are on choice cards (DEC) only`, 400);
+    return r;
+  };
+  /** INV-019: the discussion is open only while the choice is in review. */
+  const discussionOpen = (r: Rec) => r.status !== 'in-review' && refuse('discussion-closed', `${r.id} is ${r.status}; its discussion is closed`, 409);
+  /** INV-017: reviewers and owners, or someone assigned on this card. */
+  const mayDiscuss = (a: Actor, r: Rec) => isHuman(a.role) || activeAssignment(a.id, r.id)
+    || refuse('not-assigned', `Only reviewers, owners and people assigned on ${r.id} take part in its discussion`);
+  const optionOf = (r: Rec, option: string) => (r.body.options as DecOption[]).some((o) => o.id === option)
+    || refuse('unknown-option', `${r.id} has no option '${option}'`, 400);
+  const validReason = (t: string, max: number, what = 'reason') => {
+    t = (t ?? '').trim();
+    if (!t || t.length > max) refuse('invalid-input', `${what} must be 1 to ${max} characters`, 400);
+    return t;
+  };
+  /** Solo mode: an owner with no other owner or reviewer in the project. */
+  const solo = (a: Actor) => a.role === 'owner' && !db.select().from(identities).where(and(eq(identities.project_id, project), ne(identities.id, a.id),
+    inArray(identities.role, ['owner', 'reviewer']))).all().length;
+  const setAssignment = (tx: DB, aid: number, status: string) => tx.update(assignments).set({ status, updated_at: now() }).where(eq(assignments.id, aid)).run();
+  function discussionOf(record: string) {
+    const roles = new Map(db.select().from(identities).where(eq(identities.project_id, project)).all().map((i) => [i.id, i.role]));
+    const ths = db.select().from(threads).where(and(eq(threads.project_id, project), eq(threads.record, record))).all();
+    const reps = ths.length ? db.select().from(replies).where(inArray(replies.thread, ths.map((t) => t.id))).all() : [];
+    const ps = proposalsOn(record);
+    const revs = ps.length ? db.select().from(proposalRevisions).where(inArray(proposalRevisions.proposal, ps.map((p) => p.id))).all() : [];
+    return {
+      record,
+      assignments: assignmentsOn(record).map(({ project_id, ...x }) => x),
+      proposals: ps.map(({ project_id, ...p }) => ({ ...p, author_role: roles.get(p.author) ?? null,
+        revisions: revs.filter((v) => v.proposal === p.id).sort((x, y) => x.revision - y.revision).map(({ proposal, ...v }) => v) })),
+      threads: ths.map(({ project_id, ...t }) => ({ ...t, replies: reps.filter((x) => x.thread === t.id).sort((x, y) => x.id - y.id)
+        .map((x) => ({ ...x, author_role: roles.get(x.author) ?? null })) })),
+    };
+  }
+
   /**
    * What humans asked agents to redo: records sent back (or reopened) since their last submit, with the reasons and comments,
    * and approved records a human flagged "changed my mind" on that no change request has answered yet.
@@ -902,7 +950,8 @@ export function createCore(db: DB, project: string) {
       return commit('submit', a, [{ rec: bump(r, null, { status: 'in-review' }), from: r.version }])[0];
     },
 
-    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = [], asks: string[] = []) {
+    review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = [], asks: string[] = [],
+      accept: { proposal?: number; summary?: string } = {}) {
       const r = must(id);
       // INV-025: agents file conflicts, their choices and follow-up changes, but never decide, dismiss or close them.
       if (a.role === 'agent') refuse(decidesConflict(r) ? 'agents-cannot-decide' : 'agents-cannot-approve', 'Approve, reject and decide are human-only actions');
@@ -933,11 +982,31 @@ export function createCore(db: DB, project: string) {
       const flag = self_approved ? { self_approved } : {};
       const t = now();
       let body = r.body;
+      let trail: Record<string, unknown> | undefined;
+      let accepted: Proposal | undefined;
+      if (r.kind !== 'DEC' && accept.proposal !== undefined) refuse('invalid-input', 'proposal goes only with approving a choice card', 400);
       if (r.kind === 'DEC') {
+        // INV-021: the decision trail. With a proposal, its option is the one approved; without one, the reason is required.
+        if (accept.proposal !== undefined) {
+          accepted = proposalById(accept.proposal);
+          if (!accepted || accepted.record !== id) refuse('proposal-not-found', `Proposal ${accept.proposal} is not on ${id}`, 400);
+          if (accepted!.status !== 'open') refuse('proposal-not-open', `Proposal ${accept.proposal} is ${accepted!.status}`, 409);
+          if (option !== undefined && option !== accepted!.option) refuse('proposal-option-mismatch', `Proposal ${accept.proposal} is for '${accepted!.option}', not '${option}'`, 400);
+          option = accepted!.option;
+          // DEC-005, DEC-025: someone else accepts a proposal, unless in solo mode or assigned at 'propose and approve' on this card.
+          if (accepted!.author === a.id && !solo(a) && activeAssignment(a.id, id)?.level !== 'approve')
+            refuse('own-proposal', `You wrote proposal ${accepted!.id}; another reviewer or owner accepts it`);
+        }
         const chosen = option ?? (body.chosen as string | undefined);
         if (!(body.options as { id: string }[]).some((o) => o.id === chosen))
           refuse('decision-needs-option', `Approving ${id} needs option set to one of its option ids`, 400);
-        body = { ...body, chosen, reason: body.reason ?? comment };
+        const reason = accepted ? (comment.trim() || accepted.reason) : comment.trim();
+        body = { ...body, chosen, reason: (body.reason as string | undefined) || reason };
+        const rev = accepted && db.select().from(proposalRevisions).where(and(eq(proposalRevisions.proposal, accepted.id), eq(proposalRevisions.revision, accepted.revision))).get();
+        const summary = (accept.summary ?? '').trim().slice(0, 400);
+        trail = { chosen, proposal: accepted?.id ?? null, proposal_revision: accepted?.revision ?? null, proposed_by: accepted?.author ?? null,
+          accepted_by: a.id, reason: rev?.reason && !comment.trim() ? rev.reason : reason, ...(summary && { summary }),
+          assignment: activeAssignment(a.id, id)?.id ?? null, discussion: `#/r/${id}/discussion` };
       }
       // DEC-010: a conflict is decided on its choice card, never by approving the conflict card itself.
       if (r.kind === 'CONFLICT') refuse('decide-on-choice', `${id} is decided on its choice card${choiceOf(id) ? ` ${choiceOf(id)!.id}` : ''}: approve that with an option`, 400);
@@ -947,13 +1016,22 @@ export function createCore(db: DB, project: string) {
         if (st === 'outdated') refuse('conflict-outdated', `${decided.id} names a card that changed since it was filed: an agent rechecks it before it is decided`, 409);
         if (st !== 'reported') refuse('conflict-closed', `${decided.id} is ${st}`, 400);
       }
+      if (r.kind === 'DEC' && !accepted && !comment.trim()) refuse('decision-needs-reason', `Approving ${id} without a proposal needs a comment saying why`, 400);
       if (r.kind === 'ENTITY') { entityRelations(a, body, id); entityTargetsReady(a, id, body); }
       const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
       // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.
       const inPlace = wordings(id).filter((w) => w.state === 'answered' && !w.cr_id && w.answered_version === r.version).map((w) => w.id);
       const saves: Parameters<typeof commit>[2] = [{
-        rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved ? flag : null,
-        ...(inPlace.length && { then: (tx: DB) => wordingDone(tx, a, id, inPlace, approvedRec.version) }),
+        rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved || trail ? { ...flag, ...(trail && { decision: trail }) } : null,
+        ...((inPlace.length || trail) && { then: (tx: DB) => {
+          if (inPlace.length) wordingDone(tx, a, id, inPlace, approvedRec.version);
+          if (trail) {
+            // INV-021, SM-008, SM-009: assignments close, the accepted proposal is accepted and the other open ones are set aside.
+            for (const x of assignmentsOn(id).filter((x) => ACTIVE.includes(x.status))) setAssignment(tx, x.id, 'closed');
+            for (const p of proposalsOn(id).filter((p) => p.status === 'open'))
+              tx.update(proposals).set({ status: p.id === accepted?.id ? 'accepted' : 'set-aside', updated_at: t }).where(eq(proposals.id, p.id)).run();
+          }
+        } }),
       }];
       if (decided) {
         // SM-010: 'not a conflict' sends the conflict card back tagged dismissed (its fingerprint and versions stay on it);
@@ -1288,6 +1366,201 @@ export function createCore(db: DB, project: string) {
 
     // Approved truth for a task, agent layer only, sized to a character budget.
     feedback,
+
+    // ---- MOD-010: discussions on choice cards. None of these writes the card itself (INV-018). ----
+    /** Everything said on a choice card: assignments, proposals with every revision, threads with replies. Open to every role. */
+    discussion(id: string) {
+      choiceCard(id);
+      return discussionOf(id);
+    },
+
+    /** A reviewer or owner asks someone to propose, or to propose and approve, on one choice card (TERM-033, SM-009). */
+    assign(a: Actor, id: string, assignee: string, level: 'propose' | 'approve', note = '', replaces?: number) {
+      if (!isHuman(a.role)) refuse('reviewers-only', 'Only reviewers and owners ask someone to decide');
+      const r = choiceCard(id);
+      discussionOpen(r);
+      const role = roleOf(assignee);
+      if (!role) refuse('unknown-person', `${assignee} is not a member of this project`, 400);
+      if (level === 'approve' && role === 'agent') refuse('agents-never-approve', 'Agents are asked to propose only; they never approve');
+      if (level === 'approve' && role === 'reader') refuse('readers-propose-only', 'Readers can be asked to propose, not to approve (DEC-026)');
+      note = (note ?? '').trim();
+      if (note.length > 500) refuse('invalid-input', 'note is up to 500 characters', 400);
+      const old = replaces !== undefined ? assignmentsOn(id).find((x) => x.id === replaces) : undefined;
+      if (replaces !== undefined) {
+        if (!old || !ACTIVE.includes(old.status)) refuse('assignment-not-open', `Assignment ${replaces} is not open on ${id}`, 400);
+        if (old!.assigned_by !== a.id && a.role !== 'owner') refuse('not-your-assignment', 'Only who assigned it, or an owner, reassigns it');
+      }
+      if (assignmentsOn(id).some((x) => x.assignee === assignee && ACTIVE.includes(x.status) && x.id !== replaces))
+        refuse('already-assigned', `${assignee} is already assigned on ${id}; reassign it to change the level`, 409);
+      const t = now();
+      return db.transaction((tx) => {
+        if (old) setAssignment(tx as DB, old.id, 'cancelled');
+        const row = tx.insert(assignments).values({ project_id: project, record: id, assigned_by: a.id, assignee, level, note, status: 'open', created_at: t, updated_at: t }).returning().get();
+        event(tx as DB, { actor: a.id, type: 'assign', record_id: id, reason: note, data: { assignment: row.id, assignee, level, ...(old && { replaces: old.id }) } });
+        const { project_id, ...out } = row;
+        return out;
+      });
+    },
+
+    /** The assigner or an owner cancels an assignment nobody has answered yet (SM-009). */
+    cancelAssignment(a: Actor, assignment: number) {
+      if (!isHuman(a.role)) refuse('reviewers-only', 'Only reviewers and owners cancel an assignment');
+      const x = db.select().from(assignments).where(and(eq(assignments.project_id, project), eq(assignments.id, assignment))).get();
+      if (!x) refuse('not-found', `No assignment ${assignment}`, 404);
+      if (x!.assigned_by !== a.id && a.role !== 'owner') refuse('not-your-assignment', 'Only who assigned it, or an owner, cancels it');
+      if (x!.status !== 'open') refuse('assignment-not-open', `Assignment ${assignment} is ${x!.status}${x!.status === 'proposed' ? '; reassign it instead' : ''}`, 409);
+      db.transaction((tx) => {
+        setAssignment(tx as DB, x!.id, 'cancelled');
+        event(tx as DB, { actor: a.id, type: 'assignment-cancel', record_id: x!.record, data: { assignment: x!.id, assignee: x!.assignee } });
+      });
+      return { ...x!, status: 'cancelled' };
+    },
+
+    /** Propose one option with a reason (TERM-034). One open proposal per person per card (DEC-006). */
+    proposeOption(a: Actor, id: string, option: string, reason: string) {
+      const r = choiceCard(id);
+      mayDiscuss(a, r);
+      discussionOpen(r);
+      optionOf(r, option);
+      reason = validReason(reason, 2000);
+      const mine = proposalsOn(id).find((p) => p.author === a.id && p.status === 'open');
+      if (mine) refuse('one-proposal-each', `You already have proposal ${mine.id} on ${id}; revise it instead`, 409);
+      const asg = activeAssignment(a.id, id);
+      const t = now();
+      return db.transaction((tx) => {
+        const p = tx.insert(proposals).values({ project_id: project, record: id, author: a.id, option, reason, revision: 1, status: 'open', assignment: asg?.id ?? null, created_at: t, updated_at: t }).returning().get();
+        tx.insert(proposalRevisions).values({ proposal: p.id, revision: 1, option, reason, created_at: t }).run();
+        if (asg?.status === 'open') setAssignment(tx as DB, asg.id, 'proposed');
+        event(tx as DB, { actor: a.id, type: 'proposal', record_id: id, reason, data: { proposal: p.id, option, ...(asg && { assignment: asg.id }) } });
+        const { project_id, ...out } = p;
+        return out;
+      });
+    },
+
+    /** The author revises their open proposal: a new revision; earlier ones stay readable (TERM-035, INV-020). */
+    reviseProposal(a: Actor, proposal: number, option: string, reason: string) {
+      const p = proposalById(proposal);
+      if (!p) refuse('not-found', `No proposal ${proposal}`, 404);
+      const r = choiceCard(p!.record);
+      mayDiscuss(a, r);
+      discussionOpen(r);
+      if (p!.author !== a.id) refuse('not-your-proposal', `Only ${p!.author} revises proposal ${proposal}`);
+      if (p!.status !== 'open') refuse('proposal-not-open', `Proposal ${proposal} is ${p!.status}`, 409);
+      optionOf(r, option);
+      reason = validReason(reason, 2000);
+      const t = now();
+      const revision = p!.revision + 1;
+      db.transaction((tx) => {
+        tx.insert(proposalRevisions).values({ proposal: p!.id, revision, option, reason, created_at: t }).run();
+        tx.update(proposals).set({ option, reason, revision, updated_at: t }).where(eq(proposals.id, p!.id)).run();
+        event(tx as DB, { actor: a.id, type: 'proposal-revise', record_id: p!.record, reason, data: { proposal: p!.id, revision, option } });
+      });
+      const { project_id, ...out } = proposalById(proposal)!;
+      return out;
+    },
+
+    /** The author withdraws their open proposal; it stays on the card, folded (SM-008). */
+    withdrawProposal(a: Actor, proposal: number) {
+      const p = proposalById(proposal);
+      if (!p) refuse('not-found', `No proposal ${proposal}`, 404);
+      mayDiscuss(a, choiceCard(p!.record));
+      if (p!.author !== a.id) refuse('not-your-proposal', `Only ${p!.author} withdraws proposal ${proposal}`);
+      if (p!.status !== 'open') refuse('proposal-not-open', `Proposal ${proposal} is ${p!.status}`, 409);
+      db.transaction((tx) => {
+        tx.update(proposals).set({ status: 'withdrawn', updated_at: now() }).where(eq(proposals.id, p!.id)).run();
+        event(tx as DB, { actor: a.id, type: 'proposal-withdraw', record_id: p!.record, data: { proposal: p!.id } });
+      });
+      return { ...p!, status: 'withdrawn' };
+    },
+
+    /** Reply in the thread under a proposal or an option (TERM-036); the thread starts with its first reply. */
+    reply(a: Actor, id: string, anchor: { proposal?: number; option?: string }, text: string) {
+      const r = choiceCard(id);
+      mayDiscuss(a, r);
+      discussionOpen(r);
+      if ((anchor.proposal === undefined) === (anchor.option === undefined)) refuse('invalid-input', 'Reply under one proposal or one option', 400);
+      const p = anchor.proposal !== undefined ? proposalById(anchor.proposal) : undefined;
+      if (anchor.proposal !== undefined && (!p || p.record !== id)) refuse('proposal-not-found', `Proposal ${anchor.proposal} is not on ${id}`, 400);
+      if (anchor.option !== undefined) optionOf(r, anchor.option);
+      text = validReason(text, 4000, 'text');
+      const t = now();
+      return db.transaction((tx) => {
+        let th = tx.select().from(threads).where(and(eq(threads.project_id, project), eq(threads.record, id),
+          p ? eq(threads.proposal, p.id) : eq(threads.option, anchor.option!))).get();
+        th ??= tx.insert(threads).values({ project_id: project, record: id, proposal: p?.id ?? null, option: p ? null : anchor.option!, created_at: t }).returning().get();
+        const row = tx.insert(replies).values({ thread: th.id, author: a.id, text, proposal_revision: p?.revision ?? null, history: [], created_at: t }).returning().get();
+        event(tx as DB, { actor: a.id, type: 'reply', record_id: id, reason: text.slice(0, 200), data: { thread: th.id, reply: row.id, ...(p ? { proposal: p.id } : { option: anchor.option }) } });
+        return { ...row, record: id };
+      });
+    },
+
+    /** The author edits a reply; the earlier text is kept with its time (INV-020). */
+    editReply(a: Actor, reply: number, text: string) {
+      const x = db.select().from(replies).where(eq(replies.id, reply)).get();
+      const th = x && db.select().from(threads).where(and(eq(threads.project_id, project), eq(threads.id, x.thread))).get();
+      if (!x || !th) refuse('not-found', `No reply ${reply}`, 404);
+      if (x!.author !== a.id) refuse('not-your-reply', `Only ${x!.author} edits reply ${reply}`);
+      text = validReason(text, 4000, 'text');
+      const t = now();
+      const history = [...x!.history, { text: x!.text, at: x!.edited_at ?? x!.created_at }];
+      db.transaction((tx) => {
+        tx.update(replies).set({ text, history, edited_at: t }).where(eq(replies.id, reply)).run();
+        event(tx as DB, { actor: a.id, type: 'reply-edit', record_id: th!.record, data: { reply } });
+      });
+      return { ...x!, text, history, edited_at: t, record: th!.record };
+    },
+
+    /** Accept a proposal: approves the choice card with its option and writes the decision trail (INV-021, SM-008). */
+    acceptProposal(a: Actor, proposal: number, version: number, comment = '', summary?: string) {
+      const p = proposalById(proposal);
+      if (!p) refuse('not-found', `No proposal ${proposal}`, 404);
+      const r = choiceCard(p!.record);
+      if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
+      if (!isHuman(a.role) && activeAssignment(a.id, r.id)?.level !== 'approve') refuse('not-assigned', `Only reviewers, owners and people asked to approve ${r.id} accept a proposal`);
+      return this.review(a, r.id, version, 'approve', comment, undefined, [], [], { proposal, summary });
+    },
+
+    /** Mark a choice card's discussion as read: what came before stops showing in Waiting on you. */
+    seenDiscussion(a: Actor, id: string) {
+      choiceCard(id);
+      const at = now();
+      db.insert(discussionSeen).values({ project_id: project, who: a.id, record: id, at })
+        .onConflictDoUpdate({ target: [discussionSeen.project_id, discussionSeen.who, discussionSeen.record], set: { at } }).run();
+      return { record: id, at };
+    },
+
+    /**
+     * Waiting on you (TERM-038): open assignments where you are asked, and activity by others since you last took part
+     * or opened the card, on choice cards you assigned, proposed on or replied to.
+     */
+    waiting(a: Actor) {
+      const items: { type: string; record: string; title: string; by: string; at: string; assignment?: number; level?: string; note?: string; proposal?: number; revision?: number; reply?: number; option?: string; text?: string }[] = [];
+      const title = (id: string) => get(id)?.title ?? id;
+      const mine = db.select().from(assignments).where(and(eq(assignments.project_id, project), eq(assignments.assignee, a.id), eq(assignments.status, 'open'))).all();
+      for (const x of mine) items.push({ type: 'assigned', record: x.record, title: title(x.record), by: x.assigned_by, at: x.created_at, assignment: x.id, level: x.level, note: x.note });
+      const evs = db.select().from(events).where(and(eq(events.project_id, project),
+        inArray(events.type, ['assign', 'proposal', 'proposal-revise', 'reply', 'approve']))).orderBy(events.id).all();
+      const cards = new Set(evs.filter((e) => e.actor === a.id && e.type !== 'approve').map((e) => e.record_id!).filter(Boolean));
+      const seen = new Map(db.select().from(discussionSeen).where(and(eq(discussionSeen.project_id, project), eq(discussionSeen.who, a.id))).all().map((x) => [x.record, x.at]));
+      for (const id of cards) {
+        const rec = get(id);
+        if (rec?.kind !== 'DEC') continue;
+        const here = evs.filter((e) => e.record_id === id);
+        const last = [seen.get(id) ?? '', ...here.filter((e) => e.actor === a.id).map((e) => e.at)].sort().at(-1)!;
+        const assigned = here.some((e) => e.type === 'assign' && e.actor === a.id);
+        for (const e of here.filter((e) => e.actor !== a.id && e.at > last)) {
+          const d = (e.data ?? {}) as Record<string, any>;
+          if (e.type === 'assign') continue; // an assignment to you shows above while it is open
+          if (e.type === 'approve' && !assigned && !here.some((x) => x.actor === a.id && x.type === 'proposal')) continue;
+          items.push({ type: e.type === 'approve' ? 'decided' : e.type, record: id, title: rec.title, by: e.actor, at: e.at,
+            ...(d.proposal !== undefined && { proposal: d.proposal }), ...(d.revision !== undefined && { revision: d.revision }),
+            ...(d.reply !== undefined && { reply: d.reply }), ...((d.option ?? d.decision?.chosen) && { option: d.option ?? d.decision?.chosen }),
+            ...(e.reason && { text: e.reason }) });
+        }
+      }
+      return items.sort((x, y) => y.at.localeCompare(x.at));
+    },
+
     briefing(task: string, maxChars = 24_000) {
       const words = [...new Set(task.toLowerCase().match(/[a-z0-9_-]{3,}/g) ?? [])];
       const approved = db.select().from(records).where(and(inRecords, eq(records.status, 'approved'))).all();

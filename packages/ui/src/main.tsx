@@ -26,6 +26,7 @@ import { MapPage, ProjectMap } from './graph.tsx';
 import { Insights } from './insights.tsx';
 import { SpecDoc } from './specs.tsx';
 import { Calm, Tour, toured } from './tour.tsx';
+import { WaitingOnYou } from './discussion.tsx';
 
 applyTheme(loadTheme());
 
@@ -128,6 +129,7 @@ function Home() {
           </a>
         </section>
       )}
+      <WaitingOnYou />
       {!human && needs.length > 0 && <section className="needs"><h2>Sent back to you</h2><NeedsList rows={needs} /></section>}
       <SpecDoc />
       <nav className="health no-print" aria-label="More">

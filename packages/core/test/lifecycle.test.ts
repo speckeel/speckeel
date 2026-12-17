@@ -62,7 +62,7 @@ describe('SM-001 life cycle of a card', () => {
     const d = c.create(agent, { kind: 'DEC', title: 'Pick', summary: 'Pick one.', body: { question: 'Which?', options: [{ id: 'a', label: 'A', pros: [], cons: [] }, { id: 'b', label: 'B', pros: [], cons: [] }], reversible: true } });
     const s = c.submit(agent, d.id, d.version);
     expect(refusedBy(() => c.review(rev, s.id, s.version, 'approve'))).toBe('decision-needs-option');
-    expect((c.review(rev, s.id, s.version, 'approve', '', 'b').body as any).chosen).toBe('b');
+    expect((c.review(rev, s.id, s.version, 'approve', 'B is simpler', 'b').body as any).chosen).toBe('b');
   });
 
   it('in-review to rejected on send back, humans only, with a reject event', () => {

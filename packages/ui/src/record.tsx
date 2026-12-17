@@ -9,6 +9,7 @@ import { KIND, KindTag } from './kinds.tsx';
 import { ShareImage } from './poster.tsx';
 import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
 import { Glossed, MapView } from './graph.tsx';
+import { Discussion } from './discussion.tsx';
 import { Chevron, Chip, Failed, PageHead, time, day, useLoad, useRows, verb } from './shared.tsx';
 
 export function RecordView({ id }: { id: string }) {
@@ -23,6 +24,7 @@ export function RecordView({ id }: { id: string }) {
   const [rejecting, setRejecting] = useState<false | 'reject' | 'revisit'>(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [comment, setComment] = useState('');
+  const [why, setWhy] = useState('');
   const [tab, setTab] = useState<'card' | 'map'>(location.hash.includes('tab=map') ? 'map' : 'card');
 
   if (!rec.data) return <Failed error={rec.error} />;
@@ -90,6 +92,7 @@ export function RecordView({ id }: { id: string }) {
         <Diagram text={r.diagram} />
         <CardBody r={r} picked={option} onPick={reviewable ? setOption : undefined} />
       </>}
+      {r.kind === 'DEC' && <Discussion r={r} onChange={() => { reloadRec(); reloadEvents(); }} />}
       {tab === 'card' && <Glossary items={r.glossary} />}
       {r.status === 'rejected' && human && (
         <p className="callout">Sent back to the agent. <button className="quiet" disabled={busy} onClick={() => act('reopen', { id, version: r.version }, 'Reopened as a draft')}>Reopen as draft</button></p>
@@ -161,6 +164,11 @@ export function RecordView({ id }: { id: string }) {
 
       {(reviewable || submittable || canWithdraw) && (
         <div className="actions">
+          {reviewable && r.kind === 'DEC' && picked && !withdrawing && !rejecting && (
+            <label className="why">Why {picked.label}?
+              <textarea rows={2} value={why} onChange={(e) => setWhy(e.target.value)} required placeholder="The reason goes in the record with your choice" />
+            </label>
+          )}
           {withdrawing ? (
             <form className="stack" onSubmit={(e) => { e.preventDefault(); act('withdraw', { id, version: r.version, reason: comment.trim() }, 'Withdrawn'); }}>
               <label>Why take this card back?<textarea value={comment} onChange={(e) => setComment(e.target.value)} required rows={3} /></label>
@@ -178,7 +186,7 @@ export function RecordView({ id }: { id: string }) {
               <button className="secondary" onClick={() => setRejecting('reject')}>Send back</button>
               <button className="secondary" onClick={() => stageBack('skip')}>Later</button>
               {r.kind === 'DEC'
-                ? <button disabled={!picked} onClick={() => stageBack('approve', { option })}>{picked ? 'Decide' : 'Pick one'}</button>
+                ? <button disabled={!picked || !why.trim()} onClick={() => stageBack('approve', { option, comment: why.trim() })}>{picked ? 'Decide' : 'Pick one'}</button>
                 : <button onClick={() => stageBack('approve')}>Approve</button>}
             </div>
           ) : reviewable ? (
@@ -186,7 +194,7 @@ export function RecordView({ id }: { id: string }) {
               {canWithdraw && <button className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>}
               <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
               {r.kind === 'DEC'
-                ? <button disabled={busy || !picked} onClick={() => act('review', { id, version: r.version, decision: 'approve', option }, `Decided: ${picked!.label}`)}>
+                ? <button disabled={busy || !picked || !why.trim()} onClick={() => act('review', { id, version: r.version, decision: 'approve', option, comment: why.trim() }, `Decided: ${picked!.label}`)}>
                     {picked ? 'Decide' : 'Pick an option'}
                   </button>
                 : <button disabled={busy} onClick={() => act('review', { id, version: r.version, decision: 'approve' }, r.kind === 'CR' ? 'Change approved and applied' : 'Approved')}>
