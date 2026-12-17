@@ -1,7 +1,7 @@
 <!-- title: The kinds of record -->
-<!-- description: The thirteen kinds of card SpecKeel keeps, each with the picture the app plays for it, what it says and an example. -->
+<!-- description: The fifteen kinds of card SpecKeel keeps, each with the picture the app plays for it, what it says and an example. -->
 <h1>The kinds of record</h1>
-<p class="intro">Every record is one of thirteen kinds. The app shows each kind with a picture, a colour and a plain name; agents and the CLI use the short technical name, like <code>TERM</code>.</p>
+<p class="intro">Every record is one of fifteen kinds. The app shows each kind with a picture, a colour and a plain name; agents and the CLI use the short technical name, like <code>TERM</code>.</p>
 <p>The pictures below are the ones the app plays when you tap the <b>?</b> next to a kind (see <a href="/docs/review-deck/">Review with the deck</a>). The app has no animation yet for an edit, a skill, a rule or a task, so those four are drawn here in the same style.</p>
 
 <h2>What things mean and how they behave</h2>
@@ -55,6 +55,14 @@
     <p class="eg">For example: A page loads in under two seconds.</p>
   </div>
 </li>
+<li class="kind" id="entity" style="--h:150">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="A kind of thing the app stores: what it holds, and how it belongs to other things."><g class="beat" style="--i:0"><rect class="part-box" x="20" y="40" width="80" height="70" rx="8"/><text x="60" y="58">Project</text></g><g class="beat" style="--i:1"><rect class="part-box" x="140" y="40" width="80" height="70" rx="8"/><text x="180" y="58">Invite</text></g><g class="beat" style="--i:2"><path class="arrow" d="M100 75h40M132 67l8 8-8 8"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M8 13h8M8 16.5h5"/></svg></span>Entity <code>ENTITY</code></h3>
+    <p>A kind of thing the app stores: what it holds, and how it belongs to other things.</p>
+    <p class="eg">For example: An Invite has an email, a role and a date it expires, and belongs to one Project.</p>
+  </div>
+</li>
 </ul>
 
 <h2>What you decide and change</h2>
@@ -82,6 +90,15 @@
     <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="17.5" rx="8.5" ry="3"/><path d="M12 3.5v7.5M8.8 8l3.2 3.2L15.2 8"/></svg></span>Gap <code>GAP</code></h3>
     <p>A gap: something missing or broken that an agent found. Approve it and it gets fixed.</p>
     <p class="eg">For example: Nothing stops a run that waits forever.</p>
+  </div>
+</li>
+<li class="kind" id="conflict" style="--h:352">
+  <svg class="kart" viewBox="0 0 240 140" role="img" aria-label="Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card."><g class="beat" style="--i:0"><g><rect x="14" y="30" width="90" height="36" rx="8"/><text x="59" y="53">7 days</text></g></g><g class="beat" style="--i:1"><g><rect x="136" y="74" width="90" height="36" rx="8"/><text x="181" y="97">day 10</text></g></g><g class="beat" style="--i:2"><path class="strike" d="M108 48l24 30"/><path class="tick" d="M48 82l8 8 14-16"/></g></svg>
+  <div>
+    <h3><span class="kicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h7v5H4zM13 13h7v5h-7z"/><path d="M11 8.5l2 2M15.5 6.5l-2 4 3 1-2 4"/></svg></span>Conflict <code>CONFLICT</code></h3>
+    <p>Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card.</p>
+    <p class="eg">For example: A promise says an invite lasts 7 days; a story lets one in on day 10.</p>
+    <p>Agents file conflicts when they find approved cards that disagree, quoting the exact words of each card; the app has no button to add one. You never approve a conflict itself: an agent adds a choice card (<code>DEC</code>) whose options say which card changes, usually with <i>Not a conflict</i> too. Picking an option decides the conflict, and the agent then proposes an edit to each card that option says must change.</p>
   </div>
 </li>
 </ul>
@@ -132,9 +149,11 @@
   <tr><td><a href="#sc">Story</a></td><td>scenario</td><td><code>SC</code></td></tr>
   <tr><td><a href="#flow">Journey</a></td><td>flow</td><td><code>FLOW</code></td></tr>
   <tr><td><a href="#req">Target</a></td><td>requirement</td><td><code>REQ</code></td></tr>
+  <tr><td><a href="#entity">Entity</a></td><td>entity</td><td><code>ENTITY</code></td></tr>
   <tr><td><a href="#dec">Choice</a></td><td>decision</td><td><code>DEC</code></td></tr>
   <tr><td><a href="#cr">Edit</a></td><td>change request</td><td><code>CR</code></td></tr>
   <tr><td><a href="#gap">Gap</a></td><td>gap</td><td><code>GAP</code></td></tr>
+  <tr><td><a href="#conflict">Conflict</a></td><td>conflict</td><td><code>CONFLICT</code></td></tr>
   <tr><td><a href="#mod">Part</a></td><td>module</td><td><code>MOD</code></td></tr>
   <tr><td><a href="#skill">Skill</a></td><td>skill</td><td><code>SKILL</code></td></tr>
   <tr><td><a href="#rule">Rule</a></td><td>rule</td><td><code>RULE</code></td></tr>

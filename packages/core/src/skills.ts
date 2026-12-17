@@ -11,6 +11,7 @@ description: Use at the start of every task in a repo that has a .speckeel/ fold
 2. Handle \`feedback\` in the briefing first. Each item is a record a human sent back (with preset reasons such as "Too vague" or "Split this up", and comments) or an approved record they changed their mind on. Revise sent-back records with \`kb_update\`, then \`kb_submit\` again; for approved ones, \`kb_propose_change\`. Address every reason; do not resubmit unchanged. "Need more info" with \`asks\` (e.g. "What is OIDC?") means the reviewer does not know a term: answer each ask by adding \`{ term, explanation }\` to the record's \`glossary\` (plain words, a sentence or three, no links), and keep the rest of the record as it was unless another reason asks for a change. A feedback item with \`wording_request\` is a person asking for new wording (shorter, clearer, a diagram, an example, the details completed): rewrite only title, summary, explain, glossary or diagram, keep the meaning, and pass \`wording_request\` with the id (\`kb_update\` for drafts and cards in review, which stay in review; \`kb_propose_change\` for approved cards). A diagram is Mermaid text in the \`diagram\` field, e.g. \`stateDiagram-v2\` then its lines.
 3. Follow \`preferences.instructions\` in the briefing whenever you draft or revise: they are what this project's reviewers keep sending back, with the evidence. Approved "Project style" skills say the same, permanently.
 4. Need behaviour no approved record covers? Do not guess. Draft it with \`kb_create\`: a \`DEC\` for a judgement call (with options), a \`GAP\` for missing or buggy behaviour. Tell the human.
+4a. Two approved cards that cannot both be true? Do not pick a side. File a \`CONFLICT\` quoting each card, and a \`DEC\` derived from it whose options say which card changes (plus "Not a conflict"), and submit both. Humans decide it on the \`DEC\`; after that, propose an edit to each card the chosen option says must change, passing \`conflict\` to \`kb_propose_change\`.
 5. Never edit \`.speckeel/export/\` by hand. Every change goes through the tools.
 6. Drafts change with \`kb_update\`; approved records only through \`kb_propose_change\` with a reason. Always send the \`version\` you read. On \`stale-version\`, re-read with \`kb_get\` and retry.
 7. When you change \`body\`, send an updated \`summary\` too, or \`summary_confirmed: true\` if it still holds.
@@ -28,7 +29,7 @@ description: Use when asked to backfill SpecKeel records from an existing codeba
 
 Work in passes. Each pass is one batch the human reviews before you start the next.
 
-1. Modules and glossary, from folder structure, exported names, enums, types and DB schema. Kinds: \`MOD\`, \`TERM\`.
+1. Modules and glossary, from folder structure, exported names, enums, types and DB schema. Kinds: \`MOD\`, \`TERM\`, and \`ENTITY\` for each kind of thing the DB stores (its properties and what it belongs to).
 2. Entry points and state machines, from routes, handlers and status fields. Kind: \`SM\`.
 3. Scenarios, from existing tests (evidence, not truth) and code paths. Kind: \`SC\`.
 4. Gaps and decisions, wherever code, tests and docs disagree. Kinds: \`GAP\`, \`DEC\`.
@@ -52,6 +53,7 @@ export const WORKFLOW = [
   'Wording requests in feedback: rewrite wording only (title, summary, explain, glossary, Mermaid diagram) and pass wording_request to kb_update or kb_propose_change.',
   'Its preferences.instructions are what this project\'s reviewers keep asking for: follow them in every draft.',
   'No approved record covers what you need? Do not guess: draft a DEC (a choice, with options) or a GAP with kb_create and tell the human.',
+  'Two approved cards that cannot both be true? File a CONFLICT quoting each, and a DEC derived from it with an option per side plus "Not a conflict". People decide it on the DEC.',
   'Edit drafts with kb_update; change approved records only with kb_propose_change and a reason. Always send the version you read.',
   'Made a duplicate or a mistake that is not approved yet? kb_withdraw it with a reason. A wrong link: kb_unlink.',
   'Briefing waiting lists choice cards a person asked you to propose on: read them with kb_discussion, then kb_propose_option or kb_reply. Only people decide.',

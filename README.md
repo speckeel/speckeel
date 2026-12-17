@@ -41,7 +41,7 @@ Coding agents are fast, and they guess. Whatever doesn't fit in their context, t
 - **Review a sentence, not a diff.** You approve short records from any device. Approved records are frozen until you say yes to a change.
 - **Git remembers.** Every approval is committed to your repo as readable files under `.speckeel/export/`.
 
-## Thirteen kinds of record
+## Fifteen kinds of record
 
 Everything you approve is one of these, each with its own picture in the app.
 
@@ -52,9 +52,11 @@ Everything you approve is one of these, each with its own picture in the app.
   <a href="https://speckeel.trugraph.io/docs/kinds/#sc"><img src="brand/kinds/sc.svg" width="250" alt="Story (SC): A story: given a situation, when someone acts, then this must happen. Tests check it."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#flow"><img src="brand/kinds/flow.svg" width="250" alt="Journey (FLOW): A journey: the steps a person takes, in order, across screens and people."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#req"><img src="brand/kinds/req.svg" width="250" alt="Target (REQ): A target: how fast or how much, as a number you can measure."></a>
+  <a href="https://speckeel.trugraph.io/docs/kinds/#entity"><img src="brand/kinds/entity.svg" width="250" alt="Entity (ENTITY): A kind of thing the app stores: what it holds, and how it belongs to other things."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#dec"><img src="brand/kinds/dec.svg" width="250" alt="Choice (DEC): A choice only you can make. Pick an option; agents build what you chose and remember why."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#cr"><img src="brand/kinds/cr.svg" width="250" alt="Edit (CR): An edit to something you approved. You see the old words crossed out and the new ones below; approve it and the card changes in place."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#gap"><img src="brand/kinds/gap.svg" width="250" alt="Gap (GAP): A gap: something missing or broken that an agent found. Approve it and it gets fixed."></a>
+  <a href="https://speckeel.trugraph.io/docs/kinds/#conflict"><img src="brand/kinds/conflict.svg" width="250" alt="Conflict (CONFLICT): Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#mod"><img src="brand/kinds/mod.svg" width="250" alt="Part (MOD): A part of the app and what it owns. Review the cards inside it first, then approve its outline."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#skill"><img src="brand/kinds/skill.svg" width="250" alt="Skill (SKILL): How agents should work: instructions they follow, and when to use them."></a>
   <a href="https://speckeel.trugraph.io/docs/kinds/#rule"><img src="brand/kinds/rule.svg" width="250" alt="Rule (RULE): A rule the server checks on every write. A write that breaks it is refused, sent to review, or logged."></a>

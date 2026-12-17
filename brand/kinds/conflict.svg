@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 196" width="260" height="196" role="img" aria-label="Conflict (CONFLICT): Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card.">
+<title>Conflict (CONFLICT): Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card.</title>
+<style>
+* { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.card { stroke-width: 1.5; }
+.art rect, .art .shield, .art .part-box { stroke-width: 2.5; }
+.art text { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.art .strike, .art .stop-x { stroke-width: 3; stroke-linecap: round; fill: none; }
+.art .tick { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.art .arrow, .art .track, .art .post, .art .needle { fill: none; stroke-width: 3; stroke-linecap: round; }
+.art .needle { stroke-width: 4; transform-box: view-box; transform-origin: 120px 110px; }
+.art .hole { stroke-width: 3; stroke-dasharray: 4 6; }
+.art .plank, .art .gate { stroke: none; }
+.art .mini-card { stroke-width: 1.5; }
+.art .mover { display: none; }
+.icon { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.name { font-size: 17px; font-weight: 700; }
+.code { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.card { fill: #fffaf2; stroke: #e2d5bf; }
+.art rect, .art .shield, .art .part-box { fill: #fffaf2; stroke: hsl(352 45% 48%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(352 60% 92%); }
+.art text, .name { fill: #1b2f48; }
+.code { fill: #5a6677; }
+.art .arrow, .art .track, .art .post { stroke: #5a6677; }
+.art .strike, .art .stop-x, .art .hole { stroke: #af3936; }
+.art .tick { stroke: #2c7350; }
+.art .plank { fill: #2c7350; }
+.art .needle { stroke: hsl(352 45% 48%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(352 45% 48%); }
+.art .mover { fill: #af3936; }
+.icon { stroke: hsl(352 50% 34%); }
+@media (prefers-color-scheme: dark) {
+.card { fill: #16243a; stroke: #2b3d55; }
+.art rect, .art .shield, .art .part-box { fill: #16243a; stroke: hsl(352 50% 62%); }
+.art .on rect, .art rect.on, .badge { fill: hsl(352 32% 24%); }
+.art text, .name { fill: #efe4d0; }
+.code { fill: #a3b0c0; }
+.art .arrow, .art .track, .art .post { stroke: #a3b0c0; }
+.art .strike, .art .stop-x, .art .hole { stroke: #e5726b; }
+.art .tick { stroke: #63c494; }
+.art .plank { fill: #63c494; }
+.art .needle { stroke: hsl(352 50% 62%); }
+.art .stop, .art .hit, .art .gate { fill: hsl(352 50% 62%); }
+.art .mover { fill: #e5726b; }
+.icon { stroke: hsl(352 60% 76%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+.art .beat { animation: beat 7s calc(var(--i) * 1.1s) infinite both; }
+@keyframes beat { 0% { opacity: 0; transform: translateY(8px); } 9%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+.art .mover { display: block; animation: move 3.5s 1s ease-in-out infinite alternate; }
+@keyframes move { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.art .needle { animation: needle 3.5s ease-in-out infinite alternate; }
+@keyframes needle { from { rotate: -100deg; } to { rotate: 0deg; } }
+}
+</style>
+<rect class="card" x="0.75" y="0.75" width="258.5" height="194.5" rx="14"/>
+<svg class="art" x="10" y="8" width="240" height="140" viewBox="0 0 240 140"><g class="beat" style="--i:0"><g><rect x="14" y="30" width="90" height="36" rx="8"/><text x="59" y="53">7 days</text></g></g><g class="beat" style="--i:1"><g><rect x="136" y="74" width="90" height="36" rx="8"/><text x="181" y="97">day 10</text></g></g><g class="beat" style="--i:2"><path class="strike" d="M108 48l24 30"/><path class="tick" d="M48 82l8 8 14-16"/></g></svg>
+<rect class="badge" x="16" y="156" width="28" height="28" rx="8"/>
+<svg class="icon" x="19" y="159" width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h7v5H4zM13 13h7v5h-7z"/><path d="M11 8.5l2 2M15.5 6.5l-2 4 3 1-2 4"/></svg>
+<text x="54" y="176"><tspan class="name">Conflict</tspan><tspan class="code" dx="8">CONFLICT</tspan></text>
+</svg>

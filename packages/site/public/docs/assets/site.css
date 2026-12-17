@@ -316,7 +316,10 @@ pre code { font-size: 0.85rem; }
 @media (min-width: 900px) {
   .ktiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ktiles > :last-child:nth-child(odd) { grid-column: auto; }
+  /* A tile alone on the last row of three sits in the middle. */
+  .ktiles > :last-child:nth-child(3n+1) { grid-column: 2; }
   .ktiles[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ktiles[data-n="4"] > :last-child { grid-column: auto; }
 }
 /* landing.js pauses the pictures that are off screen. */
 .ktile.off .kart * { animation-play-state: paused; }
