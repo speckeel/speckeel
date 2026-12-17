@@ -1546,9 +1546,11 @@ export function createCore(db: DB, project: string) {
         const rec = get(id);
         if (rec?.kind !== 'DEC') continue;
         const here = evs.filter((e) => e.record_id === id);
-        const last = [seen.get(id) ?? '', ...here.filter((e) => e.actor === a.id).map((e) => e.at)].sort().at(-1)!;
+        // Compare by event id, not time: two events can share a millisecond. Opening the card counts up to the last event before it.
+        const seenAt = seen.get(id);
+        const last = Math.max(0, ...here.filter((e) => e.actor === a.id || (seenAt !== undefined && e.at <= seenAt)).map((e) => e.id));
         const assigned = here.some((e) => e.type === 'assign' && e.actor === a.id);
-        for (const e of here.filter((e) => e.actor !== a.id && e.at > last)) {
+        for (const e of here.filter((e) => e.actor !== a.id && e.id > last)) {
           const d = (e.data ?? {}) as Record<string, any>;
           if (e.type === 'assign') continue; // an assignment to you shows above while it is open
           if (e.type === 'approve' && !assigned && !here.some((x) => x.actor === a.id && x.type === 'proposal')) continue;

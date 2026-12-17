@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createCore, createIdentity, createProject, openDb, Refused, type Actor, type Core, type DB } from '../src/index.ts';
 import { events, records } from '../src/schema.ts';
 
@@ -184,6 +184,22 @@ describe('SC-019 owner asks a reviewer to decide, then accepts the revised propo
     expect(d.proposals[0].revisions[0].option).toBe('keep');
     expect(d.threads[0].replies[0].proposal_revision).toBe(1);
     expect(d.assignments[0].status).toBe('closed');
+  });
+});
+
+describe('Waiting on you when events share a millisecond', () => {
+  it('a revision made in the same millisecond as my reply still shows', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T07:00:00.000Z'));
+    try {
+      c.assign(baz, dec.id, 'sara', 'propose');
+      const p = c.proposeOption(sara, dec.id, 'keep', 'Cheapest to run');
+      c.reply(baz, dec.id, { proposal: p.id }, 'What if a laptop is stolen?');
+      c.reviseProposal(sara, p.id, 'idle', 'Idle tokens die in 90 days');
+      expect(c.waiting(baz).map((w) => w.type)).toEqual(['proposal-revise']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
