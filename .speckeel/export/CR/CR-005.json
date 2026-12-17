@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T06:31:33.135Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -57,7 +57,7 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "DEC-025 chose 'own-too': a person assigned at the 'propose and approve' level may approve their own proposal on that card.",
   "tags": [
     "discussion",
@@ -65,7 +65,7 @@
     "access"
   ],
   "title": "Change DEC-005: Can a reviewer accept their own proposal?",
-  "updated_at": "2026-12-17T06:26:26.524Z",
+  "updated_at": "2026-12-17T06:31:33.135Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

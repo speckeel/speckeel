@@ -1,5 +1,5 @@
 {
-  "approved_at": "2026-12-16T01:29:59.964Z",
+  "approved_at": "2026-12-17T06:31:33.135Z",
   "approved_by": "owner",
   "body": {
     "chosen": "other-person",
@@ -9,7 +9,7 @@
           "a reviewer working alone on a choice must wait for someone"
         ],
         "id": "other-person",
-        "label": "No, another reviewer or owner must accept it (solo mode excepted)",
+        "label": "No, another reviewer or owner must accept it (solo mode excepted, and a person assigned at the 'propose and approve' level may accept their own on that card, per DEC-025)",
         "pros": [
           "matches 'show me your ideas first'",
           "same idea as no-self-approval"
@@ -44,7 +44,7 @@
   },
   "created_at": "2026-12-15T09:18:46.612Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Today's no-self-approval rule looks at who last changed the card, and a proposal does not change the card, so it would not stop this. Baz's goal was 'show me your ideas first', which points to needing a second person.",
+  "explain": "Today's no-self-approval rule looks at who last changed the card, and a proposal does not change the card, so it would not stop this. Baz's goal was 'show me your ideas first', which points to needing a second person. The one exception, from DEC-025: when the owner assigns a choice at the 'propose and approve' level, the person asked may accept their own proposal on that card only.",
   "id": "DEC-005",
   "kind": "DEC",
   "scope": "later",
@@ -57,7 +57,7 @@
     "access"
   ],
   "title": "Can a reviewer accept their own proposal?",
-  "updated_at": "2026-12-16T01:29:59.964Z",
+  "updated_at": "2026-12-17T06:31:33.142Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }
