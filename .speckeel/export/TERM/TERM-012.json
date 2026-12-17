@@ -1,5 +1,5 @@
 {
-  "approved_at": "2026-12-15T10:13:01.991Z",
+  "approved_at": "2026-12-17T08:00:50.082Z",
   "approved_by": "owner",
   "body": {
     "avoid": [
@@ -7,7 +7,7 @@
       "cancel",
       "retract"
     ],
-    "definition": "withdraw(id, version, reason): status rejected, tag 'withdrawn' added, version + 1, event type 'withdraw'. Refused with not-your-record for anyone but created_by or an owner, and with not-withdrawable for approved or superseded records.",
+    "definition": "withdraw(id, version, reason): status rejected, tag 'withdrawn' added, version + 1, event type 'withdraw'. Refused with not-your-record for anyone but created_by or an owner, and with not-withdrawable for approved records.",
     "examples": [
       "kb_withdraw",
       "tag 'withdrawn'",
@@ -28,7 +28,7 @@
     "lifecycle"
   ],
   "title": "Withdraw",
-  "updated_at": "2026-12-15T10:13:01.991Z",
+  "updated_at": "2026-12-17T08:00:50.083Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

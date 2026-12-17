@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T08:00:50.082Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "conflict": "CONFLICT-002",
@@ -29,14 +29,14 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "CONFLICT-002 was decided on DEC-037: follow DEC-001 and remove 'superseded', a status that no longer exists.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change TERM-012: Withdraw",
-  "updated_at": "2026-12-17T07:59:30.150Z",
+  "updated_at": "2026-12-17T08:00:50.082Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }
