@@ -847,7 +847,7 @@ body:has(.signin) .bar { display: none; }
 .entry h3 { margin: 6px 0 4px; font-size: 1.1rem; color: var(--ink); }
 .entry-meta { display: flex; gap: 8px; align-items: center; margin: 0; }
 .entry .summary { margin: 0 0 6px; }
-.spec-more { display: flex; gap: 18px; margin-top: 10px; }
+.spec-more { display: flex; gap: 18px; margin: 10px 0 18px; }
 @media (min-width: 720px) { main:has(.spec) { max-width: 760px; } }
 /* Share image: a fixed light poster. Colours are written out so dark mode cannot tint it. */
 .share-image { margin-left: auto; }

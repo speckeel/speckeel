@@ -2,7 +2,7 @@ import { OPS, callOp } from '@speckeel/core/ops';
 import { track } from './track.ts';
 
 export type Status = 'draft' | 'in-review' | 'approved' | 'rejected';
-export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[]; wording?: Pick<WordingReq, 'id' | 'type' | 'state'>[]; details_needed?: boolean };
+export type Row = { id: string; kind: string; title: string; summary: string; status: Status; version: number; tags: string[]; wording?: Pick<WordingReq, 'id' | 'type' | 'state'>[]; details_needed?: boolean; build?: Build };
 export type Rec = Row & {
   explain: string; body: Record<string, any>; scope: string; source: string; created_by: string; updated_by: string;
   glossary: { term: string; explanation: string }[];

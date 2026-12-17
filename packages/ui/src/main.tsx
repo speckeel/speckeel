@@ -102,7 +102,8 @@ function Home() {
     { n: count((r) => r.status === 'draft'), label: 'drafts', href: '#/s/draft' },
     { n: count((r) => r.status === 'in-review'), label: 'in review', href: '#/s/in-review' },
     { n: count((r) => r.kind === 'DEC' && open(r) && r.status !== 'approved'), label: 'open decisions', href: '#/k/DEC' },
-    { n: count((r) => r.kind === 'GAP' && open(r)), label: 'open gaps', href: '#/k/GAP' },
+    // DEC-035: a gap marked built is fixed, so it is no longer open.
+    { n: count((r) => r.kind === 'GAP' && open(r) && r.build?.state !== 'built'), label: 'open gaps', href: '#/k/GAP' },
   ];
   const lost = mine.data?.project.repo && !mine.data.project.connected ? mine.data.project.repo : null;
   const unlinked = mine.data && !mine.data.project.repo;
@@ -131,11 +132,12 @@ function Home() {
       )}
       <WaitingOnYou />
       {!human && needs.length > 0 && <section className="needs"><h2>Sent back to you</h2><NeedsList rows={needs} /></section>}
-      <SpecDoc />
+      {/* Above the spec document: below it, they showed for a moment and then dropped out of sight once it loaded. */}
       <nav className="health no-print" aria-label="More">
         {health.map((h) => <a key={h.label} href={h.href} className={h.n ? '' : 'zero'}><b>{h.n}</b>{h.label}</a>)}
       </nav>
-      <p className="no-print spec-more"><a href="#/activity">Recent activity</a> <a href="#/browse">Browse all cards</a></p>
+      <p className="no-print spec-more"><a href="#/browse">Browse all cards</a> <a href="#/activity">Recent activity</a></p>
+      <SpecDoc />
     </>
   );
 }
