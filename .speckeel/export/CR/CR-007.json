@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T07:29:54.248Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -31,14 +31,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-3af426",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz on 2026-12-17: the reason must be optional when deciding a choice (matches the change to INV-021).",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Change SC-020: Owner picks a different option than the one proposed",
-  "updated_at": "2026-12-17T07:28:14.232Z",
+  "updated_at": "2026-12-17T07:29:54.248Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 1
+  "version": 2
 }

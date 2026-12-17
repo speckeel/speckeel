@@ -1,5 +1,5 @@
 {
-  "approved_at": "2026-12-16T00:40:16.486Z",
+  "approved_at": "2026-12-17T07:29:54.248Z",
   "approved_by": "owner",
   "body": {
     "effects": [],
@@ -8,14 +8,12 @@
     ],
     "level": "engine",
     "then": [
-      "the first try is refused with decision-needs-reason",
-      "the second approves DEC-002 with chosen refresh",
+      "DEC-002 is approved with chosen refresh",
       "Sara's proposal is set-aside and still shown on the card",
-      "the decision trail has accepted_by Baz, proposed_by empty, reason 'Claude supports refresh already'"
+      "the decision trail has accepted_by Baz, proposed_by empty, and no reason"
     ],
     "when": [
-      "Baz approves DEC-002 with option refresh and no comment",
-      "Baz approves DEC-002 with option refresh and comment 'Claude supports refresh already'"
+      "Baz approves DEC-002 with option refresh and no comment"
     ]
   },
   "created_at": "2026-12-15T09:18:45.432Z",
@@ -26,13 +24,13 @@
   "scope": "later",
   "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
   "status": "approved",
-  "summary": "When Baz disagrees with Sara's proposal and picks another option, he must write his own reason, Sara's proposal is set aside but kept, and the trail shows no proposer.",
+  "summary": "When Baz disagrees with Sara's proposal and picks another option, he can decide with or without a reason, Sara's proposal is set aside but kept, and the trail shows no proposer.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Owner picks a different option than the one proposed",
-  "updated_at": "2026-12-16T00:40:16.486Z",
+  "updated_at": "2026-12-17T07:29:54.249Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }
