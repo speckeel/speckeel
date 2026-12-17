@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T07:52:38.452Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "follow-dec-001",
     "options": [
       {
         "cons": [
@@ -41,6 +42,7 @@
       }
     ],
     "question": "What should happen to the mentions of 'superseded' in INV-002 and TERM-012?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-17T07:20:53.844Z",
@@ -50,14 +52,14 @@
   "kind": "DEC",
   "scope": "v1",
   "source": "CONFLICT-002",
-  "status": "in-review",
+  "status": "approved",
   "summary": "INV-002 and TERM-012 still name the 'superseded' status that DEC-001 dropped, so we need to choose whether to reword them, revisit DEC-001, or leave them.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Remove 'superseded' from INV-002 and TERM-012?",
-  "updated_at": "2026-12-17T07:21:03.267Z",
+  "updated_at": "2026-12-17T07:52:38.457Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

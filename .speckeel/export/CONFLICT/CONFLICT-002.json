@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T07:52:38.452Z",
+  "approved_by": "owner",
   "body": {
     "clash_points": [
       {
@@ -33,14 +33,14 @@
   "kind": "CONFLICT",
   "scope": "v1",
   "source": "Found while building SM-001, 2026-12-17",
-  "status": "in-review",
+  "status": "approved",
   "summary": "DEC-001 chose to drop the 'superseded' status, but the frozen-cards promise (INV-002) and the Withdraw word (TERM-012) still name it.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "The dropped 'superseded' status is still named in two cards",
-  "updated_at": "2026-12-17T07:20:58.815Z",
+  "updated_at": "2026-12-17T07:52:38.457Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }

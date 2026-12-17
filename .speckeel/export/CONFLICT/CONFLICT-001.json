@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-17T07:52:38.241Z",
+  "approved_by": "owner",
   "body": {
     "clash_points": [
       {
@@ -27,7 +27,7 @@
   "kind": "CONFLICT",
   "scope": "v1",
   "source": "Found while building the gap marks, 2026-12-16",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Two approved choices give two different ways to close a fixed gap: DEC-022 says a link to the promise or story that covers the fix, DEC-035 says a build mark of built.",
   "tags": [
     "records",
@@ -35,7 +35,7 @@
     "build-status"
   ],
   "title": "How a gap closes: fixed by a link, or marked built",
-  "updated_at": "2026-12-17T07:20:58.596Z",
+  "updated_at": "2026-12-17T07:52:38.247Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 2
+  "version": 3
 }
