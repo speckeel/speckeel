@@ -229,6 +229,24 @@ export const OPS: OpDef[] = [
     run: (c, a, i) => c.wordingAccept(a, i.request),
   },
   {
+    name: 'wording_retry', method: 'POST', path: '/wording/:request/retry', cli: 'reword-retry', args: ['request', 'note'],
+    description: 'Try again: send a rewrite back with a note (who asked, or an owner). The request is open again and the agent sees the note in its next briefing; a waiting Edit is withdrawn.',
+    input: z.object({ request: z.coerce.number().int(), note: z.string().min(1).max(1000) }),
+    run: (c, a, i) => c.wordingRetry(a, i.request, i.note),
+  },
+  {
+    name: 'wording_decline', method: 'POST', path: '/wording/:request/decline', cli: 'reword-decline', args: ['request'],
+    description: 'Keep the old wording (who asked, or an owner): a waiting Edit is withdrawn, and a rewrite made in place is undone as a new version.',
+    input: z.object({ request: z.coerce.number().int() }),
+    run: (c, a, i) => c.wordingDecline(a, i.request),
+  },
+  {
+    name: 'wording_renew', method: 'POST', path: '/wording/:request/renew', cli: 'reword-renew', args: ['request'],
+    description: 'Renew a request whose card changed since it was asked (who asked, or an owner): it points at the current version and is open again.',
+    input: z.object({ request: z.coerce.number().int() }),
+    run: (c, a, i) => c.wordingRenew(a, i.request),
+  },
+  {
     name: 'me', method: 'GET', path: '/me', cli: 'whoami',
     description: 'Who this token is: identity, role and project.',
     input: z.object({}),

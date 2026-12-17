@@ -10,7 +10,7 @@ export const WORDING_LABELS: Record<WordingReq['type'], string> = {
 /** The mark next to a card's status (DEC-033): what was asked, or that a rewrite waits for you. */
 export function wordingText(w: Pick<WordingReq, 'type' | 'state'>) {
   if (w.state === 'answered') return 'Reworded: waiting for you';
-  if (w.state === 'outdated') return 'The card changed since you asked';
+  if (w.state === 'outdated') return 'The card changed; still want this?';
   return `Wording requested: ${WORDING_LABELS[w.type].toLowerCase()}`;
 }
 export function WordingMarks({ list }: { list?: Pick<WordingReq, 'id' | 'type' | 'state'>[] }) {
@@ -32,6 +32,7 @@ export function WordingPanel({ r, me, onChange }: { r: Rec; me: { id: string; ro
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState<number>();
   const human = me.role === 'owner' || me.role === 'reviewer';
   const askable = human && r.kind !== 'CR' && ['draft', 'in-review', 'approved'].includes(r.status);
   const list = r.wording_requests ?? [];
@@ -52,11 +53,25 @@ export function WordingPanel({ r, me, onChange }: { r: Rec; me: { id: string; ro
           {w.note && <q>{w.note}</q>}
           {w.state === 'answered' && w.cr_id && <p className="note">The agent proposed <a href={`#/r/${w.cr_id}`}>new wording</a>. Approve it in review to apply it.</p>}
           {w.state === 'answered' && !w.cr_id && <p className="note">The agent rewrote this card in place (now version {w.answered_version}). See the change in its history.</p>}
-          {w.state === 'outdated' && <p className="note">The card changed some other way after you asked, so the agent will not pick this up. Cancel it and ask again if you still want it.</p>}
-          {mine(w) && (
+          {w.state === 'outdated' && <p className="note">The card changed some other way after you asked, so the agent will not pick this up. Renew it to ask about the card as it is now, or drop it.</p>}
+          {mine(w) && retry === w.id && (
+            <form className="stack wording-retry" onSubmit={(e) => { e.preventDefault(); run('wording_retry', { request: w.id, note: note.trim() }, 'Asked the agent to try again'); setRetry(undefined); }}>
+              <label>What should change this time?
+                <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} required placeholder="One sentence is enough…" />
+              </label>
+              <div className="row">
+                <button type="button" className="secondary" onClick={() => setRetry(undefined)}>Cancel</button>
+                <button disabled={busy || !note.trim()}>Send to the agent</button>
+              </div>
+            </form>
+          )}
+          {mine(w) && retry !== w.id && (
             <div className="row">
               {w.state === 'answered' && !w.cr_id && <button className="small" disabled={busy} onClick={() => run('wording_accept', { request: w.id }, 'Rewording accepted')}>Looks good</button>}
-              <button className="small quiet" disabled={busy} onClick={() => run('wording_cancel', { request: w.id }, 'Request cancelled')}>Cancel request</button>
+              {w.state === 'answered' && <button className="small secondary" disabled={busy} onClick={() => { setNote(''); setRetry(w.id); }}>Try again</button>}
+              {w.state === 'answered' && <button className="small secondary" disabled={busy} onClick={() => run('wording_decline', { request: w.id }, 'Kept the old wording')}>Keep the old wording</button>}
+              {w.state === 'outdated' && <button className="small" disabled={busy} onClick={() => run('wording_renew', { request: w.id }, 'Asked again about the card as it is now')}>Renew</button>}
+              <button className="small quiet" disabled={busy} onClick={() => run('wording_cancel', { request: w.id }, 'Request cancelled')}>{w.state === 'outdated' ? 'Drop it' : 'Cancel request'}</button>
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createCore, createIdentity, createProject, openDb, Refused, type Actor, type Core } from '../src/index.ts';
 import { exportFiles } from '../src/export.ts';
-import { events } from '../src/schema.ts';
+import { events, wordingRequests } from '../src/schema.ts';
 import { eq } from 'drizzle-orm';
 
 const owner: Actor = { id: 'owner', role: 'owner', project: 'p' };
@@ -108,6 +108,94 @@ describe('wording requests', () => {
     c.wordingCancel(owner, w.id);
     expect(c.get(a.id).wording_requests).toEqual([]);
     expect(refusedBy(() => c.wordingCancel(owner, w.id))).toBe('request-not-open');
+  });
+});
+
+describe('SM-011: life cycle of a wording request', () => {
+  const req = (id: string, w: number) => db.select().from(wordingRequests).all().find((x) => x.id === w && x.record_id === id)!;
+
+  it('answered to open: Try again with a note withdraws the Edit, and the note shows in the next briefing', () => {
+    const r = approved();
+    const w = c.wordingRequest(owner, r.id, 'shorter', 'one sentence');
+    const cr = c.proposeChange(agent, r.id, r.version, { summary: 'Runs never overlap, ever.' }, 'Shorter', false, w.id);
+    expect(refusedBy(() => c.wordingRetry(rev, w.id, 'shorter still'))).toBe('not-yours');
+    expect(refusedBy(() => c.wordingRetry(owner, w.id, ' '))).toBe('schema-valid');
+    c.wordingRetry(owner, w.id, 'drop the word ever');
+    expect(c.get(cr.id)).toMatchObject({ status: 'rejected', tags: expect.arrayContaining(['withdrawn']) });
+    expect(c.get(r.id).wording_requests).toMatchObject([{ state: 'open', cr_id: null }]);
+    const fb = c.briefing('runs').feedback.find((f: any) => f.wording_request);
+    expect(fb!.wording_request!.note).toBe('one sentence\nThen: drop the word ever');
+    expect(refusedBy(() => c.wordingRetry(owner, w.id, 'again'))).toBe('request-not-open');
+  });
+
+  it('answered to open when the Edit is sent back, with the reason added', () => {
+    const r = approved();
+    const w = c.wordingRequest(owner, r.id, 'clearer');
+    const cr = c.proposeChange(agent, r.id, r.version, { summary: 'Two runs never run at the same time.' }, 'Clearer', false, w.id);
+    c.review(rev, cr.id, cr.version, 'reject', 'Still unclear what overlap means');
+    expect(c.get(r.id).wording_requests).toMatchObject([{ state: 'open', cr_id: null, note: 'Still unclear what overlap means' }]);
+    // The agent can answer it again with a new Edit.
+    const cr2 = c.proposeChange(agent, r.id, r.version, { summary: 'Two runs never write at the same time.' }, 'Clearer', false, w.id);
+    expect(c.get(r.id).wording_requests).toMatchObject([{ state: 'answered', cr_id: cr2.id }]);
+  });
+
+  it('answered to declined: Keep the old wording withdraws a waiting Edit', () => {
+    const r = approved();
+    const w = c.wordingRequest(owner, r.id, 'shorter');
+    const cr = c.proposeChange(agent, r.id, r.version, { summary: 'No overlap.' }, 'Shorter', false, w.id);
+    c.wordingDecline(owner, w.id);
+    expect(c.get(cr.id).status).toBe('rejected');
+    expect(req(r.id, w.id).state).toBe('declined');
+    expect(c.get(r.id)).toMatchObject({ version: r.version, wording_requests: [] });
+    expect(types(r.id)).toContain('wording-decline');
+  });
+
+  it('answered to declined: an in-place rewrite is undone as a new version', () => {
+    const s = inReview();
+    const w = c.wordingRequest(owner, s.id, 'clearer');
+    const u = c.update(agent, s.id, s.version, { title: 'Runs do not overlap', explain: 'Only one run at a time.' }, false, w.id);
+    c.wordingDecline(owner, w.id);
+    const back = c.get(s.id);
+    expect([back.status, back.version, back.title, back.explain]).toEqual(['in-review', u.version + 1, s.title, s.explain]);
+    expect(back.wording_requests).toEqual([]);
+  });
+
+  it('answered to cancelled withdraws a waiting Edit', () => {
+    const r = approved();
+    const w = c.wordingRequest(owner, r.id, 'shorter');
+    const cr = c.proposeChange(agent, r.id, r.version, { summary: 'No overlap.' }, 'Shorter', false, w.id);
+    c.wordingCancel(owner, w.id);
+    expect(c.get(cr.id).status).toBe('rejected');
+    expect(req(r.id, w.id).state).toBe('cancelled');
+  });
+
+  it('answered to outdated when another change is approved first; the stale Edit is withdrawn; Renew opens it again', () => {
+    const r = approved();
+    const w = c.wordingRequest(owner, r.id, 'shorter');
+    const edit = c.proposeChange(agent, r.id, r.version, { summary: 'No overlap.' }, 'Shorter', false, w.id);
+    const other = c.proposeChange(agent, r.id, r.version, { body: { ...body, statement: 'Runs never overlap in time.' } }, 'Real change', true);
+    c.review(rev, other.id, other.version, 'approve');
+    expect(c.get(edit.id)).toMatchObject({ status: 'rejected', tags: expect.arrayContaining(['withdrawn']) });
+    expect(c.get(r.id).wording_requests).toMatchObject([{ state: 'outdated' }]);
+    expect(c.feedback().some((f: any) => f.wording_request)).toBe(false);
+    expect(refusedBy(() => c.wordingRenew(rev, w.id))).toBe('not-yours');
+    c.wordingRenew(owner, w.id);
+    const now = c.get(r.id);
+    expect(now.wording_requests).toMatchObject([{ state: 'open', card_version: now.version }]);
+    expect(c.feedback().some((f: any) => f.wording_request?.id === w.id)).toBe(true);
+    expect(refusedBy(() => c.wordingRenew(owner, w.id))).toBe('request-not-outdated');
+  });
+
+  it('open to outdated by any other write, then Renew or Drop it', () => {
+    const d = inReview();
+    const w = c.wordingRequest(owner, d.id, 'shorter');
+    const moved = c.update(agent, d.id, d.version, { title: 'Renamed' });
+    expect(c.get(d.id).wording_requests).toMatchObject([{ state: 'outdated' }]);
+    c.wordingRenew(owner, w.id);
+    expect(c.get(d.id).wording_requests).toMatchObject([{ state: 'open', card_version: moved.version }]);
+    c.update(agent, d.id, moved.version, { title: 'Renamed again' });
+    c.wordingCancel(owner, w.id);
+    expect(req(d.id, w.id).state).toBe('cancelled');
   });
 });
 

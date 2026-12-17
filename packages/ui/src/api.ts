@@ -15,7 +15,7 @@ export type Rec = Row & {
 /** A wording request on a card (TERM-053): asked by a person, answered by a rewrite that keeps the meaning. */
 export type WordingReq = {
   id: number; record_id: string; type: 'shorter' | 'clearer' | 'diagram' | 'example' | 'complete' | 'other'; note: string; asked_by: string; asked_at: string;
-  card_version: number; state: 'open' | 'answered' | 'done' | 'cancelled' | 'outdated'; cr_id: string | null; answered_version: number | null;
+  card_version: number; state: 'open' | 'answered' | 'done' | 'declined' | 'cancelled' | 'outdated'; cr_id: string | null; answered_version: number | null;
 };
 /** How far the code is with an approved behaviour card (TERM-055). */
 export type Build = {

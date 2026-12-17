@@ -118,8 +118,8 @@ export const buildMarks = sqliteTable('build_marks', {
 });
 
 // Wording requests (TERM-053): a person asks an agent to reword one card without changing what it means or its status.
-// Kept apart from records so asking never changes the card (INV-036). state: open, answered, done, cancelled
-// ('outdated' is worked out on read when the card's content changed some other way first).
+// Kept apart from records so asking never changes the card (INV-036). state: open, answered, done, declined, cancelled, outdated (SM-011)
+// (an open request also reads as outdated when the card's content changed some other way first).
 export const wordingRequests = sqliteTable('wording_requests', {
   id: integer('id').primaryKey(),
   project_id: project_id(),

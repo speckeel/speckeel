@@ -38,7 +38,7 @@ export const Failed = ({ error }: { error?: string }) => error ? <p className="e
 
 const VERB: Record<string, string> = {
   create: 'drafted', update: 'edited', submit: 'sent for review', approve: 'approved', reject: 'sent back', withdraw: 'withdrew', propose: 'proposed',
-  'apply-change': 'applied a change to', reopen: 'reopened', link: 'linked', log: 'logged', run: 'ran', comment: 'commented on', 'rule-fired': 'tripped a rule on', build: 'set the build status of', 'wording-request': 'asked the agent to reword', 'wording-cancel': 'cancelled a wording request on', 'wording-done': 'accepted the new wording of', refused: 'was refused on',
+  'apply-change': 'applied a change to', reopen: 'reopened', link: 'linked', log: 'logged', run: 'ran', comment: 'commented on', 'rule-fired': 'tripped a rule on', build: 'set the build status of', 'wording-request': 'asked the agent to reword', 'wording-cancel': 'cancelled a wording request on', 'wording-done': 'accepted the new wording of', 'wording-retry': 'asked the agent to try the wording again on', 'wording-decline': 'kept the old wording of', 'wording-renew': 'renewed a wording request on', refused: 'was refused on',
   'git-push': 'pushed', 'git-pr': 'on GitHub:', 'git-ci': 'CI:', 'git-sync-failed': 'could not sync to git:', configure: 'configured the project',
   'agent-connected': 'connected an agent:', 'token-revoked': 'revoked the token of',
 };

@@ -59,7 +59,7 @@ export type CreateInput = {
   scope?: 'v1' | 'later'; source?: string; tags?: string[]; glossary?: Rec['glossary']; diagram?: string;
 };
 export type Fields = Partial<Pick<Rec, 'title' | 'summary' | 'explain' | 'body' | 'scope' | 'source' | 'tags' | 'glossary' | 'diagram'>>;
-export type WordingRequest = Omit<typeof wordingRequests.$inferSelect, 'project_id' | 'state'> & { state: 'open' | 'answered' | 'done' | 'cancelled' | 'outdated' };
+export type WordingRequest = Omit<typeof wordingRequests.$inferSelect, 'project_id' | 'state'> & { state: 'open' | 'answered' | 'done' | 'declined' | 'cancelled' | 'outdated' };
 
 export function createProject(db: DB, id: string, name = id) {
   db.insert(projects).values({ id, name, created_at: now() }).onConflictDoNothing().run();
@@ -547,7 +547,7 @@ export function createCore(db: DB, project: string) {
     if (!rows.length) return [];
     const evs = db.select().from(events).where(and(eq(events.project_id, project), inArray(events.type, ['update', 'apply-change']), sql`${events.data} is not null`)).all();
     return rows.map(({ project_id, ...w }) => {
-      const moved = w.state === 'open' && evs.some((e) => e.record_id === w.record_id && e.at >= w.asked_at && (e.data as any)?.changes && (e.data as any)?.wording_request !== w.id);
+      const moved = w.state === 'open' && evs.some((e) => e.record_id === w.record_id && (e.to_version ?? 0) > w.card_version && (e.data as any)?.changes && (e.data as any)?.wording_request !== w.id);
       return { ...w, state: (moved ? 'outdated' : w.state) as WordingRequest['state'] };
     });
   }
@@ -567,6 +567,16 @@ export function createCore(db: DB, project: string) {
   }
   const setWording = (tx: DB, id: number, patch: Partial<typeof wordingRequests.$inferInsert>) =>
     tx.update(wordingRequests).set({ ...patch, updated_at: now() }).where(and(eq(wordingRequests.project_id, project), eq(wordingRequests.id, id))).run();
+  const mineToAnswer = (a: Actor, w: WordingRequest, what: string) => {
+    if (w.asked_by !== a.id && a.role !== 'owner') refuse('not-yours', `Only ${w.asked_by} (who asked) or an owner ${what}`);
+  };
+  const addNote = (old: string, more: string) => (more ? (old ? `${old}\nThen: ${more}` : more) : old).slice(0, 2000);
+  /** SM-011: takes back the waiting wording-only Edit of a request (the change request stays readable, tagged withdrawn). */
+  function withdrawEdit(a: Actor, w: WordingRequest, reason: string) {
+    const cr = w.cr_id ? get(w.cr_id) : undefined;
+    if (!cr || cr.status !== 'in-review') return;
+    commit('update', a, [{ rec: bump(cr, a, { status: 'rejected', tags: cr.tags.includes('withdrawn') ? cr.tags : [...cr.tags, 'withdrawn'] }), from: cr.version, type: 'withdraw', reason }]);
+  }
   /** Marks requests done once their rewrite is accepted, with a wording-done event for each. */
   function wordingDone(tx: DB, a: Actor, recordId: string, ids: number[], version: number) {
     for (const id of ids) {
@@ -782,7 +792,11 @@ export function createCore(db: DB, project: string) {
         asks = asks.map((x) => x.trim()).filter(Boolean);
         tags = askTags(tags, asks);
         const data = tags.length ? { tags, ...(asks.length && { asks }) } : null;
-        const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data }])[0];
+        // SM-011: sending back a wording-only Edit opens its request again, with the reason added to it for the next try.
+        const wr = r.kind === 'CR' ? (r.body as { wording_request?: number }).wording_request : undefined;
+        const back = wr !== undefined ? wordings().find((w) => w.id === wr && w.state === 'answered' && w.cr_id === id) : undefined;
+        const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data,
+          ...(back && { then: (tx: DB) => setWording(tx, back.id, { state: 'open', cr_id: null, answered_version: null, note: addNote(back.note, comment || tags.join(', ')) }) }) }])[0];
         if (tags.length) learn();
         return out;
       }
@@ -831,7 +845,16 @@ export function createCore(db: DB, project: string) {
           ...(answered && { then: (tx: DB) => wordingDone(tx, a, target, [wording_request!], applied.version) }),
         });
       }
-      return commit('review', a, saves)[0];
+      const out = commit('review', a, saves)[0];
+      if (r.kind === 'CR') {
+        // SM-011: another change got to the card first, so waiting wording-only Edits on it can no longer apply.
+        const { target } = r.body as { target: string };
+        for (const w of wordings(target).filter((w) => w.state === 'answered' && w.cr_id && w.cr_id !== id)) {
+          withdrawEdit(a, w, `${target} changed through ${id} first`);
+          db.transaction((tx) => setWording(tx as DB, w.id, { state: 'outdated' }));
+        }
+      }
+      return out;
     },
 
     /** A human takes back a send-back: rejected goes to draft so the agent revises it (the feedback stays in the briefing). */
@@ -1038,6 +1061,7 @@ export function createCore(db: DB, project: string) {
       const w = wording(reqId);
       if (w.asked_by !== a.id && a.role !== 'owner') refuse('not-yours', `Only ${w.asked_by} (who asked) or an owner cancels this request`);
       if (!['open', 'answered', 'outdated'].includes(w.state)) refuse('request-not-open', `Wording request ${reqId} is ${w.state}`, 400);
+      if (w.state === 'answered') withdrawEdit(a, w, 'Wording request cancelled');
       db.transaction((tx) => {
         setWording(tx as DB, reqId, { state: 'cancelled' });
         event(tx as DB, { actor: a.id, type: 'wording-cancel', record_id: w.record_id, reason: '', data: { wording_request: reqId } });
@@ -1053,6 +1077,57 @@ export function createCore(db: DB, project: string) {
       if (w.cr_id) refuse('use-review', `This rewrite is the change request ${w.cr_id}; approve it in review`, 400);
       db.transaction((tx) => wordingDone(tx as DB, a, w.record_id, [reqId], must(w.record_id).version));
       return { ...w, state: 'done' };
+    },
+
+    /** "Try again": the asker sends a rewrite back with a note; the request is open again and the note shows in the next briefing (SM-011). */
+    wordingRetry(a: Actor, reqId: number, note: string) {
+      const w = wording(reqId);
+      mineToAnswer(a, w, 'asks for another try');
+      if (w.state !== 'answered') refuse('request-not-open', `Wording request ${reqId} is ${w.state}; only a rewrite waiting for you can be tried again`, 400);
+      note = note.trim().slice(0, 1000);
+      if (!note) refuse('schema-valid', 'Say what to change in the note', 400);
+      withdrawEdit(a, w, `Try again: ${note}`);
+      db.transaction((tx) => {
+        setWording(tx as DB, reqId, { state: 'open', cr_id: null, answered_version: null, note: addNote(w.note, note) });
+        event(tx as DB, { actor: a.id, type: 'wording-retry', record_id: w.record_id, reason: note, data: { wording_request: reqId } });
+      });
+      return wording(reqId);
+    },
+
+    /** "Keep the old wording" (SM-011): a waiting Edit is withdrawn; a rewrite made in place is undone as a new version. */
+    wordingDecline(a: Actor, reqId: number) {
+      const w = wording(reqId);
+      mineToAnswer(a, w, 'keeps the old wording');
+      if (w.state !== 'answered') refuse('request-not-open', `Wording request ${reqId} is ${w.state}; only a rewrite waiting for you can be declined`, 400);
+      if (w.cr_id) withdrawEdit(a, w, 'Kept the old wording');
+      else {
+        const r = must(w.record_id);
+        const ev = db.select().from(events).where(and(eq(events.project_id, project), eq(events.record_id, r.id), eq(events.type, 'update'))).all()
+          .reverse().find((e) => (e.data as any)?.wording_request === reqId);
+        const changes = ((ev?.data as any)?.changes ?? {}) as Record<string, [unknown, unknown]>;
+        const before = Object.fromEntries(Object.entries(changes).filter(([k]) => WORDING_FIELDS.includes(k)).map(([k, v]) => [k, v[0]]));
+        if (Object.keys(before).length)
+          commit('update', a, [{ rec: bump(r, a, before as Partial<Rec>), from: r.version, reason: 'Kept the old wording', data: { wording_request: reqId, wording_only: true } }]);
+      }
+      db.transaction((tx) => {
+        setWording(tx as DB, reqId, { state: 'declined' });
+        event(tx as DB, { actor: a.id, type: 'wording-decline', record_id: w.record_id, reason: '', data: { wording_request: reqId } });
+      });
+      return wording(reqId);
+    },
+
+    /** "Renew" (SM-011): an outdated request points at the card's current version and is open again. */
+    wordingRenew(a: Actor, reqId: number) {
+      const w = wording(reqId);
+      mineToAnswer(a, w, 'renews this request');
+      if (w.state !== 'outdated') refuse('request-not-outdated', `Wording request ${reqId} is ${w.state}; only a request whose card changed is renewed`, 400);
+      const r = must(w.record_id);
+      if (!['draft', 'in-review', 'approved'].includes(r.status)) refuse('not-wordable', `${r.id} is ${r.status}; ask for wording on a draft, in-review or approved card`, 400);
+      db.transaction((tx) => {
+        setWording(tx as DB, reqId, { state: 'open', card_version: r.version, cr_id: null, answered_version: null });
+        event(tx as DB, { actor: a.id, type: 'wording-renew', record_id: r.id, from_version: r.version, to_version: r.version, reason: '', data: { wording_request: reqId } });
+      });
+      return wording(reqId);
     },
 
     // Approved truth for a task, agent layer only, sized to a character budget.
