@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Row } from './api.ts';
 import { KIND, KindIcon, KindTag, hueStyle } from './kinds.tsx';
-import { NEED_INFO, type Staged, type Verdict } from './review.tsx';
+import { NEED_INFO, failure, picks, type Staged, type Verdict } from './review.tsx';
 import { WordingNote } from './wording.tsx';
 
 export type View = 'swipe' | 'list' | 'table';
@@ -120,11 +120,11 @@ function CardList({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
             {r.summary && <p className="lcard-summary">{r.summary}</p>}
             <WordingNote row={r} />
             {d?.verdict === 'reject' && why(d) && <p className="lcard-why">{why(d)}</p>}
-            {d?.error && <p className="error">{d.error}</p>}
+            {d?.error && <p className="error">Not saved. {failure(d).text}{failure(d).open && <> <a href={failure(d).open!.href}>{failure(d).open!.label}</a></>}</p>}
             <div className="lcard-actions">
               <button className="small secondary no" aria-pressed={d?.verdict === 'reject'} onClick={() => toggle('reject')}>Send back</button>
               <button className="small secondary later" aria-pressed={d?.verdict === 'skip'} onClick={() => toggle('skip')}>Later</button>
-              {r.kind === 'DEC'
+              {picks(r.kind)
                 ? <a className="button small yes" href={`#/r/${r.id}?from=review`} aria-pressed={d?.verdict === 'approve'}>{d?.verdict === 'approve' ? 'Decided' : 'Decide'}</a>
                 : <button className="small yes" aria-pressed={d?.verdict === 'approve'} onClick={() => toggle('approve')}>Approve</button>}
             </div>
@@ -142,14 +142,14 @@ function Table({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
   const all = rows.length > 0 && shown.length === rows.length;
   const flip = (id: string) => setPicked(shown.includes(id) ? shown.filter((x) => x !== id) : [...shown, id]);
   const bulk = (v: Verdict) => {
-    for (const r of rows) if (shown.includes(r.id) && !(v === 'approve' && r.kind === 'DEC')) onDecide(r, v);
+    for (const r of rows) if (shown.includes(r.id) && !(v === 'approve' && picks(r.kind))) onDecide(r, v);
     setPicked([]);
   };
-  const decs = rows.filter((r) => shown.includes(r.id) && r.kind === 'DEC').length;
+  const decs = rows.filter((r) => shown.includes(r.id) && picks(r.kind)).length;
   const choose = (r: Row, v: string) => {
     if (!v) onUndecide(r.id);
     else if (v === 'reject') onSendBack(r);
-    else if (v === 'approve' && r.kind === 'DEC') location.hash = `#/r/${r.id}?from=review`;
+    else if (v === 'approve' && picks(r.kind)) location.hash = `#/r/${r.id}?from=review`;
     else onDecide(r, v as Verdict);
   };
   return (
@@ -181,12 +181,12 @@ function Table({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
                   <a className="rt-title" href={`#/r/${r.id}?from=review`}>{r.title}</a>
                   {r.summary && <span className="rt-summary">{r.summary}</span>}
                   {d?.verdict === 'reject' && why(d) && <span className="rt-why">{why(d)}</span>}
-                  {d?.error && <span className="error">{d.error}</span>}
+                  {d?.error && <span className="error">Not saved. {failure(d).text}{failure(d).open && <> <a href={failure(d).open!.href}>{failure(d).open!.label}</a></>}</span>}
                 </td>
                 <td className="dec">
                   <select value={d?.verdict ?? ''} onChange={(e) => choose(r, e.target.value)} aria-label={`Decision for ${r.title}`}>
                     <option value="">Not yet</option>
-                    <option value="approve">{r.kind === 'DEC' ? 'Decide…' : 'Approve'}</option>
+                    <option value="approve">{picks(r.kind) ? 'Decide…' : 'Approve'}</option>
                     <option value="reject">Send back…</option>
                     <option value="skip">Later</option>
                   </select>

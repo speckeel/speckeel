@@ -1174,3 +1174,7 @@ main.shared { max-width: 760px; padding-bottom: 48px; }
 .discussion .revisions { font-size: 0.9rem; margin: 4px 0; }
 .discussion .error { color: var(--rejected); }
 .actions .why { display: grid; gap: 4px; margin-bottom: 8px; }
+.trail .failure { margin: 4px 0 10px 34px; padding: 8px 12px; border-left: 3px solid var(--no, #c0392b); background: color-mix(in srgb, var(--no, #c0392b) 8%, transparent); border-radius: 6px; }
+.trail .failure p { margin: 4px 0; }
+.trail .failure .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.trail button.failed .t-mark { color: var(--no, #c0392b); }

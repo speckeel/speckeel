@@ -100,7 +100,7 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
-    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option, and the comment is the reason (required unless a proposal is accepted).',
+    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option, and the comment, if any, is the reason.',
     input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"'), asks,
       proposal: z.coerce.number().int().optional().describe('For a DEC: the proposal being accepted'), summary: z.string().max(400).optional().describe('For a DEC: a short summary of the discussion for the decision trail') }),
     run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags, i.asks, { proposal: i.proposal, summary: i.summary }),

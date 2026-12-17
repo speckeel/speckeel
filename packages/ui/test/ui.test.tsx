@@ -427,3 +427,22 @@ describe('SC-035: lines to entities that are not approved', () => {
     expect(solid).not.toContain('pending');
   });
 });
+
+describe('review send failures', async () => {
+  const { failure, picks, stuck } = await import('../src/review.tsx');
+  const d = (kind: string, rule?: string, error?: string) => ({ id: 'CONFLICT-001', version: 2, kind, title: 'x', verdict: 'approve' as const, rule, error });
+  it('a conflict is decided on its choice card, never approved by itself', () => {
+    expect(picks('CONFLICT')).toBe(true);
+    expect(picks('DEC')).toBe(true);
+    expect(picks('INV')).toBe(false);
+    expect(stuck(d('CONFLICT'))).toBe(true);
+    expect(stuck(d('INV'))).toBe(false);
+  });
+  it('says why a card did not save and where to go next', () => {
+    const f = failure(d('CONFLICT', 'decide-on-choice', 'CONFLICT-001 is decided on its choice card DEC-036: approve that with an option'));
+    expect(f.text).toMatch(/choice card/);
+    expect(f.open).toEqual({ href: '#/r/DEC-036?from=review', label: 'Decide on DEC-036' });
+    expect(failure(d('DEC', 'internal', 'x')).text).toMatch(/not saved/);
+    expect(failure(d('INV', 'stale-version', 'x')).open?.label).toBe('Open the card');
+  });
+});

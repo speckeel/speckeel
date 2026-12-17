@@ -14,8 +14,24 @@ import { WordingNote } from './wording.tsx';
 export type Verdict = 'approve' | 'reject' | 'skip';
 export type Staged = {
   id: string; version: number; kind: string; title: string; verdict: Verdict;
-  option?: string; tags?: string[]; comment?: string; asks?: string[]; error?: string;
+  option?: string; tags?: string[]; comment?: string; asks?: string[]; error?: string; rule?: string;
 };
+
+/** Choice cards (DEC) are decided with a pick; a conflict is decided on its choice card (DEC-010). Neither has a plain Approve. */
+export const picks = (kind: string) => kind === 'DEC' || kind === 'CONFLICT';
+/** A plain approval of a conflict card: never sendable, its choice card decides it. */
+export const stuck = (d: Staged) => d.verdict === 'approve' && d.kind === 'CONFLICT';
+/** A failed send in plain words, with where to go next (SM-006: back to the summary with those errors). */
+export function failure(d: Staged): { text: string; open?: { href: string; label: string } } {
+  const choice = d.error?.match(/\bDEC-\d+\b/)?.[0];
+  switch (d.rule) {
+    case 'decide-on-choice': return { text: 'A conflict is settled on its choice card, not by approving the conflict itself.', open: { href: `#/r/${choice ?? d.id}?from=review`, label: choice ? `Decide on ${choice}` : 'Open the card' } };
+    case 'decision-needs-option': return { text: 'Pick one of the options first.', open: { href: `#/r/${d.id}?from=review`, label: 'Pick an option' } };
+    case 'stale-version': case 'not-in-review': return { text: 'This card changed since you looked at it. Open it again before deciding.', open: { href: `#/r/${d.id}?from=review`, label: 'Open the card' } };
+    case 'internal': return { text: 'Something went wrong on our side and this card was not saved. Press Send to try again.' };
+    default: return { text: d.error ?? 'Not saved.', open: { href: `#/r/${d.id}?from=review`, label: 'Open the card' } };
+  }
+}
 
 // Pure staging rules, kept apart from the screen so they can be tested.
 export const stage = (list: Staged[], d: Staged) => [...list.filter((x) => x.id !== d.id), d];
@@ -105,7 +121,8 @@ export function Deck() {
   const save = (l: Staged[]) => { setList(l); saveStaged(l); };
 
   // Once the queue is known, forget decisions on cards that moved on without us.
-  useEffect(() => { if (rows.data) save(fresh(list, rows.data)); }, [rows.data]);
+  // An approval staged on a conflict cannot save (DEC-010): show it as not saved, with the way to its choice card, before sending.
+  useEffect(() => { if (rows.data) save(fresh(list, rows.data).map((d) => stuck(d) && !d.error ? { ...d, error: 'A conflict is decided on its choice card', rule: 'decide-on-choice' } : d)); }, [rows.data]);
 
   const left = rows.data ? remaining(rows.data, list) : [];
   const current = left[0];
@@ -122,7 +139,7 @@ export function Deck() {
       if (phase !== 'deck' || view !== 'swipe' || feedbackFor || explain || (e.target as HTMLElement).closest('input, textarea, select, dialog')) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); save(undo(list)); return; }
       if (!current) return;
-      if (e.key === 'ArrowRight' && current.kind !== 'DEC') decide(current, 'approve');
+      if (e.key === 'ArrowRight' && !picks(current.kind)) decide(current, 'approve');
       else if (e.key === 'ArrowLeft') setFeedbackFor(current);
       else if (e.key === 'ArrowUp') decide(current, 'skip');
       else return;
@@ -135,7 +152,7 @@ export function Deck() {
   if (!rows.data) return <Failed error={rows.error} />;
   const total = rows.data.length;
   const t = tally(list);
-  const sendable = list.filter((d) => d.verdict !== 'skip');
+  const sendable = list.filter((d) => d.verdict !== 'skip' && !stuck(d));
 
   const send = async () => {
     setPhase('sending');
@@ -147,7 +164,7 @@ export function Deck() {
           : { id: d.id, version: d.version, decision: 'reject', comment: d.comment ?? '', tags: d.tags ?? [], ...(d.asks?.length && { asks: d.asks }) });
         l = unstage(l, d.id);
       } catch (e: any) {
-        l = stage(l, { ...d, error: e.reason ?? e.message });
+        l = stage(l, { ...d, error: e.reason ?? e.message, rule: e.rule });
       }
       save(l);
     }
@@ -232,7 +249,7 @@ export function Deck() {
       <div className="deck-buttons">
         <button className="round no" onClick={() => setFeedbackFor(current)} aria-label="Send back"><Glyph d="M15 6l-6 6 6 6" /><span>Send back</span></button>
         <button className="round later" onClick={() => decide(current, 'skip')} aria-label="Later"><Glyph d="M6 15l6-6 6 6" /><span>Later</span></button>
-        {current.kind === 'DEC'
+        {picks(current.kind)
           ? <a className="button round yes" href={`#/r/${current.id}?from=review`} aria-label="Decide in the details"><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>Decide</span></a>
           : <button className="round yes" onClick={() => decide(current, 'approve')} aria-label={current.kind === 'MOD' ? "Approve this module's outline" : 'Approve'}><Glyph d="M5 12.5l4.5 4.5L19 7.5" /><span>{current.kind === 'MOD' ? 'Approve outline' : 'Approve'}</span></button>}
       </div>
@@ -252,19 +269,33 @@ const Glyph = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
+/** A card that did not save: why, in plain words, and what to do about it. */
+function Failure({ d, onTakeBack }: { d: Staged; onTakeBack: () => void }) {
+  const f = failure(d);
+  return (
+    <div className="failure" role="alert">
+      <p><b>Not saved.</b> {f.text}</p>
+      <p className="row">
+        {f.open && <a className="button small" href={f.open.href}>{f.open.label}</a>}
+        <button className="small secondary" onClick={onTakeBack}>Take it back</button>
+      </p>
+    </div>
+  );
+}
+
 /** Decisions so far, newest last; tap one to take it back and look again. */
 function Trail({ list, onPick, long }: { list: Staged[]; onPick: (id: string) => void; long?: boolean }) {
   return (
     <ol className={`trail${long ? ' long' : ''}`} aria-label="Your decisions">
       {list.map((d) => (
         <li key={d.id}>
-          <button className={`v-${d.verdict}`} onClick={() => onPick(d.id)} aria-label={`${MARK[d.verdict]}: ${d.title}. Change`}>
+          <button className={`v-${d.verdict}${d.error ? ' failed' : ''}`} onClick={() => onPick(d.id)} aria-label={`${MARK[d.verdict]}: ${d.title}. Change`}>
             <KindIcon kind={d.kind} size="s" />
             <span className="t-title">{d.title}</span>
-            <span className="t-mark">{MARK[d.verdict]}</span>
+            <span className="t-mark">{d.error ? 'Not saved' : MARK[d.verdict]}</span>
             {long && !!(d.tags?.length || d.comment || d.asks?.length) && <span className="t-why">{[...(d.tags ?? []).map((t) => t === NEED_INFO && d.asks?.length ? `${t}: ${d.asks.join('; ')}` : t), d.comment].filter(Boolean).join(', ')}</span>}
-            {d.error && <span className="error t-why">{d.error}</span>}
           </button>
+          {d.error && <Failure d={d} onTakeBack={() => onPick(d.id)} />}
         </li>
       ))}
     </ol>
@@ -292,7 +323,7 @@ function SwipeCard({ row, onVerdict }: { row: Row; onVerdict: (v: Verdict) => vo
   const [drag, setDrag] = useState({ x: 0, y: 0, on: false });
   const [leaving, setLeaving] = useState<Verdict>();
   const start = useRef<{ x: number; y: number }>(undefined);
-  const dec = row.kind === 'DEC';
+  const dec = picks(row.kind);
   const details = `#/r/${row.id}?from=review`;
 
   const fling = (v: Verdict) => {

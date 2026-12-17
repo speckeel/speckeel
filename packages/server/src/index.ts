@@ -46,7 +46,11 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
     console.error(err);
     // GitHub said no or did not answer: say so plainly instead of "internal error".
     if ((err as any).github) return c.json({ error: { rule: 'github-unavailable', reason: `GitHub didn't answer as expected (${(err as any).status}). Try again in a minute.` } }, 502);
-    return c.json({ error: { rule: 'internal', reason: 'Internal error' } }, 500);
+    // Anything else is a bug: say plainly that nothing was saved, and put the cause on the project's timeline so it can be found and fixed.
+    const actor = c.get('actor') as Actor | undefined;
+    const cause = String((err as Error)?.message ?? err).split('\n')[0].slice(0, 300);
+    if (actor) try { createCore(db, actor.project).external('speckeel', 'server-error', `${c.req.method} ${c.req.path}: ${cause}`, { method: c.req.method, path: c.req.path }); } catch { /* the log is best effort */ }
+    return c.json({ error: { rule: 'internal', reason: 'Something went wrong on our side, and nothing was saved. Try again; if it fails again, the cause is on the project timeline.' } }, 500);
   });
 
   // Cap request bodies before anything else reads them. Webhooks may be larger (push payloads).

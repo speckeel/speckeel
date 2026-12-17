@@ -185,7 +185,8 @@ export function RecordView({ id }: { id: string }) {
             <div className="row three">
               <button className="secondary" onClick={() => setRejecting('reject')}>Send back</button>
               <button className="secondary" onClick={() => stageBack('skip')}>Later</button>
-              {r.kind === 'DEC'
+              {r.kind === 'CONFLICT' ? <DecideOnChoice r={r} />
+                : r.kind === 'DEC'
                 ? <button disabled={!picked} onClick={() => stageBack('approve', { option, ...(why.trim() && { comment: why.trim() }) })}>{picked ? 'Decide' : 'Pick one'}</button>
                 : <button onClick={() => stageBack('approve')}>Approve</button>}
             </div>
@@ -193,7 +194,8 @@ export function RecordView({ id }: { id: string }) {
             <div className="row">
               {canWithdraw && <button className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>}
               <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
-              {r.kind === 'DEC'
+              {r.kind === 'CONFLICT' ? <DecideOnChoice r={r} />
+                : r.kind === 'DEC'
                 ? <button disabled={busy || !picked} onClick={() => act('review', { id, version: r.version, decision: 'approve', option, ...(why.trim() && { comment: why.trim() }) }, `Decided: ${picked!.label}`)}>
                     {picked ? 'Decide' : 'Pick an option'}
                   </button>
@@ -357,4 +359,12 @@ function RuleForm({ rec }: { rec?: Rec }) {
       <button disabled={busy}>{busy ? 'Saving…' : approved ? 'Propose change' : rec ? 'Save rule' : 'Create rule'}</button>
     </form>
   );
+}
+
+/** DEC-010: a conflict is decided on its choice card, so its page sends you there instead of offering Approve. */
+function DecideOnChoice({ r }: { r: { id: string; conflict?: { choice: string | null } } }) {
+  const choice = r.conflict?.choice;
+  return choice
+    ? <a className="button" href={`#/r/${choice}?from=review`}>Decide on {choice}</a>
+    : <button disabled title="An agent files a choice card for this conflict">No choice card yet</button>;
 }
