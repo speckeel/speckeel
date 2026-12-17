@@ -1,0 +1,71 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "chosen": "other-person",
+        "options": [
+          {
+            "cons": [
+              "a reviewer working alone on a choice must wait for someone"
+            ],
+            "id": "other-person",
+            "label": "No, another reviewer or owner must accept it (solo mode excepted, and a person assigned at the 'propose and approve' level may accept their own on that card, per DEC-025)",
+            "pros": [
+              "matches 'show me your ideas first'",
+              "same idea as no-self-approval"
+            ]
+          },
+          {
+            "cons": [
+              "a proposal could skip the discussion entirely"
+            ],
+            "id": "allowed",
+            "label": "Yes, any reviewer may accept their own",
+            "pros": [
+              "fastest",
+              "no new rule"
+            ]
+          },
+          {
+            "cons": [
+              "owner becomes a bottleneck",
+              "differs from how reviewers approve other cards"
+            ],
+            "id": "owners-only",
+            "label": "Only owners accept proposals",
+            "pros": [
+              "one clear place where choices are made"
+            ]
+          }
+        ],
+        "question": "May the person who wrote a proposal also accept it?",
+        "reason": "",
+        "reversible": true
+      },
+      "explain": "Today's no-self-approval rule looks at who last changed the card, and a proposal does not change the card, so it would not stop this. Baz's goal was 'show me your ideas first', which points to needing a second person. The one exception, from DEC-025: when the owner assigns a choice at the 'propose and approve' level, the person asked may accept their own proposal on that card only."
+    },
+    "reason": "DEC-025 chose 'own-too': a person assigned at the 'propose and approve' level may approve their own proposal on that card. DEC-005 says nobody accepts their own proposal, so the two clash. This adds that one exception to the chosen option so both cards agree.",
+    "target": "DEC-005"
+  },
+  "created_at": "2026-12-17T06:26:26.524Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-005",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "in-review",
+  "summary": "DEC-025 chose 'own-too': a person assigned at the 'propose and approve' level may approve their own proposal on that card.",
+  "tags": [
+    "discussion",
+    "review",
+    "access"
+  ],
+  "title": "Change DEC-005: Can a reviewer accept their own proposal?",
+  "updated_at": "2026-12-17T06:26:26.524Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 1
+}
