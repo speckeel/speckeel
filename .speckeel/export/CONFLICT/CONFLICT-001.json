@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "clash_points": [
+      {
+        "field": "body.options",
+        "quote": "Link the gap to the approved promise or story that now covers the fix; the gap then shows as closed",
+        "record": "DEC-022",
+        "version": 3
+      },
+      {
+        "field": "body.options",
+        "quote": "Behaviour kinds plus GAP, where 'built' means fixed",
+        "record": "DEC-035",
+        "version": 3
+      }
+    ],
+    "explanation": "DEC-022 closes a fixed gap by a link to the promise or story that covers the fix. DEC-035 closes it with a build mark of built. Both are approved, so agents and the app do not know which one closes a gap.",
+    "severity": "medium",
+    "type": "decision-ignored"
+  },
+  "created_at": "2026-12-17T07:20:35.944Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "DEC-022 chose to close a gap by linking it to the approved promise or story that covers the fix. DEC-035 later chose to give gaps a build status where built means fixed, and its own option notes that this decides DEC-022 by the back door. Today the Home page treats a gap marked built as closed, and the link way is not built.",
+  "id": "CONFLICT-001",
+  "kind": "CONFLICT",
+  "scope": "v1",
+  "source": "Found while building the gap marks, 2026-12-16",
+  "status": "in-review",
+  "summary": "Two approved choices give two different ways to close a fixed gap: DEC-022 says a link to the promise or story that covers the fix, DEC-035 says a build mark of built.",
+  "tags": [
+    "records",
+    "lifecycle",
+    "build-status"
+  ],
+  "title": "How a gap closes: fixed by a link, or marked built",
+  "updated_at": "2026-12-17T07:20:58.596Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}
