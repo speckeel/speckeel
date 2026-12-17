@@ -1,17 +1,17 @@
 {
-  "approved_at": "2026-12-16T00:40:07.601Z",
+  "approved_at": "2026-12-17T08:00:49.799Z",
   "approved_by": "owner",
   "body": {
     "breaks": "Approved truth could change without review, and agents would build from text no person approved.",
-    "statement": "update() refuses records with status approved or superseded with approved-frozen; proposeChange() is the only write that leads to a change of an approved record."
+    "statement": "update() refuses records with status approved with approved-frozen; proposeChange() is the only write that leads to a change of an approved record."
   },
   "created_at": "2026-12-15T08:16:46.728Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "A direct update of an approved or superseded card is refused with approved-frozen and the caller is told to propose a change. The same holds for owners.",
+  "explain": "A direct update of an approved card is refused with approved-frozen and the caller is told to propose a change. The same holds for owners.",
   "id": "INV-002",
   "kind": "INV",
   "scope": "v1",
-  "source": "packages/core/src/core.ts:466",
+  "source": "packages/core/src/core.ts:872",
   "status": "approved",
   "summary": "An approved card cannot be edited directly by anyone; it changes only when a person approves a change request for it.",
   "tags": [
@@ -19,7 +19,7 @@
     "lifecycle"
   ],
   "title": "Approved cards are frozen",
-  "updated_at": "2026-12-16T00:40:07.601Z",
+  "updated_at": "2026-12-17T08:00:49.800Z",
   "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "version": 4
 }

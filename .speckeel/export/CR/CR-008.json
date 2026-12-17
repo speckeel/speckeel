@@ -1,0 +1,84 @@
+{
+  "approved_at": "2026-12-17T08:00:49.600Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "conflict": "CONFLICT-001",
+    "diff": {
+      "body": {
+        "chosen": "closed-by-build-mark",
+        "options": [
+          {
+            "cons": [
+              "a fix with no promise or story to point to cannot close its gap"
+            ],
+            "id": "fixed-by-link",
+            "label": "Link the gap to the approved promise or story that now covers the fix; the gap then shows as closed",
+            "pros": [
+              "no new status",
+              "the fix is tied to a reviewed rule that agents keep following"
+            ]
+          },
+          {
+            "cons": [
+              "needs a closed flag on gaps",
+              "one more review per gap"
+            ],
+            "id": "close-by-cr",
+            "label": "An agent proposes a change request that marks the gap closed, with the commit or PR as proof; a person approves it",
+            "pros": [
+              "works for any fix",
+              "a person confirms it is really fixed"
+            ]
+          },
+          {
+            "cons": [
+              "the most to build and review"
+            ],
+            "id": "both",
+            "label": "Both: close by a change request, and ask for a linked promise or story when one makes sense",
+            "pros": [
+              "the strongest record"
+            ]
+          },
+          {
+            "cons": [
+              "the fix need not be tied to a promise or story"
+            ],
+            "id": "closed-by-build-mark",
+            "label": "Mark the gap built with the commit, pull request or passing run as proof; a gap marked built is closed (DEC-035)",
+            "pros": [
+              "already how the app works",
+              "the commit is the proof",
+              "no extra review per gap"
+            ]
+          }
+        ],
+        "question": "When the problem a gap describes is fixed, how should SpecKeel record that?",
+        "reason": "Decided on DEC-036 to settle CONFLICT-001: the build mark from DEC-035 closes a gap.",
+        "reversible": true
+      },
+      "explain": "This choice first said a gap closes when it is linked to the promise or story that covers the fix. DEC-035 then gave gaps a build status, and CONFLICT-001 showed the two ways disagree. On DEC-036 you chose the build mark, so this card now says the same. Linking a gap to the card that covers the fix is still welcome, but it no longer closes the gap.",
+      "summary": "A gap is closed when it is marked built, with the commit, pull request or passing run as proof, the same way DEC-035 marks other cards."
+    },
+    "reason": "CONFLICT-001 was decided on DEC-036 with \"The build mark: a gap marked built is closed; DEC-022 changes to match\". This makes DEC-022 choose the build mark, as DEC-035 already does.",
+    "target": "DEC-022"
+  },
+  "created_at": "2026-12-17T07:59:21.996Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-008",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "approved",
+  "summary": "CONFLICT-001 was decided on DEC-036 with \"The build mark: a gap marked built is closed; DEC-022 changes to match\".",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Change DEC-022: How does a gap get closed once it is fixed?",
+  "updated_at": "2026-12-17T08:00:49.601Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}
