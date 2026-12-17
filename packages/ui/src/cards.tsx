@@ -176,12 +176,27 @@ export function KindBody({ r }: { r: Rec }) {
         {about().length > 0 && <><h3>Promises about it</h3><ul className="chips">{about().map((id) => <li key={id}>{ref(id)}</li>)}</ul></>}
       </div>
     ); }
+    case 'CONFLICT': {
+      // MOD-011: the conflict quotes each side; who wins is decided on its choice card.
+      const c = (r as Rec & { conflict?: { state: string; choice: string | null } }).conflict;
+      const state = c && ({ reported: 'Reported', outdated: 'Outdated: a card changed, an agent rechecks it', dismissed: 'Dismissed: not a conflict', fixing: 'Decided: waiting for the follow-up changes', resolved: 'Resolved', withdrawn: 'Withdrawn' } as Record<string, string>)[c.state];
+      return (
+        <div className="v-conflict">
+          <p className="note">{String(b.type).replace(/-/g, ' ')}, {b.severity} severity{state && <> · <b>{state}</b></>}</p>
+          <p>{b.explanation}</p>
+          <h3>Where they disagree</h3>
+          {(b.clash_points ?? []).map((p: { record: string; version: number; field: string; quote: string }) => (
+            <div key={`${p.record}:${p.field}`} className="clash"><p className="note">{ref(p.record)} version {p.version}, {human(p.field)}</p><blockquote>{p.quote}</blockquote></div>))}
+          {c?.choice && <p className="note">Decide it on {ref(c.choice)}.</p>}
+        </div>
+      );
+    }
     case 'DEC': case 'CR': return null;
     default: return <Fields obj={b} />;
   }
 }
 
-type Option = { id: string; label: string; pros: string[]; cons: string[] };
+type Option = { id: string; label: string; pros: string[]; cons: string[]; must_change?: string[] };
 
 /** Decision options as cards side by side; tap one to choose when `onPick` is given. */
 export function DecOptions({ r, picked, onPick }: { r: Rec; picked?: string; onPick?: (id: string) => void }) {
@@ -198,6 +213,7 @@ export function DecOptions({ r, picked, onPick }: { r: Rec; picked?: string; onP
               <span className="opt-label">{o.label}{chosen && <span className="chosen-mark">Chosen</span>}</span>
               {!!o.pros.length && <ul className="pros">{o.pros.map((p) => <li key={p}>{p}</li>)}</ul>}
               {!!o.cons.length && <ul className="cons">{o.cons.map((p) => <li key={p}>{p}</li>)}</ul>}
+              {!!o.must_change?.length && <p className="note">Changes {o.must_change.join(', ')}</p>}
             </label>
           );
         })}

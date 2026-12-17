@@ -40,6 +40,11 @@ export const KIND: Record<string, KindInfo> = {
     example: 'An Invite has an email, a role and a date it expires, and belongs to one Project.',
     icon: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M4 9h16M8 13h8M8 16.5h5" /></>,
   },
+  CONFLICT: {
+    name: 'Conflict', plural: 'Conflicts', says: 'Two approved cards that disagree', hue: 352,
+    example: 'A promise says an invite lasts 7 days; a story lets one in on day 10.',
+    icon: <><path d="M4 6h7v5H4zM13 13h7v5h-7z" /><path d="M11 8.5l2 2M15.5 6.5l-2 4 3 1-2 4" /></>,
+  },
   DEC: {
     name: 'Choice', plural: 'Choices', says: 'A choice only you can make', hue: 44,
     example: 'Retry failed runs automatically, or ask a person first?',

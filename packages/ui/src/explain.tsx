@@ -40,6 +40,11 @@ const SCENES: Record<string, { line: string; art: React.ReactNode }> = {
     <B i={1}><rect className="part-box" x="140" y="40" width="80" height="70" rx="8" /><text x="180" y="58">Invite</text></B>
     <B i={2}><path className="arrow" d="M100 75h40M132 67l8 8-8 8" /></B>
   </> },
+  CONFLICT: { line: 'Two approved cards that say different things. An agent quotes both; you decide which one changes on its choice card.', art: <>
+    <B i={0}><Box x={14} y={30} w={90} h={36} t="7 days" /></B>
+    <B i={1}><Box x={136} y={74} w={90} h={36} t="day 10" /></B>
+    <B i={2}><path className="strike" d="M108 48l24 30" /><path className="tick" d="M48 82l8 8 14-16" /></B>
+  </> },
   DEC: { line: 'A choice only you can make. Pick an option; agents build what you chose and remember why.', art: <>
     <B i={0}><path className="post" d="M120 20v110" /></B>
     <B i={1}><Box x={40} y={30} w={76} t="Option A" /></B>
