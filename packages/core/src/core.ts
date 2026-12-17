@@ -1005,7 +1005,7 @@ export function createCore(db: DB, project: string) {
         const rev = accepted && db.select().from(proposalRevisions).where(and(eq(proposalRevisions.proposal, accepted.id), eq(proposalRevisions.revision, accepted.revision))).get();
         const summary = (accept.summary ?? '').trim().slice(0, 400);
         trail = { chosen, proposal: accepted?.id ?? null, proposal_revision: accepted?.revision ?? null, proposed_by: accepted?.author ?? null,
-          accepted_by: a.id, reason: rev?.reason && !comment.trim() ? rev.reason : reason, ...(summary && { summary }),
+          accepted_by: a.id, reason: (rev?.reason && !comment.trim() ? rev.reason : reason) || null, ...(summary && { summary }),
           assignment: activeAssignment(a.id, id)?.id ?? null, discussion: `#/r/${id}/discussion` };
       }
       // DEC-010: a conflict is decided on its choice card, never by approving the conflict card itself.
@@ -1016,7 +1016,6 @@ export function createCore(db: DB, project: string) {
         if (st === 'outdated') refuse('conflict-outdated', `${decided.id} names a card that changed since it was filed: an agent rechecks it before it is decided`, 409);
         if (st !== 'reported') refuse('conflict-closed', `${decided.id} is ${st}`, 400);
       }
-      if (r.kind === 'DEC' && !accepted && !comment.trim()) refuse('decision-needs-reason', `Approving ${id} without a proposal needs a comment saying why`, 400);
       if (r.kind === 'ENTITY') { entityRelations(a, body, id); entityTargetsReady(a, id, body); }
       const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
       // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.

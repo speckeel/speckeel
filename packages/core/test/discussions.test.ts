@@ -115,9 +115,15 @@ describe('INV-020 revisions and replies are never lost', () => {
 });
 
 describe('INV-021 and SC-020 the decision trail', () => {
-  it('a different option than proposed needs a reason; the proposal is set aside and the trail has no proposer', () => {
+  it('SC-020: a different option than proposed, with no comment: approved, the proposal set aside, no proposer and no reason', () => {
     const p = c.proposeOption(sara, dec.id, 'keep', 'Simplest');
-    expect(refusedBy(() => c.review(baz, dec.id, c.get(dec.id).version, 'approve', '', 'refresh'))).toBe('decision-needs-reason');
+    const ok = c.review(baz, dec.id, c.get(dec.id).version, 'approve', '', 'refresh');
+    expect((ok.body as any).chosen).toBe('refresh');
+    expect(c.discussion(dec.id).proposals.find((x) => x.id === p.id)!.status).toBe('set-aside');
+    expect(approveEvent().decision).toMatchObject({ chosen: 'refresh', accepted_by: 'baz', proposed_by: null, proposal: null, reason: null });
+  });
+  it('INV-021: a reason given is saved in the trail', () => {
+    const p = c.proposeOption(sara, dec.id, 'keep', 'Simplest');
     const ok = c.review(baz, dec.id, c.get(dec.id).version, 'approve', 'Claude supports refresh already', 'refresh');
     expect((ok.body as any).chosen).toBe('refresh');
     expect(c.discussion(dec.id).proposals.find((x) => x.id === p.id)!.status).toBe('set-aside');

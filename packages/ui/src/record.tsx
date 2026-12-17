@@ -165,8 +165,8 @@ export function RecordView({ id }: { id: string }) {
       {(reviewable || submittable || canWithdraw) && (
         <div className="actions">
           {reviewable && r.kind === 'DEC' && picked && !withdrawing && !rejecting && (
-            <label className="why">Why {picked.label}?
-              <textarea rows={2} value={why} onChange={(e) => setWhy(e.target.value)} required placeholder="The reason goes in the record with your choice" />
+            <label className="why">Why {picked.label}? (optional)
+              <textarea rows={2} value={why} onChange={(e) => setWhy(e.target.value)} placeholder="A reason is kept in the record with your choice" />
             </label>
           )}
           {withdrawing ? (
@@ -186,7 +186,7 @@ export function RecordView({ id }: { id: string }) {
               <button className="secondary" onClick={() => setRejecting('reject')}>Send back</button>
               <button className="secondary" onClick={() => stageBack('skip')}>Later</button>
               {r.kind === 'DEC'
-                ? <button disabled={!picked || !why.trim()} onClick={() => stageBack('approve', { option, comment: why.trim() })}>{picked ? 'Decide' : 'Pick one'}</button>
+                ? <button disabled={!picked} onClick={() => stageBack('approve', { option, ...(why.trim() && { comment: why.trim() }) })}>{picked ? 'Decide' : 'Pick one'}</button>
                 : <button onClick={() => stageBack('approve')}>Approve</button>}
             </div>
           ) : reviewable ? (
@@ -194,7 +194,7 @@ export function RecordView({ id }: { id: string }) {
               {canWithdraw && <button className="secondary" disabled={busy} onClick={() => setWithdrawing(true)}>Withdraw</button>}
               <button className="secondary" onClick={() => setRejecting('reject')} disabled={busy}>Send back</button>
               {r.kind === 'DEC'
-                ? <button disabled={busy || !picked || !why.trim()} onClick={() => act('review', { id, version: r.version, decision: 'approve', option, comment: why.trim() }, `Decided: ${picked!.label}`)}>
+                ? <button disabled={busy || !picked} onClick={() => act('review', { id, version: r.version, decision: 'approve', option, ...(why.trim() && { comment: why.trim() }) }, `Decided: ${picked!.label}`)}>
                     {picked ? 'Decide' : 'Pick an option'}
                   </button>
                 : <button disabled={busy} onClick={() => act('review', { id, version: r.version, decision: 'approve' }, r.kind === 'CR' ? 'Change approved and applied' : 'Approved')}>
