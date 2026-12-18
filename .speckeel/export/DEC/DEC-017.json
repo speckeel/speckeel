@@ -1,0 +1,80 @@
+{
+  "approved_at": "2026-12-16T08:09:22.259Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "one-shape",
+    "options": [
+      {
+        "cons": [
+          "old approved cards stay in the old shape on disk until someone edits them"
+        ],
+        "id": "one-shape",
+        "label": "Store only the new shape; read old cards as journeys with no branches and save them in the new shape on their next edit",
+        "pros": [
+          "one shape in the code",
+          "no review work, because the meaning does not change"
+        ]
+      },
+      {
+        "cons": [
+          "review work for every old journey"
+        ],
+        "id": "convert-cr",
+        "label": "An agent proposes a change request per old journey to the new shape",
+        "pros": [
+          "one shape afterwards",
+          "people review each conversion"
+        ]
+      },
+      {
+        "cons": [
+          "two shapes in the code and in exports for a long time",
+          "no extra flexibility for writers"
+        ],
+        "id": "read-both",
+        "label": "Keep both shapes for good",
+        "pros": [
+          "nothing changes for approved cards"
+        ]
+      }
+    ],
+    "question": "What should happen to FLOW cards saved in today's simple shape?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:40:53.649Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A simple journey is just a journey with no branches and no lanes, so one shape fits every journey. Common process tools (BPMN and UML activity diagrams) also use a single shape for simple and branching processes. Keeping two shapes adds no flexibility for the person writing the journey; it only adds a second path in the code. That is why the first option is new.",
+  "glossary": [
+    {
+      "explanation": "Yes. The usual ways to draw processes, BPMN and UML activity diagrams, use one model for both straight and branching processes. A straight process is the same model with no branches.",
+      "term": "Is one shape standard?"
+    },
+    {
+      "explanation": "Yes. The new shape has steps, optional branches and optional lanes. A simple journey is steps only, so it fits without losing anything.",
+      "term": "Does every journey fit one shape?"
+    },
+    {
+      "explanation": "Two shapes give the writer nothing the new shape cannot already say. They only mean two ways to read, check, draw and export a journey, which is clutter in the code.",
+      "term": "Flexibility or clutter?"
+    },
+    {
+      "explanation": "Today's FLOW card: a numbered list of steps with no branches or lanes.",
+      "term": "Old shape"
+    }
+  ],
+  "id": "DEC-017",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "The new journey shape can hold every simple journey, so we need to choose between storing only the new shape, converting old cards through review, or keeping both shapes.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "Should old journeys be converted to the new shape?",
+  "updated_at": "2026-12-16T08:09:22.259Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

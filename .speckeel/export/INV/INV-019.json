@@ -1,0 +1,26 @@
+{
+  "approved_at": "2026-12-16T00:40:10.492Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "People could keep arguing an approved choice as if it were open, while agents already build from it.",
+    "condition": "Applies to DEC cards only; other kinds have no discussion in this part.",
+    "statement": "assign, propose, revise_proposal and reply refuse with discussion-closed (409) unless the DEC's status is in-review."
+  },
+  "created_at": "2026-12-15T09:17:46.467Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A draft choice is still being written by its author, so it is not ready to argue. After approval, the way to reopen a choice stays the same as today: 'changed my mind' or a change request, and the new change request gets its own discussion.",
+  "id": "INV-019",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Proposals, replies and assignments can be added only while the choice card is in review; once it is approved the discussion becomes read-only.",
+  "tags": [
+    "discussion",
+    "lifecycle"
+  ],
+  "title": "Discussion is open only while the choice is in review",
+  "updated_at": "2026-12-16T00:40:10.492Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

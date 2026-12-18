@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T07:51:50.174Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Agents could fill each other's briefings with rewording work nobody asked for, or a reader could steer agents without a reviewer.",
+    "statement": "wording_request refuses with reviewers-only (403) unless the actor's role is owner or reviewer. wording_cancel refuses with not-yours (403) unless the actor asked for that request or is an owner."
+  },
+  "created_at": "2026-12-16T07:30:01.309Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A wording request is a person telling agents what to work on, so an agent asking itself would only add noise to the briefing. Readers can already comment on any card; a reviewer can turn that comment into a request. Anyone who can ask may cancel their own request, and an owner may cancel any.",
+  "id": "INV-038",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; roles from TERM-017",
+  "status": "approved",
+  "summary": "Owners and reviewers can ask for or cancel a wording request; agents cannot make one, and readers leave a comment instead.",
+  "tags": [
+    "wording",
+    "access"
+  ],
+  "title": "Only people make or cancel wording requests",
+  "updated_at": "2026-12-16T07:51:50.174Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

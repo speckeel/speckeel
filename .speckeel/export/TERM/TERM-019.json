@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-15T10:13:03.061Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "invitation token",
+      "share link"
+    ],
+    "definition": "An invites row: hashed code, project, role (not agent), optional email, created_by, expires_at (7 days), used_by. Made by core.invite, changed by inviteChange (revoke | resend), used by acceptInvite at /join/:code.",
+    "examples": [
+      "POST /invites { role: 'reviewer', email }",
+      "/join/:code",
+      "invite-expired"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:44.151Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The code is shown once and stored only as a hash. An owner can cancel an invite or send it again, which makes a new code and stops the old link. Agents cannot be invited; they connect instead.",
+  "id": "TERM-019",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:596",
+  "status": "approved",
+  "summary": "An invite is a single-use link an owner makes to bring a person into a project as owner, reviewer or reader, sent by email or shared by hand, and valid for 7 days.",
+  "tags": [
+    "access"
+  ],
+  "title": "Invite",
+  "updated_at": "2026-12-15T10:13:03.061Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

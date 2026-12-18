@@ -1,0 +1,87 @@
+{
+  "approved_at": "2026-12-16T08:09:24.040Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "mermaid-field",
+    "options": [
+      {
+        "cons": [
+          "adds a diagram library to the app",
+          "a diagram can disagree with the details; nothing checks that"
+        ],
+        "id": "mermaid-field",
+        "label": "A new 'diagram' field in the human layer holding Mermaid text; the server checks it parses, the app draws it",
+        "pros": [
+          "any kind of card can get one",
+          "agents write Mermaid well; GitHub draws it in the git export",
+          "part of the wording, so a diagram never changes what agents build"
+        ]
+      },
+      {
+        "cons": [
+          "most cards (promises, stories, choices) cannot get a diagram"
+        ],
+        "id": "generated-only",
+        "label": "No stored diagrams: offer 'add a diagram' only on kinds whose details the app can already draw (life cycles, journeys, entities)",
+        "pros": [
+          "a diagram can never disagree with the details",
+          "nothing new to store"
+        ]
+      },
+      {
+        "cons": [
+          "the explanation is meant to be up to five plain sentences",
+          "harder to check and to leave out of short exports"
+        ],
+        "id": "in-explain",
+        "label": "A Mermaid block inside the explanation text",
+        "pros": [
+          "no new field"
+        ]
+      },
+      {
+        "cons": [
+          "SpecKeel has no file storage",
+          "agents cannot easily make or update pictures",
+          "pictures do not show changes in a diff"
+        ],
+        "id": "image",
+        "label": "An uploaded picture (PNG or SVG)",
+        "pros": [
+          "any drawing at all"
+        ]
+      }
+    ],
+    "question": "When a person asks for a diagram on a card, where should the agent put it?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:29:23.743Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A diagram helps people read a card but agents build from the details, so a diagram belongs with the wording, not the meaning. The app draws its few diagrams with its own small code and has no diagram library. Mermaid is a widely used text format for diagrams that agents write well and that GitHub also draws, which helps the git export. I suggest a 'diagram' field in the human layer holding Mermaid text, checked on save and drawn by the app; this ties in with DEC-019 on diagrams in exports.",
+  "glossary": [
+    {
+      "explanation": "A way to describe a diagram as plain text, for example 'draft --> in-review'. A small library turns that text into a drawing. GitHub and many other tools draw it too.",
+      "term": "Mermaid"
+    },
+    {
+      "explanation": "SpecKeel writes a file copy of every card to a branch of the project's GitHub repository, so the spec also lives next to the code.",
+      "term": "Git export"
+    }
+  ],
+  "id": "DEC-031",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; packages/ui/src/diagram.tsx draws SM and FLOW from bodies only",
+  "status": "approved",
+  "summary": "Today the app only draws diagrams it can build from a card's details (life cycles and journeys), so to answer 'add a diagram' we need to choose where a diagram an agent adds is stored and how the app draws it.",
+  "tags": [
+    "wording",
+    "ui",
+    "records"
+  ],
+  "title": "Where does a diagram added to a card live?",
+  "updated_at": "2026-12-16T08:09:24.040Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

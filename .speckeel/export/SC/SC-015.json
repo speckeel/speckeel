@@ -1,0 +1,37 @@
+{
+  "approved_at": "2026-12-16T00:40:15.644Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "git-disconnected event saying to reinstall to keep syncing",
+      "git-connected event"
+    ],
+    "given": [
+      "a project connected to a repo"
+    ],
+    "level": "engine",
+    "then": [
+      "the project's connected flag is false, then true again"
+    ],
+    "when": [
+      "GitHub reports the app was uninstalled or the repo removed from it",
+      "GitHub later reports it was added again"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.424Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-015",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/onboard.test.ts:141",
+  "status": "approved",
+  "summary": "When the SpecKeel app is removed from a repo, its projects are marked disconnected with a notice on the timeline, and they are marked connected again when the app comes back.",
+  "tags": [
+    "git"
+  ],
+  "title": "Removing the app marks the project disconnected",
+  "updated_at": "2026-12-16T00:40:15.644Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,68 @@
+{
+  "approved_at": "2026-12-16T08:09:21.611Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "behaviour-plus-gap",
+    "options": [
+      {
+        "cons": [
+          "choices and words never show as built, which may surprise at first"
+        ],
+        "id": "behaviour",
+        "label": "Behaviour kinds only (INV, SM, SC, FLOW, REQ, ENTITY); a part shows counts of its cards by build status",
+        "pros": [
+          "every mark means something checkable",
+          "'what is not started' lists real work, not words"
+        ]
+      },
+      {
+        "cons": [
+          "'built' on a word or a choice is unclear, so marks get set loosely",
+          "gaps overlap with DEC-022 on closing gaps"
+        ],
+        "id": "all-shown",
+        "label": "Every kind shown on the Specs page (also TERM, DEC, GAP, MOD)",
+        "pros": [
+          "one rule, every card has a mark"
+        ]
+      },
+      {
+        "cons": [
+          "decides DEC-022 by the back door",
+          "'built' reads oddly on a problem"
+        ],
+        "id": "behaviour-plus-gap",
+        "label": "Behaviour kinds plus GAP, where 'built' means fixed",
+        "pros": [
+          "gaps get closed the same way as other work"
+        ]
+      }
+    ],
+    "question": "Which kinds of approved card should carry a build status?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:31:24.025Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A promise, a story or a life cycle is clearly built or not. A word (TERM) is not built by itself, and a choice (DEC) is built through the cards that follow from it. A gap is closer to 'fixed or not', which DEC-022 is already deciding. I suggest the behaviour kinds (promise, life cycle, story, journey, requirement, entity), with each part showing counts of its cards by build status instead of a mark of its own.",
+  "glossary": [
+    {
+      "explanation": "Card kinds that say what the product must do: promises (INV), life cycles (SM), stories (SC), journeys (FLOW), requirements with a number (REQ) and stored things (ENTITY).",
+      "term": "Behaviour kinds"
+    }
+  ],
+  "id": "DEC-035",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "Some cards describe behaviour the code must have, while others are words, choices or problems, so we need to choose which kinds of approved card get a build status and how a part (MOD) shows it.",
+  "tags": [
+    "build-status",
+    "records"
+  ],
+  "title": "Which cards get a build status?",
+  "updated_at": "2026-12-16T08:09:21.611Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

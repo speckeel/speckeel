@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-15T10:13:05.765Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "fix",
+      "patch"
+    ],
+    "definition": "A CR made with kb_propose_change that names a conflict id; its target is one of the conflict's cards that the decision says must change. It counts toward closing the conflict only once approved.",
+    "examples": [
+      "After 'keep 7 days' is chosen, a CR on the story card changes 'day 10' to 'day 6' and names the conflict"
+    ]
+  },
+  "created_at": "2026-12-15T09:36:05.357Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Deciding a conflict does not change any card by itself. The agent sees the decided conflict in its briefing, proposes one change request per card that must change, and names the conflict on each. The conflict is resolved when all of them are approved.",
+  "id": "TERM-044",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A follow-up change is a change request an agent proposes on a losing card after a conflict's choice is decided, so that card agrees with the winning side.",
+  "tags": [
+    "conflicts",
+    "lifecycle"
+  ],
+  "title": "Follow-up change",
+  "updated_at": "2026-12-15T10:13:05.765Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

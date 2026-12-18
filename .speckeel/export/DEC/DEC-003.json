@@ -1,0 +1,62 @@
+{
+  "approved_at": "2026-12-16T08:20:56.684Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "assigned-only",
+    "options": [
+      {
+        "cons": [
+          "a reader who knows something useful on another card must ask to be assigned"
+        ],
+        "id": "assigned-only",
+        "label": "Only on a card where a reviewer or owner assigned them; there they may propose and reply like any assignee",
+        "pros": [
+          "every reader who takes part was picked on purpose for that card",
+          "same assignment model as agents (DEC-007)",
+          "no project-wide setting"
+        ]
+      },
+      {
+        "cons": [
+          "an expert with a reader seat can never take part"
+        ],
+        "id": "no",
+        "label": "Never: readers only read",
+        "pros": [
+          "no new rights for readers"
+        ]
+      },
+      {
+        "cons": [
+          "more noise in threads",
+          "readers gain a write right on every choice"
+        ],
+        "id": "reply",
+        "label": "Readers may always reply, but propose only when assigned",
+        "pros": [
+          "anyone can add a fact"
+        ]
+      }
+    ],
+    "question": "When may readers propose and reply in a choice card's discussion?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:46.222Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz's note: a reader takes part only if assigned on that card, and then may propose and discuss like any assignee. Assignment is per card, so it is always on purpose. Whether a reader may also approve is a separate choice, DEC-026.",
+  "id": "DEC-003",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "approved",
+  "summary": "Readers can see a choice's discussion; the missing case was letting them take part only on a card where a reviewer or owner assigned them, so we need to choose between that and the other ways.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "May readers reply in discussions?",
+  "updated_at": "2026-12-16T08:20:56.684Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

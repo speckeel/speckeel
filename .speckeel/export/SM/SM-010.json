@@ -1,0 +1,98 @@
+{
+  "approved_at": "2026-12-16T13:00:22.477Z",
+  "approved_by": "owner",
+  "body": {
+    "states": [
+      "reported",
+      "outdated",
+      "dismissed",
+      "fixing",
+      "resolved"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "conflict card sent back and tagged dismissed",
+          "fingerprint and versions remembered"
+        ],
+        "event": "person approves the choice with the 'not a conflict' option",
+        "from": "reported",
+        "to": "dismissed"
+      },
+      {
+        "effects": [
+          "conflict card approved",
+          "decided conflict appears in agents' briefing feedback"
+        ],
+        "event": "person approves the choice with an option that marks cards as must-change",
+        "from": "reported",
+        "to": "fixing"
+      },
+      {
+        "effects": [
+          "conflict card approved"
+        ],
+        "event": "person approves the choice with an option that marks no card as must-change",
+        "from": "reported",
+        "to": "resolved"
+      },
+      {
+        "effects": [
+          "shown in the briefing as needing a recheck"
+        ],
+        "event": "a named card's version changes before the choice is decided",
+        "from": "reported",
+        "to": "outdated"
+      },
+      {
+        "effects": [],
+        "event": "agent rechecks and the conflict still holds",
+        "from": "outdated",
+        "guard": "agent updates clash points to the new versions and quotes",
+        "to": "reported"
+      },
+      {
+        "effects": [
+          "its choice card is withdrawn too"
+        ],
+        "event": "agent rechecks and the disagreement is gone",
+        "from": "outdated",
+        "guard": "agent withdraws the conflict with reason 'fixed elsewhere'",
+        "to": "resolved"
+      },
+      {
+        "effects": [
+          "timeline entry: conflict resolved"
+        ],
+        "event": "the last follow-up change request naming this conflict is approved",
+        "from": "fixing",
+        "to": "resolved"
+      },
+      {
+        "effects": [
+          "new conflict card; the old one stays for history"
+        ],
+        "event": "a new conflict with the same fingerprint is filed after one of its cards changed",
+        "from": "dismissed",
+        "to": "reported"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T09:36:46.270Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This life cycle sits next to the card's normal status. The conflict card is in review while reported or outdated; approving its choice confirms it (approved) or dismisses it (sent back, tagged dismissed). After that its progress, fixing then resolved, is worked out from its linked change requests, so the approved conflict card itself is never edited.",
+  "id": "SM-010",
+  "kind": "SM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A conflict is reported when filed, becomes dismissed or fixing when a person decides its choice, goes outdated if a named card changes first, and is resolved once every follow-up change is approved.",
+  "tags": [
+    "conflicts",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a conflict",
+  "updated_at": "2026-12-16T13:00:22.477Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,37 @@
+{
+  "approved_at": "2026-12-16T00:40:17.836Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "a reported conflict naming INV at version 3",
+      "an unrelated change request on that INV is approved, making it version 4"
+    ],
+    "level": "engine",
+    "then": [
+      "the conflict is outdated and appears in the briefing feedback as needing a recheck",
+      "if the disagreement still holds, the agent updates the clash point to version 4 with the new quote and the conflict is reported again",
+      "if it is gone, the agent withdraws the conflict and its choice with reason 'fixed elsewhere' and the conflict is resolved"
+    ],
+    "when": [
+      "an agent calls kb_briefing"
+    ]
+  },
+  "created_at": "2026-12-15T09:37:25.593Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-028",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "When a card named in a reported conflict changes through an unrelated change request, the conflict becomes outdated and the next agent rechecks it, either refreshing its quotes or withdrawing it as fixed elsewhere.",
+  "tags": [
+    "conflicts",
+    "lifecycle"
+  ],
+  "title": "A named card changes before the conflict is decided",
+  "updated_at": "2026-12-16T00:40:17.836Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

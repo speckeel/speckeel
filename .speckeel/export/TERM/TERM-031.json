@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-15T10:13:04.878Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "test run (too general)",
+      "execution"
+    ],
+    "definition": "A runs row { scenario, target: old | new, commit, result, details } written by recordRun; refuses non-SC records with links-resolve.",
+    "examples": [
+      "kb_record_run",
+      "target: 'new'"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:46.887Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Runs can be recorded only against SC cards. Each run also adds a 'run' event to the timeline. Runs are exported to git but not restored by rebuild.",
+  "id": "TERM-031",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:645",
+  "status": "approved",
+  "summary": "A run is the recorded result of checking one scenario card against the old or new code at a given commit, such as 'pass' or 'fail', logged by an agent or a person.",
+  "tags": [
+    "records"
+  ],
+  "title": "Run (scenario run)",
+  "updated_at": "2026-12-15T10:13:04.878Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

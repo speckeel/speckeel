@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-15T10:13:03.677Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "error (too general)",
+      "validation failure"
+    ],
+    "definition": "The Refused error: { rule, reason, status }. Built-in rule names include approved-frozen, agents-cannot-approve, no-self-approval, stale-version, human-layer-present, summary-stale, use-propose, rules-owner-only, readers-read-only, decision-needs-option, last-owner, schema-valid, links-resolve.",
+    "examples": [
+      "class Refused in packages/core/src/core.ts",
+      "refuse('approved-frozen', ...)"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:45.257Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Built-in guards and custom rules both refuse this way. Over HTTP a refusal has a status code (403 by default, 409 for conflicts, 400 for bad input, 404 when not found). Agents are told to fix the cause and never work around it.",
+  "id": "TERM-023",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:21",
+  "status": "approved",
+  "summary": "A refusal is SpecKeel saying no to a write, always with a short rule name and a plain reason, such as approved-frozen or stale-version, so the caller can fix the cause.",
+  "tags": [
+    "rules"
+  ],
+  "title": "Refusal",
+  "updated_at": "2026-12-15T10:13:03.677Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

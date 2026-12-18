@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-16T00:40:14.311Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "a solo owner and a card they last changed, in review"
+    ],
+    "level": "engine",
+    "then": [
+      "the approval is refused with no-self-approval"
+    ],
+    "when": [
+      "a reviewer joins the same project",
+      "the owner tries to approve the card"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:49.857Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-007",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:160",
+  "status": "approved",
+  "summary": "Once a project has a second owner or reviewer, the owner can no longer approve a card they last changed; people in other projects and agents do not count.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Solo mode ends when a second reviewer joins",
+  "updated_at": "2026-12-16T00:40:14.311Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

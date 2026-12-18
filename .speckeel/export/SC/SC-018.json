@@ -1,0 +1,37 @@
+{
+  "approved_at": "2026-12-16T00:40:16.137Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "approved cards linked to modules"
+    ],
+    "level": "user",
+    "then": [
+      "titles: part names and card titles only",
+      "summaries: adds one sentence per card",
+      "standard: adds explanation and details",
+      "full: adds words explained, related cards, tags, source and approver",
+      "cards not in any part come last; CR, RULE, SKILL and WORK cards are left out"
+    ],
+    "when": [
+      "a person exports Markdown at each level"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:52.074Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-018",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/ui/test/ui.test.tsx:158",
+  "status": "approved",
+  "summary": "The Specs page groups cards under their parts and exports Markdown with titles only, titles and summaries, the standard view, or everything.",
+  "tags": [
+    "ui"
+  ],
+  "title": "Specs page exports Markdown at four levels",
+  "updated_at": "2026-12-16T00:40:16.137Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

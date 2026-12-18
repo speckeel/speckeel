@@ -1,0 +1,63 @@
+{
+  "approved_at": "2026-12-16T08:09:22.907Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "target-in-review",
+    "options": [
+      {
+        "cons": [
+          "a new 'approve as a group' action",
+          "one reviewer must be allowed to approve every card in the group"
+        ],
+        "id": "approve-together",
+        "label": "Approve the loop together: the review screen shows the linked entities as one group, and one approval approves all of them at once",
+        "pros": [
+          "the approved diagram never points to a draft",
+          "keeps the spirit of INV-033"
+        ]
+      },
+      {
+        "cons": [
+          "an approved entity can point to one that is later sent back or changed"
+        ],
+        "id": "target-in-review",
+        "label": "Allow a relation to point to an entity that is in review; the diagram draws that line dashed until both are approved",
+        "pros": [
+          "no new action; approve in any order"
+        ]
+      },
+      {
+        "cons": [
+          "the author must pick which side owns each relation",
+          "a longer loop (A to B to C to A) still blocks"
+        ],
+        "id": "one-side",
+        "label": "Only one side of a pair stores the relation; the other side shows it read-only",
+        "pros": [
+          "loops cannot happen",
+          "no new action"
+        ]
+      }
+    ],
+    "question": "How should SpecKeel approve entities that relate to each other in a loop?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T02:56:15.441Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "With INV-033 as approved, Project waits for Invite and Invite waits for Project, so neither can ever be approved. Whatever is picked here, INV-033 then needs a change request to match.",
+  "id": "DEC-023",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's question on SC-035, 2026-12-16; INV-033 as approved blocks this case",
+  "status": "approved",
+  "summary": "The approved rule says an entity waits until every entity it points to is approved, so two entities that point to each other (like Project and Invite) could never be approved, and we need to choose how to allow it.",
+  "tags": [
+    "entities",
+    "review"
+  ],
+  "title": "How are entities that point to each other approved?",
+  "updated_at": "2026-12-16T08:09:22.907Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

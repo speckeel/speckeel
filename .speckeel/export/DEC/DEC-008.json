@@ -1,0 +1,79 @@
+{
+  "approved_at": "2026-12-16T08:09:21.937Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "account",
+    "options": [
+      {
+        "cons": [
+          "a busy project and a quiet one get the same settings"
+        ],
+        "id": "account",
+        "label": "Once for the whole account, used in every project",
+        "pros": [
+          "set it once",
+          "simplest settings page"
+        ]
+      },
+      {
+        "cons": [
+          "set it again in every project you join"
+        ],
+        "id": "per-project",
+        "label": "Separately in each project",
+        "pros": [
+          "each project can be tuned"
+        ]
+      },
+      {
+        "cons": [
+          "two settings pages",
+          "harder to see why an email came"
+        ],
+        "id": "account-with-override",
+        "label": "Account settings as the default, and any project can override them",
+        "pros": [
+          "set once, tune only the projects that need it"
+        ]
+      }
+    ],
+    "question": "Where should a person's notification settings be kept?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:47.218Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz decided on 2026-12-16 that notifications are fully configurable for in-app and email, including conditions like 'only for my proposals'. Each person picks, for each event, one of: in-app, email right away, daily email, or off. The events are listed in the glossary. The remaining choice is where those settings are kept.",
+  "glossary": [
+    {
+      "explanation": "Someone assigned me to a card. Someone proposed on a card I assigned. Someone replied to my proposal. Someone replied in a discussion I took part in. My proposal was accepted or set aside. A card I am assigned to was approved or sent back. Each event can be set separately.",
+      "term": "Events you can set"
+    },
+    {
+      "explanation": "In-app means the item shows in your Waiting on you list and the bell. Email right away sends one email per event. Daily email collects that day's events into one email. Off sends nothing for that event.",
+      "term": "Channels"
+    },
+    {
+      "explanation": "A condition narrows an event to the cases you care about, for example 'only when it is my proposal' or 'only in discussions I started'. The events above already carry the most common conditions; more can be added later.",
+      "term": "Conditions"
+    },
+    {
+      "explanation": "What a new person gets before they change anything: in-app for every event, and email right away only for 'someone assigned me to a card'.",
+      "term": "Default"
+    }
+  ],
+  "id": "DEC-008",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "approved",
+  "summary": "Baz wants every notification fully configurable by event, channel and condition, so the open choice is whether those settings are set once for the whole account, once per project, or both.",
+  "tags": [
+    "discussion",
+    "ui"
+  ],
+  "title": "Where do a person's notification settings live?",
+  "updated_at": "2026-12-16T08:09:21.937Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

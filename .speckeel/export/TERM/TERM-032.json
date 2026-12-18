@@ -1,0 +1,51 @@
+{
+  "approved_at": "2026-12-16T09:21:48.846Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "superuser",
+      "root",
+      "tenant (there is no tenant level above projects)"
+    ],
+    "definition": "isAdmin(actor): actor.role is owner and actor.project equals env SPECKEEL_PROJECT. createProject (by hand, no repo) refuses anyone else with admin-only. Tenancy: every row carries project_id and every call is scoped to one project; identities are per project (project_id, id, role, github_login), so one GitHub login can be owner in one project and reviewer in another. Self-serve: ensureProject lets any GitHub user with write access to a repo (SpecKeel app installed) create that repo's project as owner, or join it (repo admin becomes owner, writer becomes reviewer; joining the home project never grants owner). Admin rights do not reach into other projects.",
+    "examples": [
+      "SPECKEEL_PROJECT=speckeel makes the owners of project speckeel the server admins",
+      "baz is owner in speckeel and reviewer in workflow-engine: two separate identities",
+      "admin-only: refusal when a non-admin creates a project by hand"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:47.085Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "SpecKeel is not single-tenant: one server, like speckeel.trugraph.io, holds many projects side by side, and every card, link, event and member belongs to exactly one project. There are no organisations or accounts above projects; a person is a GitHub login, and that login is a member of each project separately, with its own role there (owner, reviewer, agent or reader). Anyone can start a project for a GitHub repo they can write to: they become its owner, and later repo admins who join become owners and writers become reviewers. The home project is just the project that runs the server itself; its owners are admins, who can also create projects without a repo, and joining it through its repo never makes someone owner. Admins get no access to other projects' cards by being admins.",
+  "glossary": [
+    {
+      "explanation": "How one running server keeps different users' data apart. In SpecKeel the separation is the project: a server holds many projects, and nothing is shared between them.",
+      "term": "Tenancy"
+    },
+    {
+      "explanation": "Whoever creates a project, or is an admin of its GitHub repo, is its owner. A project can have several owners; the last owner cannot be removed.",
+      "term": "Project ownership"
+    },
+    {
+      "explanation": "A person gets into a project by creating it, joining through its GitHub repo, or opening an invite. Their role in that project decides what they can do there, and only there.",
+      "term": "Access model"
+    },
+    {
+      "explanation": "The project named by the server setting SPECKEEL_PROJECT, usually the project for SpecKeel itself on that server. Its owners act as the server's admins.",
+      "term": "Home project"
+    }
+  ],
+  "id": "TERM-032",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:111 (isAdmin), core.ts:758 (createProject), packages/server/src/onboard.ts:18 (ensureProject)",
+  "status": "approved",
+  "summary": "A server admin is an owner of the server's home project (named by SPECKEEL_PROJECT); one SpecKeel server holds many separate projects, each with its own members and roles, and admins are the only ones who can create a project by hand instead of through a GitHub repo.",
+  "tags": [
+    "access"
+  ],
+  "title": "Server admin (home project)",
+  "updated_at": "2026-12-16T09:21:48.846Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

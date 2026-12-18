@@ -1,0 +1,60 @@
+{
+  "approved_at": "2026-12-16T01:30:00.781Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "dec-only",
+    "options": [
+      {
+        "cons": [
+          "a doubt about a rule must first be written up as a choice"
+        ],
+        "id": "dec-only",
+        "label": "Choice cards only",
+        "pros": [
+          "smallest feature",
+          "every discussion ends in a decision"
+        ]
+      },
+      {
+        "cons": [
+          "threads with no clear end",
+          "overlaps with send-back notes"
+        ],
+        "id": "any-card",
+        "label": "Threads on any card in review, proposals only on choices",
+        "pros": [
+          "talk about any card before approving it"
+        ]
+      },
+      {
+        "cons": [
+          "most to build"
+        ],
+        "id": "turn-into-choice",
+        "label": "Threads on any card, with a button to turn a thread into a new choice card",
+        "pros": [
+          "talk anywhere, decide in one place"
+        ]
+      }
+    ],
+    "question": "Which card kinds should have discussion threads?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:47.406Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Proposals need options, so they stay on choice cards in every option here.",
+  "id": "DEC-009",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "approved",
+  "summary": "This spec puts discussions on choice cards only, but people may want to argue a rule or a word too, so we need to choose whether other card kinds get threads.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Discussions on choice cards only, or on any card?",
+  "updated_at": "2026-12-16T01:30:00.782Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

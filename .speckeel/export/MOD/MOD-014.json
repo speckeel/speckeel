@@ -1,0 +1,38 @@
+{
+  "approved_at": "2026-12-16T08:59:14.712Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "A new kind of request on a card, kept apart from review: stored as events and a request row, read by the briefing, shown as a mark in the app. The rewrite itself still goes through existing writes (update for drafts and cards in review, change request for approved cards), with an extra check that only wording changed.",
+    "interfaces": [
+      "app: an 'Ask the agent' menu on every card (draft, in review, approved) with the request types and a note",
+      "kb_briefing: feedback lists open wording requests with what to do next",
+      "kb_update and kb_propose_change take a wording_request id; the rewrite is refused if it changes more than wording",
+      "review app: a rewrite shows as 'Same meaning, new wording' with before and after",
+      "planned op wording_request / wording_cancel (people only)"
+    ],
+    "owns": [
+      "the wording request: type (shorter, clearer, add a diagram, add an example, complete the details, other), a note, who asked, when, and its state",
+      "the life cycle of a wording request: open, answered, done, declined, cancelled, outdated",
+      "the 'Wording requested' mark on a card",
+      "the wording-only check on a rewrite",
+      "a wording-requests section in the briefing feedback"
+    ]
+  },
+  "created_at": "2026-12-16T07:28:37.829Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today a person has two answers for a card: approve it or send it back. A card can be right but badly worded, and sending it back says 'wrong' when the person only wants it shorter; on an approved card the only path is 'changed my mind', which also sounds like the meaning is wrong. This part adds a third thing a person can do: a wording request, which waits in the agent's briefing, shows as a mark on the card, and is answered by a rewrite that keeps the meaning. The card's review status never changes because of a wording request. Nothing here exists in code yet.",
+  "id": "MOD-014",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; today only send back, Need more info and changed-my-mind exist (core.ts feedback())",
+  "status": "approved",
+  "summary": "This planned part lets a person ask an agent to rewrite how a card says something, such as shorter, clearer or with a diagram, without approving, sending back or changing what the card means.",
+  "tags": [
+    "module",
+    "wording"
+  ],
+  "title": "Wording requests (ask an agent to reword a card)",
+  "updated_at": "2026-12-16T08:59:14.712Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

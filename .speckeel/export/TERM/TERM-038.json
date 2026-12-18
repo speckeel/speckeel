@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-16T00:40:06.061Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "inbox",
+      "notifications"
+    ],
+    "definition": "A per-person list built from open assignments where they are assignee, and threads or proposals with activity after their last reply or visit on choice cards they assigned, proposed on or replied to.",
+    "examples": [
+      "'Baz asked you to decide DEC-002'",
+      "'Sara revised her proposal on DEC-002'"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:12.170Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "An item leaves the list when the person acts on it (writes the proposal, replies, or opens it) or when the choice is decided. It is separate from the review deck, which still holds cards waiting for approval.",
+  "id": "TERM-038",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "'Waiting on you' is a list on the Home screen of discussion items that need the signed-in person: choices they were asked to decide, and new replies or proposals on choices they started or joined.",
+  "tags": [
+    "discussion",
+    "ui"
+  ],
+  "title": "Waiting on you",
+  "updated_at": "2026-12-16T00:40:06.061Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

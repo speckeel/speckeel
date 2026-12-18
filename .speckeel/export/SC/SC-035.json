@@ -1,0 +1,59 @@
+{
+  "approved_at": "2026-12-16T09:21:50.077Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: one refusal event for the bad save and one for the blocked approval"
+    ],
+    "given": [
+      "ENTITY Invite and ENTITY Project both in review; Invite relates to Project and Project relates back to Invite (a loop)",
+      "ENTITY Token is a draft; ENTITY Session relates to Token and is in review"
+    ],
+    "level": "engine",
+    "then": [
+      "the save is refused with entity-bad-relation, naming TERM-025",
+      "approving Invite succeeds; the diagram draws Invite to Project as a dashed line marked 'Project is in review'",
+      "approving Session is refused with entity-target-not-approved, naming the relation to Token and saying Token is a draft",
+      "approving Project succeeds and both lines in the loop are drawn solid",
+      "in the second run, Invite stays approved and the line to Project is drawn dashed and marked 'Project was sent back'"
+    ],
+    "when": [
+      "an agent saves Invite with a relation to TERM-025",
+      "Baz approves Invite while Project is still in review",
+      "Baz approves Session while Token is still a draft",
+      "Baz approves Project",
+      "Baz sends Project back after Invite was approved, in a second run of the story"
+    ]
+  },
+  "created_at": "2026-12-15T09:42:04.101Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This follows the approved choice DEC-023 (allow a relation to point to an entity in review). It also covers the loop case: two entities that point to each other can now be approved in any order. A target that is only a draft or was sent back still blocks approval, because nobody has put it forward yet. The matching change to INV-033 is proposed as an Edit.",
+  "glossary": [
+    {
+      "explanation": "Two entities that point to each other, for example Project has many Invites and each Invite belongs to a Project, with both relations written on both cards.",
+      "term": "Cyclic dependency"
+    },
+    {
+      "explanation": "Yes. Under DEC-023 an entity may point to one that is in review, so either card of a loop can be approved first.",
+      "term": "Can a loop be approved now?"
+    },
+    {
+      "explanation": "On the data diagram, a relation whose target is not approved yet is drawn with a broken line, so you can see which parts of the shape are still under review.",
+      "term": "Dashed line"
+    }
+  ],
+  "id": "SC-035",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Saving an entity whose relation points to a card that is not an entity is refused; Baz can approve Invite while Project, which it points to, is still in review, and the diagram draws that line dashed until Project is approved.",
+  "tags": [
+    "entities",
+    "review"
+  ],
+  "title": "An entity may point to an entity in review, never to a draft or non-entity",
+  "updated_at": "2026-12-16T09:21:50.077Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 9
+}

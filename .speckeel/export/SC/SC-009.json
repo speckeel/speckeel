@@ -1,0 +1,40 @@
+{
+  "approved_at": "2026-12-16T00:40:14.634Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "learn event"
+    ],
+    "given": [
+      "fewer than 3 send-backs tagged 'Split this up'"
+    ],
+    "level": "engine",
+    "then": [
+      "below the threshold the briefing has no instruction for it",
+      "past it the briefing's preferences.instructions include the advice for 'Split this up'",
+      "exactly one 'Project style: split this up' card is in review",
+      "after switching off, the instruction is gone and no new card is drafted"
+    ],
+    "when": [
+      "a third send-back tagged 'Split this up' happens and it is at least 30% of send-backs",
+      "a person switches the learned card off"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:50.236Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-009",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:412",
+  "status": "approved",
+  "summary": "When reviewers send cards back for the same reason often enough, SpecKeel adds a plain instruction to every briefing and drafts one style card for a person to switch on or off.",
+  "tags": [
+    "insight",
+    "review"
+  ],
+  "title": "A repeated send-back reason becomes a learned style",
+  "updated_at": "2026-12-16T00:40:14.634Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

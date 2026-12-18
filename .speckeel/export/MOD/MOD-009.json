@@ -1,0 +1,38 @@
+{
+  "approved_at": "2026-12-16T08:59:17.460Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "packages/core/src/insight.ts (allEdges, buildGraph, preferences, ADVICE) and learn/setLearned/children inside createCore. Read models only, except learn, which creates SKILL cards.",
+    "interfaces": [
+      "kb_graph / GET /graph",
+      "GET /preferences (Insights screen)",
+      "POST /records/:id/learned (turn a style on or off)",
+      "briefing.preferences"
+    ],
+    "owns": [
+      "edges with source link, body or term",
+      "graph around one record (depth 1 or 2) or the whole project, superseded cards left out",
+      "preferences: by kind, reasons with share, instructions, median summary length, last 8 weeks",
+      "thresholds MIN_COUNT 3, MIN_SHARE 0.3, WINDOW 200",
+      "ADVICE text for the 8 preset reasons",
+      "learned style SKILL cards (source 'learned', tag style:<reason>)"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:34.795Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The map joins three kinds of connection: explicit links, card ids named inside a card's details, and approved or pending words (TERM titles) used in other cards' text. Reviewer preferences look at the last 200 approvals and send-backs. A send-back reason that comes back at least 3 times and in at least 30% of send-backs becomes an instruction in every briefing, and SpecKeel drafts one 'Project style' SKILL card for it.",
+  "id": "MOD-009",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/core/src/insight.ts:72",
+  "status": "approved",
+  "summary": "This part draws how cards relate to each other and learns what reviewers keep sending back, turning repeated reasons into plain instructions and style cards for agents.",
+  "tags": [
+    "module",
+    "insight"
+  ],
+  "title": "Map and learning from reviews",
+  "updated_at": "2026-12-16T08:59:17.460Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

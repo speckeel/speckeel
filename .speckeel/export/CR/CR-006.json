@@ -1,0 +1,34 @@
+{
+  "approved_at": "2026-12-17T07:29:54.023Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "breaks": "Months later nobody could tell who picked an option or who argued for it.",
+        "statement": "Approving a DEC writes the decision trail on the approve event: accepted_by always; proposal, proposal_revision and proposed_by when a proposal id is sent, and its option must equal the approved option; otherwise the comment, if any, is saved as the reason. A missing or empty reason is never refused. Open assignments become closed and other open proposals set-aside in the same transaction."
+      },
+      "explain": "When the accepter picks an option nobody proposed, proposed_by is empty and the reason is the accepter's own note if they wrote one; an empty reason is allowed. Accepting a proposal closes any open assignment on the card and marks every other open proposal set aside.",
+      "summary": "When a choice card is approved, the approval saves who accepted it and, if it came from a proposal, who proposed it and which revision; a reason is saved when one is given, but it is never required."
+    },
+    "reason": "Baz on 2026-12-17: the reason must be optional when deciding a choice; being blocked by an empty reason field is wrong.",
+    "target": "INV-021"
+  },
+  "created_at": "2026-12-17T07:28:14.005Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-006",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "approved",
+  "summary": "Baz on 2026-12-17: the reason must be optional when deciding a choice; being blocked by an empty reason field is wrong.",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "Change INV-021: An approved choice always records who proposed and who accepted",
+  "updated_at": "2026-12-17T07:29:54.023Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

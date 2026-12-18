@@ -1,0 +1,33 @@
+{
+  "approved_at": "2026-12-16T08:09:21.292Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "task",
+      "ticket",
+      "delegation"
+    ],
+    "definition": "A row { id, project, record (a DEC id), assigned_by, assignee, level: propose | approve, note (up to 500 characters), created_at, status: open | proposed | closed | cancelled }. assigned_by holds the role reviewer or owner. assignee is any member or agent of the project; an agent assignee has level propose. Level approve includes everything level propose allows.",
+    "examples": [
+      "Ask Sara to decide DEC-002 at level approve: 'Look at cost first'",
+      "Ask reader Omar to propose on DEC-002 at level propose",
+      "assignment status 'proposed' after Omar writes a proposal"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:11.149Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The person asked sees it in their 'Waiting on you' list. The assignment gives them the rights of its level on that one card only: propose lets them propose and reply, propose-and-approve also lets them accept a proposal for the owner. Agents can only be given the propose level. It ends when the choice is decided or the person who made it cancels it.",
+  "id": "TERM-033",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An assignment is an owner or reviewer asking one named project member or agent to work on a choice card at a set level, propose or propose-and-approve, with an optional note such as 'Look at cost first'.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Assignment (ask to decide)",
+  "updated_at": "2026-12-16T08:09:21.292Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

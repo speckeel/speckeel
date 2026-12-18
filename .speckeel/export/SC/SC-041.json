@@ -1,0 +1,53 @@
+{
+  "approved_at": "2026-12-16T08:59:14.412Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: create by Baz, update and submit by the agent"
+    ],
+    "given": [
+      "a project with Baz as owner and Sara as reviewer",
+      "the Specs page shows the part 'Records core' (MOD-001)"
+    ],
+    "level": "user",
+    "then": [
+      "a new INV card is created with Baz as author, status draft, version 1, empty details and the plain text kept in its explanation",
+      "it is linked derived-from MOD-001 and shows the mark 'Details needed'",
+      "the agent's briefing feedback lists it with the next step 'Fill in the details from the explanation, then submit'",
+      "submitting it before the details are filled is refused with details-needed, for Baz and for agents alike",
+      "after the agent's update the mark is gone, and after submit it is in review; Sara can approve it, Baz cannot (INV-003)",
+      "if title or summary is empty, Save is disabled and the empty field says what it needs",
+      "the kinds offered are word, promise, story, choice, gap, journey and part; Edit, Rule, Skill and Task are not offered here"
+    ],
+    "when": [
+      "Baz presses 'Add a card' under 'Records core'",
+      "he picks kind Promise, writes a title, a one-sentence summary and 'what it should say' in plain words",
+      "he presses Save",
+      "an agent runs kb_briefing, fills the details with kb_update and calls kb_submit"
+    ]
+  },
+  "created_at": "2026-12-16T07:28:15.959Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This follows the approved choices: a simple form (DEC-024) and the card lands as a draft (DEC-028). Because the form takes plain text, the card's details are still empty when it is saved; it shows 'Details needed' and waits in the agent's briefing. The server still checks the details against the kind before anyone can submit it, so an unfinished card can never reach review.",
+  "glossary": [
+    {
+      "explanation": "A mark on a draft a person started in the app whose details (the part agents build from) are still empty. An agent fills them in from the plain text, then submits the card.",
+      "term": "Details needed"
+    }
+  ],
+  "id": "SC-041",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "A reviewer presses 'Add a card' under a part on the Specs page, writes a title, a one-sentence summary and what the card should say in plain words, and it is saved as a draft under that part for an agent to fill in the details.",
+  "tags": [
+    "ui",
+    "records",
+    "review"
+  ],
+  "title": "A person adds a card as a short draft from inside a part",
+  "updated_at": "2026-12-16T08:59:14.414Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

@@ -1,0 +1,47 @@
+{
+  "approved_at": "2026-12-16T08:59:14.011Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "an approved FLOW with body { steps: [{ actor: 'Person', action: 'Signs up' }, { actor: 'Server', action: 'Sends email', scenario: 'SC-010' }] }"
+    ],
+    "level": "engine",
+    "then": [
+      "the app draws lanes Person and Server with two boxes joined by one arrow, the second ending in success",
+      "SC-010 shows as the second step's linked card",
+      "the card's version and body are unchanged"
+    ],
+    "when": [
+      "the app opens it",
+      "an agent's briefing includes it"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:53.445Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is the only story that checks old journeys keep working, so it is not a duplicate of another card. No other scenario covers INV-031, and no FLOW cards exist in this project yet to compare against. If choice DEC-017 picks one shape, the body is rewritten only on the card's next edit, so this story still holds.",
+  "glossary": [
+    {
+      "explanation": "Checked on 2026-12-16 against every scenario in the project: none other tests an old-shape journey, so this card stays.",
+      "term": "Duplicate check"
+    },
+    {
+      "explanation": "Today's FLOW card: a numbered list of steps with an actor and an action each, and no branches or lanes.",
+      "term": "Old shape"
+    }
+  ],
+  "id": "SC-033",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An approved FLOW saved in today's simple shape opens in the app as a straight row of steps in its actors' lanes, appears in briefings and exports, and its stored body is not changed.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "An old journey still opens after the change",
+  "updated_at": "2026-12-16T08:59:14.012Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

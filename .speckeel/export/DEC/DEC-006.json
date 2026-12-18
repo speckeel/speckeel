@@ -1,0 +1,61 @@
+{
+  "approved_at": "2026-12-16T01:30:00.148Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "one-each",
+    "options": [
+      {
+        "cons": [
+          "others can only reply, not offer a different answer"
+        ],
+        "id": "assignee-only",
+        "label": "Only the person assigned",
+        "pros": [
+          "clear owner for each choice",
+          "simple screen"
+        ]
+      },
+      {
+        "cons": [
+          "more to read before deciding"
+        ],
+        "id": "one-each",
+        "label": "Any reviewer or owner, one open proposal each",
+        "pros": [
+          "competing ideas sit side by side",
+          "no assignment needed to start"
+        ]
+      },
+      {
+        "cons": [
+          "cluttered card",
+          "harder to tell which proposal is current"
+        ],
+        "id": "unlimited",
+        "label": "Any reviewer or owner, as many as they like",
+        "pros": [
+          "most freedom"
+        ]
+      }
+    ],
+    "question": "Who may write a proposal on a choice card in review?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:46.825Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "With more than one proposal, the accepter compares them side by side on the card.",
+  "id": "DEC-006",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "approved",
+  "summary": "We need to choose whether only the person asked to decide can propose, or any reviewer and owner can add their own proposal to the same choice.",
+  "tags": [
+    "discussion"
+  ],
+  "title": "Who may write a proposal on a choice?",
+  "updated_at": "2026-12-16T01:30:00.148Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T08:59:14.224Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Refused with entity-bad-relation on save, or entity-target-not-approved on approve, naming the relation and the target's status.",
+    "statement": "Every relation.to names an ENTITY in the same project (checked on save). Approving an ENTITY is refused while any entity it relates to is a draft or rejected, except itself (a relation to itself is allowed). A target that is in review or approved is allowed."
+  },
+  "created_at": "2026-12-15T09:41:35.283Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A relation to something that does not exist, or that nobody has put forward yet, makes the approved data shape depend on a draft. Since DEC-023, a target that is in review is allowed, so two entities that point to each other can be approved in any order; the diagram draws such a line dashed until the target is approved.",
+  "id": "INV-033",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Every relation must point to an ENTITY card in the same project, and an entity can only be approved once every entity it points to is approved or in review.",
+  "tags": [
+    "entities",
+    "records"
+  ],
+  "title": "Relations point to entities in the same project",
+  "updated_at": "2026-12-16T08:59:14.226Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

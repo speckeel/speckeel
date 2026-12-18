@@ -1,0 +1,33 @@
+{
+  "approved_at": "2026-12-15T10:13:03.529Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "guard (that is built in)",
+      "policy",
+      "validation"
+    ],
+    "definition": "An approved record of kind RULE with body { when { op?, kind?, status?, tag?, actor_role?, field?, equals? }, effect: refuse | warn | require-review, message }, evaluated by applyRules before commit. A refusal writes a rule-fired event and refuses with the rule's id.",
+    "examples": [
+      "effect: 'refuse'",
+      "rule-fired event",
+      "rules-owner-only"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:45.044Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It is checked before every write. It matches on the operation, kind, status, tag, the writer's role or a field value. A refusal is logged on the timeline even though nothing is saved. Only owners can create or change RULE cards.",
+  "id": "TERM-022",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:275",
+  "status": "approved",
+  "summary": "A custom rule is an approved RULE card an owner writes to refuse, warn about or force review of certain writes, such as 'agents may not touch cards tagged security'.",
+  "tags": [
+    "rules"
+  ],
+  "title": "Custom rule",
+  "updated_at": "2026-12-15T10:13:03.529Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

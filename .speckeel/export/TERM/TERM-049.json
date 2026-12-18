@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-16T00:40:06.730Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "table (an entity is not tied to a database)",
+      "model",
+      "object"
+    ],
+    "definition": "An ENTITY card: { name, description, key, properties, relations }. name is singular, in PascalCase; key lists the properties that identify one item; properties and relations are described in their own words.",
+    "examples": [
+      "Invite: key id; properties email, role, expires_at, used_at; relation project (many-to-one Project)"
+    ]
+  },
+  "created_at": "2026-12-15T09:41:34.226Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-049",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An entity (ENTITY card) is one kind of thing the product stores, such as a Project or an Invite, described by its properties and its relations to other entities.",
+  "tags": [
+    "entities"
+  ],
+  "title": "Entity",
+  "updated_at": "2026-12-16T00:40:06.730Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

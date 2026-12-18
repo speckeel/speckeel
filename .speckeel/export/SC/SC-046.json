@@ -1,0 +1,47 @@
+{
+  "approved_at": "2026-12-16T07:51:51.959Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: two build events and a GitHub pull request merged notice"
+    ],
+    "given": [
+      "the speckeel project has 60 approved behaviour cards: 40 built, 15 not started, 5 needs update",
+      "the project is linked to the GitHub repo speckeel/speckeel"
+    ],
+    "level": "user",
+    "then": [
+      "the search returns only approved behaviour cards under MOD-001 with no build mark, each with its id, title and version",
+      "after the first mark INV-041 shows 'In progress' on the Specs page and in later searches, so a second agent does not pick it",
+      "after the second mark INV-041 shows 'Built for v1 (claimed, PR #20)'",
+      "after the merge GitHub sync turns it into 'Built for v1 (confirmed)'",
+      "INV-041 is still approved at version 1 throughout",
+      "the part 'Records core' shows its counts, for example 'Built 41, In progress 0, Not started 14, Needs update 5'",
+      "a card left In progress for more than 7 days shows 'In progress for 9 days' so people notice abandoned work"
+    ],
+    "when": [
+      "Baz tells an agent 'work on the ones we haven't started in Records core'",
+      "the agent calls kb_search with status approved, build not-started and the part MOD-001",
+      "it picks INV-041, calls kb_mark_build state in-progress, writes the code and opens pull request #20",
+      "it calls kb_mark_build state built with pr https://github.com/speckeel/speckeel/pull/20",
+      "Baz merges pull request #20"
+    ]
+  },
+  "created_at": "2026-12-16T07:31:47.325Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is the story Baz described. It assumes the suggested picks: agents set build status with proof (DEC-034) and only behaviour kinds carry it (DEC-035).",
+  "id": "SC-046",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "Baz tells an agent 'work on the ones we haven't started', the agent finds them from the spec by build status, marks each one in progress, and marks it built with the pull request when done.",
+  "tags": [
+    "build-status",
+    "agents"
+  ],
+  "title": "Baz asks an agent to build what is not started yet",
+  "updated_at": "2026-12-16T07:51:51.959Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,60 @@
+{
+  "approved_at": "2026-12-16T01:30:02.140Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "both",
+    "options": [
+      {
+        "cons": [
+          "you have to search to know"
+        ],
+        "id": "none",
+        "label": "No mark",
+        "pros": [
+          "nothing to build"
+        ]
+      },
+      {
+        "cons": [
+          "a little more to build in the app and the export"
+        ],
+        "id": "both",
+        "label": "Mark both: 'Change pending' and 'In conflict'",
+        "pros": [
+          "one look tells you the card may change"
+        ]
+      },
+      {
+        "cons": [
+          "waiting change requests stay hidden"
+        ],
+        "id": "conflict-only",
+        "label": "Mark only 'In conflict'",
+        "pros": [
+          "the more serious case is visible"
+        ]
+      }
+    ],
+    "question": "Should an approved card show a mark when a change request or an open conflict is waiting on it?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:05.224Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today you only find a waiting change request by looking through the review list. A small mark on the card, such as 'Change pending' or 'In conflict', would tell you without searching. It changes nothing about the card itself.",
+  "id": "DEC-015",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An approved card looks the same whether or not a change request or a conflict is waiting on it, so we need to choose whether the app shows a mark for those.",
+  "tags": [
+    "conflicts",
+    "ui",
+    "lifecycle"
+  ],
+  "title": "Should an approved card show a mark when something is pending on it?",
+  "updated_at": "2026-12-16T01:30:02.140Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

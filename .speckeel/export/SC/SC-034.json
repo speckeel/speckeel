@@ -1,0 +1,38 @@
+{
+  "approved_at": "2026-12-16T00:40:18.854Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "no ENTITY cards in the project"
+    ],
+    "level": "user",
+    "then": [
+      "both entities save without refusal",
+      "the diagram shows two dashed boxes (in review) joined by a line with 'many' on the Invite side",
+      "Invite's email row has a mark; tapping it shows the linked promise"
+    ],
+    "when": [
+      "an agent creates ENTITY Project (key id; name string required) and ENTITY Invite (key id; email email required; role enum owner, reviewer, reader; expires_at datetime required) with relation project many-to-one Project, required, on_delete cascade",
+      "the agent creates an INV 'An invite email is used once per open invite in a project' and links it 'constrains' Invite, property email",
+      "Baz opens the Entities view"
+    ]
+  },
+  "created_at": "2026-12-15T09:42:03.907Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-034",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An agent drafts Project and Invite entities with their properties and a one-to-many relation, links the promise 'an invite email is used once per project' to Invite's email, and Baz sees both boxes joined in the data diagram.",
+  "tags": [
+    "entities",
+    "ui"
+  ],
+  "title": "An agent describes projects and invites, and Baz sees the data diagram",
+  "updated_at": "2026-12-16T00:40:18.854Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

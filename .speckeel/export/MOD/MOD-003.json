@@ -1,0 +1,48 @@
+{
+  "approved_at": "2026-12-16T08:59:18.211Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "packages/core/src/core.ts lines 55-236 and the people functions inside createCore (invite, invites, inviteChange, member, createIdentity, identities, revokeIdentity, createProject); tables identities, invites, grants, grant_projects in packages/core/src/schema.ts.",
+    "interfaces": [
+      "resolveActor / authenticate (token, optional project) -> Actor",
+      "authenticateGithub (login, project)",
+      "issueGrant, setGrantProjects, grantConnections, revokeToken",
+      "inviteInfo, acceptInvite",
+      "ops invite, invites, invite_change, member, identity_add, identities, identity_revoke, project_add"
+    ],
+    "owns": [
+      "identities (project, id, role, token_hash, github_login)",
+      "invites (sha256 of the code, role, optional email, 7-day expiry, single use)",
+      "grants and grant_projects (one agent connection, many projects)",
+      "roles: owner, reviewer, agent, reader",
+      "server admin: owners of the home project (env SPECKEEL_PROJECT)"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:33.360Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "An identity is one person or agent in one project with one role. People are matched by their GitHub login or, when invited by email, by that email. Agents use bearer tokens, stored only as hashes. A grant (agent connection) is one token that covers several projects; each covered project gets an agent identity with no token of its own.",
+  "glossary": [
+    {
+      "explanation": "A long secret string a program sends with each request to prove who it is, like a key. Whoever holds it can act as that identity, so SpecKeel keeps only a scrambled copy (a hash) and shows the token once.",
+      "term": "Bearer token"
+    },
+    {
+      "explanation": "A one-way scramble of a value. SpecKeel can check a token against its hash but cannot turn the hash back into the token.",
+      "term": "Hash"
+    }
+  ],
+  "id": "MOD-003",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:155",
+  "status": "approved",
+  "summary": "This part knows who may act in each project: people and agents with a role, invites that let new people join, and agent connections that can cover several projects with one token.",
+  "tags": [
+    "module",
+    "access"
+  ],
+  "title": "People, roles and access",
+  "updated_at": "2026-12-16T08:59:18.211Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

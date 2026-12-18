@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-16T07:44:16.357Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "An old FLOW card fails to open, export or appear in a briefing.",
+    "statement": "A FLOW body of the old shape { steps: [{ actor, action, scenario? }] } is read as: actors made from the distinct actor names, steps s1..sN in order each pointing to the next, scenario as refs, last step end 'success'. Reading never rewrites the stored card."
+  },
+  "created_at": "2026-12-15T09:40:52.592Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "glossary": [
+    {
+      "explanation": "No. A simple journey (one actor after another, no branches) is still a normal journey: it is just a journey with no branches. What changes is only how the card is stored. This promise says that journeys already saved in the old stored format keep opening, exporting and showing in briefings, without anyone having to rewrite them.",
+      "term": "Are simple journeys going away?"
+    },
+    {
+      "explanation": "How FLOW cards are stored today: a plain list of steps, each with an actor, an action and an optional story id. The new shape adds named actors, step ids, branches and end markers. Any old journey can be read as a new one with no branches.",
+      "term": "Old shape"
+    }
+  ],
+  "id": "INV-031",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "FLOW cards saved in today's simple shape (a list of actor, action and story) still open, export and show in briefings after the change, drawn as a straight line of steps.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "Old journeys keep working",
+  "updated_at": "2026-12-16T07:44:16.357Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

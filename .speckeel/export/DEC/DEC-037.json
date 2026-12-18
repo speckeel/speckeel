@@ -1,0 +1,65 @@
+{
+  "approved_at": "2026-12-17T07:52:38.452Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "follow-dec-001",
+    "options": [
+      {
+        "cons": [
+          "two change requests to review"
+        ],
+        "id": "follow-dec-001",
+        "label": "Follow DEC-001: remove 'superseded' from INV-002 and TERM-012",
+        "must_change": [
+          "INV-002",
+          "TERM-012"
+        ],
+        "pros": [
+          "the cards match the code and DEC-001",
+          "no code change"
+        ]
+      },
+      {
+        "cons": [
+          "new code to build",
+          "DEC-001 changes"
+        ],
+        "id": "revisit-dec-001",
+        "label": "Revisit DEC-001 and bring the 'superseded' status back",
+        "must_change": [
+          "DEC-001"
+        ],
+        "pros": [
+          "the two cards stay as they are"
+        ]
+      },
+      {
+        "cons": [],
+        "id": "not-a-conflict",
+        "label": "Not a conflict: the mentions are harmless",
+        "must_change": [],
+        "pros": []
+      }
+    ],
+    "question": "What should happen to the mentions of 'superseded' in INV-002 and TERM-012?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-17T07:20:53.844Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This settles CONFLICT-002. Rewording the two cards changes no code; it only removes a status that no card can reach.",
+  "id": "DEC-037",
+  "kind": "DEC",
+  "scope": "v1",
+  "source": "CONFLICT-002",
+  "status": "approved",
+  "summary": "INV-002 and TERM-012 still name the 'superseded' status that DEC-001 dropped, so we need to choose whether to reword them, revisit DEC-001, or leave them.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Remove 'superseded' from INV-002 and TERM-012?",
+  "updated_at": "2026-12-17T07:52:38.457Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

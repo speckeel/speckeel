@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-16T08:09:21.044Z",
+  "approved_by": "owner",
+  "body": {
+    "instructions": "Explain terms a newcomer may not know: add each one to the card's glossary (term and a plain explanation) before submitting.\n\nWhy: Need more info: 3 of 4 send-backs.",
+    "name": "style-need-more-info",
+    "tools": [
+      "kb_create",
+      "kb_update"
+    ],
+    "triggers": [
+      "drafting or revising records"
+    ]
+  },
+  "created_at": "2026-12-16T00:40:09.310Z",
+  "created_by": "speckeel",
+  "explain": "Learned from your reviews (Need more info: 3 of 4 send-backs). Approve it and every agent follows it; turn it down and SpecKeel stops suggesting it.",
+  "id": "SKILL-002",
+  "kind": "SKILL",
+  "scope": "v1",
+  "source": "learned",
+  "status": "approved",
+  "summary": "Explain terms a newcomer may not know: add each one to the card's glossary (term and a plain explanation) before submitting.",
+  "tags": [
+    "learned",
+    "style:need-more-info"
+  ],
+  "title": "Project style: need more info",
+  "updated_at": "2026-12-16T08:09:21.044Z",
+  "updated_by": "speckeel",
+  "version": 2
+}

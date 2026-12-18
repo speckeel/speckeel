@@ -1,0 +1,44 @@
+{
+  "approved_at": "2026-12-17T07:29:54.248Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "effects": [],
+        "given": [
+          "DEC-002 in review with Sara's open proposal for option keep"
+        ],
+        "level": "engine",
+        "then": [
+          "DEC-002 is approved with chosen refresh",
+          "Sara's proposal is set-aside and still shown on the card",
+          "the decision trail has accepted_by Baz, proposed_by empty, and no reason"
+        ],
+        "when": [
+          "Baz approves DEC-002 with option refresh and no comment"
+        ]
+      },
+      "summary": "When Baz disagrees with Sara's proposal and picks another option, he can decide with or without a reason, Sara's proposal is set aside but kept, and the trail shows no proposer."
+    },
+    "reason": "Baz on 2026-12-17: the reason must be optional when deciding a choice (matches the change to INV-021).",
+    "target": "SC-020"
+  },
+  "created_at": "2026-12-17T07:28:14.232Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-007",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "approved",
+  "summary": "Baz on 2026-12-17: the reason must be optional when deciding a choice (matches the change to INV-021).",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "Change SC-020: Owner picks a different option than the one proposed",
+  "updated_at": "2026-12-17T07:29:54.248Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

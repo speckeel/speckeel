@@ -1,0 +1,30 @@
+{
+  "approved_at": "2026-12-16T08:20:58.136Z",
+  "approved_by": "owner",
+  "body": {
+    "description": "comment() has no role check, and feedback() lists every revisit comment on an approved record as 'A human changed their mind' without checking the commenter's role.",
+    "evidence": [
+      "packages/core/src/core.ts:721 comment: no role check",
+      "packages/core/src/ops.ts:185 'any role, readers included'",
+      "packages/core/src/core.ts:352 feedback picks revisit comments from any actor"
+    ],
+    "severity": "low"
+  },
+  "created_at": "2026-12-15T08:19:35.893Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Comments are open to every role on purpose, but the 'changed my mind' flag and the asks list are meant to come from reviewers. Agents cannot do this over the MCP tools, because comment is not one of them, but an agent token can through the HTTP API or the command line. The feedback does not check who wrote it.",
+  "id": "GAP-004",
+  "kind": "GAP",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:721",
+  "status": "approved",
+  "summary": "Any role, agents and readers included, can comment with 'changed my mind' on an approved card, and the briefing then tells agents that a human changed their mind.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Anyone can post 'changed my mind', even agents and readers",
+  "updated_at": "2026-12-16T08:20:58.136Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

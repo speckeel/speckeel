@@ -1,0 +1,38 @@
+{
+  "approved_at": "2026-12-16T07:51:49.351Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "edit (an Edit is any change request)",
+      "cosmetic change"
+    ],
+    "definition": "An update or change request that carries a wording_request id and changes only wording fields. Wording fields: title, summary, explain, glossary, and diagram (if DEC-031 adds it); body only if DEC-032 allows it. Never scope, tags, kind, links or status.",
+    "examples": [
+      "summary shortened from 40 to 18 words, nothing else changed",
+      "a Mermaid diagram of the states added to an SM card"
+    ]
+  },
+  "created_at": "2026-12-16T07:28:38.236Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Meaning cannot be checked by a computer, but which fields changed can. Which fields count as wording is still an open choice (DEC-032): the safe answer is the human layer only (title, summary, explanation, words explained and a diagram). A change to the details agents build from is then a normal change, reviewed as one.",
+  "glossary": [
+    {
+      "explanation": "The part of a card written for people: title, one-sentence summary, a short explanation, and the words explained list. Agents build from the other part, the details (body).",
+      "term": "Human layer"
+    }
+  ],
+  "id": "TERM-054",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "A wording-only change is a rewrite that answers a wording request and is allowed to touch only the fields that say things to people, so the server can check that the card's meaning for agents did not move.",
+  "tags": [
+    "wording",
+    "records"
+  ],
+  "title": "Wording-only change",
+  "updated_at": "2026-12-16T07:51:49.351Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

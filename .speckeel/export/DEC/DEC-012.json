@@ -1,0 +1,71 @@
+{
+  "approved_at": "2026-12-16T08:09:21.774Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "one-project",
+    "options": [
+      {
+        "cons": [
+          "if two of your products really depend on each other, a clash between their specs is not caught"
+        ],
+        "id": "one-project",
+        "label": "No: each project is scanned on its own, as today",
+        "pros": [
+          "nothing new to build",
+          "keeps the one-project rule (INV-005) as it is",
+          "each project's reviewers decide their own conflicts"
+        ]
+      },
+      {
+        "cons": [
+          "needs a new 'related projects' feature first",
+          "breaks the one-project rule for scans only",
+          "who decides when the two projects have different reviewers?"
+        ],
+        "id": "related-projects",
+        "label": "Later: an owner of both projects marks them as related, and the scan also compares those two",
+        "pros": [
+          "catches clashes between products that depend on each other, such as the same word defined two ways"
+        ]
+      }
+    ],
+    "question": "Should the conflict scan ever compare approved cards across two projects?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:04.562Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today nothing is shared between projects: each project has its own words, promises and stories, and a word written in two projects is two unrelated cards. The earlier wording 'projects that share things' meant only that the real products may be related, such as an app and the engine it runs on, each specced in its own project. SpecKeel has no feature that records that relation. So a conflict across projects would need a new feature first: a way for an owner to mark two projects as related.",
+  "glossary": [
+    {
+      "explanation": "Badly worded before. Projects in SpecKeel share nothing: no cards, no words, no links. It only meant that two real products can depend on each other in real life, for example a website and the workflow engine behind it, while each is specced in its own SpecKeel project.",
+      "term": "Projects that share things"
+    },
+    {
+      "explanation": "Nowhere today. SpecKeel has no field or link that says two projects are related. The 'related-projects' option would add one: an owner of both projects marks them as related in project settings.",
+      "term": "Where is that represented?"
+    },
+    {
+      "explanation": "No. Every call stays inside one project (INV-005). A cross-project scan would be new work, which is why it is a choice here.",
+      "term": "Does the app have this feature?"
+    },
+    {
+      "explanation": "They can't. If both projects have a TERM called 'Workflow', those are two separate cards that happen to have the same title. They could say different things, and only a cross-project scan would notice.",
+      "term": "How do two projects share a word?"
+    }
+  ],
+  "id": "DEC-012",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Each project's cards are separate and SpecKeel has no way to link two projects, so we need to choose whether the conflict scan stays inside one project, or whether we later add a way to mark two projects as related and check them against each other.",
+  "tags": [
+    "conflicts",
+    "access"
+  ],
+  "title": "Can a conflict span two projects?",
+  "updated_at": "2026-12-16T08:09:21.774Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

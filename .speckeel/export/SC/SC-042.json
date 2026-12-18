@@ -1,0 +1,46 @@
+{
+  "approved_at": "2026-12-16T08:20:58.415Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: wording-request, propose, approve (apply-change), wording-done",
+      "agents read the old text until the Edit is approved"
+    ],
+    "given": [
+      "approved INV-010 at version 3 whose summary and explanation run to 120 words",
+      "Baz is owner; an agent is connected"
+    ],
+    "level": "user",
+    "then": [
+      "right after asking, INV-010 is still approved at version 3 and shows the mark 'Wording requested: shorter'",
+      "the briefing's feedback lists the request with Baz's note and the next step",
+      "the agent's Edit is in review tagged wording-only; INV-010 shows 'Reworded: waiting for you'",
+      "the review queue shows the Edit as 'Same meaning, new wording' with old and new text side by side and the note 'Details unchanged'",
+      "Baz approves the Edit; INV-010 becomes version 4, still approved, with the shorter text",
+      "the mark is gone and the request is done"
+    ],
+    "when": [
+      "Baz opens INV-010, taps 'Ask the agent', picks 'Shorter' and writes 'one sentence is enough'",
+      "the agent runs kb_briefing, then kb_propose_change on INV-010 with a new summary and explanation and wording_request set",
+      "Baz opens his review queue"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:25.557Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This story assumes the suggested picks: a light change request for approved cards (DEC-029), a mark rather than a status (DEC-033) and human layer only (DEC-032). It is the main path Baz described.",
+  "id": "SC-042",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "Baz agrees with an approved card but finds it too long, asks for 'Shorter' from the card, and the agent's rewrite comes back as a wording-only Edit he approves in one look, with the card approved the whole time.",
+  "tags": [
+    "wording",
+    "review",
+    "agents"
+  ],
+  "title": "Baz asks an agent to shorten an approved card",
+  "updated_at": "2026-12-16T08:20:58.415Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

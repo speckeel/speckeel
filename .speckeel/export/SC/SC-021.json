@@ -1,0 +1,47 @@
+{
+  "approved_at": "2026-12-16T07:51:50.963Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "assign and propose events on the timeline naming who assigned whom, and the level"
+    ],
+    "given": [
+      "DEC-002 and DEC-003 in review",
+      "owner Baz, reader Omar and a connected agent in the project"
+    ],
+    "level": "engine",
+    "then": [
+      "the first tries are refused with not-assigned; nothing is saved",
+      "after the assignments, Omar's and the agent's proposals and Omar's reply are saved on DEC-002, the agent's labelled as an agent's",
+      "the tries on DEC-003 are refused with not-assigned",
+      "the approve-level assignment to the agent is refused with agents-never-approve",
+      "the agent's approval is refused as today (agents never approve)",
+      "Omar can read every proposal and thread on both cards"
+    ],
+    "when": [
+      "Omar proposes option keep on DEC-002, and the agent replies in a DEC-002 thread",
+      "Baz assigns DEC-002 to Omar at level 'propose' and to the agent at level 'propose'",
+      "Omar proposes option keep on DEC-002 and replies in its thread; the agent proposes option idle on DEC-002",
+      "Omar and the agent try the same on DEC-003",
+      "Baz tries to assign DEC-003 to the agent at level 'propose and approve'",
+      "the agent tries to approve DEC-002"
+    ]
+  },
+  "created_at": "2026-12-15T09:18:45.640Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz's note: readers and agents can take part when a reviewer or owner assigns them, and assignment is per card so it is always on purpose. An agent can only get the propose level, because agents never approve (INV-001). Whether a reader may get the approve level is choice DEC-026.",
+  "id": "SC-021",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz on 2026-12-15: 'available from reviewer and above'",
+  "status": "approved",
+  "summary": "A reader and an agent are refused when they try to propose or reply on a choice they were not assigned to, can propose and reply once a reviewer assigns them on that card, and stay refused on every other card.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "Readers and agents take part only where they are assigned",
+  "updated_at": "2026-12-16T07:51:50.963Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

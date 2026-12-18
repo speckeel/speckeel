@@ -1,0 +1,51 @@
+{
+  "approved_at": "2026-12-16T08:59:18.022Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "packages/server/src/remote.ts mountRemote and packages/mcp/src/index.ts createMcpServer. Gives agents tools and the starter skills; never gives more than the agent role.",
+    "interfaces": [
+      "createMcpServer(call or {url, token})",
+      "runStdio (local bridge reading .speckeel/.secrets.json)",
+      "consent screen #/connect/<id> in the app"
+    ],
+    "owns": [
+      "/.well-known/oauth-protected-resource and /.well-known/oauth-authorization-server metadata",
+      "/oauth/register (stateless client registration), /oauth/authorize, /oauth/requests/:id (consent), /oauth/token (PKCE S256), /oauth/revoke",
+      "/oauth/connections: add or remove projects on an existing connection",
+      "/mcp and /mcp/:project (stateless Streamable HTTP)",
+      "agent identity names agent-<login>-<client>-<6 hex>",
+      "MCP prompts and resources sk-workflow and sk-backfill"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:33.836Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "SpecKeel is its own OAuth 2.1 authorization server here, with GitHub sign-in as the login step. Client registrations are not stored: the client id is the registration itself, sealed with the server secret. Pending sign-ins and one-time codes live in memory for a few minutes. The /mcp endpoint is stateless: each call builds a fresh tool server. The same tool list is also offered locally over stdio by packages/mcp.",
+  "glossary": [
+    {
+      "explanation": "A check added to OAuth so that only the app that started a sign-in can finish it: the app sends a scrambled secret at the start and the real secret at the end, and SpecKeel checks they match.",
+      "term": "PKCE"
+    },
+    {
+      "explanation": "The server keeps nothing between calls: each request carries everything needed (here the token), so a restart loses nothing.",
+      "term": "Stateless"
+    },
+    {
+      "explanation": "Standard input and output: a way for an agent to talk to a program running on the same computer, instead of over the internet.",
+      "term": "stdio"
+    }
+  ],
+  "id": "MOD-005",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/server/src/remote.ts:65",
+  "status": "approved",
+  "summary": "This part lets an AI agent connect to SpecKeel over the internet: the agent registers itself, a person signs in and picks projects, and the agent gets a token to call the SpecKeel tools.",
+  "tags": [
+    "module",
+    "agents"
+  ],
+  "title": "Agent connection (remote MCP)",
+  "updated_at": "2026-12-16T08:59:18.022Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

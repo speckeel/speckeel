@@ -1,0 +1,51 @@
+{
+  "approved_at": "2026-12-16T08:09:22.415Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "propose-only",
+    "options": [
+      {
+        "cons": [
+          "an outside expert with a reader seat cannot be handed a decision"
+        ],
+        "id": "propose-only",
+        "label": "Propose only: readers may propose and discuss, never approve",
+        "pros": [
+          "approving stays with reviewers and owners, as in the rest of SpecKeel",
+          "simple rule to explain"
+        ]
+      },
+      {
+        "cons": [
+          "a reader can approve a card, which today only reviewers and owners can",
+          "the approve check must look at the assignment, not only the role"
+        ],
+        "id": "either",
+        "label": "Either level: a reader given 'approve' may approve that one card",
+        "pros": [
+          "the owner can hand a decision to anyone they trust, card by card"
+        ]
+      }
+    ],
+    "question": "When a reviewer or owner assigns a reader on a choice card, which levels may they give?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T02:56:42.560Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Agents are left out of the approve level in every option, because INV-001 says agents never approve. The question is only about people with the reader role.",
+  "id": "DEC-026",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's notes on SC-019 and SC-021, 2026-12-16; INV-001 (agents never approve)",
+  "status": "approved",
+  "summary": "Readers and agents can now take part in a choice when a reviewer assigns them on that card; agents can never approve (INV-001), but we need to choose whether a reader may get the approve level or only the propose level.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "Can a reader be given the 'propose and approve' level?",
+  "updated_at": "2026-12-16T08:09:22.415Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

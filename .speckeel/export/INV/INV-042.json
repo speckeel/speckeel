@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T07:51:50.803Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "A reader could change what agents see as left to build, or a wrong mark could be erased with no trace.",
+    "statement": "build_mark refuses with readers-read-only (403) for the reader role. Agents, owners and reviewers may set in-progress or built; owners and reviewers may also set a card back to not-started. Only built needs proof; any mark may carry a short note. Marks are never edited or deleted; the latest one counts."
+  },
+  "created_at": "2026-12-16T07:31:24.737Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Agents do most of the building, so they need to set it; people need to fix a wrong mark. Readers only read. Every mark stays on the timeline, so a wrong claim and its correction are both visible.",
+  "id": "INV-042",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; roles from TERM-017",
+  "status": "approved",
+  "summary": "Agents, reviewers and owners may set a card's build status; readers may not, and a person's correction is kept as the latest mark like any other.",
+  "tags": [
+    "build-status",
+    "access"
+  ],
+  "title": "Who may set a card's build status",
+  "updated_at": "2026-12-16T07:51:50.803Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}
