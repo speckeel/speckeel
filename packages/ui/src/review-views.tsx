@@ -1,7 +1,8 @@
 // Other ways through the same review queue: a list of cards and a compact table, both with search and filters.
 // They share the deck's staged decisions, so you can switch views at any point and nothing is sent until you press Send.
-import { useState } from 'react';
-import type { Row } from './api.ts';
+// Filters and the scroll place are kept for this tab: opening a card and coming back must not start the list over.
+import { useLayoutEffect, useState } from 'react';
+import { active, type Row } from './api.ts';
 import { KIND, KindIcon, KindTag, hueStyle } from './kinds.tsx';
 import { NEED_INFO, failure, picks, type Staged, type Verdict } from './review.tsx';
 import { WordingNote } from './wording.tsx';
@@ -22,7 +23,59 @@ export const saveView = (v: View) => localStorage.setItem(VIEW_KEY, v);
 export type Decision = 'all' | 'open' | Verdict;
 export type ListFilter = { q: string; kind: string; decision: Decision; sort: 'queue' | 'kind' | 'title' };
 export const NO_FILTER: ListFilter = { q: '', kind: '', decision: 'all', sort: 'queue' };
+/** What the list opens on: cards you have not approved, sent back or set aside. */
+export const START_FILTER: ListFilter = { ...NO_FILTER, decision: 'open' };
 const DECISIONS: [Decision, string][] = [['all', 'All'], ['open', 'Not decided'], ['approve', 'Approved'], ['reject', 'Sent back'], ['skip', 'Later']];
+const DECISION_OK = new Set<string>(DECISIONS.map(([d]) => d));
+const SORT_OK = new Set<string>(['queue', 'kind', 'title']);
+
+const scope = () => {
+  try { return active()?.project.id ?? 'none'; } catch { return 'none'; }
+};
+const filterKey = () => `speckeel.review.filters.${scope()}`;
+const scrollKey = () => `speckeel.review.scroll.${scope()}`;
+const memory = new Map<string, string>();
+/** This tab when it exists; a plain map in tests and private mode, where sessionStorage is missing or refuses writes. */
+function readKey(key: string): string | null {
+  try {
+    if (globalThis.sessionStorage) return sessionStorage.getItem(key);
+  } catch { /* private mode */ }
+  return memory.get(key) ?? null;
+}
+function writeKey(key: string, value: string) {
+  try {
+    if (globalThis.sessionStorage) { sessionStorage.setItem(key, value); return; }
+  } catch { /* private mode */ }
+  memory.set(key, value);
+}
+
+export function loadFilter(): ListFilter {
+  try {
+    const p = JSON.parse(readKey(filterKey()) ?? '');
+    return {
+      q: typeof p.q === 'string' ? p.q.slice(0, 200) : '',
+      kind: typeof p.kind === 'string' ? p.kind : '',
+      decision: DECISION_OK.has(p.decision) ? p.decision : 'open',
+      sort: SORT_OK.has(p.sort) ? p.sort : 'queue',
+    };
+  } catch {
+    return START_FILTER;
+  }
+}
+export function saveFilter(f: ListFilter) {
+  writeKey(filterKey(), JSON.stringify(f));
+}
+/** Last place in the list, or null when this tab has not scrolled the list yet. */
+export function peekReviewScroll(): number | null {
+  const raw = readKey(scrollKey());
+  if (raw == null) return null;
+  const y = Number(raw);
+  return Number.isFinite(y) && y >= 0 ? y : null;
+}
+/** Call just before leaving a card link, so a return lands on the same row. */
+export function rememberReviewScroll() {
+  writeKey(scrollKey(), String(typeof window === 'undefined' ? 0 : window.scrollY));
+}
 const MARK: Record<Verdict, string> = { approve: 'Approve', reject: 'Send back', skip: 'Later' };
 
 /** Search (id, title, summary, tags), kind, decision so far, then order. Queue order is the deck's order. */
@@ -71,11 +124,16 @@ export function ViewPick({ view, onPick, compact }: { view: View; onPick: (v: Vi
 function Toolbar({ rows, list, f, set }: { rows: Row[]; list: Staged[]; f: ListFilter; set: (f: ListFilter) => void }) {
   const kinds = [...new Set(rows.map((r) => r.kind))].sort((a, b) => Object.keys(KIND).indexOf(a) - Object.keys(KIND).indexOf(b));
   const n = (kind: string) => rows.filter((r) => r.kind === kind).length;
-  const changed = f.q || f.kind || f.decision !== 'all' || f.sort !== 'queue';
+  const hiding = f.decision === 'open';
+  const changed = f.q || f.kind || !hiding || f.sort !== 'queue';
   return (
     <div className="rtools">
       <label className="sr" htmlFor="rq">Search cards</label>
       <input id="rq" type="search" value={f.q} onChange={(e) => set({ ...f, q: e.target.value })} placeholder="Search title, summary, id…" autoComplete="off" />
+      <label className="hide-decided">
+        <input type="checkbox" checked={hiding} onChange={() => set({ ...f, decision: hiding ? 'all' : 'open' })} />
+        <span>Hide approved, sent back and later</span>
+      </label>
       <fieldset className="filters kind-filters">
         <legend className="sr">Kind</legend>
         <label className="filter"><input type="radio" name="rk" checked={!f.kind} onChange={() => set({ ...f, kind: '' })} />All kinds <b>{rows.length}</b></label>
@@ -95,7 +153,7 @@ function Toolbar({ rows, list, f, set }: { rows: Row[]; list: Staged[]; f: ListF
             <option value="queue">Review order</option><option value="kind">By kind</option><option value="title">By title</option>
           </select>
         </label>
-        {changed && <button type="button" className="quiet" onClick={() => set(NO_FILTER)}>Clear</button>}
+        {changed && <button type="button" className="quiet" onClick={() => set(START_FILTER)}>Clear</button>}
       </div>
     </div>
   );
@@ -116,7 +174,7 @@ function CardList({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
         return (
           <li key={r.id} className={`lcard${d ? ` v-${d.verdict}` : ''}`} style={hueStyle(r.kind)}>
             <p className="lcard-meta"><KindTag kind={r.kind} id={r.id} />{d && <span className="lmark">{MARK[d.verdict]}</span>}</p>
-            <a className="lcard-title" href={`#/r/${r.id}?from=review`}>{r.title}</a>
+            <a className="lcard-title" href={`#/r/${r.id}?from=review`} onClick={rememberReviewScroll}>{r.title}</a>
             {r.summary && <p className="lcard-summary">{r.summary}</p>}
             <WordingNote row={r} />
             {d?.verdict === 'reject' && why(d) && <p className="lcard-why">{why(d)}</p>}
@@ -125,7 +183,7 @@ function CardList({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
               <button className="small secondary no" aria-pressed={d?.verdict === 'reject'} onClick={() => toggle('reject')}>Send back</button>
               <button className="small secondary later" aria-pressed={d?.verdict === 'skip'} onClick={() => toggle('skip')}>Later</button>
               {picks(r.kind)
-                ? <a className="button small yes" href={`#/r/${r.id}?from=review`} aria-pressed={d?.verdict === 'approve'}>{d?.verdict === 'approve' ? 'Decided' : 'Decide'}</a>
+                ? <a className="button small yes" href={`#/r/${r.id}?from=review`} aria-pressed={d?.verdict === 'approve'} onClick={rememberReviewScroll}>{d?.verdict === 'approve' ? 'Decided' : 'Decide'}</a>
                 : <button className="small yes" aria-pressed={d?.verdict === 'approve'} onClick={() => toggle('approve')}>Approve</button>}
             </div>
           </li>
@@ -149,7 +207,7 @@ function Table({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
   const choose = (r: Row, v: string) => {
     if (!v) onUndecide(r.id);
     else if (v === 'reject') onSendBack(r);
-    else if (v === 'approve' && picks(r.kind)) location.hash = `#/r/${r.id}?from=review`;
+    else if (v === 'approve' && picks(r.kind)) { rememberReviewScroll(); location.hash = `#/r/${r.id}?from=review`; }
     else onDecide(r, v as Verdict);
   };
   return (
@@ -178,7 +236,7 @@ function Table({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
                 <td className="pick"><input type="checkbox" checked={shown.includes(r.id)} onChange={() => flip(r.id)} aria-label={`Select ${r.title}`} /></td>
                 <td>
                   <span className="rt-kind"><KindTag kind={r.kind} id={r.id} /></span>
-                  <a className="rt-title" href={`#/r/${r.id}?from=review`}>{r.title}</a>
+                  <a className="rt-title" href={`#/r/${r.id}?from=review`} onClick={rememberReviewScroll}>{r.title}</a>
                   {r.summary && <span className="rt-summary">{r.summary}</span>}
                   {d?.verdict === 'reject' && why(d) && <span className="rt-why">{why(d)}</span>}
                   {d?.error && <span className="error">Not saved. {failure(d).text}{failure(d).open && <> <a href={failure(d).open!.href}>{failure(d).open!.label}</a></>}</span>}
@@ -200,15 +258,25 @@ function Table({ rows, list, onDecide, onUndecide, onSendBack }: Props) {
   );
 }
 
-/** The list and table views with their shared toolbar. Filters live for the visit; the chosen view is remembered. */
-export function ListViews({ view, ...p }: Props & { view: 'list' | 'table' }) {
-  const [f, setF] = useState<ListFilter>(NO_FILTER);
+/** The list and table views with their shared toolbar. Filters and the scroll place last for this tab; the chosen view is remembered. */
+export function ListViews({ view, initial, ...p }: Props & { view: 'list' | 'table'; initial?: ListFilter }) {
+  const [f, setF] = useState<ListFilter>(() => initial ?? loadFilter());
+  const set = (next: ListFilter) => { setF(next); saveFilter(next); };
   const shown = filterRows(p.rows, p.list, f);
+  // Restore after the rows are in the document. The route change also scrolls; it reads the same saved place
+  // and must not run a listener that would overwrite that place with 0 while this list is coming down.
+  useLayoutEffect(() => {
+    const y = peekReviewScroll();
+    if (y) scrollTo(0, y);
+    const save = () => rememberReviewScroll();
+    addEventListener('scroll', save, { passive: true });
+    return () => removeEventListener('scroll', save);
+  }, []);
   return (
     <>
-      <Toolbar rows={p.rows} list={p.list} f={f} set={setF} />
+      <Toolbar rows={p.rows} list={p.list} f={f} set={set} />
       <p className="rcount" aria-live="polite">{shown.length === p.rows.length ? `${p.rows.length} cards` : `${shown.length} of ${p.rows.length} cards`}</p>
-      {!shown.length ? <p className="empty">No card matches. <button className="quiet" onClick={() => setF(NO_FILTER)}>Clear filters</button></p>
+      {!shown.length ? <p className="empty">No card matches. <button className="quiet" onClick={() => set(START_FILTER)}>Clear filters</button></p>
         : view === 'list' ? <CardList {...p} rows={shown} /> : <Table {...p} rows={shown} />}
     </>
   );

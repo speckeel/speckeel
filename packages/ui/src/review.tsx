@@ -101,6 +101,8 @@ export function Sheet({ children, onClose, label }: { children: React.ReactNode;
 }
 
 const KEY = () => `speckeel.deck.${active()!.project.id}.${active()!.id}`;
+/** Last queue for this project, so coming back from a card paints the list before the network answers. */
+const queues = new Map<string, Row[]>();
 /** The staged decisions, shared by the deck and a record opened from it. */
 export const loadStaged = (): Staged[] => JSON.parse(localStorage.getItem(KEY()) ?? '[]');
 export const saveStaged = (l: Staged[]) => localStorage.setItem(KEY(), JSON.stringify(l));
@@ -111,20 +113,23 @@ export const stageOne = (r: Pick<Row, 'id' | 'version' | 'kind' | 'title'>, verd
 const MARK: Record<Verdict, string> = { approve: 'Approve', reject: 'Send back', skip: 'Later' };
 
 export function Deck() {
+  const project = active()?.project.id ?? '';
   const [rows, reload] = useLoad(() => call<Row[]>('find', { status: 'in-review', order: 'leaves', limit: 2000 }), []);
+  if (rows.data) queues.set(project, rows.data);
+  const data = rows.data ?? queues.get(project);
   const [list, setList] = useState<Staged[]>(loadStaged);
   const [feedbackFor, setFeedbackFor] = useState<Row>();
   const [phase, setPhase] = useState<'deck' | 'summary' | 'sending' | 'done'>('deck');
   const [sent, setSent] = useState<ReturnType<typeof tally>>();
   const [view, setView] = useState<View>(loadView);
-  const pickView = (v: View) => { setView(v); saveView(v); };
+  const pickView = (v: View) => { setView(v); saveView(v); if (v === 'swipe') scrollTo(0, 0); };
   const save = (l: Staged[]) => { setList(l); saveStaged(l); };
 
   // Once the queue is known, forget decisions on cards that moved on without us.
   // An approval staged on a conflict cannot save (DEC-010): show it as not saved, with the way to its choice card, before sending.
   useEffect(() => { if (rows.data) save(fresh(list, rows.data).map((d) => stuck(d) && !d.error ? { ...d, error: 'A conflict is decided on its choice card', rule: 'decide-on-choice' } : d)); }, [rows.data]);
 
-  const left = rows.data ? remaining(rows.data, list) : [];
+  const left = data ? remaining(data, list) : [];
   const current = left[0];
   // The first card of a kind this browser has not seen: explain the kind once, before deciding.
   const [explain, setExplain] = useState<string>();
@@ -149,8 +154,8 @@ export function Deck() {
     return () => removeEventListener('keydown', key);
   });
 
-  if (!rows.data) return <Failed error={rows.error} />;
-  const total = rows.data.length;
+  if (!data) return <Failed error={rows.error} />;
+  const total = data.length;
   const t = tally(list);
   const sendable = list.filter((d) => d.verdict !== 'skip' && !stuck(d));
 
@@ -177,7 +182,7 @@ export function Deck() {
     setPhase(failed.length ? 'summary' : 'done');
   };
 
-  if (phase === 'done' && sent) return (
+  if (phase === 'done' && sent && rows.data) return (
     <section className="deck-done">
       <Calm sailing />
       <h1>Sent</h1>
@@ -203,7 +208,7 @@ export function Deck() {
         <span className="count">{list.length} of {total} decided</span>
         <ViewPick view={view} onPick={pickView} />
       </div>
-      <ListViews view={view} rows={rows.data} list={list} onSendBack={setFeedbackFor}
+      <ListViews view={view} rows={data} list={list} onSendBack={setFeedbackFor}
         onDecide={(r, v) => decide(r, v)} onUndecide={(id) => save(unstage(list, id))} />
       {!!list.length && <button className="send-bar sticky" onClick={() => setPhase('summary')}>Review and send {sendable.length || ''}</button>}
       {sendBackSheet}

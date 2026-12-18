@@ -22,6 +22,7 @@ import { ConnectAgent, Connections } from './agents.tsx';
 import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
+import { loadView, peekReviewScroll } from './review-views.tsx';
 import { MapPage, ProjectMap } from './graph.tsx';
 import { Insights } from './insights.tsx';
 import { SpecDoc } from './specs.tsx';
@@ -36,7 +37,13 @@ const useHash = () => {
     // Native View Transitions between pages, skipped when the user asks for less motion.
     const on = () => {
       document.querySelectorAll<HTMLElement>('[popover]:popover-open').forEach((p) => p.hidePopover());
-      const swap = () => { flushSync(() => set(location.hash)); scrollTo(0, 0); };
+      const swap = () => {
+        flushSync(() => set(location.hash));
+        // The review list remembers where you were. Every other page still opens at the top.
+        const route = location.hash.replace(/^#\/?/, '').split('?')[0];
+        const y = route === 'review' && loadView() !== 'swipe' ? peekReviewScroll() : null;
+        scrollTo(0, y ?? 0);
+      };
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
       else swap();
     };

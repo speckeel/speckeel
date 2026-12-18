@@ -210,7 +210,7 @@ describe('Specs document', () => {
 
 describe('Need more info, review views and export levels', async () => {
   const { splitAsks } = await import('../src/review.tsx');
-  const { filterRows, ListViews, NO_FILTER } = await import('../src/review-views.tsx');
+  const { filterRows, ListViews, NO_FILTER, START_FILTER, loadFilter, saveFilter, peekReviewScroll, rememberReviewScroll } = await import('../src/review-views.tsx');
   const { Glossary } = await import('../src/record.tsx');
   const row = (id: string, kind: string, title: string, summary = '', tags: string[] = []) => ({ id, kind, title, summary, status: 'in-review' as const, version: 1, tags });
   const rows = [row('TERM-1', 'TERM', 'Run', 'One execution'), row('INV-1', 'INV', 'Ends once', 'A run ends exactly once', ['engine']), row('DEC-1', 'DEC', 'Queue choice')];
@@ -232,14 +232,30 @@ describe('Need more info, review views and export levels', async () => {
 
   it('list and table show every card with its decision; a DEC links to its options instead of a plain approve', () => {
     const noop = () => {};
-    const list = renderToString(<ListViews view="list" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} />);
+    const list = renderToString(<ListViews view="list" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} initial={NO_FILTER} />);
     expect(list).toContain('3 cards');
     expect(list).toContain('Need more info: What is OIDC?');
     expect(list).toMatch(/href="#\/r\/DEC-1\?from=review"[^>]*>Decide</);
-    const table = renderToString(<ListViews view="table" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} />);
+    const table = renderToString(<ListViews view="table" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} initial={NO_FILTER} />);
     expect(table).toContain('<table class="rtable">');
     expect(table).toContain('Decide…');
     expect((table.match(/<tr class="v-reject"/g) ?? []).length).toBe(1);
+  });
+
+  it('hides decided cards until asked, and keeps the filters for the return from a card', () => {
+    const noop = () => {};
+    expect(loadFilter()).toEqual(START_FILTER);
+    const hidden = renderToString(<ListViews view="list" rows={rows} list={staged} onDecide={noop} onUndecide={noop} onSendBack={noop} />);
+    expect(hidden).toContain('2 of 3 cards');
+    expect(hidden).toContain('Hide approved, sent back and later');
+    expect(hidden).not.toContain('Ends once');
+    expect(hidden).toMatch(/href="#\/r\/DEC-1\?from=review"[^>]*>Decide</);
+    const picked = { ...NO_FILTER, q: 'queue', kind: 'DEC', decision: 'all' as const, sort: 'title' as const };
+    saveFilter(picked);
+    expect(loadFilter()).toEqual(picked);
+    rememberReviewScroll();
+    expect(peekReviewScroll()).toBe(0);
+    saveFilter(START_FILTER);
   });
 
   it('shows the words the agent explained', () => {
