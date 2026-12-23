@@ -34,12 +34,12 @@ The package installs `speckeel` and the short alias `sk`.
 | Command | What it does |
 | --- | --- |
 | `sk init` | Link this repo to a project and write the agent setup |
-| `sk init --local` | Run everything on this machine: a local database and a stdio MCP server |
+| `sk init --local` | Run everything on this machine: a local database and a stdio MCP server. Shows your owner token once |
 | `sk brief "task"` | Show what an agent should know before a task |
 | `sk find --kind TERM` | Search records |
 | `sk show ID` | Show one record with its links |
 | `sk new KIND` | Start a draft |
-| `sk review ID approve` | Approve (or `reject`) a record in review |
+| `sk review ID approve --version N --token T` | Approve (or `reject`) a record in review, as yourself |
 | `sk export` | Write approved records to `.speckeel/export/` |
 | `sk serve` | Run your own SpecKeel server and web app |
 | `sk mcp` | Run the MCP server over stdio |

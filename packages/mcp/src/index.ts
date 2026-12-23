@@ -47,4 +47,4 @@ export function createMcpServer(target: Call | { url: string; token: string }, o
 }
 
 /** The local stdio bridge: tools call the HTTP API with the agent token from env or .speckeel/. */
-export const runStdio = () => createMcpServer(localConn('agent')).connect(new StdioServerTransport());
+export const runStdio = () => createMcpServer(localConn()).connect(new StdioServerTransport());

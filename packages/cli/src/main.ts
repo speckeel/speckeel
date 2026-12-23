@@ -5,7 +5,7 @@ import { hostname } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, rebuild, SKILLS, stableJson, VERSION, type DB } from '@speckeel/core';
+import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, ownerTokenSaved, rebuild, SKILLS, stableJson, VERSION, type DB } from '@speckeel/core';
 
 const DEFAULT_PORT = 4545;
 const HOSTED = 'https://speckeel.trugraph.io';
@@ -63,7 +63,8 @@ async function linkViaBrowser(server: string) {
 
 /**
  * Hosted (default): signs in through the browser and writes config for the server; no database here. --token T skips the
- * browser (CI). --local creates a local database with the project, an owner and an agent. Tokens stay in the untracked secrets file.
+ * browser (CI). --local creates a local database with the project, an owner and an agent. Only an agent's token is saved, in the
+ * untracked secrets file: a person's token is never written into the project folder, where agents can read it (GAP-006).
  */
 async function init() {
   const dir = '.speckeel';
@@ -78,7 +79,9 @@ async function init() {
   writeFileSync(join(dir, 'config.json'), stableJson({ project: name, server, export: { dir: '.speckeel/export', branch: 'speckeel/records' } }));
   writeFileSync(join(dir, 'export', '.gitkeep'), '');
   writeFileSync(join(dir, '.gitignore'), 'speckeel.db*\n.secrets.json\n');
-  writeFileSync(join(dir, '.secrets.json'), stableJson(me ? { [me.role === 'agent' ? 'agent' : 'owner']: token } : addProject(openDb(join(dir, 'speckeel.db')), name)));
+  const made = me ? null : addProject(openDb(join(dir, 'speckeel.db')), name);
+  const agent = made ? made.agent : me!.role === 'agent' ? token : undefined;
+  writeFileSync(join(dir, '.secrets.json'), stableJson(agent ? { agent } : {}));
 
   for (const [skill, text] of Object.entries(SKILLS)) {
     mkdirSync(join('.claude', 'skills', skill), { recursive: true });
@@ -97,6 +100,8 @@ async function init() {
   console.log(local
     ? `Initialised SpecKeel project "${name}"${me ? ` on ${server}.` : '. Start the server with: speckeel serve'}`
     : `Initialised SpecKeel project "${name}" on ${server}. Your agent signs in to ${server}/mcp the first time it uses SpecKeel.`);
+  if (made) console.log(`\nYour owner token, shown only this once:\n\n  ${made.owner}\n\nIt approves cards as you, so keep it outside this folder (a password manager is best). Paste it to sign in to the app at ${server}/app.\nCommands you run here act as the agent. To run one as yourself, add --token with your token.`);
+  if (me && me.role !== 'agent') console.log(`\nThe token you passed is a person's (${me.role}), so it was not saved in this folder. Commands here need --token, or SPECKEEL_TOKEN in your own terminal.`);
 }
 
 function addProject(d: DB, id: string) {
@@ -132,13 +137,15 @@ function bootstrapFromEnv() {
 
 async function startServerLazy() {
   bootstrapFromEnv();
+  warnOwnerToken();
   const { startServer } = await import('@speckeel/server');
   startServer(db(), Number(flag('port') ?? DEFAULT_PORT));
 }
 
 async function main() {
   const [cmd] = positionals;
-  if (values.version || cmd === 'version') return console.log(VERSION);
+  // On its own --version prints the CLI's version; after a command it is the card version the command needs (sk review ID approve --version 3).
+  if ((values.version && !cmd) || cmd === 'version') return console.log(VERSION);
   if (cmd && local[cmd]) return local[cmd]();
   return runOp();
 }
@@ -156,9 +163,21 @@ async function runOp() {
   const pos = positionals.slice(op.cli.split(' ').length);
   const input: Record<string, unknown> = Object.fromEntries((op.args ?? []).map((a, i) => [a, pos[i]]).filter(([, v]) => v !== undefined));
   const { server, token, ...rest } = values;
+  warnOwnerToken();
   for (const [k, v] of Object.entries(rest)) input[k] = parse(v);
-  const conn = server && token ? { url: String(server), token: String(token) } : localConn('owner');
-  print(await callOp(op, op.input.parse(input), conn));
+  const own = !!token || !!process.env.SPECKEEL_TOKEN;
+  if (server && !own) throw new Error('Pass --token with --server: the token saved in this folder belongs to its own server');
+  const conn = localConn({ ...(server ? { url: String(server) } : {}), ...(token ? { token: String(token) } : {}) });
+  print(await callOp(op, op.input.parse(input), conn).catch((e) => {
+    if (!own && PERSON_RULES.includes(e.rule)) e.message += '\nThis ran as the agent this folder is set up for. A person acts as themselves by adding --token with their own token.';
+    throw e;
+  }));
+}
+const PERSON_RULES = ['owner-only', 'humans-only', 'reviewers-only', 'agents-cannot-approve', 'agents-cannot-decide', 'rules-owner-only'];
+
+/** Setups made before GAP-006 was fixed: say so on every command until the person moves their token out. */
+function warnOwnerToken() {
+  if (ownerTokenSaved()) console.error('Warning: .speckeel/.secrets.json still holds the owner\'s token from an earlier version, so any agent with a terminal here can approve as you.\nCopy it somewhere outside this folder, then delete the "owner" line from that file. Commands here no longer use it.');
 }
 
 main().catch((e) => { console.error(e.message); process.exitCode = 1; });
