@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:16.189Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: yolo-on by Baz, then two approve events by the agent marked yolo",
@@ -47,7 +47,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz turns on yolo mode for his Claude Code agent in Project settings, and the agent then approves a promise and decides a choice, both marked as approved by an agent.",
   "tags": [
     "yolo",
@@ -55,7 +55,7 @@
     "agents"
   ],
   "title": "Baz turns on yolo mode and his agent clears the review queue",
-  "updated_at": "2026-12-23T22:53:35.677Z",
+  "updated_at": "2026-12-23T23:24:16.189Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }
