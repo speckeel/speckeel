@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:17:23.931Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "auto-approve (nothing is approved by itself; an agent still makes each call)",
@@ -35,7 +35,7 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Yolo mode is an on/off switch an owner sets for one agent in one project; while it is on, that agent may approve cards and decide choices in review like a reviewer.",
   "tags": [
     "yolo",
@@ -43,7 +43,7 @@
     "agents"
   ],
   "title": "Yolo mode",
-  "updated_at": "2026-12-23T22:53:32.118Z",
+  "updated_at": "2026-12-23T23:17:23.931Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }
