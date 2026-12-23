@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:17:24.205Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "agent connection (that is the sign-in that can cover several projects, TERM-018)",
@@ -30,7 +30,7 @@
   "kind": "TERM",
   "scope": "later",
   "source": "packages/server/src/remote.ts agentId(); packages/core/src/schema.ts identities",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent identity is the name one connected AI tool has in one project, and it is what 'each agent separately' means when an owner sets a permission.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "agents"
   ],
   "title": "Agent identity",
-  "updated_at": "2026-12-23T22:53:32.306Z",
+  "updated_at": "2026-12-23T23:17:24.206Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

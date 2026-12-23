@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:17:24.404Z",
+  "approved_by": "owner",
   "body": {
     "avoid": [
       "auto-approval",
@@ -30,7 +30,7 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "A yolo approval is an approval or a decision that an agent made while its yolo mode was on, and it is always marked as made by an agent.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "timeline"
   ],
   "title": "Yolo approval",
-  "updated_at": "2026-12-23T22:53:32.498Z",
+  "updated_at": "2026-12-23T23:17:24.404Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

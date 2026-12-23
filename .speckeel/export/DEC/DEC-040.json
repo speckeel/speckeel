@@ -1,7 +1,8 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:17:25.006Z",
+  "approved_by": "owner",
   "body": {
+    "chosen": "include-send-back",
     "options": [
       {
         "cons": [
@@ -27,6 +28,7 @@
       }
     ],
     "question": "While yolo mode is on, may the agent send a card back, or only approve and decide?",
+    "reason": "",
     "reversible": true
   },
   "created_at": "2026-12-23T22:47:26.207Z",
@@ -46,14 +48,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24 names approve and decide; packages/core/src/core.ts review(decision 'reject')",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Yolo mode was asked for as approve and decide, and review has a third answer, send back, so we need to choose whether the switch gives that one too.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "May a yolo agent also send cards back?",
-  "updated_at": "2026-12-23T22:53:33.114Z",
+  "updated_at": "2026-12-23T23:17:25.007Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }
