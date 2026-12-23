@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Letting an agent approve cards would quietly let it change who is in the project or which rules apply.",
+    "statement": "While the switch is on, identities.role stays agent and the only calls that change their answer are review and accept_proposal. Whether review includes send back is set by DEC-040. These still refuse the agent as they do today: yolo, member, invite, identity_add, identity_revoke, configure, share links, assign, assignment_cancel, reopen, learned, add_card, wording_request, a comment with changed-my-mind or asks, build_mark not-started, and any write to a RULE card. Solo mode (TERM-020) and the last-owner check (INV-009) ignore agents, whatever their switch says."
+  },
+  "created_at": "2026-12-23T22:48:32.737Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The agent keeps the agent role. It still cannot invite people, change settings or rules, assign someone to a choice, reopen a sent-back card or flag 'changed my mind'. It also does not count as a second reviewer, so a project with one owner stays in solo mode.",
+  "glossary": [
+    {
+      "explanation": "When the project has one owner and no other reviewer, that owner may approve cards they wrote themselves.",
+      "term": "Solo mode"
+    },
+    {
+      "explanation": "Take back a send-back, so the card returns to draft.",
+      "term": "Reopen"
+    },
+    {
+      "explanation": "A flag a reviewer puts on an approved card to ask an agent to propose a change.",
+      "term": "Changed my mind"
+    },
+    {
+      "explanation": "A custom rule an owner writes. SpecKeel enforces it on every write.",
+      "term": "RULE card"
+    }
+  ],
+  "id": "INV-046",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/ops.ts",
+  "status": "draft",
+  "summary": "Yolo mode lets an agent answer cards in review; everything else that only people may do stays with people.",
+  "tags": [
+    "yolo",
+    "access",
+    "review"
+  ],
+  "title": "Yolo mode adds review power and nothing else",
+  "updated_at": "2026-12-23T22:48:32.737Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

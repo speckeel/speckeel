@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "An agent could approve a weaker version of the rule that limits it, or approve its own idea of what the reviewers prefer.",
+    "condition": "Checked after the switch, so an agent with yolo mode off gets the ordinary refusal of INV-045.",
+    "statement": "For an agent with yolo mode on, review() refuses with yolo-not-covered (403) when the card's kind is RULE, when it is a CR whose target is a RULE, when it is a SKILL with source 'learned' or a CR targeting one, and when DEC-039's chosen option leaves the card to people. The card stays in review and the reason names why it needs a person."
+  },
+  "created_at": "2026-12-23T22:48:32.944Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Custom rules are how an owner limits agents, so an agent approving them could loosen its own limits. Learned styles describe what the people in the project like, so a person should say whether they are right. Which other cards stay with people is DEC-039.",
+  "glossary": [
+    {
+      "explanation": "A card only an owner writes that makes SpecKeel refuse or flag certain actions.",
+      "term": "Custom rule (RULE)"
+    },
+    {
+      "explanation": "A SKILL card SpecKeel drafts from the reasons people keep giving when they send cards back.",
+      "term": "Learned style card"
+    },
+    {
+      "explanation": "The only way to change an approved card: it holds the new text and the reason, and applies once approved.",
+      "term": "CR (change request)"
+    }
+  ],
+  "id": "INV-047",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; INV-010, TERM-021",
+  "status": "draft",
+  "summary": "Even with yolo mode on, an agent cannot approve or send back a custom rule, a change to a rule, or a learned style card.",
+  "tags": [
+    "yolo",
+    "review",
+    "security"
+  ],
+  "title": "Rules and learned styles always wait for a person",
+  "updated_at": "2026-12-23T22:48:32.944Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

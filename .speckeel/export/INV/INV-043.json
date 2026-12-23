@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "An agent could give itself the power to approve, or one switch could open review to agents the owner never chose.",
+    "condition": "Applies to every way of calling the server: the app, the HTTP API and the command line.",
+    "statement": "The op yolo (agent id, on true or false) refuses with owner-only (403) unless the actor's role in this project is owner. It refuses with not-found (404) when the id is not an identity of this project, and with invalid-input (400) when that identity's role is not agent. It writes the switch, the owner's id and the time on that one identities row, and one event of type yolo-on or yolo-off naming the agent. Setting it to the value it already has writes nothing. The op has no agent tool (no mcp name), and no other op, connect request, invite, RULE card or git file can change the switch to on."
+  },
+  "created_at": "2026-12-23T22:48:32.054Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Owners already manage agents in Project settings, so this stays with them. An agent cannot flip its own switch or another agent's, a reviewer cannot, and an owner of a different project cannot. There is no 'turn on for all agents' button. Each change is written on the timeline with who made it.",
+  "glossary": [
+    {
+      "explanation": "The role that manages a project: its people, rules, repository and agents.",
+      "term": "Owner"
+    },
+    {
+      "explanation": "One named action the server offers, such as approve a card or invite a person. The app, the command line and agent tools all use the same list.",
+      "term": "op (operation)"
+    },
+    {
+      "explanation": "The way programs call the server directly, without the app.",
+      "term": "HTTP API"
+    }
+  ],
+  "id": "INV-043",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts identities() and revokeIdentity() are owner only today",
+  "status": "draft",
+  "summary": "Only an owner of the project can turn yolo mode on or off, and each change affects exactly one agent in that one project.",
+  "tags": [
+    "yolo",
+    "access",
+    "security"
+  ],
+  "title": "Only an owner turns yolo mode on or off, one agent at a time",
+  "updated_at": "2026-12-23T22:48:32.054Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "An agent would be able to approve in a project whose owner never turned yolo mode on for it, or no longer means to.",
+    "statement": "The switch is false on every new agent identity, and on every identity that exists when the feature ships. It is set to false, with a yolo-off event when it was on, whenever the identity's token is revoked, its connection stops covering the project, a new sign-in replaces its connection, it is given a different token, or its role changes. A server restart that re-applies the same token, and the renewal of a short-lived token inside the same connection, leave it as it is. 'speckeel rebuild' always restores it as false, whatever the export files say."
+  },
+  "created_at": "2026-12-23T22:48:32.351Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "A new sign-in could be a different machine or a different person's hands on the same tool, so the owner turns yolo mode on again if he still wants it. Restarting or updating the server changes nothing. A project rebuilt from its git export starts with every switch off, so nobody can turn one on by editing a file in the repo.",
+  "glossary": [
+    {
+      "explanation": "Cancel an agent's access. Its token stops working at once.",
+      "term": "Revoke"
+    },
+    {
+      "explanation": "The copy of the project's cards and timeline that SpecKeel writes to a branch in your repository.",
+      "term": "Git export"
+    },
+    {
+      "explanation": "A command a person runs to make a project again from its git export.",
+      "term": "Rebuild"
+    },
+    {
+      "explanation": "A token that expires after a while and is renewed automatically, without a new sign-in (chosen in DEC-002).",
+      "term": "Short-lived token"
+    }
+  ],
+  "id": "INV-044",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts issueGrant, setGrantProjects, revokeIdentity; packages/core/src/export.ts rebuild",
+  "status": "draft",
+  "summary": "Every agent starts with yolo mode off, and it goes back to off when the agent is revoked, leaves the project or signs in again.",
+  "tags": [
+    "yolo",
+    "access",
+    "security"
+  ],
+  "title": "Yolo mode starts off and never comes on by itself",
+  "updated_at": "2026-12-23T22:48:32.351Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

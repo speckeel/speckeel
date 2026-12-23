@@ -1,0 +1,65 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "options": [
+      {
+        "cons": [
+          "reasons on simple cards will be repetitive"
+        ],
+        "id": "always",
+        "label": "Yes, every time; without one it is refused (suggested)",
+        "pros": [
+          "you can read down the timeline and see why each card passed"
+        ]
+      },
+      {
+        "cons": [
+          "no record of why a promise or a change was approved"
+        ],
+        "id": "decide-only",
+        "label": "Only when it decides a choice",
+        "pros": [
+          "keeps the reason where it matters most",
+          "less noise on the timeline"
+        ]
+      },
+      {
+        "cons": [
+          "agents may leave it empty, and then nobody can tell why"
+        ],
+        "id": "optional",
+        "label": "No, optional, as for people",
+        "pros": [
+          "one rule for everyone, and INV-021 stays as it is"
+        ]
+      }
+    ],
+    "question": "When an agent with yolo mode on approves, decides or sends back, is a reason required?",
+    "reversible": true
+  },
+  "created_at": "2026-12-23T22:47:26.449Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "For a person the reason is optional, because they can be asked later. An agent's chat may be gone by the time you wonder why it picked an option. I suggest requiring one sentence each time: it costs the agent nothing and it is the only record of why. The reason shows on the card and on the timeline.",
+  "glossary": [
+    {
+      "explanation": "The project's list of everything that happened, newest first: who did what to which card and when.",
+      "term": "Timeline"
+    }
+  ],
+  "id": "DEC-041",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; INV-021",
+  "status": "draft",
+  "summary": "People may approve and decide without writing a reason, so we need to choose whether an agent with yolo mode on must always write one.",
+  "tags": [
+    "yolo",
+    "review",
+    "timeline"
+  ],
+  "title": "Must a yolo agent give a reason?",
+  "updated_at": "2026-12-23T22:47:26.449Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

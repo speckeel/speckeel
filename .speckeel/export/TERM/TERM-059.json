@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "avoid": [
+      "auto-approval",
+      "provisional approval (the card is fully approved)",
+      "self-approved (that is an owner in solo mode, TERM-020)"
+    ],
+    "definition": "An approve event whose actor is an agent identity and whose data carries yolo: true, plus own_work: true when that agent also last changed the card or wrote the accepted proposal. The card's approved_by is the agent identity's id. Its status is the ordinary approved.",
+    "examples": [
+      "on a card: 'Approved by agent-bazokhan-claude-code-3f9a1c (yolo mode)'",
+      "event data: { yolo: true, own_work: true }"
+    ]
+  },
+  "created_at": "2026-12-23T22:47:25.461Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The card is approved like any other, so agents build from it. The mark only tells people that no person has looked at it. The mark stays after yolo mode is turned off or the agent is disconnected.",
+  "glossary": [
+    {
+      "explanation": "One line on the project's timeline saying who did what and when. Events are never changed or deleted.",
+      "term": "Event"
+    },
+    {
+      "explanation": "One person's or agent's suggestion of which option to pick on a choice card, with a reason.",
+      "term": "Proposal"
+    }
+  ],
+  "id": "TERM-059",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "draft",
+  "summary": "A yolo approval is an approval or a decision that an agent made while its yolo mode was on, and it is always marked as made by an agent.",
+  "tags": [
+    "yolo",
+    "review",
+    "timeline"
+  ],
+  "title": "Yolo approval",
+  "updated_at": "2026-12-23T22:47:25.461Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

@@ -1,0 +1,36 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "The advice in every briefing would drift towards what agents say to each other, and people would see it as their own preferences.",
+    "statement": "preferences() ignores approve and reject events whose data.yolo is true, so they change no count, reason, instruction or week total. A reject by an agent never calls learn(). feedback() still lists a card an agent sent back, with next text starting 'Sent back by an agent in yolo mode'; a card sent back by a person keeps today's text."
+  },
+  "created_at": "2026-12-23T22:48:33.551Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "SpecKeel watches why people send cards back and turns repeated reasons into advice for agents. If agents' own reviews counted, agents would be teaching themselves and calling it your taste. When an agent sends a card back, the writer's briefing says an agent did it, not a human.",
+  "glossary": [
+    {
+      "explanation": "The screen that shows how often cards are approved or sent back, and the most common reasons.",
+      "term": "Insights"
+    },
+    {
+      "explanation": "What an agent reads at the start of each task: the approved cards it needs and the cards sent back to it.",
+      "term": "Briefing"
+    }
+  ],
+  "id": "INV-050",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/insight.ts preferences(); packages/core/src/core.ts learn(), feedback()",
+  "status": "draft",
+  "summary": "What agents approve or send back in yolo mode is left out of Insights and of the learned instructions, which describe what people prefer.",
+  "tags": [
+    "yolo",
+    "insights",
+    "agents"
+  ],
+  "title": "Agent reviews never teach the reviewers' style",
+  "updated_at": "2026-12-23T22:48:33.551Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

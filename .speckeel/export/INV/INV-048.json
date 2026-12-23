@@ -1,0 +1,36 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "breaks": "Agents could approve a choice with no option picked, undo a newer change, or ignore a rule the owner wrote for them.",
+    "statement": "After the switch and coverage checks, an agent's review runs the same code as a person's: not-in-review, stale-version, decision-needs-option, proposal-not-open, conflict-outdated, entity-target-not-approved, entity-in-use and the change request's base version all refuse as they do today. applyRules runs with op review and actor_role agent, and a rule whose effect is refuse refuses the call with that rule's id. no-self-approval and own-proposal apply unless DEC-038 allows the agent's own work."
+  },
+  "created_at": "2026-12-23T22:48:33.152Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Yolo mode only answers the question 'may this agent review at all?'. The card must still be in review and at the version the agent read, a choice still needs one of its options, and an old change request still cannot overwrite a newer one. A custom rule that limits agents wins over yolo mode, which is how an owner keeps some cards out of reach.",
+  "glossary": [
+    {
+      "explanation": "A number that goes up each time a card is saved. A review must name the version it looked at, so nobody approves text they have not seen.",
+      "term": "Version"
+    },
+    {
+      "explanation": "The step in the server that checks the owner's custom rules before anything is saved.",
+      "term": "applyRules"
+    }
+  ],
+  "id": "INV-048",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), applyRules()",
+  "status": "draft",
+  "summary": "An agent with yolo mode on meets every check a person meets when approving, and the project's custom rules still stop it.",
+  "tags": [
+    "yolo",
+    "review",
+    "records"
+  ],
+  "title": "Yolo mode skips no other review check",
+  "updated_at": "2026-12-23T22:48:33.152Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

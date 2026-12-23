@@ -1,0 +1,61 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "boundary": "One on/off value per agent identity per project, the owner-only operation that changes it, and the check that reads it inside review and accept_proposal in the records core. It adds no new role, no new card status and no second approval path: an agent with yolo mode on goes through the same review code as a person.",
+    "interfaces": [
+      "planned op yolo (owner only, not offered to agents as a tool): turn it on or off for one agent identity",
+      "existing op review gains an agent tool, kb_review, which the server refuses unless the switch is on",
+      "op identities returns each agent's switch, who changed it and when",
+      "kb_briefing tells the agent whether its yolo mode is on",
+      "app: a Yolo mode switch on each agent's row in Project settings",
+      "app: cards and the timeline show 'Approved by <agent> (yolo mode)'",
+      "texts that say agents can never approve: the connect screen, the public docs, the starter skills and the instructions sent to agents"
+    ],
+    "owns": [
+      "the yolo switch on an agent identity: on or off, who last changed it and when",
+      "the check in the records core that refuses an agent's review while its switch is off",
+      "the list of cards yolo mode never covers",
+      "the yolo mark on approve and send-back events, and how the app shows it",
+      "timeline events yolo-on and yolo-off"
+    ]
+  },
+  "created_at": "2026-12-23T22:46:40.464Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "diagram": "flowchart TD\n  A[Agent asks to approve or decide a card] --> B{Yolo mode on for this agent in this project?}\n  B -- No --> R[Refused, nothing changes]\n  B -- Yes --> C{Card covered by yolo mode?}\n  C -- No --> P[Refused, the card waits for a person]\n  C -- Yes --> D{Normal review checks pass?}\n  D -- No --> E[Refused with the usual reason]\n  D -- Yes --> F[Saved and marked as approved by an agent]",
+  "explain": "Today no agent can approve anything, so every card waits for a person. Yolo mode lets the owner hand that step to one agent he picks and take it back at any time. The switch lives on the server, so an agent cannot turn it on for itself or get past it when it is off. Every approval an agent makes is marked, so it never looks like a person made it. Nothing here exists in code yet.",
+  "glossary": [
+    {
+      "explanation": "An AI tool, such as Claude Code or Cursor, that a person connected to the project. It drafts cards and builds from approved ones.",
+      "term": "Agent"
+    },
+    {
+      "explanation": "Accept a card that is in review, so it becomes the truth agents build from.",
+      "term": "Approve"
+    },
+    {
+      "explanation": "Approve a choice card by picking one of its options.",
+      "term": "Decide"
+    },
+    {
+      "explanation": "The one piece of server code that every change to a card goes through, whichever screen or tool it came from.",
+      "term": "Records core"
+    }
+  ],
+  "id": "MOD-016",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; today packages/core/src/core.ts:957 refuses every agent",
+  "status": "draft",
+  "summary": "This planned part gives an owner one switch per agent in the project's settings: while it is on, that agent may approve cards and decide choices in review, and while it is off, the server refuses it.",
+  "tags": [
+    "module",
+    "yolo",
+    "review",
+    "agents"
+  ],
+  "title": "Yolo mode (agents an owner lets approve and decide)",
+  "updated_at": "2026-12-23T22:46:40.464Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}
