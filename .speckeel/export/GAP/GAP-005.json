@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:21:59.243Z",
+  "approved_by": "owner",
   "body": {
     "description": "identities() reports token: i.token_hash !== null. ensureAgent() creates connected agents with token_hash null, because the grant is the credential. The settings page keeps only agents with i.token true, so connected agents are filtered out like revoked ones. Expected: an agent counts as having access when it has its own token or an active connection covering this project, and its row shows the tool's name and who connected it.",
     "evidence": [
@@ -28,7 +28,7 @@
   "kind": "GAP",
   "scope": "later",
   "source": "packages/ui/src/project-settings.tsx; packages/core/src/core.ts:146",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The Agent tokens list in Project settings shows only agents that hold their own token, so agents connected through the sign-in page never appear there and an owner has no row to manage them on.",
   "tags": [
     "yolo",
@@ -36,7 +36,7 @@
     "settings"
   ],
   "title": "Agents connected by sign-in are missing from Project settings",
-  "updated_at": "2026-12-23T22:53:37.853Z",
+  "updated_at": "2026-12-23T23:21:59.243Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }
