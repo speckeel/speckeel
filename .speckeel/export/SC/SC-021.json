@@ -1,5 +1,5 @@
 {
-  "approved_at": "2026-12-16T07:51:50.963Z",
+  "approved_at": "2026-12-23T23:25:19.550Z",
   "approved_by": "owner",
   "body": {
     "effects": [
@@ -7,7 +7,8 @@
     ],
     "given": [
       "DEC-002 and DEC-003 in review",
-      "owner Baz, reader Omar and a connected agent in the project"
+      "owner Baz, reader Omar and a connected agent in the project",
+      "yolo mode is off for the agent"
     ],
     "level": "engine",
     "then": [
@@ -15,7 +16,7 @@
       "after the assignments, Omar's and the agent's proposals and Omar's reply are saved on DEC-002, the agent's labelled as an agent's",
       "the tries on DEC-003 are refused with not-assigned",
       "the approve-level assignment to the agent is refused with agents-never-approve",
-      "the agent's approval is refused as today (agents never approve)",
+      "the agent's approval is refused with agents-cannot-approve, because its yolo mode is off",
       "Omar can read every proposal and thread on both cards"
     ],
     "when": [
@@ -29,7 +30,13 @@
   },
   "created_at": "2026-12-15T09:18:45.640Z",
   "created_by": "agent-bazokhan-claude-3af426",
-  "explain": "Baz's note: readers and agents can take part when a reviewer or owner assigns them, and assignment is per card so it is always on purpose. An agent can only get the propose level, because agents never approve (INV-001). Whether a reader may get the approve level is choice DEC-026.",
+  "explain": "Baz's note: readers and agents can take part when a reviewer or owner assigns them, and assignment is per card so it is always on purpose. An assignment gives an agent the propose level at most, even when its yolo mode is on. Here yolo mode is off, so the agent cannot approve (INV-001). Whether a reader may get the approve level is choice DEC-026.",
+  "glossary": [
+    {
+      "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+      "term": "Yolo mode"
+    }
+  ],
   "id": "SC-021",
   "kind": "SC",
   "scope": "later",
@@ -41,7 +48,7 @@
     "access"
   ],
   "title": "Readers and agents take part only where they are assigned",
-  "updated_at": "2026-12-16T07:51:50.963Z",
-  "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 6
+  "updated_at": "2026-12-23T23:25:19.551Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 7
 }

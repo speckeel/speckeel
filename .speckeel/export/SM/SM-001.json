@@ -1,5 +1,5 @@
 {
-  "approved_at": "2026-12-16T13:00:21.554Z",
+  "approved_at": "2026-12-23T23:25:19.372Z",
   "approved_by": "owner",
   "body": {
     "states": [
@@ -31,23 +31,23 @@
       {
         "effects": [
           "approved_by and approved_at set",
-          "approve event",
+          "approve event, marked yolo when an agent made it",
           "for a CR: target updated in place, version + 1, apply-change event",
           "git sync runs at once"
         ],
-        "event": "review approve by owner or reviewer",
+        "event": "review approve by owner, reviewer or an agent with yolo mode on",
         "from": "in-review",
-        "guard": "not an agent; not the last changer unless solo mode; DEC needs option; CR target still at base_version",
+        "guard": "an agent only while its yolo mode is on and covers the card; not the last changer unless solo mode, or a yolo agent where DEC-038 allows it; DEC needs option; CR target still at base_version",
         "to": "approved"
       },
       {
         "effects": [
-          "reject event with reasons, note and asks",
-          "learned style check"
+          "reject event with reasons, note and asks, marked yolo when an agent made it",
+          "learned style check, for people's send-backs only"
         ],
         "event": "review reject (send back)",
         "from": "in-review",
-        "guard": "not an agent",
+        "guard": "an agent only while its yolo mode is on, covers the card, and DEC-040 includes send back",
         "to": "rejected"
       },
       {
@@ -100,6 +100,16 @@
   "created_at": "2026-12-15T08:17:37.886Z",
   "created_by": "agent-bazokhan-claude-3af426",
   "explain": "Editing a card in review also sends it back to draft. Withdrawing marks a draft, in-review or sent-back card as rejected with the tag withdrawn. A change request starts directly in review. 'superseded' is listed but nothing moves a card there today (see the decision card on superseded).",
+  "glossary": [
+    {
+      "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+      "term": "Yolo mode"
+    },
+    {
+      "explanation": "What must be true for the move to be allowed.",
+      "term": "Guard"
+    }
+  ],
   "id": "SM-001",
   "kind": "SM",
   "scope": "v1",
@@ -111,7 +121,7 @@
     "lifecycle"
   ],
   "title": "Life cycle of a card",
-  "updated_at": "2026-12-16T13:00:21.554Z",
-  "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 3
+  "updated_at": "2026-12-23T23:25:19.373Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
 }

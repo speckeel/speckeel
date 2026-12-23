@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:19.208Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -32,7 +32,7 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Yolo mode covers deciding, and a conflict is settled by deciding its choice card.",
   "tags": [
     "conflicts",
@@ -40,7 +40,7 @@
     "access"
   ],
   "title": "Change INV-025: Agents file conflicts but never decide or close them",
-  "updated_at": "2026-12-23T22:51:32.325Z",
+  "updated_at": "2026-12-23T23:25:19.208Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

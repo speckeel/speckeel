@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:20.975Z",
+  "approved_by": "owner",
   "body": {
     "boundary": "One on/off value per agent identity per project, the owner-only operation that changes it, and the check that reads it inside review and accept_proposal in the records core. It adds no new role, no new card status and no second approval path: an agent with yolo mode on goes through the same review code as a person.",
     "interfaces": [
@@ -46,7 +46,7 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; today packages/core/src/core.ts:957 refuses every agent",
-  "status": "in-review",
+  "status": "approved",
   "summary": "This planned part gives an owner one switch per agent in the project's settings: while it is on, that agent may approve cards and decide choices in review, and while it is off, the server refuses it.",
   "tags": [
     "module",
@@ -55,7 +55,7 @@
     "agents"
   ],
   "title": "Yolo mode (agents an owner lets approve and decide)",
-  "updated_at": "2026-12-23T22:53:31.933Z",
+  "updated_at": "2026-12-23T23:25:20.975Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }

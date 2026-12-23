@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:18.667Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -32,14 +32,14 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "With yolo mode an agent can be the approver, so this promise must say what happens when it last changed the card.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Change INV-003: Whoever last changed a card cannot approve it",
-  "updated_at": "2026-12-23T22:51:31.584Z",
+  "updated_at": "2026-12-23T23:25:18.667Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

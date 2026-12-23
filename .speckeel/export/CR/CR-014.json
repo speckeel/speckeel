@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:19.019Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 4,
     "diff": {
@@ -31,14 +31,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Keeps the reason optional for people, and leaves it to DEC-041 whether an agent with yolo mode on must give one.",
   "tags": [
     "discussion",
     "review"
   ],
   "title": "Change INV-021: An approved choice always records who proposed and who accepted",
-  "updated_at": "2026-12-23T22:53:38.448Z",
+  "updated_at": "2026-12-23T23:25:19.019Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }

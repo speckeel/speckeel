@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:18.849Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 4,
     "diff": {
@@ -31,14 +31,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent with yolo mode on may decide a choice, so it may also accept a proposal on it.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Change INV-017: Discussions are open to reviewers, owners and people assigned on",
-  "updated_at": "2026-12-23T22:51:31.793Z",
+  "updated_at": "2026-12-23T23:25:18.849Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

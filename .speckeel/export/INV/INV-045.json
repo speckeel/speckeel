@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:20.644Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Turning yolo mode off would be a request the agent could ignore instead of a limit it cannot pass.",
     "condition": "Applies to calls made as an agent identity. A call made with a person's own token or session is that person's call.",
@@ -31,7 +31,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts:957 and :1517 refuse every agent today",
-  "status": "in-review",
+  "status": "approved",
   "summary": "The server checks the agent's switch on every approve, decide and send back, whichever way the call arrives, and refuses it when the switch is off.",
   "tags": [
     "yolo",
@@ -39,7 +39,7 @@
     "security"
   ],
   "title": "With yolo mode off, no route lets an agent approve or decide",
-  "updated_at": "2026-12-23T22:53:33.878Z",
+  "updated_at": "2026-12-23T23:25:20.644Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

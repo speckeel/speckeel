@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:20.110Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 4,
     "diff": {
@@ -63,7 +63,7 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Notes in the chosen option that DEC-038 answers this question for an agent with yolo mode on; the chosen option itself does not change.",
   "tags": [
     "discussion",
@@ -71,7 +71,7 @@
     "access"
   ],
   "title": "Change DEC-005: Can a reviewer accept their own proposal?",
-  "updated_at": "2026-12-23T22:53:39.487Z",
+  "updated_at": "2026-12-23T23:25:20.110Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }
