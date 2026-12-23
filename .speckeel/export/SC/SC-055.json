@@ -1,0 +1,61 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: rule-fired for the third"
+    ],
+    "given": [
+      "yolo mode is on for agent A",
+      "an approved custom rule: agents may not review cards tagged security",
+      "in review, all written by others: a promise at version 4; a choice; a promise tagged security; a change request made against version 3 of a card now at version 5; a change to a custom rule; a learned style card"
+    ],
+    "level": "engine",
+    "then": [
+      "the first is refused with stale-version",
+      "the second is refused with decision-needs-option",
+      "the third is refused with the custom rule's id and its message",
+      "the fourth is refused with stale-version, and the newer text stays",
+      "the fifth and sixth are refused with yolo-not-covered and stay in review for a person",
+      "the seventh is refused with not-in-review",
+      "no card changed"
+    ],
+    "when": [
+      "A approves the promise, sending version 3",
+      "A approves the choice with no option",
+      "A approves the promise tagged security",
+      "A approves the old change request",
+      "A approves the change to the custom rule",
+      "A approves the learned style card",
+      "A approves an ordinary draft that was never submitted"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.220Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Yolo mode opens the door to review; it does not remove the checks behind it. The custom rule here is one Baz can already write today to keep some cards out of agents' reach.",
+  "glossary": [
+    {
+      "explanation": "The refusal you get when the card has changed since you read it.",
+      "term": "stale-version"
+    },
+    {
+      "explanation": "A card SpecKeel drafts from the reasons people keep giving when they send cards back. A person switches it on or off.",
+      "term": "Learned style card"
+    }
+  ],
+  "id": "SC-055",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), applyRules()",
+  "status": "draft",
+  "summary": "With yolo mode on, an agent is still refused when the card changed, when a choice has no option picked, when a custom rule forbids it, and on rules and learned styles.",
+  "tags": [
+    "yolo",
+    "review",
+    "security"
+  ],
+  "title": "A yolo agent still meets the normal review checks",
+  "updated_at": "2026-12-23T22:49:56.220Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

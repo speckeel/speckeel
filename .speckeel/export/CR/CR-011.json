@@ -1,0 +1,41 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "breaks": "An agent could approve cards without any owner having allowed it, and approved cards would no longer mean that a person, or an agent an owner chose, checked them.",
+        "statement": "review() refuses an actor whose role is agent with agents-cannot-approve (agents-cannot-decide on a card that decides a conflict) unless that agent identity's yolo switch is on in this project (INV-045), and refuses readers with readers-read-only."
+      },
+      "explain": "Yolo mode is off for every agent until an owner turns it on, so by default nothing changes: any review call from an agent is refused, whatever the card. With yolo mode on, that one agent may review, within the limits in INV-046, INV-047 and INV-048. Every agent sees the kb_review tool, and the server decides on each call. Readers cannot review, because they cannot write.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ],
+      "summary": "An agent cannot approve, send back or decide a card unless an owner has turned on yolo mode for that agent in that project; owners and reviewers can, and readers cannot.",
+      "title": "Agents never approve or send back unless their yolo mode is on"
+    },
+    "reason": "Baz asked for yolo mode, a switch an owner turns on for one agent so it may approve and decide. This promise says an agent never can, so it must allow agents whose switch is on and keep refusing all others.",
+    "target": "INV-001"
+  },
+  "created_at": "2026-12-23T22:51:31.271Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-011",
+  "kind": "CR",
+  "scope": "v1",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "draft",
+  "summary": "Changes 'an agent can never approve' to 'an agent cannot approve unless an owner turned on yolo mode for it in that project'.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Change INV-001: Agents never approve or send back",
+  "updated_at": "2026-12-23T22:51:52.749Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

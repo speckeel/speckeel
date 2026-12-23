@@ -1,0 +1,47 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "avoid": [
+          "permission",
+          "access level",
+          "admin (that is the server admin)"
+        ],
+        "definition": "identities.role, one of owner, reviewer, agent, reader. Checked in core by ownerOnly, canWrite (refuses readers with readers-read-only), and in review (agents-cannot-approve, unless the agent's yolo switch is on). The yolo switch is a separate value next to the role, not a role.",
+        "examples": [
+          "role: 'reviewer'",
+          "ownerOnly(a, 'invites people')",
+          "readers-read-only"
+        ]
+      },
+      "explain": "Owners run the project (people, invites, rules, repo) and review. Reviewers approve and send back. Agents draft, edit, link and submit; they approve only while an owner has yolo mode on for them, and their role stays agent. Readers only read. A role belongs to one identity in one project, so the same person can be an owner in one project and a reviewer in another.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ]
+    },
+    "reason": "The explanation of roles says agents never approve. Yolo mode lets an owner allow it for one agent without changing its role, and this word should say so.",
+    "target": "TERM-017"
+  },
+  "created_at": "2026-12-23T22:51:33.133Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-019",
+  "kind": "CR",
+  "scope": "v1",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "draft",
+  "summary": "Says that agents approve only while an owner has yolo mode on for them, and that their role stays agent.",
+  "tags": [
+    "access"
+  ],
+  "title": "Change TERM-017: Role",
+  "updated_at": "2026-12-23T22:51:53.765Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

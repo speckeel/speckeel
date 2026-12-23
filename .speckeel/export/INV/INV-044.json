@@ -7,7 +7,7 @@
   },
   "created_at": "2026-12-23T22:48:32.351Z",
   "created_by": "agent-bazokhan-claude-ab38a2",
-  "explain": "A new sign-in could be a different machine or a different person's hands on the same tool, so the owner turns yolo mode on again if he still wants it. Restarting or updating the server changes nothing. A project rebuilt from its git export starts with every switch off, so nobody can turn one on by editing a file in the repo.",
+  "explain": "A new sign-in could be a different machine or a different person's hands on the same tool, so an owner has to turn yolo mode on again. Restarting or updating the server changes nothing. A project rebuilt from its git export starts with every switch off, so nobody can turn one on by editing a file in the repo.",
   "glossary": [
     {
       "explanation": "Cancel an agent's access. Its token stops working at once.",
@@ -38,7 +38,7 @@
     "security"
   ],
   "title": "Yolo mode starts off and never comes on by itself",
-  "updated_at": "2026-12-23T22:48:32.351Z",
+  "updated_at": "2026-12-23T22:50:35.030Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

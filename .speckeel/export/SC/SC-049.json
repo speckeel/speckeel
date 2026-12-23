@@ -1,0 +1,61 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: yolo-on by Baz, then two approve events by the agent marked yolo",
+      "each approval is committed to git at once, as an approval on the site is"
+    ],
+    "given": [
+      "Baz is the owner of the project speckeel, with two connected agents, Claude Code and Cursor, both with yolo mode off",
+      "INV-900 (a promise drafted by Cursor) and DEC-900 (a choice drafted by Cursor, with options keep and expire) are in review, and neither was ever sent back",
+      "no custom rule limits agents"
+    ],
+    "level": "user",
+    "then": [
+      "the Claude Code row shows Yolo mode on, since when and turned on by Baz; the Cursor row still shows it off",
+      "the briefing says yolo mode is on for this agent and which cards still need a person",
+      "INV-900 is approved and shows 'Approved by agent-bazokhan-claude-code-3f9a1c (yolo mode)' with the reason",
+      "DEC-900 is approved with chosen expire, and its decision trail names the agent as the one who accepted",
+      "both cards leave Baz's review queue, and the next briefing gives them to agents as approved"
+    ],
+    "when": [
+      "Baz opens Project settings, Agent tokens, and turns on the Yolo mode switch on the Claude Code row",
+      "a confirm box says 'Claude Code will be able to approve cards and decide choices in speckeel without you. You can turn this off at any time.' and Baz presses Turn on",
+      "Claude Code calls kb_briefing",
+      "Claude Code calls kb_review on INV-900 with approve and a reason, then on DEC-900 with option expire and a reason"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:53.117Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "This is the main path. The confirm step says in plain words what the switch gives, because the agent can act without Baz from then on. Turning it off later takes one tap and no confirmation.",
+  "glossary": [
+    {
+      "explanation": "The cards waiting for someone to approve them or send them back, shown on the Review screen.",
+      "term": "Review queue"
+    },
+    {
+      "explanation": "Made-up card numbers for this story.",
+      "term": "INV-900, DEC-900"
+    },
+    {
+      "explanation": "The planned agent tool for answering a card in review.",
+      "term": "kb_review"
+    }
+  ],
+  "id": "SC-049",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "draft",
+  "summary": "Baz turns on yolo mode for his Claude Code agent in Project settings, and the agent then approves a promise and decides a choice, both marked as approved by an agent.",
+  "tags": [
+    "yolo",
+    "review",
+    "agents"
+  ],
+  "title": "Baz turns on yolo mode and his agent clears the review queue",
+  "updated_at": "2026-12-23T22:50:35.432Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

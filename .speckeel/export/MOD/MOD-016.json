@@ -23,7 +23,7 @@
   "created_at": "2026-12-23T22:46:40.464Z",
   "created_by": "agent-bazokhan-claude-ab38a2",
   "diagram": "flowchart TD\n  A[Agent asks to approve or decide a card] --> B{Yolo mode on for this agent in this project?}\n  B -- No --> R[Refused, nothing changes]\n  B -- Yes --> C{Card covered by yolo mode?}\n  C -- No --> P[Refused, the card waits for a person]\n  C -- Yes --> D{Normal review checks pass?}\n  D -- No --> E[Refused with the usual reason]\n  D -- Yes --> F[Saved and marked as approved by an agent]",
-  "explain": "Today no agent can approve anything, so every card waits for a person. Yolo mode lets the owner hand that step to one agent he picks and take it back at any time. The switch lives on the server, so an agent cannot turn it on for itself or get past it when it is off. Every approval an agent makes is marked, so it never looks like a person made it. Nothing here exists in code yet.",
+  "explain": "Today no agent can approve anything, so every card waits for a person. Yolo mode lets an owner hand that step to one chosen agent and take it back at any time. The switch lives on the server, so an agent cannot turn it on for itself or get past it when it is off. Every approval an agent makes is marked, so it never looks like a person made it. Nothing here exists in code yet.",
   "glossary": [
     {
       "explanation": "An AI tool, such as Claude Code or Cursor, that a person connected to the project. It drafts cards and builds from approved ones.",
@@ -55,7 +55,7 @@
     "agents"
   ],
   "title": "Yolo mode (agents an owner lets approve and decide)",
-  "updated_at": "2026-12-23T22:46:40.464Z",
+  "updated_at": "2026-12-23T22:50:34.427Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

@@ -1,0 +1,44 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 4,
+    "diff": {
+      "body": {
+        "breaks": "Months later nobody could tell who picked an option or who argued for it.",
+        "statement": "Approving a DEC writes the decision trail on the approve event: accepted_by always; proposal, proposal_revision and proposed_by when a proposal id is sent, and its option must equal the approved option; otherwise the comment, if any, is saved as the reason. When accepted_by is an agent, the trail also carries yolo true. A missing or empty reason from a person is never refused; from an agent it is refused only where DEC-041 requires one. Open assignments become closed and other open proposals set-aside in the same transaction."
+      },
+      "explain": "When the accepter picks an option nobody proposed, proposed_by is empty and the reason is the accepter's own note if they wrote one; an empty reason is allowed for people. Whether an agent with yolo mode on must give a reason is DEC-041. Accepting a proposal closes any open assignment on the card and marks every other open proposal set aside.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        },
+        {
+          "explanation": "What a decided choice shows about how it was decided: which option, who proposed it, who accepted it and why.",
+          "term": "Decision trail"
+        }
+      ],
+      "summary": "When a choice card is approved, the approval saves who accepted it and, if it came from a proposal, who proposed it and which revision; a reason is saved when one is given, and people are never required to give one."
+    },
+    "reason": "This promise says a missing reason is never refused. Whether an agent with yolo mode on must give one is the choice in DEC-041, so the promise should keep that freedom for people and leave agents to DEC-041.",
+    "target": "INV-021"
+  },
+  "created_at": "2026-12-23T22:51:32.088Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-014",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "draft",
+  "summary": "Keeps the reason optional for people, and leaves it to DEC-041 whether an agent with yolo mode on must give one.",
+  "tags": [
+    "discussion",
+    "review"
+  ],
+  "title": "Change INV-021: An approved choice always records who proposed and who accepted",
+  "updated_at": "2026-12-23T22:51:52.928Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

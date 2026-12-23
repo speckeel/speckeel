@@ -1,0 +1,51 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: comment by Baz, change request, approve, apply-change"
+    ],
+    "given": [
+      "INV-900 at version 3 shows 'Approved by agent-bazokhan-claude-code-3f9a1c (yolo mode)' and the agent's reason",
+      "yolo mode is still on for that agent"
+    ],
+    "level": "user",
+    "then": [
+      "until then INV-900 stays approved at version 3 with the old text",
+      "afterwards it is at version 4 with limit 10 and names whoever approved the change",
+      "the history still shows version 3, who approved it and why"
+    ],
+    "when": [
+      "Baz opens the card, taps 'Changed my mind' and writes 'the limit is 10, not 20'",
+      "an agent reads its briefing and proposes a change request with the new limit",
+      "the change request is approved, by Baz or by an agent with yolo mode on"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.795Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "A yolo approval can always be corrected the same way as any other approval. The old text stays on the timeline, so nothing the agent approved is lost or hidden.",
+  "glossary": [
+    {
+      "explanation": "A flag on an approved card that asks an agent to propose a change to it. The card stays approved meanwhile.",
+      "term": "Changed my mind"
+    },
+    {
+      "explanation": "The only way to change an approved card: it holds the new text and the reason, and applies once approved.",
+      "term": "Change request"
+    }
+  ],
+  "id": "SC-058",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; TERM-014, SC-004",
+  "status": "draft",
+  "summary": "Baz reads a card marked as approved by an agent, taps 'Changed my mind' with a note, and an agent proposes a change that puts it right.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "Baz disagrees with a card an agent approved",
+  "updated_at": "2026-12-23T22:49:56.795Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

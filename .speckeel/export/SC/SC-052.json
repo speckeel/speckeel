@@ -1,0 +1,52 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "timeline: yolo-off by Baz"
+    ],
+    "given": [
+      "yolo mode is on for Claude Code, which is going through ten cards in review",
+      "it has approved four of them"
+    ],
+    "level": "user",
+    "then": [
+      "the fifth approval is refused with agents-cannot-approve, without a new sign-in or a restart",
+      "the remaining six cards stay in review for Baz",
+      "the four approved cards are still approved and still show 'Approved by ... (yolo mode)'",
+      "the agent can still draft, revise and submit cards as before",
+      "the agent's next briefing says yolo mode is off"
+    ],
+    "when": [
+      "Baz turns the switch off on his phone, with no confirm step",
+      "Claude Code, whose last briefing said yolo mode is on, tries to approve the fifth card"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:55.618Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Turning it off stops new approvals; it does not undo old ones. To take back a card the agent approved, Baz uses 'Changed my mind' on that card.",
+  "glossary": [
+    {
+      "explanation": "A flag on an approved card that asks an agent to propose a change to it.",
+      "term": "Changed my mind"
+    },
+    {
+      "explanation": "What an agent reads at the start of each task.",
+      "term": "Briefing"
+    }
+  ],
+  "id": "SC-052",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "draft",
+  "summary": "Baz turns yolo mode off halfway through an agent's run; the agent's very next approval is refused, and the cards it already approved stay approved with their mark.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "Baz turns yolo mode off while the agent is working",
+  "updated_at": "2026-12-23T22:49:55.618Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

@@ -1,0 +1,57 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [
+      "no yolo-on event"
+    ],
+    "given": [
+      "project speckeel with owner Baz, reviewer Sara and agent A, whose yolo mode is off",
+      "Nour owns another project and has no role in speckeel"
+    ],
+    "level": "engine",
+    "then": [
+      "A, B and Sara are refused with owner-only",
+      "Nour is refused as unauthenticated, having no access to speckeel",
+      "the call on Sara is refused with invalid-input, because she is not an agent",
+      "the call on the revoked agent is refused with invalid-input, because it has no access to turn on",
+      "A's switch is still off, and Sara sees no switch in Project settings"
+    ],
+    "when": [
+      "A sends the yolo op for itself to the HTTP API",
+      "agent B, whose yolo mode is on, sends it for A",
+      "Sara sends it for A",
+      "Nour sends it for A",
+      "Baz sends it for Sara's id instead of an agent's",
+      "Baz sends it for an agent that was revoked"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:55.818Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "It covers the agent trying to help itself, and people who can review but do not manage the project. A reviewer who connected an agent still needs an owner to turn yolo mode on for it.",
+  "glossary": [
+    {
+      "explanation": "A person who may approve cards and send them back, but does not manage the project's people, agents or settings.",
+      "term": "Reviewer"
+    },
+    {
+      "explanation": "An agent whose access an owner cancelled. Its name stays in the history but it can no longer call the server.",
+      "term": "Revoked agent"
+    }
+  ],
+  "id": "SC-053",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "draft",
+  "summary": "An agent, a reviewer and the owner of another project each try to turn yolo mode on and are refused, and the switch stays off.",
+  "tags": [
+    "yolo",
+    "access",
+    "security"
+  ],
+  "title": "Nobody but an owner can flip the switch",
+  "updated_at": "2026-12-23T22:49:55.818Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}

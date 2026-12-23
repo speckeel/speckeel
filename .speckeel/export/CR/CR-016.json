@@ -1,0 +1,134 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "states": [
+          "draft",
+          "in-review",
+          "approved",
+          "rejected",
+          "superseded"
+        ],
+        "transitions": [
+          {
+            "effects": [
+              "version + 1",
+              "submit event"
+            ],
+            "event": "submit",
+            "from": "draft",
+            "guard": "summary is not empty; version matches",
+            "to": "in-review"
+          },
+          {
+            "effects": [
+              "rule effect logged"
+            ],
+            "event": "create or update hits a custom rule with effect require-review",
+            "from": "draft",
+            "to": "in-review"
+          },
+          {
+            "effects": [
+              "approved_by and approved_at set",
+              "approve event, marked yolo when an agent made it",
+              "for a CR: target updated in place, version + 1, apply-change event",
+              "git sync runs at once"
+            ],
+            "event": "review approve by owner, reviewer or an agent with yolo mode on",
+            "from": "in-review",
+            "guard": "an agent only while its yolo mode is on and covers the card; not the last changer unless solo mode, or a yolo agent where DEC-038 allows it; DEC needs option; CR target still at base_version",
+            "to": "approved"
+          },
+          {
+            "effects": [
+              "reject event with reasons, note and asks, marked yolo when an agent made it",
+              "learned style check, for people's send-backs only"
+            ],
+            "event": "review reject (send back)",
+            "from": "in-review",
+            "guard": "an agent only while its yolo mode is on, covers the card, and DEC-040 includes send back",
+            "to": "rejected"
+          },
+          {
+            "effects": [
+              "version + 1"
+            ],
+            "event": "update",
+            "from": "in-review",
+            "to": "draft"
+          },
+          {
+            "effects": [
+              "version + 1",
+              "reopen event when reopened"
+            ],
+            "event": "update by the agent, or reopen by owner or reviewer",
+            "from": "rejected",
+            "to": "draft"
+          },
+          {
+            "effects": [
+              "tag withdrawn",
+              "withdraw event"
+            ],
+            "event": "withdraw by author or owner",
+            "from": "draft",
+            "to": "rejected"
+          },
+          {
+            "effects": [
+              "tag withdrawn",
+              "withdraw event"
+            ],
+            "event": "withdraw by author or owner",
+            "from": "in-review",
+            "to": "rejected"
+          },
+          {
+            "effects": [
+              "fields replaced by the CR diff",
+              "version + 1",
+              "updated_by = CR author"
+            ],
+            "event": "change request approved",
+            "from": "approved",
+            "to": "approved"
+          }
+        ]
+      },
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        },
+        {
+          "explanation": "What must be true for the move to be allowed.",
+          "term": "Guard"
+        }
+      ]
+    },
+    "reason": "The approve and send-back moves say 'not an agent'. With yolo mode, an agent whose switch is on may make them, so the two guards change and nothing else does.",
+    "target": "SM-001"
+  },
+  "created_at": "2026-12-23T22:51:32.527Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The only changes are in the two moves that start from 'in review' and end in 'approved' or 'rejected'.",
+  "id": "CR-016",
+  "kind": "CR",
+  "scope": "v1",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "draft",
+  "summary": "Lets an agent whose yolo mode is on make the approve and send-back moves; every other move of the card stays the same.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Change SM-001: Life cycle of a card",
+  "updated_at": "2026-12-23T22:51:53.156Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

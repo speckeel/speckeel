@@ -1,0 +1,53 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "effects": [],
+    "given": [
+      "yolo mode is on for agent A, and no custom rule limits agents",
+      "a person has sent INV-900 back with the reason 'Missing a case'",
+      "INV-901, by the same writer, was sent back by an agent and never by a person"
+    ],
+    "level": "engine",
+    "then": [
+      "if DEC-039 is 'sent back stays' or 'approved changes stay': approving INV-900 is refused with yolo-not-covered, and it waits in Baz's queue",
+      "if DEC-039 is 'everything': the approval of INV-900 is saved and marked yolo",
+      "if DEC-039 is 'pick kinds': it is saved only when promises are ticked for A",
+      "INV-901 can be approved by A under every option that covers promises",
+      "the later change request can be approved by A, except under 'approved changes stay', because a person approved the card"
+    ],
+    "when": [
+      "A revises INV-900 and submits it",
+      "A tries to approve INV-900",
+      "A approves INV-901 after it was revised and submitted",
+      "Baz approves INV-900, and later a change request on it is submitted"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.985Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "This is where an agent could overrule a person's 'no'. The story lists the outcome for each option of DEC-039, so it holds whichever one is picked.",
+  "glossary": [
+    {
+      "explanation": "The reviewer's 'no': the card returns to its writer with the reasons, to be revised and submitted again.",
+      "term": "Send back"
+    },
+    {
+      "explanation": "The refusal an agent gets when yolo mode is on but this card still needs a person.",
+      "term": "yolo-not-covered"
+    }
+  ],
+  "id": "SC-059",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "draft",
+  "summary": "Baz sends a card back, an agent with yolo mode on revises and submits it, and whether the agent may then approve it follows the choice in DEC-039.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "Baz sends a card back and a yolo agent revises it",
+  "updated_at": "2026-12-23T22:49:56.985Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}
