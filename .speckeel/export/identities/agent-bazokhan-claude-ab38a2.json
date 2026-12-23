@@ -2,5 +2,8 @@
   "created_at": "2026-12-23T03:41:39.910Z",
   "github_login": null,
   "id": "agent-bazokhan-claude-ab38a2",
-  "role": "agent"
+  "role": "agent",
+  "yolo": true,
+  "yolo_at": "2026-12-23T23:52:55.775Z",
+  "yolo_by": "owner"
 }
