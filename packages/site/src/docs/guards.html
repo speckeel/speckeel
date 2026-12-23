@@ -27,7 +27,7 @@
   <tr><th>Role</th><th>Can</th><th>Can't</th></tr>
   <tr><td>Owner</td><td>Everything: edit rules, configure the project, add identities, approve</td><td>Approve their own change while another human reviewer exists</td></tr>
   <tr><td>Reviewer</td><td>Approve, send back, decide, comment, write</td><td>Edit RULE records</td></tr>
-  <tr><td>Agent</td><td>Create drafts, edit drafts, propose changes, submit, withdraw its own unapproved cards, link, log, report runs</td><td>Approve, send back or decide anything</td></tr>
+  <tr><td>Agent</td><td>Create drafts, edit drafts, propose changes, submit, withdraw its own unapproved cards, link, log, report runs</td><td>Approve, send back or decide anything, unless an owner turns on <a href="/docs/security/#yolo">yolo mode</a> for that agent</td></tr>
   <tr><td>Reader</td><td>Read and comment</td><td>Write</td></tr>
 </table>
 
@@ -35,8 +35,11 @@
 <p>Always on. The first column is the <code>rule</code> a refusal carries.</p>
 <table>
   <tr><th>Rule id</th><th>Refuses</th></tr>
-  <tr><td><code>agents-cannot-approve</code></td><td>Approve, reject or decide by an agent</td></tr>
-  <tr><td><code>no-self-approval</code></td><td>Approval by the identity that last changed the record. Solo mode: an owner with no other owner or reviewer may approve, logged with <code>self_approved: true</code></td></tr>
+  <tr><td><code>agents-cannot-approve</code></td><td>Approve or send back by an agent whose yolo mode is off in this project</td></tr>
+  <tr><td><code>agents-cannot-decide</code></td><td>The same, on a card that decides or closes a conflict</td></tr>
+  <tr><td><code>yolo-not-covered</code></td><td>An agent in yolo mode reviewing a custom rule, a learned style or a change to either. These wait for a person</td></tr>
+  <tr><td><code>reason-required</code></td><td>An agent in yolo mode approving, deciding or sending back without a reason in <code>comment</code></td></tr>
+  <tr><td><code>no-self-approval</code></td><td>Approval by the identity that last changed the record. Solo mode: an owner with no other owner or reviewer may approve, logged with <code>self_approved: true</code>. An agent in yolo mode may too, logged with <code>own_work: true</code></td></tr>
   <tr><td><code>approved-frozen</code></td><td>Direct edits to approved records; use a change request</td></tr>
   <tr><td><code>schema-valid</code></td><td>A body that doesn't match its kind's schema</td></tr>
   <tr><td><code>summary-stale</code></td><td>A body change without an updated summary or <code>summary_confirmed: true</code></td></tr>
@@ -67,4 +70,5 @@
   <tr><td><code>require-review</code></td><td>A matching draft goes straight to in-review</td></tr>
   <tr><td><code>notify</code></td><td>The write goes through and the firing is logged on the timeline</td></tr>
 </table>
+<p>Rules hold for agents in yolo mode too. To keep some cards for people, refuse <code>review</code> for <code>actor_role</code> <code>agent</code> on a tag or kind.</p>
 <p>Conditions match on <code>op</code> (create, update, propose, submit, review, link), <code>kind</code>, <code>status</code>, <code>tag</code>, <code>actor_role</code>, and a dotted <code>field</code> with <code>equals</code>, such as <code>body.severity</code> equals <code>critical</code>.</p>

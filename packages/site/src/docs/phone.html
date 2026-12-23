@@ -19,7 +19,7 @@
 <h2>3. Ask for drafts</h2>
 <p>Ask Claude for something concrete, for example:</p>
 <pre><code>Use SpecKeel. Read my repo and draft the glossary: the 10 most important terms, one record each.</code></pre>
-<p>Claude asks SpecKeel what's approved first, then writes <b>draft</b> records. It can't approve anything itself.</p>
+<p>Claude asks SpecKeel what's approved first, then writes <b>draft</b> records. It can't approve anything itself, unless an owner turns on <a href="/docs/security/#yolo">yolo mode</a> for that agent.</p>
 
 <h2>4. Approve</h2>
 <p>Open SpecKeel and tap <b>Review</b>. Read each sentence, then tap <b>Approve</b> or <b>Send back</b> with a reason. Approved records are committed to your repo on the <code>speckeel/records</code> branch, so you can see each one in GitHub.</p>
@@ -28,4 +28,4 @@
 <p>Add SpecKeel to your home screen from the browser's share menu, so it opens like an app.</p></div>
 
 <h2>Stop an agent</h2>
-<p>Owners see every connected agent in SpecKeel: tap the project name at the top, then <b>Settings</b>, then <b>Agent tokens</b>. <b>Revoke</b> stops that agent at once. You can also remove the connector in Claude's settings.</p>
+<p>Owners see every connected agent in SpecKeel: tap the project name at the top, then <b>Settings</b>, then <b>Agent tokens</b>. <b>Revoke</b> stops that agent at once, and the <b>Yolo mode</b> switch on the same row says whether it may approve cards without you (off unless you turn it on). You can also remove the connector in Claude's settings.</p>

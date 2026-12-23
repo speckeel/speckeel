@@ -8,13 +8,13 @@
 <pre><code>npx speckeel init
 npm install -g speckeel     # then: sk find --kind TERM</code></pre>
 <p>Below, <code>sk</code> means either. <code>sk --version</code> prints the version.</p>
-<p>Commands use the token in <code>.speckeel/.secrets.json</code> and the server in <code>.speckeel/config.json</code>. Override with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code>, or <code>--server URL --token T</code> on any command. Fields are passed as <code>--field value</code>; JSON values are parsed.</p>
+<p>Commands use the agent's token in <code>.speckeel/.secrets.json</code> and the server in <code>.speckeel/config.json</code>, so they act as the agent. To act as yourself, for example to approve, add <code>--token T</code> with your own token, or set <code>SPECKEEL_TOKEN</code> in your own terminal. <code>--server URL</code> or <code>SPECKEEL_URL</code> picks another server. Fields are passed as <code>--field value</code>; JSON values are parsed.</p>
 
 <h2>Setup and server</h2>
 <table>
   <tr><th>Command</th><th>Does</th></tr>
   <tr><td><code>init [--repo owner/name] [--token T] [--server URL]</code></td><td>Link this repo (browser sign-in by default) and write config, skills and a <code>.mcp.json</code> for the remote MCP server</td></tr>
-  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and tokens in <code>.speckeel/</code>, stdio MCP in <code>.mcp.json</code></td></tr>
+  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and the agent's token in <code>.speckeel/</code>, stdio MCP in <code>.mcp.json</code>. Shows your owner token once; keep it outside the folder</td></tr>
   <tr><td><code>serve [--db PATH] [--port N]</code></td><td>Run the server and web UI (default port 4545)</td></tr>
   <tr><td><code>mcp</code></td><td>Run the MCP server over stdio</td></tr>
   <tr><td><code>export [--out DIR]</code></td><td>Write the deterministic export (default <code>.speckeel/export</code>)</td></tr>
@@ -35,7 +35,7 @@ npm install -g speckeel     # then: sk find --kind TERM</code></pre>
   <tr><td><code>sk withdraw ID --version N --reason …</code></td><td><code>POST /records/:id/withdraw</code></td><td>Author or owner takes back a draft or in-review card. It becomes rejected, tagged withdrawn</td></tr>
   <tr><td><code>sk unlink A REL B</code></td><td><code>POST /links/remove</code></td><td>Remove a link</td></tr>
   <tr><td><code>sk projects</code></td><td><code>GET /projects</code></td><td>Projects this token may work in</td></tr>
-  <tr><td><code>sk review ID approve|reject --version N [--option O] [--comment …]</code></td><td><code>POST /records/:id/review</code></td><td>Humans only; <code>--option</code> decides a DEC</td></tr>
+  <tr><td><code>sk review ID approve|reject --version N [--option O] [--comment …]</code></td><td><code>POST /records/:id/review</code></td><td>Owners and reviewers; an agent only while its yolo mode is on. <code>--option</code> decides a DEC</td></tr>
   <tr><td><code>sk link A REL B</code></td><td><code>POST /links</code></td><td>Link two records</td></tr>
   <tr><td><code>sk comment ID TEXT</code></td><td><code>POST /records/:id/comments</code></td><td>Comment (any role)</td></tr>
 </table>
@@ -49,6 +49,7 @@ npm install -g speckeel     # then: sk find --kind TERM</code></pre>
   <tr><td><code>sk events [--record ID] [--since ISO]</code></td><td><code>GET /events</code></td><td>Event log, newest first</td></tr>
   <tr><td><code>sk whoami</code></td><td><code>GET /me</code></td><td>Identity, role, project</td></tr>
   <tr><td><code>sk identity add ID ROLE [--github LOGIN]</code></td><td><code>POST /identities</code></td><td>Add a person or agent (owner)</td></tr>
+  <tr><td><code>sk yolo ID on|off</code></td><td><code>POST /identities/:id/yolo</code></td><td>Turn <a href="/docs/security/#yolo">yolo mode</a> on or off for one agent (owner)</td></tr>
 </table>
 <p>Run <code>sk</code> with no arguments for the list with every operation's description.</p>
 

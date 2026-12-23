@@ -33,7 +33,7 @@
 </table>
 <p>The <code>.mcp.json</code> entry has no token in it: each person's agent signs in for itself.</p>
 <div class="depth"><span class="callout-label">Depth: a local stdio server</span>
-<p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <code>.speckeel/</code>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools.</p></div>
+<p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <code>.speckeel/</code>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools. Your own owner token is shown once and not saved in the folder.</p></div>
 
 <h2>The workflow agents get</h2>
 <p>When an agent connects, SpecKeel tells it how to work: call <code>kb_briefing</code> first, build only from approved records, draft a decision or a gap instead of guessing, submit drafts for review. <code>kb_briefing</code> returns the same steps with the records. The two skills are also offered as MCP prompts (<code>sk-workflow</code>, <code>sk-backfill</code>) and resources (<code>speckeel://skills/…</code>), so agents without a skills folder get them too.</p>
@@ -47,7 +47,8 @@
   <tr><td><code>kb_create</code></td><td>Create a draft; the body must match its kind's schema</td></tr>
   <tr><td><code>kb_update</code></td><td>Edit a draft (a body change needs an updated or confirmed summary)</td></tr>
   <tr><td><code>kb_propose_change</code></td><td>Propose a change to an approved record</td></tr>
-  <tr><td><code>kb_submit</code></td><td>Send a draft for human review</td></tr>
+  <tr><td><code>kb_submit</code></td><td>Send a draft for review</td></tr>
+  <tr><td><code>kb_review</code></td><td>Approve, decide or send back a card in review, with a reason. Refused unless an owner turned on yolo mode for this agent in this project; <code>kb_briefing</code> says whether it is on</td></tr>
   <tr><td><code>kb_withdraw</code></td><td>Take back your own draft or in-review card, with a reason. It becomes rejected and tagged withdrawn. It is not deleted.</td></tr>
   <tr><td><code>kb_projects</code></td><td>List every project this connection may work in. Other calls pass <code>project</code> when there is more than one.</td></tr>
   <tr><td><code>kb_link</code></td><td>Link records: implements, verifies, depends-on, supersedes, derived-from, contradicts, involves, constrains (a promise to an entity, with an optional property)</td></tr>
@@ -58,7 +59,7 @@
   <tr><td><code>kb_mark_build</code></td><td>Set how far the code is with an approved card: in progress, or built with proof (a pull request, commit or passing run). <code>kb_search</code> with <code>build: not-started</code> lists what is left</td></tr>
 </table>
 <p>A person can ask for new wording on any card: shorter, clearer, a diagram, an example. The request shows in the briefing's <code>feedback</code> with a <code>wording_request</code> id. Answer it with <code>kb_update</code> (drafts and cards in review, which stay in review) or <code>kb_propose_change</code> (approved cards), passing <code>wording_request</code>. Only wording may change: title, summary, explanation, words explained and <code>diagram</code> (Mermaid text). A change to the details is refused as <code>wording-only</code>.</p>
-<p>There is no approve tool. Approving, sending back and deciding are human-only, enforced by the server.</p>
+<p>Agents cannot approve, send back or decide, unless an owner turns on <a href="/docs/security/#yolo">yolo mode</a> for that agent in that project. The server checks on every call.</p>
 
 <h2>When a write is refused</h2>
 <p>Every refusal names the rule and says how to fix it, so agents correct themselves:</p>

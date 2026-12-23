@@ -1,7 +1,7 @@
 <!-- title: SpecKeel and the standards -->
 <!-- description: Where SpecKeel fits next to the software life cycle (ISO/IEC/IEEE 12207, 29148), ITIL 4 change enablement, decision records, BDD, and today's spec-driven agent tools. -->
 <h1>SpecKeel and the standards</h1>
-<p class="intro">SpecKeel is not a process framework, and using it doesn't make you compliant with any standard. It keeps the approved facts a process depends on, with three controls most standards ask for: a named person approves, every change is recorded, and work traces back to what was approved. This page shows where that fits.</p>
+<p class="intro">SpecKeel is not a process framework, and using it doesn't make you compliant with any standard. It keeps the approved facts a process depends on, with three controls most standards ask for: a named person approves (or an agent an owner allowed, marked as such), every change is recorded, and work traces back to what was approved. This page shows where that fits.</p>
 
 <div class="plain"><span class="callout-label">In plain words</span>
 <p>Standards describe <i>what a good team does</i>: agree on requirements, record decisions, control changes, check the result. SpecKeel is the place where the agreed parts live, so people and agents build from the same approved version.</p></div>
@@ -40,7 +40,7 @@
   <tr><th>12207 process</th><th>What SpecKeel keeps for it</th></tr>
   <tr><td>Stakeholder needs and requirements definition, software requirements definition</td><td>Words (agreed vocabulary), targets with a metric, a number and how to measure it, stories as given / when / then, and journeys across people and screens.</td></tr>
   <tr><td>Architecture and design definition</td><td>Parts with their boundary, what they own and their interfaces; life cycles as states and transitions; promises that must always hold.</td></tr>
-  <tr><td>Decision management</td><td>Choices: the question, options with pros and cons, the chosen option, the reason, and whether it can be reversed. Only a person can decide.</td></tr>
+  <tr><td>Decision management</td><td>Choices: the question, options with pros and cons, the chosen option, the reason, and whether it can be reversed. Only a person can decide, unless an owner turns on <a href="/docs/security/#yolo">yolo mode</a> for an agent.</td></tr>
   <tr><td>Configuration management</td><td>Approved records act as the baseline. They change only through an approved edit, each change gets a new version on the same card, and every approval is committed to your repo.</td></tr>
   <tr><td>Information management</td><td>One store of typed records, each with a sentence for people and detail for agents, plus an append-only timeline of every change.</td></tr>
   <tr><td>Verification</td><td>Agents report story test results per commit (<code>kb_record_run</code>), and gaps record what's missing or broken.</td></tr>
@@ -69,7 +69,7 @@
   <text class="d-s" x="350" y="128">In SpecKeel</text>
   <rect class="d-soft" x="10" y="140" width="150" height="72" rx="12"/><text class="d-t" x="85" y="164">Changed my mind</text><text class="d-s" x="85" y="190">on an approved card</text>
   <rect class="d-soft" x="190" y="140" width="150" height="72" rx="12"/><text class="d-t" x="265" y="164">Edit proposed</text><text class="d-s" x="265" y="190">old and new, a reason</text>
-  <rect class="d-core" x="370" y="140" width="150" height="72" rx="12"/><text class="d-t d-on" x="445" y="164">You approve</text><text class="d-s d-on" x="445" y="190">agents never can</text>
+  <rect class="d-core" x="370" y="140" width="150" height="72" rx="12"/><text class="d-t d-on" x="445" y="164">You approve</text><text class="d-s d-on" x="445" y="190">agents can't by default</text>
   <rect class="d-soft" x="550" y="140" width="140" height="72" rx="12"/><text class="d-t" x="620" y="164">Same card, v+1</text><text class="d-s" x="620" y="190">timeline and git</text>
   <path class="d-line d-ok" d="M160,176 H182"/><polygon class="d-arrow" points="190,176 180,171 180,181"/>
   <path class="d-line d-ok" d="M340,176 H362"/><polygon class="d-arrow" points="370,176 360,171 360,181"/>
@@ -81,11 +81,11 @@
 <table>
   <tr><th>ITIL 4 idea</th><th>In SpecKeel</th></tr>
   <tr><td>Change</td><td>An edit (change request, <code>CR</code>) to an approved card. Drafts and cards in review are edited directly; there is nothing to control yet.</td></tr>
-  <tr><td>Change authority</td><td>Owners and reviewers. Agents can't approve, send back or decide, and you can't approve your own change unless you work alone (solo mode, flagged on the timeline). See <a href="/docs/guards/">Guards, roles and rules</a>.</td></tr>
+  <tr><td>Change authority</td><td>Owners and reviewers. Agents can't approve, send back or decide unless an owner turns on yolo mode for that agent (those approvals are marked), and you can't approve your own change unless you work alone (solo mode, flagged on the timeline). See <a href="/docs/guards/">Guards, roles and rules</a>.</td></tr>
   <tr><td>Assessing risk</td><td>The edit shows the old and new words side by side, with the agent's reason. Custom rules can send sensitive cards straight to review or flag each change on the timeline.</td></tr>
   <tr><td>Change record and audit</td><td>Every step is an event with who, when, and before and after. Approved versions are committed to your repo.</td></tr>
-  <tr><td>Standard changes</td><td>No pre-approved changes to approved cards: every edit is reviewed. Custom rules can refuse some agent writes outright.</td></tr>
-  <tr><td>Emergency changes</td><td>No separate path. A person approves every edit, however urgent.</td></tr>
+  <tr><td>Standard changes</td><td>No pre-approved changes to approved cards: every edit is reviewed, by a person or by an agent an owner turned on yolo mode for. Custom rules can refuse some agent writes outright.</td></tr>
+  <tr><td>Emergency changes</td><td>No separate path. A person, or an agent an owner turned on yolo mode for, approves every edit, however urgent.</td></tr>
 </table>
 <p>The whole cycle, animated, is in <a href="/docs/change-cycle/">How an approved card changes</a>.</p>
 
@@ -109,7 +109,7 @@
   <tr><th></th><th>Spec files (Spec Kit, Kiro)</th><th>SpecKeel</th></tr>
   <tr><td>Unit of review</td><td>A whole document per phase</td><td>One small card at a time, each approved on its own</td></tr>
   <tr><td>Shape</td><td>Markdown with conventions</td><td>Fifteen typed kinds, checked on every save</td></tr>
-  <tr><td>Who approves</td><td>Whoever edits or merges the files</td><td>Owners and reviewers only; agents are refused in code</td></tr>
+  <tr><td>Who approves</td><td>Whoever edits or merges the files</td><td>Owners and reviewers; agents are refused in code unless an owner turns on yolo mode for that agent</td></tr>
   <tr><td>Later changes</td><td>Edit the file</td><td>An edit card you approve; same card, next version, history kept</td></tr>
   <tr><td>How agents read it</td><td>Files in the repo and agent instructions</td><td>A briefing over MCP with only approved cards, plus your feedback</td></tr>
   <tr><td>Where it lives</td><td>Your repo</td><td>SpecKeel's database, exported to your repo</td></tr>

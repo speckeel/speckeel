@@ -33,4 +33,4 @@ npx speckeel init</code></pre>
 <p>Set <code>--branch</code> to your default branch to commit records there directly instead of through one rolling pull request.</p>
 
 <h2>Trying it without a server</h2>
-<p>For a local trial, <code>npx speckeel init --local</code> creates a SQLite database in <code>.speckeel/</code> with an owner and an agent token, and <code>npx speckeel serve</code> runs the web UI on <code>http://localhost:4545</code>.</p>
+<p>For a local trial, <code>npx speckeel init --local</code> creates a SQLite database in <code>.speckeel/</code> and shows your owner token once (keep it outside the folder; only the agent's token is saved there). Then <code>npx speckeel serve</code> runs the web UI on <code>http://localhost:4545</code>.</p>

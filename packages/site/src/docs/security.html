@@ -1,14 +1,14 @@
 <!-- title: Security model -->
 <!-- description: Who can read and write what, how sessions and tokens work, what GitHub access SpecKeel holds, and what isn't covered yet. -->
 <h1>Security model</h1>
-<p class="intro">Short version: each project is closed to everyone you didn't add, agents can never approve, every change is logged, and your records live in your own repo.</p>
+<p class="intro">Short version: each project is closed to everyone you didn't add, agents can't approve unless an owner turns on <a href="#yolo">yolo mode</a> for that agent, every change is logged, and your records live in your own repo.</p>
 
 <h2>Identities and scope</h2>
 <ul>
   <li>Every identity belongs to <b>one project</b> and has one role. Every row in the database carries a <code>project_id</code>, and the caller's project scopes every query.</li>
   <li>People sign in with GitHub; a GitHub login maps to the identities that carry it, across projects.</li>
   <li>Agents and scripts use bearer tokens: random 192-bit values (<code>sk_…</code>), stored only as SHA-256 hashes and shown once.</li>
-  <li>Each machine that runs <code>init</code> gets its own agent token, kept in the git-ignored <code>.speckeel/.secrets.json</code>.</li>
+  <li>Each machine that runs <code>init</code> gets its own agent token, kept in the git-ignored <code>.speckeel/.secrets.json</code>. A person's token is never written there: <code>init --local</code> shows the owner's once, and commands run in the folder act as the agent unless you pass your own with <code>--token</code>.</li>
 </ul>
 
 <h2>Read-only links</h2>
@@ -36,11 +36,23 @@
   <li>Clients register themselves (RFC 7591). Registrations aren't stored: the client id is the registration, sealed with AES-256-GCM under <code>SESSION_SECRET</code>. Redirects must be HTTPS, a loopback <code>http</code> address, or <code>cursor://</code> / <code>vscode://</code>.</li>
   <li>PKCE with S256 is required. Codes are single use, expire after 5 minutes and are bound to the client, the redirect and the resource.</li>
   <li>Only a signed-in owner or reviewer of the project can tap <b>Allow</b>. The consent page names the app and where it sends you back. Projects start unchecked, except the one named by the MCP resource URL.</li>
-  <li>Each approval creates one connection per person and app, with one token. The connection covers every project ticked on the consent page, and in each of them it acts as one agent identity, such as <code>agent-alice-claude-code-3f2a1c</code>. Connecting the same app again replaces the old connection and its token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve.</li>
+  <li>Each approval creates one connection per person and app, with one token. The connection covers every project ticked on the consent page, and in each of them it acts as one agent identity, such as <code>agent-alice-claude-code-3f2a1c</code>. Connecting the same app again replaces the old connection and its token. The timeline records who connected it. Agents never get more than the agent role, so they can't approve unless an owner turns on yolo mode for them.</li>
   <li>The single scope is <code>speckeel</code>: the agent role in each project the connection covers, and nothing outside them. A leaked token reaches every project ticked when it was approved, so tick only the projects the agent needs, and revoke the connection if a token leaks.</li>
   <li>Revoking: owners revoke any token in the app under Project settings, Agent tokens (<code>sk identity revoke ID</code>); a client can revoke its own at <code>/oauth/revoke</code> (RFC 7009). Revocation takes effect on the next request.</li>
   <li>Existing tokens keep working: <code>/mcp</code> accepts any agent token as a bearer token.</li>
 </ul>
+
+<h2 id="yolo">Yolo mode: letting one agent approve</h2>
+<p>By default the server refuses every approve, decide and send back from an agent. An owner can lift that for one agent in one project, with the <b>Yolo mode</b> switch on the agent's row in Project settings, Agent tokens.</p>
+<ul>
+  <li><b>Who can turn it on:</b> only an owner of that project. No agent has a tool for it, and an agent, a reviewer or another project's owner is refused.</li>
+  <li><b>It starts off</b> for every agent, and goes back to off when the agent signs in again, is revoked, gets a new token or role, or its connection stops covering the project. Rebuilding a project from its export leaves it off too.</li>
+  <li><b>Turning it off works at once.</b> The server reads the switch from the database each time it saves a review, so the agent's very next approval is refused. What it already approved stays approved, with its mark.</li>
+  <li><b>What it adds:</b> approving, deciding and sending back cards in review, the agent's own included. It must give a reason every time. Your custom rules and the version checks still apply.</li>
+  <li><b>What it never covers:</b> custom rules, learned styles and changes to either wait for a person. Members, invites, tokens, settings and the switch itself stay with people.</li>
+  <li><b>What you see:</b> each card shows <i>Approved by agent-… (yolo mode)</i>, with <i>own work</i> when that agent last changed the card itself, on the card, its history, the timeline and the full export.</li>
+</ul>
+<div class="warn"><p>The switch limits agents that act as themselves. An agent that holds a person's token, or uses a browser signed in as a person, acts as that person, and SpecKeel can't tell the difference. Keep your own token and signed-in browser away from agents.</p></div>
 
 <h2>GitHub access</h2>
 <ul>
@@ -54,7 +66,7 @@
 <h2>Integrity</h2>
 <ul>
   <li>All writes go through one core: schema validation, <a href="/docs/guards/">guards</a> and your rules run before anything is stored, whatever the interface.</li>
-  <li>Approval is human-only and four-eyes when there's more than one human; solo self-approvals are marked.</li>
+  <li>Approval is for people, and four-eyes when there's more than one; solo self-approvals are marked. Agents can't approve unless an owner turns on yolo mode for that agent, and those approvals are marked too.</li>
   <li>The event log is append-only and records field-level before and after values. It's exported to git, so history survives the server.</li>
   <li>Optimistic versioning: a write based on an outdated read is refused, never merged silently.</li>
 </ul>
@@ -68,6 +80,7 @@
   <li>The hosted server is one SQLite database for all projects; isolation is by <code>project_id</code> in code, not separate databases.</li>
   <li>Tokens don't expire and there are no refresh tokens; a token works until it's revoked. Signing in again with the same app registration replaces its token; revoke the ones you no longer use.</li>
   <li>Exports include identity names and roles and the event log, so anyone who can read your repo can read your records' history.</li>
+  <li>A local trial (<code>init --local</code>) keeps its database file in the project folder. An agent with a terminal there can change that file directly, so roles and yolo mode hold only against agents that use SpecKeel's tools. On a server, agents never reach the database.</li>
   <li>Local Claude Code hooks that stop agents writing <code>.speckeel/export/</code> directly, and a CI check for hand edits, aren't generated yet.</li>
 </ul>
 </div>
