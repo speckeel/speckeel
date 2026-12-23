@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:16.755Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -37,7 +37,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts resolveActor()",
-  "status": "in-review",
+  "status": "approved",
   "summary": "With yolo mode on for Claude Code in one project, Cursor is still refused there, and Claude Code itself is still refused in another project.",
   "tags": [
     "yolo",
@@ -45,7 +45,7 @@
     "agents"
   ],
   "title": "Yolo mode for one agent leaves every other agent off",
-  "updated_at": "2026-12-23T22:53:36.078Z",
+  "updated_at": "2026-12-23T23:24:16.755Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

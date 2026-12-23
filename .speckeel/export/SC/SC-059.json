@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:18.227Z",
+  "approved_by": "owner",
   "body": {
     "effects": [],
     "given": [
@@ -40,14 +40,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz sends a card back, an agent with yolo mode on revises and submits it, and whether the agent may then approve it follows the choice in DEC-039.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "Baz sends a card back and a yolo agent revises it",
-  "updated_at": "2026-12-23T22:53:37.663Z",
+  "updated_at": "2026-12-23T23:24:18.227Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

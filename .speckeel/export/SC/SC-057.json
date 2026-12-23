@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:17.837Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: conflict-decided, apply-change and conflict-resolved, the first two marked yolo with A as the actor"
@@ -41,7 +41,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; INV-025, SM-010",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent with yolo mode on decides which of two disagreeing cards is right and approves the follow-up change, and the conflict closes with both steps marked as made by an agent.",
   "tags": [
     "yolo",
@@ -49,7 +49,7 @@
     "review"
   ],
   "title": "A yolo agent decides a conflict between two approved cards",
-  "updated_at": "2026-12-23T22:53:37.258Z",
+  "updated_at": "2026-12-23T23:24:17.837Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }

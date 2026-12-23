@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:16.916Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: yolo-off by Baz"
@@ -39,14 +39,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Baz turns yolo mode off halfway through an agent's run; the agent's very next approval is refused, and the cards it already approved stay approved with their mark.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "Baz turns yolo mode off while the agent is working",
-  "updated_at": "2026-12-23T22:53:36.277Z",
+  "updated_at": "2026-12-23T23:24:16.916Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

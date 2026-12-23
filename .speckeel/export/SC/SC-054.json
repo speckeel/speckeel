@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:24:17.284Z",
+  "approved_by": "owner",
   "body": {
     "effects": [
       "timeline: a yolo-off event naming the cause each time it went from on to off"
@@ -42,7 +42,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts setGrantProjects(), issueGrant(); packages/core/src/export.ts rebuild()",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Signing in again, taking a project off a connection and adding it back, or rebuilding a project from git all leave yolo mode off until an owner turns it on again; a server restart does not touch it.",
   "tags": [
     "yolo",
@@ -50,7 +50,7 @@
     "security"
   ],
   "title": "A reconnected, re-added or restored agent starts with yolo mode off",
-  "updated_at": "2026-12-23T22:53:36.675Z",
+  "updated_at": "2026-12-23T23:24:17.284Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }
