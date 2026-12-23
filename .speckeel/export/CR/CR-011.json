@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:25:18.381Z",
+  "approved_by": "owner",
   "body": {
     "base_version": 3,
     "diff": {
@@ -28,14 +28,14 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Changes 'an agent can never approve' to 'an agent cannot approve unless an owner turned on yolo mode for it in that project'.",
   "tags": [
     "review",
     "access"
   ],
   "title": "Change INV-001: Agents never approve or send back",
-  "updated_at": "2026-12-23T22:53:38.252Z",
+  "updated_at": "2026-12-23T23:25:18.382Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }
