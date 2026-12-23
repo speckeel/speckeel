@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:21:59.995Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent could give itself the power to approve, or one switch could open review to agents the owner never chose.",
     "condition": "Applies to every way of calling the server: the app, the HTTP API and the command line.",
@@ -27,7 +27,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts identities() and revokeIdentity() are owner only today",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Only an owner of the project can turn yolo mode on or off, and each change affects exactly one agent in that one project.",
   "tags": [
     "yolo",
@@ -35,7 +35,7 @@
     "security"
   ],
   "title": "Only an owner turns yolo mode on or off, one agent at a time",
-  "updated_at": "2026-12-23T22:53:33.501Z",
+  "updated_at": "2026-12-23T23:21:59.995Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }

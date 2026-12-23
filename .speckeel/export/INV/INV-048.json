@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:22:00.517Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Agents could approve a choice with no option picked, undo a newer change, or ignore a rule the owner wrote for them.",
     "statement": "After the switch and coverage checks, an agent's review runs the same code as a person's: not-in-review, stale-version, decision-needs-option, proposal-not-open, conflict-outdated, entity-target-not-approved, entity-in-use and the change request's base version all refuse as they do today. applyRules runs with op review and actor_role agent, and a rule whose effect is refuse refuses the call with that rule's id. no-self-approval and own-proposal apply unless DEC-038 allows the agent's own work."
@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), applyRules()",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent with yolo mode on meets every check a person meets when approving, and the project's custom rules still stop it.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "records"
   ],
   "title": "Yolo mode skips no other review check",
-  "updated_at": "2026-12-23T22:53:34.462Z",
+  "updated_at": "2026-12-23T23:22:00.517Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

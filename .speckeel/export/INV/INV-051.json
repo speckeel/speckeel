@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:22:01.078Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent with yolo mode on would keep waiting for a person, or one with it off would keep trying calls that are refused.",
     "statement": "briefing() returns yolo: { on: true or false } for an agent actor, read at that moment. When on, the workflow lines that say only humans approve and only people decide are replaced by lines saying that this agent may approve and decide cards in review with kb_review, which cards still need a person, and that an owner can turn it off at any time. When off, the workflow text stays as it is today. The tool kb_review is listed for every agent, and its description says it is refused unless an owner turned on yolo mode for this agent in this project."
@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/skills.ts WORKFLOW, packages/core/src/ops.ts briefing",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Each briefing says whether yolo mode is on for the agent asking, so it knows if it may approve or must leave cards for a person.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "agents"
   ],
   "title": "The briefing tells an agent whether its yolo mode is on",
-  "updated_at": "2026-12-23T22:53:35.079Z",
+  "updated_at": "2026-12-23T23:22:01.078Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

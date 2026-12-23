@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:22:00.168Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent would be able to approve in a project whose owner never turned yolo mode on for it, or no longer means to.",
     "statement": "The switch is false on every new agent identity, and on every identity that exists when the feature ships. It is set to false, with a yolo-off event when it was on, whenever the identity's token is revoked, its connection stops covering the project, a new sign-in replaces its connection, it is given a different token, or its role changes. A server restart that re-applies the same token, and the renewal of a short-lived token inside the same connection, leave it as it is. 'speckeel rebuild' always restores it as false, whatever the export files say."
@@ -30,7 +30,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts issueGrant, setGrantProjects, revokeIdentity; packages/core/src/export.ts rebuild",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every agent starts with yolo mode off, and it goes back to off when the agent is revoked, leaves the project or signs in again.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "security"
   ],
   "title": "Yolo mode starts off and never comes on by itself",
-  "updated_at": "2026-12-23T22:53:33.688Z",
+  "updated_at": "2026-12-23T23:22:00.168Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 3
+  "version": 4
 }

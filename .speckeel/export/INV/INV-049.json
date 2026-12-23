@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:22:00.702Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "Nobody could tell which approved cards a person has looked at, so a wrong card would be trusted as if someone had checked it.",
     "statement": "Every approve, apply-change, reject, conflict-decided and conflict-dismissed event written by an agent carries data.yolo true, the agent identity as actor, and own_work true when that agent last changed the card or wrote the accepted proposal. approved_by is the agent identity's id. The card page, the card's history, the timeline, the decision trail and the full export level show 'Approved by <agent id> (yolo mode)', with 'own work' when it applies. The words come from the saved event, never from the current state of the switch. When DEC-041 requires a reason, a review without one is refused with reason-required (400)."
@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/ui/src/record.tsx, packages/ui/src/specs.tsx show approved_by today",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Every approve, decide or send back an agent makes in yolo mode is recorded and shown as made by that agent, for good.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "review"
   ],
   "title": "An agent's review always shows that an agent made it",
-  "updated_at": "2026-12-23T22:53:34.657Z",
+  "updated_at": "2026-12-23T23:22:00.702Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

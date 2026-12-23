@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:21:59.840Z",
+  "approved_by": "owner",
   "body": {
     "states": [
       "off",
@@ -57,14 +57,14 @@
   "kind": "SM",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "An agent's yolo switch starts off, goes on only when an owner turns it on, and goes off when an owner turns it off or when the agent is revoked, leaves the project or signs in again.",
   "tags": [
     "yolo",
     "lifecycle"
   ],
   "title": "Life cycle of an agent's yolo switch",
-  "updated_at": "2026-12-23T22:53:35.479Z",
+  "updated_at": "2026-12-23T23:21:59.841Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

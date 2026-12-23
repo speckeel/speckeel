@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-23T23:22:00.356Z",
+  "approved_by": "owner",
   "body": {
     "breaks": "An agent could approve a weaker version of the rule that limits it, or approve its own idea of what the reviewers prefer.",
     "condition": "Checked after the switch, so an agent with yolo mode off gets the ordinary refusal of INV-045.",
@@ -27,7 +27,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; INV-010, TERM-021",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Even with yolo mode on, an agent cannot approve or send back a custom rule, a change to a rule, or a learned style card.",
   "tags": [
     "yolo",
@@ -35,7 +35,7 @@
     "security"
   ],
   "title": "Rules and learned styles always wait for a person",
-  "updated_at": "2026-12-23T22:53:34.264Z",
+  "updated_at": "2026-12-23T23:22:00.356Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

@@ -2234,3 +2234,13 @@
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-23T23:18:29.070Z","data":{"conclusion":"success","sha":"0c02e82c7e1159d4fd220e727bb8d4b3167273cb","url":"https://github.com/speckeel/speckeel/actions/runs/51461905163"},"from_version":null,"id":2234,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"github:speckeel-sync[bot]","at":"2026-12-23T23:18:36.141Z","data":{"conclusion":"success","sha":"7dea9ce83c7f3f5cc8ad72cc3412a60253d3e51e","url":"https://github.com/speckeel/speckeel/actions/runs/51461876491"},"from_version":null,"id":2235,"reason":"ci success on speckeel/records","record_id":null,"to_version":null,"type":"git-ci"}
 {"actor":"owner","at":"2026-12-23T23:21:59.250Z","data":null,"from_version":2,"id":2236,"reason":"","record_id":"GAP-005","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:21:59.643Z","data":null,"from_version":2,"id":2237,"reason":"","record_id":"GAP-006","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:21:59.842Z","data":null,"from_version":2,"id":2238,"reason":"","record_id":"SM-012","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:21:59.997Z","data":null,"from_version":3,"id":2239,"reason":"","record_id":"INV-043","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:00.170Z","data":null,"from_version":3,"id":2240,"reason":"","record_id":"INV-044","to_version":4,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:00.359Z","data":null,"from_version":2,"id":2241,"reason":"","record_id":"INV-047","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:00.519Z","data":null,"from_version":2,"id":2242,"reason":"","record_id":"INV-048","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:00.705Z","data":null,"from_version":2,"id":2243,"reason":"","record_id":"INV-049","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:00.892Z","data":null,"from_version":2,"id":2244,"reason":"","record_id":"INV-050","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:01.079Z","data":null,"from_version":2,"id":2245,"reason":"","record_id":"INV-051","to_version":3,"type":"approve"}
+{"actor":"owner","at":"2026-12-23T23:22:01.258Z","data":null,"from_version":2,"id":2246,"reason":"","record_id":"INV-052","to_version":3,"type":"approve"}
