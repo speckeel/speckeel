@@ -11,7 +11,7 @@ import * as schema from './schema.ts';
 import { projects, records, links, events, identities, runs, invites, grants, grantProjects, shareLinks, buildMarks, wordingRequests, assignments, proposals, proposalRevisions, threads, replies, discussionSeen } from './schema.ts';
 import { shareTokenHash } from './share.ts';
 import { ADD_KINDS, BUILD_KINDS, diagram as diagramSchema, isHttpsUrl, KINDS, NEED_INFO, WORDING_FIELDS, type BuildState, type WordingType, SHARE_KINDS, SHARE_MAX_DAYS, SHARE_MAX_OPEN, SHARE_PREFIX, glossary as glossarySchema, type Kind, type Role, type ShareLevel, ruleBody } from './kinds.ts';
-import { WORKFLOW } from './skills.ts';
+import { WORKFLOW, YOLO_WORKFLOW } from './skills.ts';
 import { entityShapeProblems, type Entity } from './entity.ts';
 import { fieldText, fingerprint, isNotAConflict, OPEN_STATES, readConflict, type Conflict, type ConflictState } from './conflict.ts';
 import { flowPathProblems, flowShapeProblems, isNewShape, journeySchema, oldFlowSchema, parseRef, readJourney, REF_KINDS, stepName, toJourney } from './flow.ts';
@@ -67,11 +67,46 @@ export function createProject(db: DB, id: string, name = id) {
   return { id, name };
 }
 
+type EventRow = Omit<typeof events.$inferInsert, 'at' | 'id' | 'project_id'>;
+/** Appends one event to a project's timeline, inside the caller's transaction when there is one. */
+export function logEvent(tx: DB, project: string, e: EventRow) {
+  const { n } = tx.select({ n: sql<number>`coalesce(max(${events.id}), 0)` }).from(events).where(eq(events.project_id, project)).get()!;
+  tx.insert(events).values({ project_id: project, id: n + 1, at: now(), ...e }).run();
+}
+
+// ---- MOD-016: yolo mode. One switch per agent identity per project; review() reads it (INV-045). ----
+const identityRow = (db: DB, project: string, id: string) =>
+  db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.id, id))).get();
+/** The connections that let this agent into this project now: the person who made each may still connect agents here. */
+const agentConnections = (db: DB, project: string, id: string) =>
+  db.select({ client: grants.client_name, login: grants.login }).from(grantProjects).innerJoin(grants, eq(grants.id, grantProjects.grant_id))
+    .where(and(eq(grantProjects.project_id, project), eq(grantProjects.identity_id, id))).all().filter((g) => mayConnect(db, g.login, project));
+/** GAP-005: an agent has access with a token of its own or through a connection that covers this project. */
+const hasAccess = (db: DB, project: string, i: { id: string; token_hash: string | null }) => i.token_hash !== null || agentConnections(db, project, i.id).length > 0;
+/** SM-012, INV-044: turns one agent's switch off and logs why. Nothing happens when it is already off. */
+function yoloOff(db: DB, project: string, id: string, by: string, cause: string) {
+  if (!identityRow(db, project, id)?.yolo) return;
+  db.transaction((tx) => {
+    tx.update(identities).set({ yolo: false, yolo_by: by, yolo_at: now() }).where(and(eq(identities.project_id, project), eq(identities.id, id))).run();
+    logEvent(tx as DB, project, { actor: by, type: 'yolo-off', reason: `${id} (${cause})`, data: { agent: id, cause } });
+  });
+}
+/** INV-044: after a person's role changes, agents they connected may have lost their way in; their switches go off. */
+function settleYolo(db: DB, project: string, by: string) {
+  for (const i of db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.yolo, true))).all())
+    if (!hasAccess(db, project, i)) yoloOff(db, project, i.id, by, 'the person who connected it can no longer connect agents');
+}
+
 /** Creates (or re-keys) an identity in a project and returns its token once. */
-export function createIdentity(db: DB, project: string, id: string, role: Role, token = `sk_${randomBytes(24).toString('base64url')}`, github?: string) {
+export function createIdentity(db: DB, project: string, id: string, role: Role, token = `sk_${randomBytes(24).toString('base64url')}`, github?: string, by = 'speckeel') {
   const github_login = github?.toLowerCase();
+  // INV-044: a different token or role is a new start, so yolo mode goes off. A restart that re-applies the same token changes nothing.
+  const old = identityRow(db, project, id);
+  if (old?.yolo && old.role !== role) yoloOff(db, project, id, by, `its role changed to ${role}`);
+  else if (old?.yolo && old.token_hash !== hashToken(token)) yoloOff(db, project, id, by, 'it was given a new token');
   db.insert(identities).values({ project_id: project, id, role, token_hash: hashToken(token), github_login, created_at: now() })
     .onConflictDoUpdate({ target: [identities.project_id, identities.id], set: { role, token_hash: hashToken(token), ...(github_login ? { github_login } : {}) } }).run();
+  settleYolo(db, project, by);
   return { id, role, token };
 }
 
@@ -134,14 +169,16 @@ const grantByHash = (db: DB, tokenHash: string) => {
   return { ...g, allowed: rows.filter((r) => mayConnect(db, g.login, r.project)) };
 };
 
-const dropGrant = (db: DB, id: string) => {
+/** Removes a connection. The agents it carried lose yolo mode in every project it covered (INV-044). */
+const dropGrant = (db: DB, id: string, by: string, cause: string) => {
+  for (const r of db.select().from(grantProjects).where(eq(grantProjects.grant_id, id)).all()) yoloOff(db, r.project_id, r.identity_id, by, cause);
   db.delete(grantProjects).where(eq(grantProjects.grant_id, id)).run();
   db.delete(grants).where(eq(grants.id, id)).run();
 };
 
 /** An agent identity with no token of its own: the grant is the credential. */
 const ensureAgent = (db: DB, project: string, id: string) => {
-  const row = db.select().from(identities).where(and(eq(identities.project_id, project), eq(identities.id, id))).get();
+  const row = identityRow(db, project, id);
   if (row?.role && row.role !== 'agent') refuse('exists', `${id} is already a ${row.role} in ${project}`, 409);
   if (!row) db.insert(identities).values({ project_id: project, id, role: 'agent', token_hash: null, created_at: now() }).run();
 };
@@ -182,10 +219,12 @@ export function authenticate(db: DB, token: string, project?: string): Actor | u
 /** Revokes a personal token or a whole agent connection. GitHub sign-in is unaffected. */
 export function revokeToken(db: DB, token: string) {
   const hash = hashToken(token);
+  const mine = db.select().from(identities).where(eq(identities.token_hash, hash)).get();
+  if (mine) yoloOff(db, mine.project_id, mine.id, mine.id, 'its token was revoked');
   const ident = db.update(identities).set({ token_hash: null }).where(eq(identities.token_hash, hash)).run().changes > 0;
   const g = db.select().from(grants).where(eq(grants.token_hash, hash)).get();
   if (!g) return ident;
-  dropGrant(db, g.id);
+  dropGrant(db, g.id, g.login, 'its connection was revoked');
   return true;
 }
 
@@ -199,8 +238,9 @@ export function issueGrant(db: DB, spec: { login: string; clientName: string; cl
   const id = randomBytes(8).toString('base64url');
   db.transaction((tx) => {
     const d = tx as DB;
-    for (const old of d.select().from(grants).where(and(eq(grants.login, login), eq(grants.client_id, spec.clientId))).all()) dropGrant(d, old.id);
-    for (const project of ids) ensureAgent(d, project, spec.identityId);
+    for (const old of d.select().from(grants).where(and(eq(grants.login, login), eq(grants.client_id, spec.clientId))).all()) dropGrant(d, old.id, login, 'it signed in again');
+    // INV-044: a new sign-in always starts with yolo mode off, also where the identity was already there another way.
+    for (const project of ids) { ensureAgent(d, project, spec.identityId); yoloOff(d, project, spec.identityId, login, 'it signed in again'); }
     d.insert(grants).values({ id, token_hash: hashToken(token), login, client_name: spec.clientName, client_id: spec.clientId, created_at: now() }).run();
     for (const project of ids) d.insert(grantProjects).values({ grant_id: id, project_id: project, identity_id: spec.identityId }).run();
   });
@@ -230,14 +270,17 @@ export function setGrantProjects(db: DB, login: string, grantId: string, project
   const identityId = existing[0]?.identity_id ?? refuse('not-found', 'That connection has no agent', 404);
   const prev = existing.map((r) => r.project_id);
   if (!ids.length) {
-    dropGrant(db, g.id);
+    dropGrant(db, g.id, user, 'it was disconnected');
     for (const project of prev) createCore(db, project).external(user, 'agent-disconnected', g.client_name, { client: g.client_name });
     return { id: g.id, client: g.client_name, projects: [] as string[] };
   }
   db.transaction((tx) => {
     const d = tx as DB;
     d.delete(grantProjects).where(eq(grantProjects.grant_id, g.id)).run();
+    for (const r of existing) if (!ids.includes(r.project_id)) yoloOff(d, r.project_id, r.identity_id, user, 'its connection stopped covering this project');
     for (const project of ids) ensureAgent(d, project, identityId);
+    // INV-044: a project added to the connection starts with yolo mode off, even when the agent was there before.
+    for (const project of ids) if (!prev.includes(project)) yoloOff(d, project, identityId, user, 'its connection was added to this project again');
     for (const project of ids) d.insert(grantProjects).values({ grant_id: g.id, project_id: project, identity_id: identityId }).run();
   });
   for (const project of ids.filter((p) => !prev.includes(p))) createCore(db, project).external(user, 'agent-connected', `${g.client_name} as ${identityId}`, { client: g.client_name, identity: identityId });
@@ -436,9 +479,25 @@ export function createCore(db: DB, project: string) {
     a.role === 'agent' && f.body !== undefined && f.summary === undefined && !confirmed &&
     refuse('summary-stale', 'You changed body: send an updated summary, or summary_confirmed: true if it still holds');
 
-  function event(tx: DB, e: Omit<typeof events.$inferInsert, 'at' | 'id' | 'project_id'>) {
-    const { n } = tx.select({ n: sql<number>`coalesce(max(${events.id}), 0)` }).from(events).where(eq(events.project_id, project)).get()!;
-    tx.insert(events).values({ project_id: project, id: n + 1, at: now(), ...e }).run();
+  const event = (tx: DB, e: EventRow) => logEvent(tx, project, e);
+
+  // ---- MOD-016: yolo mode ----
+  /** INV-045: an agent reviews only while its own switch is on in this project, read from the database at that moment. */
+  function agentMayReview(tx: DB, a: Actor, r: Rec) {
+    const row = identityRow(tx, project, a.id);
+    if (row?.role === 'agent' && row.yolo) return;
+    // INV-025: cards that decide or close a conflict name that in the refusal.
+    refuse(decidesConflict(r) ? 'agents-cannot-decide' : 'agents-cannot-approve',
+      'Yolo mode is off for this agent in this project. An owner can turn it on in Project settings.');
+  }
+  /** A learned style card. Agents may edit a card's source, so who wrote it counts too: SpecKeel itself writes these. */
+  const learnedStyle = (r: Rec | undefined) => r?.kind === 'SKILL' && (r.source === 'learned' || r.created_by === 'speckeel');
+  /** INV-047: rules, learned styles and changes to either wait for a person, whatever the switch says. */
+  function yoloCovers(r: Rec) {
+    const card = r.kind === 'CR' ? get((r.body as { target: string }).target) : r;
+    const what = r.kind === 'CR' ? 'a change to ' : '';
+    if (card?.kind === 'RULE') refuse('yolo-not-covered', `${r.id} is ${what}a custom rule: rules limit agents, so a person reviews it`);
+    if (learnedStyle(card)) refuse('yolo-not-covered', `${r.id} is ${what}a learned style: it says what people prefer, so a person reviews it`);
   }
 
   // Custom RULE records: evaluated before any write, outside the transaction so a refusal is still logged.
@@ -468,6 +527,8 @@ export function createCore(db: DB, project: string) {
       return { ...s, fired };
     });
     db.transaction((tx) => {
+      // INV-045: read again in the step that saves, so a switch turned off a moment ago stops this review.
+      if (op === 'review' && a.role === 'agent') agentMayReview(tx as DB, a, saves[0].rec);
       for (const p of plans) {
         const changes = p.isNew ? null : fieldChanges(must(p.rec.id), p.rec);
         if (changes) p.data = { ...(p.data as object), changes };
@@ -605,7 +666,7 @@ export function createCore(db: DB, project: string) {
       if (!after.some((e) => e.type === 'reject')) continue;
       const items = after.filter((e) => e.type === 'reject' || e.type === 'comment' || e.type === 'reopen').filter((e) => e.reason || (e.data as any)?.tags || (e.data as any)?.asks).map(said);
       out.push({ id: r.id, kind: r.kind, title: r.title, status: r.status, version: r.version, feedback: items,
-        next: 'Sent back by a human: revise it with kb_update (it returns to draft), then kb_submit.' + answer(items) });
+        next: ((after.findLast((e) => e.type === 'reject')!.data as any)?.yolo ? 'Sent back by an agent in yolo mode' : 'Sent back by a human') + ': revise it with kb_update (it returns to draft), then kb_submit.' + answer(items) });
     }
     // INV-039: open wording requests, each with what to do next; answered, done, cancelled and outdated ones are not listed.
     const byId = new Map(recs.map((r) => [r.id, r]));
@@ -767,6 +828,18 @@ export function createCore(db: DB, project: string) {
       .filter((x) => kind.get(x) !== 'MOD'));
   }
 
+  /** INV-049: who approved each approved card and how, read from the saved events, never from the switch as it is now. */
+  type Approval = { by: string; at: string; reason: string; yolo?: true; own_work?: true; decision?: Record<string, unknown> };
+  function approvals(id?: string) {
+    const out = new Map<string, Approval>();
+    for (const e of db.select().from(events).where(and(eq(events.project_id, project), inArray(events.type, ['approve', 'apply-change', 'conflict-decided']),
+      id ? eq(events.record_id, id) : undefined)).orderBy(events.id).all()) {
+      const d = (e.data ?? {}) as { yolo?: true; own_work?: true; decision?: Record<string, unknown> };
+      if (e.record_id) out.set(e.record_id, { by: e.actor, at: e.at, reason: e.reason, ...(d.yolo && { yolo: true }), ...(d.own_work && { own_work: true }), ...(d.decision && { decision: d.decision }) });
+    }
+    return out;
+  }
+
   return {
     db,
     connectionProjects,
@@ -796,6 +869,7 @@ export function createCore(db: DB, project: string) {
       const text = q.q?.toLowerCase();
       const recs = allRecs();
       const built = builds(recs);
+      const yolo = q.full ? approvals() : undefined;
       const asked = new Map<string, { id: number; type: string; state: string }[]>();
       for (const w of wordings()) if (['open', 'answered', 'outdated'].includes(w.state)) asked.set(w.record_id, [...(asked.get(w.record_id) ?? []), { id: w.id, type: w.type, state: w.state }]);
       const part = q.part ? (recs.some((r) => r.id === q.part && r.kind === 'MOD') ? inPart(q.part, recs) : refuse('not-found', `${q.part} is not a part (MOD)`, 404)) : null;
@@ -810,7 +884,8 @@ export function createCore(db: DB, project: string) {
           const b = built.get(r.id);
           const row = q.full ? r : { id: r.id, kind: r.kind, title: r.title, summary: r.summary, status: r.status, version: r.version, tags: r.tags };
           const w = asked.get(r.id);
-          return { ...row, ...(b && { build: b }), ...(w && { wording: w }), ...(detailsNeeded(r) && { details_needed: true }) };
+          const ap = r.status === 'approved' ? yolo?.get(r.id) : undefined;
+          return { ...row, ...(ap?.yolo && { approval: ap }), ...(b && { build: b }), ...(w && { wording: w }), ...(detailsNeeded(r) && { details_needed: true }) };
         });
     },
 
@@ -820,6 +895,7 @@ export function createCore(db: DB, project: string) {
         ...rec,
         ...(rec.kind === 'MOD' && { children: children(id) }),
         ...(builds().has(id) && { build: builds().get(id) }),
+        ...(rec.status === 'approved' && { approval: approvals(id).get(id) }),
         ...(detailsNeeded(rec) && { details_needed: true }),
         // SM-010: a conflict's life cycle is worked out on each read.
         ...(rec.kind === 'CONFLICT' && { conflict: { state: conflictState(must(id)), fingerprint: readConflict(rec.body) ? fingerprint(readConflict(rec.body)!) : '', choice: choiceOf(id)?.id ?? null } }),
@@ -953,27 +1029,36 @@ export function createCore(db: DB, project: string) {
     review(a: Actor, id: string, version: number, decision: 'approve' | 'reject', comment = '', option?: string, tags: string[] = [], asks: string[] = [],
       accept: { proposal?: number; summary?: string } = {}) {
       const r = must(id);
-      // INV-025: agents file conflicts, their choices and follow-up changes, but never decide, dismiss or close them.
-      if (a.role === 'agent') refuse(decidesConflict(r) ? 'agents-cannot-decide' : 'agents-cannot-approve', 'Approve, reject and decide are human-only actions');
       canWrite(a);
+      const agent = a.role === 'agent';
+      if (agent) {
+        // INV-045, INV-047, then DEC-041: the switch, the cards it never covers, and a reason every time.
+        agentMayReview(db, a, r);
+        yoloCovers(r);
+        if (!comment.trim()) refuse('reason-required', 'An agent gives a reason with every approve, decide and send back: put it in comment', 400);
+      }
+      // INV-049: what an agent reviews is marked on the event for good; own_work when it last changed the card itself.
+      const own = agent && r.updated_by === a.id;
+      const mark = (own_work = own) => (agent ? { yolo: true, ...(own_work && { own_work }) } : {});
       if (r.status !== 'in-review') refuse('not-in-review', `${id} is ${r.status}; submit it first`, 400);
       checkVersion(r, version);
       if (decision === 'reject') {
         asks = asks.map((x) => x.trim()).filter(Boolean);
         tags = askTags(tags, asks);
-        const data = tags.length ? { tags, ...(asks.length && { asks }) } : null;
+        const data = tags.length || agent ? { ...mark(), ...(tags.length && { tags }), ...(asks.length && { asks }) } : null;
         // SM-011: sending back a wording-only Edit opens its request again, with the reason added to it for the next try.
         const wr = r.kind === 'CR' ? (r.body as { wording_request?: number }).wording_request : undefined;
         const back = wr !== undefined ? wordings().find((w) => w.id === wr && w.state === 'answered' && w.cr_id === id) : undefined;
         const out = commit('review', a, [{ rec: bump(r, null, { status: 'rejected' }), from: r.version, type: 'reject', reason: comment || tags.join(', '), data,
           ...(back && { then: (tx: DB) => setWording(tx, back.id, { state: 'open', cr_id: null, answered_version: null, note: addNote(back.note, comment || tags.join(', ')) }) }) }])[0];
-        if (tags.length) learn();
+        if (tags.length && !agent) learn(); // INV-050: agents never teach the reviewers' style
         return out;
       }
 
       // Solo mode: an owner with no other human (owner/reviewer) in the project may approve their own work, flagged in the log.
+      // DEC-038: an agent in yolo mode may approve its own work, marked own_work.
       let self_approved = false;
-      if (r.updated_by === a.id) {
+      if (r.updated_by === a.id && !agent) {
         const others = db.select().from(identities).where(and(eq(identities.project_id, project), ne(identities.id, a.id),
           inArray(identities.role, ['owner', 'reviewer']))).all();
         if (a.role !== 'owner' || others.length) refuse('no-self-approval', `You last changed ${id}; someone else must approve it`);
@@ -994,7 +1079,7 @@ export function createCore(db: DB, project: string) {
           if (option !== undefined && option !== accepted!.option) refuse('proposal-option-mismatch', `Proposal ${accept.proposal} is for '${accepted!.option}', not '${option}'`, 400);
           option = accepted!.option;
           // DEC-005, DEC-025: someone else accepts a proposal, unless in solo mode or assigned at 'propose and approve' on this card.
-          if (accepted!.author === a.id && !solo(a) && activeAssignment(a.id, id)?.level !== 'approve')
+          if (accepted!.author === a.id && !agent && !solo(a) && activeAssignment(a.id, id)?.level !== 'approve')
             refuse('own-proposal', `You wrote proposal ${accepted!.id}; another reviewer or owner accepts it`);
         }
         const chosen = option ?? (body.chosen as string | undefined);
@@ -1005,7 +1090,7 @@ export function createCore(db: DB, project: string) {
         const rev = accepted && db.select().from(proposalRevisions).where(and(eq(proposalRevisions.proposal, accepted.id), eq(proposalRevisions.revision, accepted.revision))).get();
         const summary = (accept.summary ?? '').trim().slice(0, 400);
         trail = { chosen, proposal: accepted?.id ?? null, proposal_revision: accepted?.revision ?? null, proposed_by: accepted?.author ?? null,
-          accepted_by: a.id, reason: (rev?.reason && !comment.trim() ? rev.reason : reason) || null, ...(summary && { summary }),
+          accepted_by: a.id, ...(agent && { yolo: true }), reason: (rev?.reason && !comment.trim() ? rev.reason : reason) || null, ...(summary && { summary }),
           assignment: activeAssignment(a.id, id)?.id ?? null, discussion: `#/r/${id}/discussion` };
       }
       // DEC-010: a conflict is decided on its choice card, never by approving the conflict card itself.
@@ -1017,11 +1102,13 @@ export function createCore(db: DB, project: string) {
         if (st !== 'reported') refuse('conflict-closed', `${decided.id} is ${st}`, 400);
       }
       if (r.kind === 'ENTITY') { entityRelations(a, body, id); entityTargetsReady(a, id, body); }
+      const ownWork = own || (agent && accepted?.author === a.id);
+      const flags = { ...flag, ...mark(ownWork) };
       const approvedRec = bump(r, null, { status: 'approved', body, approved_by: a.id, approved_at: t });
       // SC-044: approving a card at the version an in-place rewrite made also accepts that rewrite.
       const inPlace = wordings(id).filter((w) => w.state === 'answered' && !w.cr_id && w.answered_version === r.version).map((w) => w.id);
       const saves: Parameters<typeof commit>[2] = [{
-        rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved || trail ? { ...flag, ...(trail && { decision: trail }) } : null,
+        rec: approvedRec, from: r.version, type: 'approve', reason: comment, data: self_approved || agent || trail ? { ...flags, ...(trail && { decision: trail }) } : null,
         ...((inPlace.length || trail) && { then: (tx: DB) => {
           if (inPlace.length) wordingDone(tx, a, id, inPlace, approvedRec.version);
           if (trail) {
@@ -1041,7 +1128,7 @@ export function createCore(db: DB, project: string) {
           ? bump(decided, null, { status: 'rejected', tags: decided.tags.includes('dismissed') ? decided.tags : [...decided.tags, 'dismissed'] })
           : bump(decided, null, { status: 'approved', approved_by: a.id, approved_at: t });
         const resolved = !dismiss && !(opt.must_change ?? []).length;
-        saves.push({ rec: conflictRec, from: decided.version, type: dismiss ? 'conflict-dismissed' : 'conflict-decided', reason: comment, data: { choice: id, option: opt.id },
+        saves.push({ rec: conflictRec, from: decided.version, type: dismiss ? 'conflict-dismissed' : 'conflict-decided', reason: comment, data: { choice: id, option: opt.id, ...mark(ownWork || decided.updated_by === a.id) },
           ...(resolved && { then: (tx: DB) => event(tx, { actor: a.id, type: 'conflict-resolved', record_id: decided.id, reason: '', data: { choice: id } }) }) });
       }
       if (r.kind === 'CR') {
@@ -1059,7 +1146,7 @@ export function createCore(db: DB, project: string) {
         const answered = wording_request !== undefined && wordings(target).some((w) => w.id === wording_request && w.state === 'answered' && w.cr_id === id);
         saves.push({
           rec: applied, from: tr.version, type: 'apply-change', reason: comment,
-          data: { change_request: id, ...flag, ...(wording_request !== undefined && { wording_request }) },
+          data: { change_request: id, ...flags, ...(wording_request !== undefined && { wording_request }) },
           ...(answered && { then: (tx: DB) => wordingDone(tx, a, target, [wording_request!], applied.version) }),
         });
       }
@@ -1227,6 +1314,7 @@ export function createCore(db: DB, project: string) {
       if (role === 'remove') db.delete(identities).where(where).run();
       else db.update(identities).set({ role }).where(where).run();
       event(db, { actor: a.id, type: 'member', reason: `${id}: ${role}`, data: null });
+      settleYolo(db, project, a.id);
       return { id, role };
     },
 
@@ -1380,7 +1468,7 @@ export function createCore(db: DB, project: string) {
       discussionOpen(r);
       const role = roleOf(assignee);
       if (!role) refuse('unknown-person', `${assignee} is not a member of this project`, 400);
-      if (level === 'approve' && role === 'agent') refuse('agents-never-approve', 'Agents are asked to propose only; they never approve');
+      if (level === 'approve' && role === 'agent') refuse('agents-never-approve', 'Agents are asked to propose only; an assignment never lets an agent approve');
       if (level === 'approve' && role === 'reader') refuse('readers-propose-only', 'Readers can be asked to propose, not to approve (DEC-026)');
       note = (note ?? '').trim();
       if (note.length > 500) refuse('invalid-input', 'note is up to 500 characters', 400);
@@ -1514,8 +1602,8 @@ export function createCore(db: DB, project: string) {
       const p = proposalById(proposal);
       if (!p) refuse('not-found', `No proposal ${proposal}`, 404);
       const r = choiceCard(p!.record);
-      if (a.role === 'agent') refuse('agents-cannot-approve', 'Approve, reject and decide are human-only actions');
-      if (!isHuman(a.role) && activeAssignment(a.id, r.id)?.level !== 'approve') refuse('not-assigned', `Only reviewers, owners and people asked to approve ${r.id} accept a proposal`);
+      // INV-017: for an agent only its yolo switch counts, never an assignment; review() reads it.
+      if (a.role !== 'agent' && !isHuman(a.role) && activeAssignment(a.id, r.id)?.level !== 'approve') refuse('not-assigned', `Only reviewers, owners and people asked to approve ${r.id} accept a proposal`);
       return this.review(a, r.id, version, 'approve', comment, undefined, [], [], { proposal, summary });
     },
 
@@ -1562,7 +1650,9 @@ export function createCore(db: DB, project: string) {
       return items.sort((x, y) => y.at.localeCompare(x.at));
     },
 
-    briefing(task: string, maxChars = 24_000) {
+    briefing(task: string, maxChars = 24_000, a?: Actor) {
+      // INV-051: an agent learns here, each time, whether an owner lets it approve and decide right now.
+      const yolo = a?.role === 'agent' ? { on: !!identityRow(db, project, a.id)?.yolo } : undefined;
       const words = [...new Set(task.toLowerCase().match(/[a-z0-9_-]{3,}/g) ?? [])];
       const approved = db.select().from(records).where(and(inRecords, eq(records.status, 'approved'))).all();
       const allLinks = db.select().from(links).where(eq(links.project_id, project)).all();
@@ -1593,7 +1683,7 @@ export function createCore(db: DB, project: string) {
         out.push(item);
       }
       return {
-        task, workflow: WORKFLOW, feedback: feedback(), preferences: briefPrefs(), records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
+        task, ...(yolo && { yolo }), workflow: yolo?.on ? YOLO_WORKFLOW : WORKFLOW, feedback: feedback(), preferences: briefPrefs(), records: out, truncated: out.length < approved.filter((r) => score(r) > 0).length,
         ...(approved.length ? {} : { note: 'No approved records yet. Draft what you learn (sk-backfill) and ask a human to approve it on the SpecKeel site.' }),
       };
     },
@@ -1656,27 +1746,51 @@ export function createCore(db: DB, project: string) {
 
     createIdentity(a: Actor, id: string, role: Role, github?: string) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner creates identities');
-      return createIdentity(db, project, id, role, undefined, github);
+      return createIdentity(db, project, id, role, undefined, github, a.id);
     },
 
     /** Who can act in this project (owner only): agents connected over MCP show up here as agent-<login>-<client>. */
     identities(a: Actor) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner lists identities');
       return db.select().from(identities).where(eq(identities.project_id, project)).orderBy(desc(identities.created_at)).all()
-        .map((i) => ({ id: i.id, role: i.role, github: i.github_login, created_at: i.created_at, token: i.token_hash !== null }));
+        .map((i) => {
+          const base = { id: i.id, role: i.role, github: i.github_login, created_at: i.created_at, token: i.token_hash !== null };
+          if (i.role !== 'agent') return base;
+          // GAP-005: an agent that signed in holds no token of its own; its connection is what lets it in.
+          const [c] = agentConnections(db, project, i.id);
+          return { ...base, access: base.token || !!c, client: c?.client ?? null, connected_by: c?.login ?? null, yolo: { on: i.yolo, by: i.yolo_by, at: i.yolo_at } };
+        });
+    },
+
+    /**
+     * Owner only (INV-043): turns yolo mode on or off for one agent of this project. Off always works; on needs an agent
+     * that can get in. Setting it to what it already is writes nothing.
+     */
+    setYolo(a: Actor, id: string, on: boolean) {
+      ownerOnly(a, 'turns yolo mode on or off');
+      const i = identityRow(db, project, id) ?? refuse('not-found', `${id} is not in this project`, 404);
+      if (i.role !== 'agent') refuse('invalid-input', `${id} is not an agent: yolo mode is only for agents`, 400);
+      if (on && !hasAccess(db, project, i)) refuse('invalid-input', `${id} has no working access to this project, so there is nothing to turn on. Connect it again first.`, 400);
+      if (i.yolo !== on) db.transaction((tx) => {
+        tx.update(identities).set({ yolo: on, yolo_by: a.id, yolo_at: now() }).where(and(eq(identities.project_id, project), eq(identities.id, id))).run();
+        event(tx as DB, { actor: a.id, type: on ? 'yolo-on' : 'yolo-off', reason: id, data: { agent: id } });
+      });
+      const row = identityRow(db, project, id)!;
+      return { id, yolo: { on: row.yolo, by: row.yolo_by, at: row.yolo_at } };
     },
 
     /** Owner only: the identity's token stops working at once (other identities and GitHub sign-in are unaffected). */
     revokeIdentity(a: Actor, id: string) {
       if (a.role !== 'owner') refuse('owner-only', 'Only the owner revokes tokens');
       if (id === a.id) refuse('not-yourself', 'You cannot revoke the token you are using', 400);
+      yoloOff(db, project, id, a.id, 'it was revoked');
       const done = db.update(identities).set({ token_hash: null }).where(and(eq(identities.project_id, project), eq(identities.id, id))).run().changes;
       if (!done) refuse('not-found', `${id} does not exist`, 404);
       const rows = db.select().from(grantProjects).where(and(eq(grantProjects.project_id, project), eq(grantProjects.identity_id, id))).all();
       if (rows.length) {
         db.delete(grantProjects).where(and(eq(grantProjects.project_id, project), eq(grantProjects.identity_id, id))).run();
         for (const grant_id of new Set(rows.map((r) => r.grant_id))) {
-          if (!db.select().from(grantProjects).where(eq(grantProjects.grant_id, grant_id)).get()) dropGrant(db, grant_id);
+          if (!db.select().from(grantProjects).where(eq(grantProjects.grant_id, grant_id)).get()) dropGrant(db, grant_id, a.id, 'it was revoked');
         }
       }
       event(db, { actor: a.id, type: 'token-revoked', reason: id, data: null });

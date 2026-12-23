@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
 import { projects, records, links, events, identities, runs } from './schema.ts';
 import { KIND_NAMES } from './kinds.ts';
-import { createProject, type DB } from './core.ts';
+import { createProject, logEvent, type DB } from './core.ts';
 
 const sortKeys = (v: unknown): unknown =>
   Array.isArray(v) ? v.map(sortKeys)
@@ -33,8 +33,9 @@ export function exportFiles(db: DB, project: string) {
     const { property, ...rest } = strip(l); // a link that names no property is written as it was before INV-034
     put(`links/${l.from}.${l.rel}.${l.to}.json`, stableJson(property ? { ...rest, property } : rest));
   }
-  for (const { token_hash, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())
-    put(`identities/${i.id}.json`, stableJson(strip(i)));
+  // Yolo mode shows in the export only while it is on, so an identity without it is written as before the switch existed.
+  for (const { token_hash, yolo, yolo_by, yolo_at, ...i } of db.select().from(identities).where(eq(identities.project_id, project)).all())
+    put(`identities/${i.id}.json`, stableJson({ ...strip(i), ...(yolo && { yolo, yolo_by, yolo_at }) }));
 
   const months = new Map<string, string[]>();
   for (const e of db.select().from(events).where(eq(events.project_id, project)).orderBy(events.id).all()) {
@@ -70,7 +71,8 @@ const readJsonDir = (dir: string) =>
 
 /**
  * Rebuilds one project from its export into a database that may already hold other projects.
- * Tokens and per-run rows are not in the export and do not come back. Returns the project id.
+ * Tokens and per-run rows are not in the export and do not come back, and every agent's yolo mode is off whatever the
+ * files say (INV-044). Returns the project id.
  */
 export function rebuild(db: DB, dir: string, project?: string) {
   const meta = JSON.parse(readFileSync(join(dir, 'project.json'), 'utf8'));
@@ -79,14 +81,16 @@ export function rebuild(db: DB, dir: string, project?: string) {
   const project_id = id;
   db.transaction((tx) => {
     createProject(tx as DB, id, meta.name);
+    const wasOn: string[] = [];
     for (const i of readJsonDir(join(dir, 'identities'))) {
-      const row = i as { id?: string; role?: string; github_login?: string | null; created_at?: string };
+      const row = i as { id?: string; role?: string; github_login?: string | null; created_at?: string; yolo?: unknown };
       if (typeof row.id !== 'string' || typeof row.role !== 'string') continue;
       tx.insert(identities).values({
-        project_id, id: row.id, role: row.role, token_hash: null,
+        project_id, id: row.id, role: row.role, token_hash: null, yolo: false,
         github_login: typeof row.github_login === 'string' ? row.github_login : null,
         created_at: typeof row.created_at === 'string' ? row.created_at : new Date().toISOString(),
       }).run();
+      if (row.yolo) wasOn.push(row.id);
     }
     for (const k of KIND_NAMES) for (const r of readJsonDir(join(dir, k))) tx.insert(records).values({ ...r, project_id }).run();
     for (const l of readJsonDir(join(dir, 'links'))) tx.insert(links).values({ ...l, project_id }).run();
@@ -95,6 +99,7 @@ export function rebuild(db: DB, dir: string, project?: string) {
       for (const f of readdirSync(evDir).sort())
         for (const line of readFileSync(join(evDir, f), 'utf8').split('\n').filter(Boolean))
           tx.insert(events).values({ ...JSON.parse(line), project_id }).run();
+    for (const agent of wasOn) logEvent(tx as DB, id, { actor: 'speckeel', type: 'yolo-off', reason: `${agent} (the project was rebuilt from its export)`, data: { agent, cause: 'the project was rebuilt from its export' } });
   });
   return id;
 }

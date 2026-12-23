@@ -7,7 +7,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, Refused, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, hashToken, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
+import { OPS, Refused, isApproval, publicSpec, acceptInvite, inviteInfo, isEmail, authenticateGithub, createCore, githubIdentities, hashToken, listProjects, openDb, resolveActor, type Actor, type DB } from '@speckeel/core';
 import { createSync, installUrl, projectsForRepo, verifySignature, webhookEvent, type Env, type Sync } from './github.ts';
 import { mountRemote } from './remote.ts';
 import { sealer } from './seal.ts';
@@ -405,7 +405,7 @@ export function createApp(db: DB, ui = UI_DIST, env: Env = process.env, sync: Sy
           .then(() => true, (e) => { console.error('invite mail:', e.message); return false; });
       }
       // Writes reach git in batches; an approval goes at once.
-      if (op.method !== 'GET') sync.touch(actor.project, op.name === 'review' && input.decision === 'approve');
+      if (op.method !== 'GET') sync.touch(actor.project, isApproval(op, input));
       return c.json(out as object);
     });
   }

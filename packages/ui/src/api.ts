@@ -11,6 +11,12 @@ export type Rec = Row & {
   approved_by: string | null; approved_at: string | null; created_at: string; updated_at: string;
   links: { from: string; rel: string; to: string; property?: string }[];
   build?: Build;
+  approval?: Approval;
+};
+/** Who approved an approved card, from the event saved then. yolo: an agent did, with yolo mode on (TERM-059). */
+export type Approval = {
+  by: string; at: string; reason: string; yolo?: true; own_work?: true;
+  decision?: { chosen: string; proposed_by: string | null; accepted_by: string; reason: string | null };
 };
 /** A wording request on a card (TERM-053): asked by a person, answered by a rewrite that keeps the meaning. */
 export type WordingReq = {

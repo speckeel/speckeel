@@ -10,7 +10,7 @@ import { ShareImage } from './poster.tsx';
 import { Feedback, loadStaged, remaining, stageOne } from './review.tsx';
 import { Glossed, MapView } from './graph.tsx';
 import { Discussion } from './discussion.tsx';
-import { Chevron, Chip, Failed, PageHead, time, day, useLoad, useRows, verb } from './shared.tsx';
+import { Chevron, Chip, Failed, PageHead, time, day, useLoad, useRows, verb, yoloMark } from './shared.tsx';
 
 export function RecordView({ id }: { id: string }) {
   const me = active()!;
@@ -97,8 +97,9 @@ export function RecordView({ id }: { id: string }) {
       {r.status === 'rejected' && human && (
         <p className="callout">Sent back to the agent. <button className="quiet" disabled={busy} onClick={() => act('reopen', { id, version: r.version }, 'Reopened as a draft')}>Reopen as draft</button></p>
       )}
+      {r.status === 'approved' && r.approval?.yolo && <YoloApproval a={r.approval} />}
       {r.status === 'approved' && human && r.kind !== 'CR' && !rejecting && (
-        <p className="callout">Approved. <button className="quiet" onClick={() => setRejecting('revisit')}>Changed my mind</button></p>
+        <p className="callout">{r.approval?.yolo ? 'Not what you want?' : 'Approved.'} <button className="quiet" onClick={() => setRejecting('revisit')}>Changed my mind</button></p>
       )}
       {rejecting === 'revisit' && (
         <Feedback verb="Ask for a change" busy={busy} onCancel={() => setRejecting(false)}
@@ -132,7 +133,7 @@ export function RecordView({ id }: { id: string }) {
           {(events.data ?? []).map((e) => (
             <li key={e.id} className={e.type}>
               <span className="when">{day(e.at)}, {time(e.at)}</span>
-              <span><b>{e.actor}</b> {e.type === 'comment' ? (e.data?.revisit ? 'changed their mind:' : 'said') : verb(e.type)}{e.data?.self_approved ? ' (self-approved, solo mode)' : ''}</span>
+              <span><b>{e.actor}</b> {e.type === 'comment' ? (e.data?.revisit ? 'changed their mind:' : 'said') : verb(e.type)}{e.data?.self_approved ? ' (self-approved, solo mode)' : ''}{yoloMark(e.data)}</span>
               {e.reason && e.reason !== e.data?.tags?.join(', ') && <q>{e.reason}</q>}
               {!!e.data?.tags?.length && <ul className="chips">{e.data.tags.map((t: string) => <li key={t}>{t}</li>)}</ul>}
               {!!e.data?.asks?.length && <ul className="asked">{e.data.asks.map((q: string) => <li key={q}>{q}</li>)}</ul>}
@@ -150,7 +151,7 @@ export function RecordView({ id }: { id: string }) {
 
       <p className="foot">
         {r.source && <>Source {r.source}. </>}Created by {r.created_by}, last changed by {r.updated_by}
-        {r.approved_by && <>, approved by {r.approved_by}</>}.{' '}
+        {r.approved_by && <>, approved by {r.approved_by}{yoloMark(r.approval)}</>}.{' '}
         <a href={`#/r/${r.id}/raw`}>Raw</a>
         {editable && <> <a href={`#/rule/${r.id}`}>Edit rule</a></>}
       </p>
@@ -221,6 +222,16 @@ export function RecordView({ id }: { id: string }) {
   );
 }
 
+/** INV-049: a card an agent approved says so at the top, with the agent's reason, so nobody takes it for one a person checked. */
+export function YoloApproval({ a }: { a: NonNullable<Rec['approval']> }) {
+  return (
+    <div className="callout yolo-approval">
+      <p><b>Approved by {a.by}{yoloMark(a)}</b><span className="when">{day(a.at)}, {time(a.at)}</span></p>
+      {a.reason && <q>{a.reason}</q>}
+    </div>
+  );
+}
+
 /** Terms the reviewer asked about ("Need more info"), explained by the agent in plain words. */
 export function Glossary({ items }: { items?: Rec['glossary'] }) {
   if (!items?.length) return null;
@@ -246,7 +257,7 @@ export function Raw({ id }: { id: string }) {
       {!versions.length && <p className="empty">No edits since it was created.</p>}
       {versions.map((e) => (
         <section key={e.id}>
-          <h3>Version {e.from_version} to {e.to_version} ({e.type} by {e.actor}, {day(e.at)} {time(e.at)})</h3>
+          <h3>Version {e.from_version} to {e.to_version} ({e.type} by {e.actor}{yoloMark(e.data)}, {day(e.at)} {time(e.at)})</h3>
           <DiffView changes={changeList(e.data.changes)} />
         </section>
       ))}

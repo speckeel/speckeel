@@ -19,7 +19,7 @@ import { SignIn, UseToken } from './account.tsx';
 import { ProjectSettings } from './project-settings.tsx';
 import { CliApprove, Join, NewProject } from './onboard.tsx';
 import { ConnectAgent, Connections } from './agents.tsx';
-import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb } from './shared.tsx';
+import { Chip, Failed, PageHead, Rows, day, time, useLoad, useRows, verb, yoloMark } from './shared.tsx';
 import { KIND, KindIcon, KindTag, Legend, kindOf } from './kinds.tsx';
 import { Deck } from './review.tsx';
 import { loadView, peekReviewScroll } from './review-views.tsx';
@@ -169,10 +169,10 @@ function Activity() {
                 <li key={e.id}>
                   <time>{time(e.at)}</time>
                   <span>
-                    <b>{e.actor}</b> {verb(e.type)}{' '}
+                    <b>{e.actor}</b> {verb(e.type)}{yoloMark(e.data)}{' '}
                     {e.record_id ? <a href={`#/r/${e.record_id}`}>{titles.get(e.record_id) ?? e.record_id}</a> : null}
-                    {(e.type === 'comment' || e.type === 'log' || e.type === 'reject' || e.type === 'withdraw') && e.reason && <q>{e.reason}</q>}
-                    {(e.type === 'agent-connected' || e.type === 'token-revoked' || e.type === 'invite-accepted' || e.type === 'configure') && ` ${e.reason}`}
+                    {(e.type === 'comment' || e.type === 'log' || e.type === 'reject' || e.type === 'withdraw' || e.data?.yolo) && e.reason && <q>{e.reason}</q>}
+                    {(e.type === 'agent-connected' || e.type === 'token-revoked' || e.type === 'invite-accepted' || e.type === 'configure' || e.type === 'yolo-on' || e.type === 'yolo-off') && ` ${e.reason}`}
                     {e.type.startsWith('git-') && (typeof e.data?.url === 'string' && /^https:\/\/github\.com\//i.test(e.data.url)
                       ? <a href={e.data.url} target="_blank" rel="noreferrer">{e.reason}</a>
                       : e.reason)}

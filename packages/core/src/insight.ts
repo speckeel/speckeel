@@ -71,7 +71,8 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 export function preferences(events: E[], recs: R[]) {
   const byId = new Map(recs.map((r) => [r.id, r]));
   const learned = recs.filter((r) => r.source === 'learned');
-  const reviews = events.filter((e) => (e.type === 'approve' || e.type === 'reject') && e.record_id && !learned.some((l) => l.id === e.record_id))
+  // INV-050: what agents approve or send back in yolo mode says nothing about what people prefer.
+  const reviews = events.filter((e) => (e.type === 'approve' || e.type === 'reject') && !(e.data as any)?.yolo && e.record_id && !learned.some((l) => l.id === e.record_id))
     .sort((a, b) => a.id - b.id).slice(-WINDOW);
   const rejects = reviews.filter((e) => e.type === 'reject');
   const kinds = [...new Set(reviews.map((e) => byId.get(e.record_id!)?.kind).filter(Boolean) as string[])].sort();

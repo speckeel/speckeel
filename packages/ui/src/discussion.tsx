@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { active, call, type Rec } from './api.ts';
-import { day, time, useLoad } from './shared.tsx';
+import { day, time, useLoad, yoloMark } from './shared.tsx';
 
 /** MOD-010: the discussion on a choice card. Proposals never change the card; only accepting one decides it. */
 type Assignment = { id: number; record: string; assigned_by: string; assignee: string; level: 'propose' | 'approve'; note: string; status: string; created_at: string };
@@ -84,6 +84,10 @@ export function Discussion({ r, onChange }: { r: Rec; onChange: () => void }) {
   return (
     <section className="discussion" aria-labelledby="disc-h">
       <h2 id="disc-h">Discussion</h2>
+      {r.status === 'approved' && r.approval?.decision && (
+        <p className="by decided">Decided: <b className="opt">{label(r.approval.decision.chosen)}</b>. Approved by {r.approval.decision.accepted_by}{yoloMark(r.approval)}
+          {r.approval.decision.proposed_by && <>, proposed by {r.approval.decision.proposed_by}</>}.</p>
+      )}
       {empty && <p className="empty">{inReview ? 'No proposals yet. Ask someone to propose an option, or propose one yourself.' : 'Nobody discussed this choice.'}</p>}
 
       {!!assignments.length && (

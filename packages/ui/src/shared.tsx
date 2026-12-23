@@ -40,9 +40,13 @@ const VERB: Record<string, string> = {
   create: 'drafted', update: 'edited', submit: 'sent for review', approve: 'approved', reject: 'sent back', withdraw: 'withdrew', propose: 'proposed',
   'apply-change': 'applied a change to', reopen: 'reopened', link: 'linked', log: 'logged', run: 'ran', comment: 'commented on', 'rule-fired': 'tripped a rule on', build: 'set the build status of', 'wording-request': 'asked the agent to reword', 'wording-cancel': 'cancelled a wording request on', 'wording-done': 'accepted the new wording of', 'wording-retry': 'asked the agent to try the wording again on', 'wording-decline': 'kept the old wording of', 'wording-renew': 'renewed a wording request on', 'conflict-decided': 'decided the conflict', 'conflict-dismissed': 'dismissed the conflict', 'conflict-resolved': 'resolved the conflict', assign: 'asked someone to propose on', 'assignment-cancel': 'cancelled an ask on', proposal: 'proposed an option on', 'proposal-revise': 'revised a proposal on', 'proposal-withdraw': 'withdrew a proposal on', reply: 'replied on', 'reply-edit': 'edited a reply on', refused: 'was refused on',
   'git-push': 'pushed', 'git-pr': 'on GitHub:', 'git-ci': 'CI:', 'git-sync-failed': 'could not sync to git:', 'server-error': 'hit a server error:', configure: 'configured the project',
+  'yolo-on': 'turned on yolo mode for', 'yolo-off': 'turned off yolo mode for',
   'agent-connected': 'connected an agent:', 'token-revoked': 'revoked the token of',
 };
 export const verb = (type: string) => VERB[type] ?? type;
+
+/** INV-049: marks what an agent approved, decided or sent back in yolo mode. Read from the saved event or approval, never from the switch. */
+export const yoloMark = (x?: { yolo?: boolean; own_work?: boolean } | null) => (x?.yolo ? ` (yolo mode${x.own_work ? ', own work' : ''})` : '');
 
 export const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 export const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });

@@ -140,10 +140,11 @@ describe('HTTP API', () => {
 });
 
 describe('MCP surface', () => {
-  it('exposes exactly the agent ops from the shared list, with spec names and no review tool', () => {
+  it('exposes exactly the agent ops from the shared list, with spec names; kb_review is there and the yolo switch is not', () => {
     const server = createMcpServer({ url: 'http://unused', token: 'x' }) as any;
     const tools = Object.keys(server._registeredTools).sort();
     expect(tools).toEqual(OPS.flatMap((o) => o.mcp ?? []).sort());
-    expect(tools).toEqual(['kb_briefing', 'kb_create', 'kb_discussion', 'kb_get', 'kb_graph', 'kb_link', 'kb_log', 'kb_mark_build', 'kb_projects', 'kb_propose_change', 'kb_propose_option', 'kb_record_run', 'kb_reply', 'kb_revise_proposal', 'kb_search', 'kb_submit', 'kb_unlink', 'kb_update', 'kb_withdraw', 'kb_withdraw_proposal']);
+    expect(tools).toEqual(['kb_briefing', 'kb_create', 'kb_discussion', 'kb_get', 'kb_graph', 'kb_link', 'kb_log', 'kb_mark_build', 'kb_projects', 'kb_propose_change', 'kb_propose_option', 'kb_record_run', 'kb_reply', 'kb_review', 'kb_revise_proposal', 'kb_search', 'kb_submit', 'kb_unlink', 'kb_update', 'kb_withdraw', 'kb_withdraw_proposal']);
+    expect(tools.filter((t) => t.includes('yolo'))).toEqual([]); // INV-043
   });
 });

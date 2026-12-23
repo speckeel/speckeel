@@ -10,7 +10,7 @@ import { KindTag, kindOf } from './kinds.tsx';
 import { ShareButton } from './share.tsx';
 import { AddCard } from './add-card.tsx';
 import { Sheet } from './review.tsx';
-import { Chip, Failed, useLoad } from './shared.tsx';
+import { Chip, Failed, useLoad, yoloMark } from './shared.tsx';
 
 type Edge = { from: string; to: string; source: 'link' | 'body' | 'term' };
 type Filter = 'approved' | 'in-review' | 'rejected' | 'all';
@@ -68,7 +68,7 @@ export function toMarkdown(project: string, groups: Group[], level: Level = 'sta
     const dec = decision(r);
     if (level === 'titles') return `- ${r.title} (${kindOf(r.kind).name} ${r.id})${dec ? `: ${dec === 'open' ? 'not decided yet' : `chose ${dec.label}`}` : ''}`;
     const full = has(level, 'full');
-    const meta = [`${kindOf(r.kind).name} ${r.id}`, r.status, ...(full ? [`version ${r.version}`, r.approved_by && `approved by ${r.approved_by} ${date(r.approved_at)}`] : [])].filter(Boolean).join(', ');
+    const meta = [`${kindOf(r.kind).name} ${r.id}`, r.status, ...(full ? [`version ${r.version}`, r.approved_by && `approved by ${r.approved_by}${yoloMark(r.approval)} ${date(r.approved_at)}`] : [])].filter(Boolean).join(', ');
     return [`### ${r.title}`, `*${meta}*`, dec ? `**${decisionText(dec)}**` : '', r.summary,
       ...(has(level, 'standard') ? [r.explain, r.diagram ? '```mermaid\n' + r.diagram.trimEnd() + '\n```' : '', mdValue(r.body).trim()] : []),
       ...(full ? [
@@ -109,7 +109,7 @@ export function SpecEntry({ r, level, byId, anchor }: { r: Rec; level: Level; by
         {!!r.links.length && <div className="entry-extra"><h4>Related</h4><ul>{related(r, byId).map((x) => <li key={x.rel + x.id}>{x.rel}: {x.title ?? x.id} <small>{x.id}</small></li>)}</ul></div>}
         <p className="entry-facts">
           <span>Version {r.version}</span>
-          {r.approved_by && <span>Approved by {r.approved_by} on {date(r.approved_at)}</span>}
+          {r.approved_by && <span>Approved by {r.approved_by}{yoloMark(r.approval)} on {date(r.approved_at)}</span>}
           {!!r.tags.length && <span>Tags: {r.tags.join(', ')}</span>}
           {r.source && <span>Source: {r.source}</span>}
         </p>

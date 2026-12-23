@@ -72,6 +72,11 @@ export const identities = sqliteTable('identities', {
   token_hash: text('token_hash').unique(),
   github_login: text('github_login'),
   created_at: text('created_at').notNull(),
+  // Yolo mode (TERM-057): while true, this agent may approve and decide in this project. Off by default; only the op yolo
+  // turns it on (INV-043), and anything that changes the agent's access turns it off (INV-044). Read on every review (INV-045).
+  yolo: integer('yolo', { mode: 'boolean' }).notNull().default(false),
+  yolo_by: text('yolo_by'),
+  yolo_at: text('yolo_at'),
 }, (t) => [primaryKey({ columns: [t.project_id, t.id] })]);
 
 // One remote agent connection: the bearer token is the grant, and it may cover several projects.

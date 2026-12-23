@@ -95,7 +95,7 @@ export function ConnectAgent({ id }: { id: string }) {
   return (
     <>
       <h1>Connect {r.client}</h1>
-      <p className="lede"><b>{r.client}</b> ({r.host}) asks to work in your SpecKeel projects as an agent: it reads approved records and drafts new ones. It cannot approve anything. Check only the projects it should see.</p>
+      <p className="lede"><b>{r.client}</b> ({r.host}) asks to work in your SpecKeel projects as an agent: it reads approved records and drafts new ones. It cannot approve anything unless an owner turns on yolo mode for it later, in Project settings. Check only the projects it should see.</p>
       {r.projects.length ? (
         <fieldset className="options">
           <legend className="sr">Projects</legend>

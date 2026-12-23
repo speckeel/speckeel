@@ -47,7 +47,7 @@ export const OPS: OpDef[] = [
     description: 'Call this first, at the start of every task: the workflow, feedback humans left on your records (handle it first), the reviewers\' preferences (follow them when drafting), plus the approved records, rules and skills relevant to the task (agent layer only).',
     input: z.object({ task: z.string().min(1), max_chars: z.coerce.number().int().optional() }),
     // DEC-007: an agent learns here which choice cards a person asked it to propose on.
-    run: (c, a, i) => { const b = c.briefing(i.task, i.max_chars); const w = c.waiting(a); return w.length ? { ...b, waiting: w } : b; },
+    run: (c, a, i) => { const b = c.briefing(i.task, i.max_chars, a); const w = c.waiting(a); return w.length ? { ...b, waiting: w } : b; },
   },
   {
     name: 'projects', method: 'GET', path: '/projects', mcp: 'kb_projects', cli: 'projects',
@@ -87,20 +87,20 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'propose', method: 'POST', path: '/records/:id/change-requests', mcp: 'kb_propose_change', cli: 'propose', args: ['id'],
-    description: 'Propose a change to an approved record. Creates a CR in review; the record changes when a human approves it. To answer "Need more info" on an approved record, put glossary in diff.',
+    description: 'Propose a change to an approved record. Creates a CR in review; the record changes once it is approved. To answer "Need more info" on an approved record, put glossary in diff.',
     input: z.object({ id, version, diff: optional, reason: z.string().min(1), summary_confirmed: z.boolean().optional(), wording_request: wordingRequest,
       conflict: z.string().optional().describe('A follow-up change for a decided conflict: its CONFLICT id. The card must be one its chosen option says must change.') }),
     run: (c, a, i) => c.proposeChange(a, i.id, i.version, i.diff, i.reason, i.summary_confirmed, i.wording_request, i.conflict),
   },
   {
     name: 'submit', method: 'POST', path: '/records/:id/submit', mcp: 'kb_submit', cli: 'submit', args: ['id'],
-    description: 'Submit a draft for human review. Needs a summary.',
+    description: 'Submit a draft for review. Needs a summary.',
     input: z.object({ id, version }),
     run: (c, a, i) => c.submit(a, i.id, i.version),
   },
   {
-    name: 'review', method: 'POST', path: '/records/:id/review', cli: 'review', args: ['id', 'decision'],
-    description: 'Approve or reject a record in review (humans only). For a DEC, option picks the chosen option, and the comment, if any, is the reason.',
+    name: 'review', method: 'POST', path: '/records/:id/review', mcp: 'kb_review', cli: 'review', args: ['id', 'decision'],
+    description: 'Approve, decide or send back a card in review. For owners and reviewers; an agent is refused unless an owner turned on yolo mode for this agent in this project (kb_briefing says whether it is on). An agent must give its reason in comment, and rules and learned styles always wait for a person. For a DEC, option picks the chosen option, and the comment is the reason.',
     input: z.object({ id, version, decision: z.enum(['approve', 'reject']), comment: z.string().optional(), option: z.string().optional(), tags: z.array(z.string().max(40)).max(10).optional().describe('Preset feedback on a reject, e.g. "Too vague"'), asks,
       proposal: z.coerce.number().int().optional().describe('For a DEC: the proposal being accepted'), summary: z.string().max(400).optional().describe('For a DEC: a short summary of the discussion for the decision trail') }),
     run: (c, a, i) => c.review(a, i.id, i.version, i.decision, i.comment, i.option, i.tags, i.asks, { proposal: i.proposal, summary: i.summary }),
@@ -342,7 +342,7 @@ export const OPS: OpDef[] = [
   },
   {
     name: 'identities', method: 'GET', path: '/identities', cli: 'identity list',
-    description: 'List identities in the project, agents included, and whether each still has a working token (owner only).',
+    description: 'List identities in the project (owner only): for each agent, whether it can still get in, the tool and person that connected it, and its yolo mode.',
     input: z.object({}),
     run: (c, a) => c.identities(a),
   },
@@ -351,6 +351,13 @@ export const OPS: OpDef[] = [
     description: 'Revoke an identity\'s token, e.g. a connected agent (owner only). It stops working at once.',
     input: z.object({ id: z.string().min(1) }),
     run: (c, a, i) => c.revokeIdentity(a, i.id),
+  },
+  {
+    // MOD-016: not offered to agents as a tool (INV-043), and refused by role on every route.
+    name: 'yolo', method: 'POST', path: '/identities/:id/yolo', cli: 'yolo', args: ['id', 'on'],
+    description: 'Turn yolo mode on or off for one agent (owner only): while it is on, that agent may approve cards and decide choices in this project. on or off.',
+    input: z.object({ id: z.string().min(1), on: z.preprocess((v) => (v === 'on' || v === 'true' ? true : v === 'off' || v === 'false' ? false : v), z.boolean()) }),
+    run: (c, a, i) => c.setYolo(a, i.id, i.on),
   },
   {
     name: 'configure', method: 'PATCH', path: '/project', cli: 'project config',
@@ -370,6 +377,9 @@ export const OPS: OpDef[] = [
     run: (c, a, i) => c.createProject(a, i.id, i.name, i.owner_github),
   },
 ];
+
+/** Approvals reach git at once; every other write goes in the next batch. */
+export const isApproval = (op: OpDef, input: Record<string, unknown>) => (op.name === 'review' && input.decision === 'approve') || op.name === 'accept_proposal';
 
 /** HTTP client for one op: fills :params from input, GET sends the rest as query, others as JSON. */
 export async function callOp(op: OpDef, input: Record<string, unknown>, conn: { url: string; token: string; project?: string }) {

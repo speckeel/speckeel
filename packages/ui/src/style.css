@@ -136,6 +136,13 @@ q { display: block; color: var(--muted); font-style: italic; quotes: '\201C' '\2
 .row-title { font-weight: 700; }
 .row-summary { color: var(--muted); font-size: 0.92rem; }
 .tokens li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; }
+.tokens .agent-row { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 10px 8px; padding: 14px 16px; }
+.agent-row .switch { grid-column: 1 / -1; align-items: start; gap: 12px; }
+.agent-row .switch input { flex: none; }
+.agent-id { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.yolo-approval { display: block; padding: 10px 14px; border-style: solid; }
+.yolo-approval p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0; overflow-wrap: anywhere; }
+.yolo-approval q { margin-top: 6px; }
 .kinds { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kinds a { display: flex; justify-content: space-between; padding: 14px 16px; background: var(--sheet); border-radius: var(--radius); color: var(--ink); text-decoration: none; font-weight: 700; }
 .kinds b { color: var(--muted); }
@@ -478,6 +485,7 @@ dialog.sheet {
   width: 100%; max-width: 640px; max-height: 92dvh; overflow: hidden auto; overscroll-behavior: contain; margin: auto auto 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
   border: 0; border-radius: 22px 22px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -10px 40px var(--shadow);
 }
+dialog.sheet > .row { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 14px; }
 dialog::backdrop { background: #0a121d8c; }
 .sheet-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-weight: 700; }
 

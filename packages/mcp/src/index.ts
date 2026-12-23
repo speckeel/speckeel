@@ -1,14 +1,14 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { OPS, SKILLS, VERSION, WORKFLOW, callOp, localConn, type OpDef } from '@speckeel/core';
+import { GENERAL_WORKFLOW, OPS, SKILLS, VERSION, callOp, localConn, type OpDef } from '@speckeel/core';
 
 /** Runs one op for the connected agent: over HTTP (stdio bridge) or straight on the core (remote /mcp). Throws "rule: reason". */
 export type Call = (op: OpDef, input: Record<string, unknown>) => unknown;
 
-export const INSTRUCTIONS = `SpecKeel holds this project's reviewed specs: terms, rules, state machines, scenarios and decisions a human approved.
+export const INSTRUCTIONS = `SpecKeel holds this project's reviewed specs: terms, rules, state machines, scenarios and decisions, approved by a person or by an agent an owner turned on yolo mode for.
 Build only from approved records. How to work:
-${WORKFLOW.map((s, i) => `${i + 1}. ${s}`).join('\n')}
+${GENERAL_WORKFLOW.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 The sk-workflow and sk-backfill prompts (also resources speckeel://skills/...) have the full steps.`;
 
 const frontmatter = /^---\n[\s\S]*?\n---\n+/;

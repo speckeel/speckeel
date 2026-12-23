@@ -64,7 +64,7 @@ export async function linkRepo(db: DB, env: Env, login: string, project: string,
 
 /** A per-user, per-machine agent identity, so re-running init on one machine rotates only that machine's token. */
 export function mintAgent(db: DB, project: string, login: string, label: string) {
-  return createIdentity(db, project, `agent-${slug(`${login}-${label}`)}`, 'agent');
+  return createIdentity(db, project, `agent-${slug(`${login}-${label}`)}`, 'agent', undefined, undefined, login);
 }
 
 export type ListedRepo = { repo: string; private: boolean; installed: boolean };

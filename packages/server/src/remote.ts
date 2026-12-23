@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { INSTRUCTIONS, createMcpServer } from '@speckeel/mcp';
-import { Refused, authenticateGithub, createCore, githubIdentities, grantConnections, issueGrant, listProjects, resolveActor, revokeToken, setGrantProjects, type DB } from '@speckeel/core';
+import { Refused, isApproval, authenticateGithub, createCore, githubIdentities, grantConnections, issueGrant, listProjects, resolveActor, revokeToken, setGrantProjects, type DB } from '@speckeel/core';
 import type { Env, Sync } from './github.ts';
 import { slug } from './onboard.ts';
 import { sealer } from './seal.ts';
@@ -250,8 +250,9 @@ export function mountRemote(app: Hono<any>, d: { db: DB; env: Env; sync: Sync; p
           return list;
         }
         const actor = resolveActor(db, token, asked) ?? (() => { throw new Refused('unauthenticated', 'This connection is no longer valid', 401); })();
-        const out = await op.run(createCore(db, actor.project), actor, op.input.parse(input));
-        if (op.method !== 'GET') sync.touch(actor.project, false);
+        const parsed = op.input.parse(input);
+        const out = await op.run(createCore(db, actor.project), actor, parsed);
+        if (op.method !== 'GET') sync.touch(actor.project, isApproval(op, parsed));
         return out;
       } catch (e) {
         // Same "rule: reason" text the stdio bridge shows.
