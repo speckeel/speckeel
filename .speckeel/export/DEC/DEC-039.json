@@ -71,14 +71,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts applyRules",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Rules and learned styles always wait for a person, so we need to choose whether yolo mode covers every other card in review or leaves some more of them to people.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "Which cards may a yolo agent approve or decide?",
-  "updated_at": "2026-12-23T22:47:25.994Z",
+  "updated_at": "2026-12-23T22:53:32.907Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

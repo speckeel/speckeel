@@ -31,7 +31,7 @@
   "kind": "GAP",
   "scope": "later",
   "source": "packages/cli/src/main.ts init(), runOp(); packages/core/src/local.ts",
-  "status": "draft",
+  "status": "in-review",
   "summary": "'speckeel init --local' saves the owner's token next to the agent's in the project folder, so an agent with a terminal there can approve cards as the owner, whatever yolo mode says.",
   "tags": [
     "yolo",
@@ -39,7 +39,7 @@
     "security"
   ],
   "title": "A local setup keeps the owner's token where agents can read it",
-  "updated_at": "2026-12-23T22:49:57.363Z",
+  "updated_at": "2026-12-23T22:53:38.042Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

@@ -31,7 +31,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts:957 and :1517 refuse every agent today",
-  "status": "draft",
+  "status": "in-review",
   "summary": "The server checks the agent's switch on every approve, decide and send back, whichever way the call arrives, and refuses it when the switch is off.",
   "tags": [
     "yolo",
@@ -39,7 +39,7 @@
     "security"
   ],
   "title": "With yolo mode off, no route lets an agent approve or decide",
-  "updated_at": "2026-12-23T22:48:32.538Z",
+  "updated_at": "2026-12-23T22:53:33.878Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

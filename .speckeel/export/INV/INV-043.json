@@ -27,7 +27,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts identities() and revokeIdentity() are owner only today",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Only an owner of the project can turn yolo mode on or off, and each change affects exactly one agent in that one project.",
   "tags": [
     "yolo",
@@ -35,7 +35,7 @@
     "security"
   ],
   "title": "Only an owner turns yolo mode on or off, one agent at a time",
-  "updated_at": "2026-12-23T22:50:34.826Z",
+  "updated_at": "2026-12-23T22:53:33.501Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

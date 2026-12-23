@@ -22,14 +22,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Wording only: the explanation says an agent decides only through yolo mode, in place of 'agents never approve'.",
   "tags": [
     "discussion",
     "agents"
   ],
   "title": "Change DEC-007: What may agents do in a discussion?",
-  "updated_at": "2026-12-23T22:51:54.155Z",
+  "updated_at": "2026-12-23T22:53:39.685Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

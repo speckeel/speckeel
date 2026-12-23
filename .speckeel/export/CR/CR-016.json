@@ -121,14 +121,14 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Lets an agent whose yolo mode is on make the approve and send-back moves; every other move of the card stays the same.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change SM-001: Life cycle of a card",
-  "updated_at": "2026-12-23T22:51:53.156Z",
+  "updated_at": "2026-12-23T22:53:38.637Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

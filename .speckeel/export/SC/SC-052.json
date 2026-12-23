@@ -39,14 +39,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz turns yolo mode off halfway through an agent's run; the agent's very next approval is refused, and the cards it already approved stay approved with their mark.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "Baz turns yolo mode off while the agent is working",
-  "updated_at": "2026-12-23T22:49:55.618Z",
+  "updated_at": "2026-12-23T22:53:36.277Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

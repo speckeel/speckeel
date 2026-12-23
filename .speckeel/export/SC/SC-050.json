@@ -51,7 +51,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), acceptProposal(), assign()",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent whose yolo mode is off tries to approve, decide and send back through every way of calling the server, and each try is refused with nothing saved.",
   "tags": [
     "yolo",
@@ -59,7 +59,7 @@
     "security"
   ],
   "title": "With yolo mode off, an agent is refused on every route",
-  "updated_at": "2026-12-23T22:50:35.649Z",
+  "updated_at": "2026-12-23T22:53:35.884Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

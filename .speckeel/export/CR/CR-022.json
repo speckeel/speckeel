@@ -23,14 +23,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Wording only: the card says an assignment never lets an agent approve, in place of 'agents can never approve'.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Change DEC-026: Can a reader be given the 'propose and approve' level?",
-  "updated_at": "2026-12-23T22:51:54.370Z",
+  "updated_at": "2026-12-23T22:53:39.874Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

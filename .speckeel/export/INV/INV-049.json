@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/ui/src/record.tsx, packages/ui/src/specs.tsx show approved_by today",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Every approve, decide or send back an agent makes in yolo mode is recorded and shown as made by that agent, for good.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "review"
   ],
   "title": "An agent's review always shows that an agent made it",
-  "updated_at": "2026-12-23T22:48:33.356Z",
+  "updated_at": "2026-12-23T22:53:34.657Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

@@ -38,14 +38,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; TERM-014, SC-004",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz reads a card marked as approved by an agent, taps 'Changed my mind' with a note, and an agent proposes a change that puts it right.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "Baz disagrees with a card an agent approved",
-  "updated_at": "2026-12-23T22:49:56.795Z",
+  "updated_at": "2026-12-23T22:53:37.458Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

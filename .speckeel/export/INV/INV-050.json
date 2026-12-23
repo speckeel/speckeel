@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/insight.ts preferences(); packages/core/src/core.ts learn(), feedback()",
-  "status": "draft",
+  "status": "in-review",
   "summary": "What agents approve or send back in yolo mode is left out of Insights and of the learned instructions, which describe what people prefer.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "agents"
   ],
   "title": "Agent reviews never teach the reviewers' style",
-  "updated_at": "2026-12-23T22:48:33.551Z",
+  "updated_at": "2026-12-23T22:53:34.856Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

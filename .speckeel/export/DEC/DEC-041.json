@@ -51,7 +51,7 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; INV-021",
-  "status": "draft",
+  "status": "in-review",
   "summary": "People may approve and decide without writing a reason, so we need to choose whether an agent with yolo mode on must always write one.",
   "tags": [
     "yolo",
@@ -59,7 +59,7 @@
     "timeline"
   ],
   "title": "Must a yolo agent give a reason?",
-  "updated_at": "2026-12-23T22:47:26.449Z",
+  "updated_at": "2026-12-23T22:53:33.304Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

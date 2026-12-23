@@ -30,7 +30,7 @@
   "kind": "TERM",
   "scope": "later",
   "source": "packages/server/src/remote.ts agentId(); packages/core/src/schema.ts identities",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent identity is the name one connected AI tool has in one project, and it is what 'each agent separately' means when an owner sets a permission.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "agents"
   ],
   "title": "Agent identity",
-  "updated_at": "2026-12-23T22:47:25.145Z",
+  "updated_at": "2026-12-23T22:53:32.306Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

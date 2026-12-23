@@ -46,14 +46,14 @@
   "kind": "DEC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24 names approve and decide; packages/core/src/core.ts review(decision 'reject')",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Yolo mode was asked for as approve and decide, and review has a third answer, send back, so we need to choose whether the switch gives that one too.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "May a yolo agent also send cards back?",
-  "updated_at": "2026-12-23T22:50:34.636Z",
+  "updated_at": "2026-12-23T22:53:33.114Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

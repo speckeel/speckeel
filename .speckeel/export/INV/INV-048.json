@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), applyRules()",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent with yolo mode on meets every check a person meets when approving, and the project's custom rules still stop it.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "records"
   ],
   "title": "Yolo mode skips no other review check",
-  "updated_at": "2026-12-23T22:48:33.152Z",
+  "updated_at": "2026-12-23T22:53:34.462Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

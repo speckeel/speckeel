@@ -37,14 +37,14 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; INV-003, DEC-005",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent with yolo mode on tries to approve its own card and to accept its own proposal; whether that works follows the choice in DEC-038, and when it works it is marked as the agent's own work.",
   "tags": [
     "yolo",
     "review"
   ],
   "title": "A yolo agent reaches a card it wrote itself",
-  "updated_at": "2026-12-23T22:49:56.417Z",
+  "updated_at": "2026-12-23T22:53:37.049Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

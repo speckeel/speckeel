@@ -30,7 +30,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts issueGrant, setGrantProjects, revokeIdentity; packages/core/src/export.ts rebuild",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Every agent starts with yolo mode off, and it goes back to off when the agent is revoked, leaves the project or signs in again.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "security"
   ],
   "title": "Yolo mode starts off and never comes on by itself",
-  "updated_at": "2026-12-23T22:50:35.030Z",
+  "updated_at": "2026-12-23T22:53:33.688Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

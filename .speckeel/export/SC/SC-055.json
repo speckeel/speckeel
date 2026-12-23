@@ -47,7 +47,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), applyRules()",
-  "status": "draft",
+  "status": "in-review",
   "summary": "With yolo mode on, an agent is still refused when the card changed, when a choice has no option picked, when a custom rule forbids it, and on rules and learned styles.",
   "tags": [
     "yolo",
@@ -55,7 +55,7 @@
     "security"
   ],
   "title": "A yolo agent still meets the normal review checks",
-  "updated_at": "2026-12-23T22:49:56.220Z",
+  "updated_at": "2026-12-23T22:53:36.855Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

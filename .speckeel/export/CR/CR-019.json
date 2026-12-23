@@ -35,13 +35,13 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Says that agents approve only while an owner has yolo mode on for them, and that their role stays agent.",
   "tags": [
     "access"
   ],
   "title": "Change TERM-017: Role",
-  "updated_at": "2026-12-23T22:51:53.765Z",
+  "updated_at": "2026-12-23T22:53:39.292Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

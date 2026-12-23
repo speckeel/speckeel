@@ -43,7 +43,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "draft",
+  "status": "in-review",
   "summary": "An agent, a reviewer and the owner of another project each try to turn yolo mode on and are refused, and the switch stays off.",
   "tags": [
     "yolo",
@@ -51,7 +51,7 @@
     "security"
   ],
   "title": "Nobody but an owner can flip the switch",
-  "updated_at": "2026-12-23T22:49:55.818Z",
+  "updated_at": "2026-12-23T22:53:36.475Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

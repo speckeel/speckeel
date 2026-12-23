@@ -22,14 +22,14 @@
   "kind": "INV",
   "scope": "later",
   "source": "packages/ui/src/agents.tsx:98; packages/site/src/docs/{phone,security,day-to-day,standards}.html; packages/core/src/skills.ts",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Once yolo mode ships, the connect screen, the public docs and the agent instructions say that agents cannot approve unless an owner turns on yolo mode for them.",
   "tags": [
     "yolo",
     "docs"
   ],
   "title": "No SpecKeel text still promises that agents can never approve",
-  "updated_at": "2026-12-23T22:48:33.993Z",
+  "updated_at": "2026-12-23T22:53:35.288Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

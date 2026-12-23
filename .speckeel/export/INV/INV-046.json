@@ -30,7 +30,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/ops.ts",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Yolo mode lets an agent answer cards in review; everything else that only people may do stays with people.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "review"
   ],
   "title": "Yolo mode adds review power and nothing else",
-  "updated_at": "2026-12-23T22:50:35.229Z",
+  "updated_at": "2026-12-23T22:53:34.073Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

@@ -47,7 +47,7 @@
   "kind": "SC",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Baz turns on yolo mode for his Claude Code agent in Project settings, and the agent then approves a promise and decides a choice, both marked as approved by an agent.",
   "tags": [
     "yolo",
@@ -55,7 +55,7 @@
     "agents"
   ],
   "title": "Baz turns on yolo mode and his agent clears the review queue",
-  "updated_at": "2026-12-23T22:50:35.432Z",
+  "updated_at": "2026-12-23T22:53:35.677Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

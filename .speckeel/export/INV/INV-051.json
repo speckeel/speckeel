@@ -22,7 +22,7 @@
   "kind": "INV",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; packages/core/src/skills.ts WORKFLOW, packages/core/src/ops.ts briefing",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Each briefing says whether yolo mode is on for the agent asking, so it knows if it may approve or must leave cards for a person.",
   "tags": [
     "yolo",
@@ -30,7 +30,7 @@
     "agents"
   ],
   "title": "The briefing tells an agent whether its yolo mode is on",
-  "updated_at": "2026-12-23T22:48:33.798Z",
+  "updated_at": "2026-12-23T22:53:35.079Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

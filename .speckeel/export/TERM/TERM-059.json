@@ -30,7 +30,7 @@
   "kind": "TERM",
   "scope": "later",
   "source": "Baz's request, 2026-12-24",
-  "status": "draft",
+  "status": "in-review",
   "summary": "A yolo approval is an approval or a decision that an agent made while its yolo mode was on, and it is always marked as made by an agent.",
   "tags": [
     "yolo",
@@ -38,7 +38,7 @@
     "timeline"
   ],
   "title": "Yolo approval",
-  "updated_at": "2026-12-23T22:47:25.461Z",
+  "updated_at": "2026-12-23T22:53:32.498Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

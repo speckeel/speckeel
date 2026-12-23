@@ -49,14 +49,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Adds 'yolo mode is off for the agent' to the start of the story, because that is now why its approval is refused.",
   "tags": [
     "discussion",
     "access"
   ],
   "title": "Change SC-021: Readers and agents take part only where they are assigned",
-  "updated_at": "2026-12-23T22:51:53.372Z",
+  "updated_at": "2026-12-23T22:53:38.846Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

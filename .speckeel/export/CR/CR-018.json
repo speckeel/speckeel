@@ -37,14 +37,14 @@
   "kind": "CR",
   "scope": "later",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "draft",
+  "status": "in-review",
   "summary": "Adds 'yolo mode is off for the agent' to the start of the story, because that is now why it cannot settle the conflict.",
   "tags": [
     "conflicts",
     "agents"
   ],
   "title": "Change SC-029: Agents get a warning on cards in an open conflict",
-  "updated_at": "2026-12-23T22:51:53.555Z",
+  "updated_at": "2026-12-23T22:53:39.089Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

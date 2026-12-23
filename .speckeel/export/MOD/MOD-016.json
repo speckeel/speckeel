@@ -46,7 +46,7 @@
   "kind": "MOD",
   "scope": "later",
   "source": "Baz's request, 2026-12-24; today packages/core/src/core.ts:957 refuses every agent",
-  "status": "draft",
+  "status": "in-review",
   "summary": "This planned part gives an owner one switch per agent in the project's settings: while it is on, that agent may approve cards and decide choices in review, and while it is off, the server refuses it.",
   "tags": [
     "module",
@@ -55,7 +55,7 @@
     "agents"
   ],
   "title": "Yolo mode (agents an owner lets approve and decide)",
-  "updated_at": "2026-12-23T22:50:34.427Z",
+  "updated_at": "2026-12-23T22:53:31.933Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }
