@@ -1,0 +1,33 @@
+{
+  "approved_at": null,
+  "approved_by": null,
+  "body": {
+    "base_version": 4,
+    "diff": {
+      "body": {
+        "breaks": "Approved truth could change without review, and agents would build from text nobody approved.",
+        "statement": "update() refuses records with status approved with approved-frozen; proposeChange() is the only write that leads to a change of an approved record."
+      },
+      "summary": "An approved card cannot be edited directly by anyone; it changes only when a change request for it is approved, by a person or by an agent whose yolo mode is on."
+    },
+    "reason": "Wording only. Since DEC-039 a yolo agent may approve change requests too, so \"only when a person approves\" is no longer exact. The rule and the code stay the same.",
+    "target": "INV-002"
+  },
+  "created_at": "2026-12-23T23:44:48.196Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-023",
+  "kind": "CR",
+  "scope": "v1",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "in-review",
+  "summary": "Wording only.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Change INV-002: Approved cards are frozen",
+  "updated_at": "2026-12-23T23:44:48.196Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 1
+}
