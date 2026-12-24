@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-24T00:45:18.443Z",
+  "approved_by": "agent-bazokhan-claude-ab38a2",
   "body": {
     "description": "In local mode .speckeel/speckeel.db sits in the project folder, and 'speckeel project add ID --db .speckeel/speckeel.db' re-keys the owner of an existing project and prints the new token. An agent with a terminal there can do either. Expected: the database lives outside the project folder (for example the user's data folder), and project add refuses an id that already exists. This raises the effort and stops accidents; an agent running as the same computer user can still reach any file that user can.",
     "evidence": [
@@ -16,7 +16,7 @@
   "kind": "GAP",
   "scope": "later",
   "source": "packages/cli/src/main.ts init(), found while building GAP-006 on 2026-12-24",
-  "status": "in-review",
+  "status": "approved",
   "summary": "'speckeel init --local' keeps its database file in the project folder, so an agent that can run commands there can change roles, turn on yolo mode or make itself a new owner token without going through SpecKeel.",
   "tags": [
     "yolo",
@@ -24,7 +24,7 @@
     "security"
   ],
   "title": "In a local setup, an agent with a terminal can edit the database itself",
-  "updated_at": "2026-12-23T23:44:28.674Z",
+  "updated_at": "2026-12-24T00:45:18.443Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 2
+  "version": 3
 }

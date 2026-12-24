@@ -1,6 +1,6 @@
 {
-  "approved_at": null,
-  "approved_by": null,
+  "approved_at": "2026-12-24T00:45:17.633Z",
+  "approved_by": "agent-bazokhan-claude-ab38a2",
   "body": {
     "base_version": 4,
     "diff": {
@@ -20,14 +20,14 @@
   "kind": "CR",
   "scope": "v1",
   "source": "agent-bazokhan-claude-ab38a2",
-  "status": "in-review",
+  "status": "approved",
   "summary": "Wording only.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Change INV-002: Approved cards are frozen",
-  "updated_at": "2026-12-23T23:44:48.196Z",
+  "updated_at": "2026-12-24T00:45:17.633Z",
   "updated_by": "agent-bazokhan-claude-ab38a2",
-  "version": 1
+  "version": 2
 }

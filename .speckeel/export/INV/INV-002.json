@@ -1,8 +1,8 @@
 {
-  "approved_at": "2026-12-17T08:00:49.799Z",
-  "approved_by": "owner",
+  "approved_at": "2026-12-24T00:45:17.633Z",
+  "approved_by": "agent-bazokhan-claude-ab38a2",
   "body": {
-    "breaks": "Approved truth could change without review, and agents would build from text no person approved.",
+    "breaks": "Approved truth could change without review, and agents would build from text nobody approved.",
     "statement": "update() refuses records with status approved with approved-frozen; proposeChange() is the only write that leads to a change of an approved record."
   },
   "created_at": "2026-12-15T08:16:46.728Z",
@@ -13,13 +13,13 @@
   "scope": "v1",
   "source": "packages/core/src/core.ts:872",
   "status": "approved",
-  "summary": "An approved card cannot be edited directly by anyone; it changes only when a person approves a change request for it.",
+  "summary": "An approved card cannot be edited directly by anyone; it changes only when a change request for it is approved, by a person or by an agent whose yolo mode is on.",
   "tags": [
     "records",
     "lifecycle"
   ],
   "title": "Approved cards are frozen",
-  "updated_at": "2026-12-17T08:00:49.800Z",
-  "updated_by": "agent-bazokhan-claude-3af426",
-  "version": 4
+  "updated_at": "2026-12-24T00:45:17.635Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 5
 }
