@@ -162,7 +162,8 @@ async function main() {
 
 async function runOp() {
   const [cmd] = positionals;
-  const op = OPS.find((o) => (positionals.join(' ') + ' ').startsWith(o.cli + ' '));
+  // The longest name wins: 'invite list' is its own command, not 'invite' with the role "list".
+  const op = OPS.filter((o) => (positionals.join(' ') + ' ').startsWith(o.cli + ' ')).sort((a, b) => b.cli.length - a.cli.length)[0];
   if (!op) {
     console.log(['Usage: speckeel <command>  (alias: sk)', '  init [--server URL] [--repo owner/name] [--token T] [--local [--name N]]   (hosted by default, browser sign-in)', '  --version', '  serve [--db PATH] [--port N]',
       '  export [--db PATH] [--out DIR] [--project ID]', '  rebuild [--from DIR] [--db PATH] [--project ID]', '  project add ID --db PATH   (local db; without --db it calls the server)', '  mcp',

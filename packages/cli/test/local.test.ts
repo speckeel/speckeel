@@ -52,6 +52,12 @@ describe('GAP-006: a local setup never keeps a person\'s token in the project fo
       // An agent with a terminal here cannot act as the owner.
       expect(await cli(['identity', 'list'], dir)).toMatchObject({ code: 1, err: expect.stringMatching(/owner-only[\s\S]*adding --token/) });
       expect(await cli(['identity', 'list', '--token', owner], dir)).toMatchObject({ code: 0 });
+      // 'invite list' and 'invite change' are commands of their own, not an invite with the role "list".
+      expect(JSON.parse((await cli(['invite', 'reader', '--token', owner], dir)).out)).toMatchObject({ role: 'reader' });
+      const invites = JSON.parse((await cli(['invite', 'list', '--token', owner], dir)).out);
+      expect(invites).toMatchObject([{ role: 'reader' }]);
+      expect((await cli(['invite', 'change', String(invites[0].id), 'revoke', '--token', owner], dir)).code).toBe(0);
+      expect(JSON.parse((await cli(['invite', 'list', '--token', owner], dir)).out)).toEqual([]);
       // --version after a command is the card's version, not a request for the CLI's own.
       expect((await cli(['submit', 'TERM-001', '--version', '1'], dir)).err).toMatch(/not-found/);
       expect((await cli(['whoami', '--server', at], dir)).err).toMatch(/Pass --token with --server/);

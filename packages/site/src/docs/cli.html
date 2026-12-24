@@ -31,6 +31,7 @@ npm install -g speckeel     # then: sk find --kind TERM</code></pre>
 </table>
 <p>Set <code>XDG_DATA_HOME</code> to keep it somewhere else, for example on a volume when you work in a container whose home folder is thrown away. The file is named in <code>.speckeel/config.json</code> under <code>database</code>, so you can move or rename the project folder. Back the file up: it holds your records.</p>
 <p>Set up earlier, with the database in <code>.speckeel/speckeel.db</code>? The next <code>sk serve</code>, <code>export</code> or <code>rebuild</code> moves it out for you and prints where it went. Your records, tokens and settings stay the same. Stop a running <code>sk serve</code> first; while something has the file open, nothing is moved.</p>
+<p>Your agent keeps using the version named in <code>.mcp.json</code>, for example <code>@speckeel/cli@0.1.7</code>. It still works; change the number there to give the agent newer tools, such as <code>kb_review</code> for <a href="/docs/security/#yolo">yolo mode</a>.</p>
 
 <h2>Records</h2>
 <table>
