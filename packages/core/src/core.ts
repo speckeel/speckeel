@@ -67,6 +67,8 @@ export function createProject(db: DB, id: string, name = id) {
   return { id, name };
 }
 
+export const hasProject = (db: DB, id: string) => !!db.select({ id: projects.id }).from(projects).where(eq(projects.id, id)).get();
+
 type EventRow = Omit<typeof events.$inferInsert, 'at' | 'id' | 'project_id'>;
 /** Appends one event to a project's timeline, inside the caller's transaction when there is one. */
 export function logEvent(tx: DB, project: string, e: EventRow) {
@@ -1717,7 +1719,7 @@ export function createCore(db: DB, project: string) {
     /** Server admin: create another project with an owner (mapped to a GitHub login) and an agent; tokens are returned once. */
     createProject(a: Actor, id: string, name = id, owner_github?: string) {
       if (!isAdmin(a)) refuse('admin-only', 'Only an owner of the home project creates projects');
-      if (db.select().from(projects).where(eq(projects.id, id)).get()) refuse('exists', `Project ${id} already exists`, 409);
+      if (hasProject(db, id)) refuse('exists', `Project ${id} already exists`, 409);
       const login = owner_github ?? db.select().from(identities).where(and(eq(identities.project_id, a.project), eq(identities.id, a.id))).get()?.github_login ?? undefined;
       createProject(db, id, name);
       return { project: id, owner: createIdentity(db, id, 'owner', 'owner', undefined, login).token, agent: createIdentity(db, id, 'agent', 'agent').token };

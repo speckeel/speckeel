@@ -14,14 +14,23 @@ npm install -g speckeel     # then: sk find --kind TERM</code></pre>
 <table>
   <tr><th>Command</th><th>Does</th></tr>
   <tr><td><code>init [--repo owner/name] [--token T] [--server URL]</code></td><td>Link this repo (browser sign-in by default) and write config, skills and a <code>.mcp.json</code> for the remote MCP server</td></tr>
-  <tr><td><code>init --local [--name N]</code></td><td>Local trial: database and the agent's token in <code>.speckeel/</code>, stdio MCP in <code>.mcp.json</code>. Shows your owner token once; keep it outside the folder</td></tr>
-  <tr><td><code>serve [--db PATH] [--port N]</code></td><td>Run the server and web UI (default port 4545)</td></tr>
+  <tr><td><code>init --local [--name N]</code></td><td>Local trial: the database in your user data folder, the agent's token in <code>.speckeel/</code>, stdio MCP in <code>.mcp.json</code>. Prints where the database is, and shows your owner token once; keep it outside the project folder</td></tr>
+  <tr><td><code>serve [--db PATH] [--port N]</code></td><td>Run the server and web UI (default port 4545). Without <code>--db</code> it uses this folder's local setup</td></tr>
   <tr><td><code>mcp</code></td><td>Run the MCP server over stdio</td></tr>
   <tr><td><code>export [--out DIR]</code></td><td>Write the deterministic export (default <code>.speckeel/export</code>)</td></tr>
   <tr><td><code>rebuild --from DIR --db PATH</code></td><td>Rebuild a database from an export</td></tr>
-  <tr><td><code>project add ID</code></td><td>Create a project with owner and agent tokens (server admin)</td></tr>
+  <tr><td><code>project add ID</code></td><td>Create a project with owner and agent tokens (server admin). With <code>--db PATH</code>, straight in a database file. An id that already exists is refused</td></tr>
   <tr><td><code>project config</code></td><td>Set name, repo, branch (owner)</td></tr>
 </table>
+<h3 id="local-database">Where a local database lives</h3>
+<table>
+  <tr><th>System</th><th>Folder</th></tr>
+  <tr><td>Linux</td><td><code>~/.local/share/speckeel/</code></td></tr>
+  <tr><td>macOS</td><td><code>~/Library/Application Support/speckeel/</code></td></tr>
+  <tr><td>Windows</td><td><code>%LOCALAPPDATA%\speckeel\</code></td></tr>
+</table>
+<p>Set <code>XDG_DATA_HOME</code> to keep it somewhere else, for example on a volume when you work in a container whose home folder is thrown away. The file is named in <code>.speckeel/config.json</code> under <code>database</code>, so you can move or rename the project folder. Back the file up: it holds your records.</p>
+<p>Set up earlier, with the database in <code>.speckeel/speckeel.db</code>? The next <code>sk serve</code>, <code>export</code> or <code>rebuild</code> moves it out for you and prints where it went. Your records, tokens and settings stay the same. Stop a running <code>sk serve</code> first; while something has the file open, nothing is moved.</p>
 
 <h2>Records</h2>
 <table>

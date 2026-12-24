@@ -80,7 +80,7 @@
   <li>The hosted server is one SQLite database for all projects; isolation is by <code>project_id</code> in code, not separate databases.</li>
   <li>Tokens don't expire and there are no refresh tokens; a token works until it's revoked. Signing in again with the same app registration replaces its token; revoke the ones you no longer use.</li>
   <li>Exports include identity names and roles and the event log, so anyone who can read your repo can read your records' history.</li>
-  <li>A local trial (<code>init --local</code>) keeps its database file in the project folder. An agent with a terminal there can change that file directly, so roles and yolo mode hold only against agents that use SpecKeel's tools. On a server, agents never reach the database.</li>
+  <li>A local trial (<code>init --local</code>) keeps its database in your user data folder, outside the project folder, so an agent working in the project doesn't come across it. It is still your computer: an agent that runs commands as you can reach any file you can, that one included. Where that matters, use the hosted site or a server the agent has no login on; there, agents never reach the database.</li>
   <li>Local Claude Code hooks that stop agents writing <code>.speckeel/export/</code> directly, and a CI check for hand edits, aren't generated yet.</li>
 </ul>
 </div>

@@ -53,3 +53,9 @@ docker run -d --name speckeel -p 4545:4545 -v speckeel-data:/data \
 
 <h2>Backups and recovery</h2>
 <p>Every project's records are already in its repo. To recover, start a fresh server and rebuild each project from its export (<a href="/docs/export/">export format</a>). For events and runs between commits, back up <code>/data</code> too: Litestream, or a nightly <code>sqlite3 speckeel.db ".backup …"</code>.</p>
+
+<h2 id="lost-token">Lost the owner's token</h2>
+<p>Tokens are stored only as hashes, so a lost one can't be read back, and <code>project add</code> refuses a project that already exists. Make a new one, save it in a password manager, and start the server once with it:</p>
+<pre><code>echo sk_$(openssl rand -hex 24)     # the new token
+SPECKEEL_PROJECT=my-project SPECKEEL_OWNER_TOKEN=sk_... speckeel serve --db speckeel.db</code></pre>
+<p>It becomes the token of the identity named <code>owner</code>, and the old one stops working. For a local setup, run it in the project folder without <code>--db</code>. While <code>SPECKEEL_PROJECT</code> is set, that project's owners are also server admins.</p>

@@ -5,7 +5,7 @@ import { hostname } from 'node:os';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPS, callOp, createIdentity, createProject, exportAll, localConn, openDb, ownerTokenSaved, rebuild, SKILLS, stableJson, VERSION, type DB } from '@speckeel/core';
+import { OPS, callOp, createIdentity, createProject, databasePath, exportAll, hasProject, localConn, localDatabase, newDatabaseName, openDb, ownerTokenSaved, rebuild, SKILLS, stableJson, VERSION, type DB } from '@speckeel/core';
 
 const DEFAULT_PORT = 4545;
 const HOSTED = 'https://speckeel.trugraph.io';
@@ -19,7 +19,8 @@ for (let i = 0, a = process.argv.slice(2); i < a.length; i++) {
   else values[m[1]] = m[2] ?? (a[i + 1] !== undefined && !a[i + 1].startsWith('--') ? a[++i] : true);
 }
 const flag = (k: string) => values[k] as string | undefined;
-const db = () => flag('db') ?? join('.speckeel', 'speckeel.db');
+/** The database a command works on: --db, or the one of the local setup in this folder. */
+const db = (create = false) => flag('db') ?? localDatabase({ create });
 const parse = (v: unknown) => { try { return JSON.parse(String(v)); } catch { return v; } };
 const print = (v: unknown) => console.log(JSON.stringify(v, null, 2));
 
@@ -63,23 +64,28 @@ async function linkViaBrowser(server: string) {
 
 /**
  * Hosted (default): signs in through the browser and writes config for the server; no database here. --token T skips the
- * browser (CI). --local creates a local database with the project, an owner and an agent. Only an agent's token is saved, in the
- * untracked secrets file: a person's token is never written into the project folder, where agents can read it (GAP-006).
+ * browser (CI). --local creates a local database with the project, an owner and an agent, in the user's data folder: agents work
+ * in the project folder, so it is not kept there (GAP-007). Only an agent's token is saved, in the untracked secrets file: a
+ * person's token is never written into the project folder, where agents can read it (GAP-006).
  */
 async function init() {
   const dir = '.speckeel';
   const local = !!flag('local');
   const server = (flag('server') ?? (local ? `http://localhost:${DEFAULT_PORT}` : HOSTED)).replace(/\/$/, '');
   if (existsSync(join(dir, 'config.json'))) throw new Error('.speckeel/config.json exists; already initialised');
+  // A database with no config beside it belongs to an earlier setup: starting over would leave its records behind.
+  if (local && !flag('token') && existsSync(join(dir, 'speckeel.db'))) throw new Error('.speckeel/speckeel.db is here from an earlier setup, but .speckeel/config.json is gone. Put config.json back to keep using that database, or move the file somewhere else to start a new one.');
   let token = flag('token');
   let me = token ? await callOp(OPS.find((o) => o.name === 'me')!, {}, { url: server, token }) as { role: string; project: { id: string } } : null;
   if (!me && !local) ({ token, me } = await linkViaBrowser(server));
   const name = me?.project.id ?? flag('name') ?? basename(process.cwd());
+  // The database first: if it cannot be made, this folder is left as it was.
+  const database = me ? undefined : newDatabaseName(name);
+  const made = database ? addProject(openDb(databasePath(database)), name) : null;
   mkdirSync(join(dir, 'export'), { recursive: true });
-  writeFileSync(join(dir, 'config.json'), stableJson({ project: name, server, export: { dir: '.speckeel/export', branch: 'speckeel/records' } }));
+  writeFileSync(join(dir, 'config.json'), stableJson({ project: name, server, ...(database && { database }), export: { dir: '.speckeel/export', branch: 'speckeel/records' } }));
   writeFileSync(join(dir, 'export', '.gitkeep'), '');
   writeFileSync(join(dir, '.gitignore'), 'speckeel.db*\n.secrets.json\n');
-  const made = me ? null : addProject(openDb(join(dir, 'speckeel.db')), name);
   const agent = made ? made.agent : me!.role === 'agent' ? token : undefined;
   writeFileSync(join(dir, '.secrets.json'), stableJson(agent ? { agent } : {}));
 
@@ -100,11 +106,14 @@ async function init() {
   console.log(local
     ? `Initialised SpecKeel project "${name}"${me ? ` on ${server}.` : '. Start the server with: speckeel serve'}`
     : `Initialised SpecKeel project "${name}" on ${server}. Your agent signs in to ${server}/mcp the first time it uses SpecKeel.`);
+  if (made) console.log(`Its database is ${databasePath(database!)}, outside this folder. Back that file up to keep your records.`);
   if (made) console.log(`\nYour owner token, shown only this once:\n\n  ${made.owner}\n\nIt approves cards as you, so keep it outside this folder (a password manager is best). Paste it to sign in to the app at ${server}/app.\nCommands you run here act as the agent. To run one as yourself, add --token with your token.`);
   if (me && me.role !== 'agent') console.log(`\nThe token you passed is a person's (${me.role}), so it was not saved in this folder. Commands here need --token, or SPECKEEL_TOKEN in your own terminal.`);
 }
 
+/** A new project only. An id that exists is refused: giving its owner a new token here would hand the project to whoever ran this (GAP-007). */
 function addProject(d: DB, id: string) {
+  if (hasProject(d, id)) throw new Error(`Project ${id} already exists in this database, so nothing was changed. Lost the owner's token? See ${HOSTED}/docs/self-hosting/#lost-token`);
   createProject(d, id);
   return { owner: createIdentity(d, id, 'owner', 'owner').token, agent: createIdentity(d, id, 'agent', 'agent').token };
 }
@@ -116,7 +125,8 @@ const local: Record<string, () => unknown> = {
   export: () => exportAll(openDb(db()), configProject(), flag('out') ?? join('.speckeel', 'export')),
   rebuild: () => {
     const from = flag('from') ?? join('.speckeel', 'export');
-    console.log(`Rebuilt project ${rebuild(openDb(db()), from, flag('project'))} in ${db()} from ${from}`);
+    const path = db(true);
+    console.log(`Rebuilt project ${rebuild(openDb(path), from, flag('project'))} in ${path} from ${from}`);
   },
   // With --db: add a project straight to a server database. Without: the project_add / configure ops against the server.
   project: () => flag('db') && positionals[1] === 'add' && positionals[2] ? print(addProject(openDb(db()), positionals[2])) : runOp(),

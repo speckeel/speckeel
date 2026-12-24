@@ -27,13 +27,13 @@
   <tr><th>File</th><th>What it is</th><th>Commit it?</th></tr>
   <tr><td><code>.mcp.json</code></td><td>The <code>speckeel</code> remote MCP server, for this project</td><td>Yes</td></tr>
   <tr><td><code>.claude/skills/sk-*/SKILL.md</code></td><td>Skills that teach the workflow</td><td>Yes</td></tr>
-  <tr><td><code>.speckeel/config.json</code></td><td>Server URL, project id, export settings</td><td>Yes</td></tr>
+  <tr><td><code>.speckeel/config.json</code></td><td>Server URL, project id, export settings, and the name of a local setup's database</td><td>Yes</td></tr>
   <tr><td><code>.speckeel/.secrets.json</code></td><td>This terminal's agent token, for <code>sk</code> commands</td><td>No (git-ignored for you)</td></tr>
   <tr><td><code>.speckeel/export/</code></td><td>Where approved records land in git</td><td>Yes, written by SpecKeel only</td></tr>
 </table>
 <p>The <code>.mcp.json</code> entry has no token in it: each person's agent signs in for itself.</p>
 <div class="depth"><span class="callout-label">Depth: a local stdio server</span>
-<p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <code>.speckeel/</code>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools. Your own owner token is shown once and not saved in the folder.</p></div>
+<p><code>npx speckeel init --local</code> runs everything on your machine: a SQLite database in <a href="/docs/cli/#local-database">your user data folder</a>, and an <code>.mcp.json</code> entry that starts <code>npx -y @speckeel/cli mcp</code> over stdio with <code>SPECKEEL_URL</code> and <code>SPECKEEL_TOKEN</code> (empty reads <code>.speckeel/.secrets.json</code>; in CI set <code>SPECKEEL_AGENT_TOKEN</code>). Both servers give the same tools. Your own owner token is shown once and not saved in the folder.</p></div>
 
 <h2>The workflow agents get</h2>
 <p>When an agent connects, SpecKeel tells it how to work: call <code>kb_briefing</code> first, build only from approved records, draft a decision or a gap instead of guessing, submit drafts for review. <code>kb_briefing</code> returns the same steps with the records. The two skills are also offered as MCP prompts (<code>sk-workflow</code>, <code>sk-backfill</code>) and resources (<code>speckeel://skills/…</code>), so agents without a skills folder get them too.</p>

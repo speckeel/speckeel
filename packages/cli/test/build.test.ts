@@ -25,12 +25,15 @@ describe('published CLI bundle', () => {
       expect((await run(process.execPath, [main, '--version'])).stdout.trim()).toBe(VERSION);
 
       const repo = mkdtempSync(join(tmpdir(), 'sk-npx-'));
-      await run(process.execPath, [main, 'init', '--local'], { cwd: repo });
+      const data = mkdtempSync(join(tmpdir(), 'sk-data-'));
+      await run(process.execPath, [main, 'init', '--local'], { cwd: repo, env: { ...process.env, XDG_DATA_HOME: data } });
       const mcp = JSON.parse(readFileSync(join(repo, '.mcp.json'), 'utf8')).mcpServers.speckeel;
       expect([mcp.command, ...mcp.args].join(' ')).toMatch(new RegExp(`npx -y @speckeel/cli@${VERSION} mcp$`));
       expect(readFileSync(join(repo, '.claude', 'skills', 'sk-workflow', 'SKILL.md'), 'utf8')).toBe(SKILLS['sk-workflow']);
       // The bundle opened the local database through the copied migrations.
-      expect(existsSync(join(repo, '.speckeel', 'speckeel.db'))).toBe(true);
+      const { database } = JSON.parse(readFileSync(join(repo, '.speckeel', 'config.json'), 'utf8'));
+      expect(existsSync(join(data, 'speckeel', `${database}.db`))).toBe(true);
+      expect(existsSync(join(repo, '.speckeel', 'speckeel.db'))).toBe(false);
     } finally { rmSync(tmp, { recursive: true, force: true }); }
   }, 60_000);
 });

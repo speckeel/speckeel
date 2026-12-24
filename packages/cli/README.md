@@ -34,7 +34,7 @@ The package installs `speckeel` and the short alias `sk`.
 | Command | What it does |
 | --- | --- |
 | `sk init` | Link this repo to a project and write the agent setup |
-| `sk init --local` | Run everything on this machine: a local database and a stdio MCP server. Shows your owner token once |
+| `sk init --local` | Run everything on this machine: a local database in your user data folder and a stdio MCP server. Shows your owner token once |
 | `sk brief "task"` | Show what an agent should know before a task |
 | `sk find --kind TERM` | Search records |
 | `sk show ID` | Show one record with its links |
