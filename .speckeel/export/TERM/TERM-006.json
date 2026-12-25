@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-16T00:40:04.586Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "state (used for life cycle cards)",
+      "stage",
+      "superseded"
+    ],
+    "definition": "records.status, one of draft, in-review, approved, rejected. Superseded is not a status.",
+    "examples": [
+      "draft",
+      "in-review",
+      "approved",
+      "Sent back = rejected"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:40.373Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Only approved cards are the truth agents build from. The app shows rejected as Sent back. There is no superseded status: an approved card changes in place and keeps its id.",
+  "id": "TERM-006",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "DEC-001",
+  "status": "approved",
+  "summary": "A card's status says where it is in review: draft, in review, approved, or rejected (shown as Sent back).",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Status",
+  "updated_at": "2026-12-16T00:40:04.586Z",
+  "updated_by": "agent-bazokhan-cursor-3a583c",
+  "version": 6
+}

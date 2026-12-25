@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T00:40:12.977Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "A rule stored inside an entity's body, or a 'constrains' link that names a property the entity does not have.",
+    "statement": "An ENTITY body has no free-text rule field: only type, required, limits and default per property. An INV may link to an ENTITY with rel 'constrains' and an optional property name; the briefing and the app show those promises with the entity."
+  },
+  "created_at": "2026-12-15T09:41:35.500Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Keeping all rules as promises means they are reviewed, versioned, checked by stories and scanned for conflicts the same way, wherever they apply. The entity card shows its linked promises next to the property they touch, so nothing is hidden.",
+  "id": "INV-034",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An entity holds only types and simple limits; any rule that needs words, such as 'an email is never used twice in a project', is a promise (INV) card linked to the entity and its property.",
+  "tags": [
+    "entities",
+    "records"
+  ],
+  "title": "Rules about an entity live in promise cards, not in the entity",
+  "updated_at": "2026-12-16T00:40:12.977Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,50 @@
+{
+  "approved_at": "2026-12-16T08:59:17.883Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "packages/core/src/export.ts (exportFiles, exportAll, rebuild) and packages/server/src/github.ts (syncProject, createSync, webhooks), plus installationChange in packages/server/src/onboard.ts.",
+    "interfaces": [
+      "POST /webhooks/github (HMAC-SHA256 verified)",
+      "speckeel export / speckeel rebuild in the terminal",
+      "sync.touch(project, now) called after every write"
+    ],
+    "owns": [
+      "export layout under .speckeel/export/: project.json, <KIND>/<ID>.json, links/, identities/ (no token hashes), events/<YYYY-MM>.jsonl, runs/<date>.json daily summaries",
+      "records branch (default speckeel/records) and the rolling pull request 'SpecKeel records'",
+      "sync batching: 3 minutes per project, at once on approval, runs never overlap",
+      "webhook events git-push, git-pr, git-ci; git-connected, git-disconnected; git-sync-failed",
+      "projects.connected flag"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:34.090Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The export is deterministic: the same database gives the same bytes, so git only sees real changes. Writes are batched for 3 minutes per project; an approval is committed at once. SpecKeel never reads records back from git. GitHub access comes from the speckeel-sync GitHub App installed on the repo, using short-lived installation tokens.",
+  "glossary": [
+    {
+      "explanation": "An app installed on chosen GitHub repositories that gets its own limited permissions there. SpecKeel's app is called speckeel-sync and only writes the export folder.",
+      "term": "GitHub App"
+    },
+    {
+      "explanation": "A message GitHub sends to SpecKeel when something happens in a repo (a push, a pull request, a finished CI run), so SpecKeel does not have to keep asking.",
+      "term": "Webhook"
+    },
+    {
+      "explanation": "Continuous integration: automatic checks (build, tests) that run on every push.",
+      "term": "CI"
+    }
+  ],
+  "id": "MOD-006",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/server/src/github.ts:72",
+  "status": "approved",
+  "summary": "This part writes each project's cards to its GitHub repository as plain files on a records branch, opens one pull request for them, and turns pushes, pull requests and CI results into timeline entries.",
+  "tags": [
+    "module",
+    "git"
+  ],
+  "title": "Git export and GitHub sync",
+  "updated_at": "2026-12-16T08:59:17.883Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

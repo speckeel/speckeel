@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-23T23:22:01.255Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "SpecKeel would tell people something about their own project's safety that is not true.",
+    "statement": "In the release that ships yolo mode, these say 'unless an owner turns on yolo mode for that agent' or the same in other words: the connect screen (packages/ui/src/agents.tsx, 'It cannot approve anything'), the docs pages phone, security, day-to-day and standards, the starter skill sk-workflow step 9, and the MCP server instructions. The security page also says who can turn it on, that it starts off, and that an agent holding a person's token or signed-in browser acts as that person."
+  },
+  "created_at": "2026-12-23T22:48:33.993Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Several places promise that an agent can never approve, and people rely on that when they connect one. After this change the promise holds only while yolo mode is off, so the words must change in the same release.",
+  "glossary": [
+    {
+      "explanation": "The page where you tick which projects an AI tool may work in and press Allow.",
+      "term": "Connect screen"
+    },
+    {
+      "explanation": "The short text an AI tool receives from SpecKeel when it connects, telling it how to work. MCP is the standard way AI tools connect to other software.",
+      "term": "MCP server instructions"
+    }
+  ],
+  "id": "INV-052",
+  "kind": "INV",
+  "scope": "later",
+  "source": "packages/ui/src/agents.tsx:98; packages/site/src/docs/{phone,security,day-to-day,standards}.html; packages/core/src/skills.ts",
+  "status": "approved",
+  "summary": "Once yolo mode ships, the connect screen, the public docs and the agent instructions say that agents cannot approve unless an owner turns on yolo mode for them.",
+  "tags": [
+    "yolo",
+    "docs"
+  ],
+  "title": "No SpecKeel text still promises that agents can never approve",
+  "updated_at": "2026-12-23T23:22:01.255Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

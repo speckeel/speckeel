@@ -1,0 +1,55 @@
+{
+  "approved_at": "2026-12-23T23:24:17.837Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: conflict-decided, apply-change and conflict-resolved, the first two marked yolo with A as the actor"
+    ],
+    "given": [
+      "yolo mode is on for agent A and off for agent B",
+      "B reported a conflict between a promise (invites last 7 days) and a story (an invite works on day 10), with its choice card in review",
+      "none of these cards is one that DEC-039 leaves to people"
+    ],
+    "level": "engine",
+    "then": [
+      "B is refused with agents-cannot-decide",
+      "after A's decision the conflict waits for its follow-up change",
+      "after A approves the change, the story has the new text and the conflict is resolved",
+      "the promise never changed"
+    ],
+    "when": [
+      "B tries to decide the choice",
+      "A decides it with 'Keep the promise, change the story' and a reason",
+      "B proposes the follow-up change on the story, naming the conflict",
+      "A approves that change request"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.611Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Deciding includes the choices that settle conflicts, so yolo mode covers them too. Everything else about conflicts stays the same: the losing card still changes only through a change request.",
+  "glossary": [
+    {
+      "explanation": "A card reporting that two approved cards say things that cannot both be true.",
+      "term": "Conflict"
+    },
+    {
+      "explanation": "The change request that fixes the card the decision said was wrong.",
+      "term": "Follow-up change"
+    }
+  ],
+  "id": "SC-057",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; INV-025, SM-010",
+  "status": "approved",
+  "summary": "An agent with yolo mode on decides which of two disagreeing cards is right and approves the follow-up change, and the conflict closes with both steps marked as made by an agent.",
+  "tags": [
+    "yolo",
+    "conflicts",
+    "review"
+  ],
+  "title": "A yolo agent decides a conflict between two approved cards",
+  "updated_at": "2026-12-23T23:24:17.837Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

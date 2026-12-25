@@ -1,0 +1,43 @@
+{
+  "approved_at": "2026-12-16T07:51:49.680Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "evidence link (too vague)",
+      "test (a run is one kind of proof)"
+    ],
+    "definition": "proof = { commit?: 7 to 40 hex characters, pr?: https URL, run?: id of a run with result pass on a scenario linked to the card }, at least one present. Shown as confirmed when the named pull request is merged (GitHub sync) or the run passed at that commit; otherwise claimed.",
+    "examples": [
+      "pr: https://github.com/speckeel/speckeel/pull/10",
+      "commit: 31e43ec",
+      "run: 42 (SC-024 pass on new code at 31e43ec)"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:52.121Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "An agent saying 'built' is a claim; proof makes it checkable. A pull request link is the clearest for people. When the project has a GitHub repo, SpecKeel can see whether that pull request was merged and show the mark as confirmed or as claimed.",
+  "glossary": [
+    {
+      "explanation": "The short code git gives each saved change to the code, like 31e43ec. It points at exactly one version of the code.",
+      "term": "Commit id"
+    },
+    {
+      "explanation": "A recorded result of checking one story card against the code at a commit, such as pass or fail.",
+      "term": "Scenario run"
+    }
+  ],
+  "id": "TERM-056",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; runs table from kb_record_run",
+  "status": "approved",
+  "summary": "Build proof is what backs a 'built' mark: a commit id, a pull request link, or a passing scenario run, so anyone can check the claim instead of trusting it.",
+  "tags": [
+    "build-status",
+    "git"
+  ],
+  "title": "Build proof",
+  "updated_at": "2026-12-16T07:51:49.680Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

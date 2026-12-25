@@ -1,0 +1,30 @@
+{
+  "approved_at": "2026-12-15T10:13:05.177Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "evidence link",
+      "reference"
+    ],
+    "definition": "One entry in a conflict's clash points: { record, version, field, quote }. field is a dotted path into the card (for example body.transitions or summary); quote is copied word for word from that field at that version.",
+    "examples": [
+      "{ record: 'INV-100', version: 3, field: 'body.statement', quote: 'An invite is valid for 7 days' } (made-up ids)"
+    ]
+  },
+  "created_at": "2026-12-15T09:36:04.403Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Clash points are the evidence. A reviewer reads them side by side and can judge the conflict without opening the cards. Because each one names a version, SpecKeel can tell when a card changed after the conflict was filed.",
+  "id": "TERM-040",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A clash point is one side of a conflict: which card, at which version, which field, and the exact words that disagree with the other side.",
+  "tags": [
+    "conflicts"
+  ],
+  "title": "Clash point",
+  "updated_at": "2026-12-15T10:13:05.177Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

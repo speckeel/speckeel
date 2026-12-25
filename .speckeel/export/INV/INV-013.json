@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-16T00:40:09.482Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Anyone with read access to the database or its backups could act as any agent or join any project.",
+    "statement": "Identity tokens, grant tokens and invite codes are saved as hashToken() (sha256) values; the plain value is returned only in the response that created it."
+  },
+  "created_at": "2026-12-15T08:16:49.138Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Lost tokens cannot be shown again; a new one must be made. The export to git includes identities but not their tokens.",
+  "glossary": [
+    {
+      "explanation": "A standard one-way fingerprint function: the same input always gives the same fingerprint, but you cannot get the input back from it.",
+      "term": "sha256"
+    }
+  ],
+  "id": "INV-013",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:46",
+  "status": "approved",
+  "summary": "Tokens and invite codes are shown once when made and stored only as a one-way fingerprint, so a copy of the database does not reveal them.",
+  "tags": [
+    "access",
+    "security"
+  ],
+  "title": "Secrets are stored only as hashes",
+  "updated_at": "2026-12-16T00:40:09.482Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

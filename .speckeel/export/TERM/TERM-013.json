@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-15T10:13:02.137Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "undo",
+      "restore"
+    ],
+    "definition": "reopen(id, version, comment): rejected -> draft, version + 1, event type 'reopen'. Refused with humans-only for agents and readers, and not-rejected for any other status.",
+    "examples": [
+      "POST /records/:id/reopen",
+      "speckeel reopen ID"
+    ]
+  },
+  "created_at": "2026-12-15T08:13:42.058Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Only owners and reviewers can reopen, and only a rejected card. It differs from an agent editing a rejected card, which also returns it to draft.",
+  "id": "TERM-013",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:553",
+  "status": "approved",
+  "summary": "Reopening is a person taking back a send-back: the rejected card goes back to draft so an agent can revise it, and the earlier feedback stays in the briefing.",
+  "tags": [
+    "review",
+    "lifecycle"
+  ],
+  "title": "Reopen",
+  "updated_at": "2026-12-15T10:13:02.137Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

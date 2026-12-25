@@ -1,0 +1,50 @@
+{
+  "approved_at": "2026-12-23T23:25:19.748Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "effects": [],
+        "given": [
+          "a reported conflict naming the invite promise's body.statement",
+          "yolo mode is off for the agent"
+        ],
+        "level": "engine",
+        "then": [
+          "the briefing returns the promise with a warning holding the conflict id, its state, the field body.statement and the other card",
+          "the approve is refused with agents-cannot-decide"
+        ],
+        "when": [
+          "an agent calls kb_briefing with a task about invites",
+          "the agent tries to approve the conflict's choice"
+        ]
+      },
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ]
+    },
+    "reason": "In this story an agent is refused when it tries to settle a conflict. That now holds only while its yolo mode is off, so the story says so at the start.",
+    "target": "SC-029"
+  },
+  "created_at": "2026-12-23T22:51:32.912Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-018",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "approved",
+  "summary": "Adds 'yolo mode is off for the agent' to the start of the story, because that is now why it cannot settle the conflict.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "Change SC-029: Agents get a warning on cards in an open conflict",
+  "updated_at": "2026-12-23T23:25:19.748Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

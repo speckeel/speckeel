@@ -1,0 +1,65 @@
+{
+  "approved_at": "2026-12-16T08:20:56.982Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "human-only",
+    "options": [
+      {
+        "cons": [
+          "a long statement in the details cannot be shortened by a wording request alone"
+        ],
+        "id": "human-only",
+        "label": "Human layer only (title, summary, explanation, words explained, diagram); a rewrite of the details is a normal change request",
+        "pros": [
+          "the server can prove agents' truth did not move",
+          "the light review path stays light"
+        ]
+      },
+      {
+        "cons": [
+          "the reviewer must read every detail change as carefully as a real change",
+          "a rewrite that quietly changes meaning can still slip through"
+        ],
+        "id": "details-flagged",
+        "label": "Details too, but any change to details is shown in the review app as 'Details changed: check the meaning', in red",
+        "pros": [
+          "one path for every rewrite",
+          "long details can be shortened"
+        ]
+      },
+      {
+        "cons": [
+          "the rule differs per kind and must be kept in step with the schemas",
+          "a reworded statement can still change meaning"
+        ],
+        "id": "text-fields",
+        "label": "Details too, but only text fields (a statement, a definition, a step's words), never lists, ids, numbers or option ids",
+        "pros": [
+          "covers the common 'too long' case",
+          "structure agents rely on cannot move"
+        ]
+      }
+    ],
+    "question": "Which fields may a wording-only change touch?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:29:23.983Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz's example is a card whose wording is very long; for a promise or a story that length is usually in the details, not the summary. The server can check which fields changed but not whether the meaning did. If a rewrite may change the details, a person has to read it as carefully as any change, which defeats the light path. I suggest 'human layer only, details by a normal change': shorter and clearer still help the summary and explanation, and a request to shorten the details is answered with a normal change request clearly labelled as such.",
+  "id": "DEC-032",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "A card's long text is often in its details, such as a promise's statement, so we need to choose whether a wording-only rewrite may touch the details too, or only the human layer.",
+  "tags": [
+    "wording",
+    "records",
+    "agents"
+  ],
+  "title": "May a rewording change the details agents build from?",
+  "updated_at": "2026-12-16T08:20:56.982Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

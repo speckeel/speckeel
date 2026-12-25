@@ -1,0 +1,62 @@
+{
+  "approved_at": "2026-12-16T09:21:49.616Z",
+  "approved_by": "owner",
+  "body": {
+    "states": [
+      "in-review",
+      "approved",
+      "rejected"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "agents get it in every briefing"
+        ],
+        "event": "owner or reviewer switches it on",
+        "from": "in-review",
+        "to": "approved"
+      },
+      {
+        "effects": [
+          "pattern removed from preferences.instructions"
+        ],
+        "event": "owner or reviewer switches it off",
+        "from": "in-review",
+        "to": "rejected"
+      },
+      {
+        "effects": [
+          "pattern suppressed"
+        ],
+        "event": "switched off",
+        "from": "approved",
+        "to": "rejected"
+      },
+      {
+        "effects": [
+          "pattern followed again"
+        ],
+        "event": "switched on",
+        "from": "rejected",
+        "to": "approved"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T08:17:39.112Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Switching off also stops SpecKeel from turning that reason into a briefing instruction. Only one learned card is made per reason, so a switched-off pattern is not suggested again.",
+  "id": "SM-007",
+  "kind": "SM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:419",
+  "status": "approved",
+  "summary": "When a send-back reason passes the threshold, SpecKeel puts a learned style card in review; a person switches it on (approved) or off (rejected) and can flip it later.",
+  "tags": [
+    "insight",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a learned style card",
+  "updated_at": "2026-12-16T09:21:49.616Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

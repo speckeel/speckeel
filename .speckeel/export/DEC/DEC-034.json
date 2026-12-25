@@ -1,0 +1,75 @@
+{
+  "approved_at": "2026-12-16T08:20:57.289Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "agent-with-proof",
+    "options": [
+      {
+        "cons": [
+          "an agent can still mark the wrong card",
+          "one more step for agents to remember (the workflow and skills must say it)"
+        ],
+        "id": "agent-with-proof",
+        "label": "Agents set it as they work with a new tool, and 'built' needs proof; claimed until the pull request is merged; people can correct it",
+        "pros": [
+          "covers every card an agent works on",
+          "proof makes each claim checkable",
+          "merged pull requests confirm claims without anyone checking by hand"
+        ]
+      },
+      {
+        "cons": [
+          "most cards have no such evidence, so most would show Not started even when built",
+          "agents must write Task cards and links for everything"
+        ],
+        "id": "evidence-only",
+        "label": "Worked out only from evidence: an 'implements' link from a Task card with a merged pull request, or a passing scenario run",
+        "pros": [
+          "nothing to set by hand",
+          "never claims more than the evidence shows"
+        ]
+      },
+      {
+        "cons": [
+          "slow and easy to forget",
+          "people often do not know which cards a pull request covered"
+        ],
+        "id": "people-only",
+        "label": "Only people set it, in the app",
+        "pros": [
+          "a person vouches for every mark"
+        ]
+      }
+    ],
+    "question": "Who or what sets a card's build status, and how do we stop it from lying?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:31:23.809Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A build mark is only useful if it is true. Agents know best what they just built, but they can be wrong or forget. Evidence alone is honest but misses most work, because few cards have a story with a recorded run or a Task card. I suggest 'agents set it with proof': a built mark needs a commit, pull request or passing run; it shows as claimed until GitHub sync sees the pull request merged; it turns into 'needs update' by itself when the card changes; and people can correct any mark.",
+  "glossary": [
+    {
+      "explanation": "Claimed means an agent or person said it is built and gave proof. Confirmed means SpecKeel itself saw the proof hold, for example GitHub reports the named pull request as merged.",
+      "term": "Claimed vs confirmed"
+    },
+    {
+      "explanation": "SpecKeel already listens to the project's GitHub repository for pushes, pull requests and test results and writes them on the timeline.",
+      "term": "GitHub sync"
+    }
+  ],
+  "id": "DEC-034",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "We need to choose whether agents set a card's build status as they work (with proof), whether SpecKeel works it out only from evidence like merged pull requests and passing runs, or whether only people set it by hand.",
+  "tags": [
+    "build-status",
+    "agents"
+  ],
+  "title": "How is build status recorded and kept honest?",
+  "updated_at": "2026-12-16T08:20:57.289Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

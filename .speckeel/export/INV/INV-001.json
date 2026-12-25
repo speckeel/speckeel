@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-23T23:25:18.381Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "An agent could approve cards without any owner having allowed it, and approved cards would no longer mean that a person, or an agent an owner chose, checked them.",
+    "statement": "review() refuses an actor whose role is agent with agents-cannot-approve (agents-cannot-decide on a card that decides a conflict) unless that agent identity's yolo switch is on in this project (INV-045), and refuses readers with readers-read-only."
+  },
+  "created_at": "2026-12-15T08:16:46.517Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Yolo mode is off for every agent until an owner turns it on, so by default nothing changes: any review call from an agent is refused, whatever the card. With yolo mode on, that one agent may review, within the limits in INV-046, INV-047 and INV-048. Every agent sees the kb_review tool, and the server decides on each call. Readers cannot review, because they cannot write.",
+  "glossary": [
+    {
+      "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+      "term": "Yolo mode"
+    }
+  ],
+  "id": "INV-001",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:506",
+  "status": "approved",
+  "summary": "An agent cannot approve, send back or decide a card unless an owner has turned on yolo mode for that agent in that project; owners and reviewers can, and readers cannot.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Agents never approve or send back unless their yolo mode is on",
+  "updated_at": "2026-12-23T23:25:18.383Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

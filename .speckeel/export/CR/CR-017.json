@@ -1,0 +1,62 @@
+{
+  "approved_at": "2026-12-23T23:25:19.550Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 6,
+    "diff": {
+      "body": {
+        "effects": [
+          "assign and propose events on the timeline naming who assigned whom, and the level"
+        ],
+        "given": [
+          "DEC-002 and DEC-003 in review",
+          "owner Baz, reader Omar and a connected agent in the project",
+          "yolo mode is off for the agent"
+        ],
+        "level": "engine",
+        "then": [
+          "the first tries are refused with not-assigned; nothing is saved",
+          "after the assignments, Omar's and the agent's proposals and Omar's reply are saved on DEC-002, the agent's labelled as an agent's",
+          "the tries on DEC-003 are refused with not-assigned",
+          "the approve-level assignment to the agent is refused with agents-never-approve",
+          "the agent's approval is refused with agents-cannot-approve, because its yolo mode is off",
+          "Omar can read every proposal and thread on both cards"
+        ],
+        "when": [
+          "Omar proposes option keep on DEC-002, and the agent replies in a DEC-002 thread",
+          "Baz assigns DEC-002 to Omar at level 'propose' and to the agent at level 'propose'",
+          "Omar proposes option keep on DEC-002 and replies in its thread; the agent proposes option idle on DEC-002",
+          "Omar and the agent try the same on DEC-003",
+          "Baz tries to assign DEC-003 to the agent at level 'propose and approve'",
+          "the agent tries to approve DEC-002"
+        ]
+      },
+      "explain": "Baz's note: readers and agents can take part when a reviewer or owner assigns them, and assignment is per card so it is always on purpose. An assignment gives an agent the propose level at most, even when its yolo mode is on. Here yolo mode is off, so the agent cannot approve (INV-001). Whether a reader may get the approve level is choice DEC-026.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ]
+    },
+    "reason": "The story ends with 'agents never approve'. That now holds only while yolo mode is off, so the story says so at the start; the rest of it stays the same.",
+    "target": "SC-021"
+  },
+  "created_at": "2026-12-23T22:51:32.719Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-017",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "approved",
+  "summary": "Adds 'yolo mode is off for the agent' to the start of the story, because that is now why its approval is refused.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "Change SC-021: Readers and agents take part only where they are assigned",
+  "updated_at": "2026-12-23T23:25:19.550Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

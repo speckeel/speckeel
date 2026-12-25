@@ -1,0 +1,41 @@
+{
+  "approved_at": "2026-12-16T07:51:51.794Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: wording-request, propose, apply-change, wording-done"
+    ],
+    "given": [
+      "approved INV-026 at version 3 with no diagram"
+    ],
+    "level": "user",
+    "then": [
+      "INV-026 is version 4, still approved, and the card and the Specs page draw the diagram above the details",
+      "the diagram goes into the git export as a mermaid code block",
+      "had the Mermaid text not parsed, kb_propose_change would have been refused with invalid-diagram and the request would stay open",
+      "the request is done and the mark is gone"
+    ],
+    "when": [
+      "Baz taps 'Ask the agent' on INV-026 and picks 'Add a diagram'",
+      "an agent proposes a wording-only Edit that sets diagram to a Mermaid flowchart of a conflict going from fixing to resolved",
+      "Baz approves the Edit"
+    ]
+  },
+  "created_at": "2026-12-16T07:30:26.232Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This story assumes the 'diagram' field holding Mermaid text (DEC-031) and a light change request (DEC-029). A diagram that does not parse is refused like any other bad field.",
+  "id": "SC-045",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "Baz asks for 'Add a diagram' on an approved promise card, the agent adds a Mermaid diagram as a wording-only Edit, and after Baz approves it the card shows the drawing above its details.",
+  "tags": [
+    "wording",
+    "ui"
+  ],
+  "title": "Baz asks for a diagram on an approved card",
+  "updated_at": "2026-12-16T07:51:51.794Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

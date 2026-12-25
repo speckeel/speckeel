@@ -1,0 +1,70 @@
+{
+  "approved_at": "2026-12-23T23:21:59.840Z",
+  "approved_by": "owner",
+  "body": {
+    "states": [
+      "off",
+      "on"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "who and when saved",
+          "yolo-on event naming the agent"
+        ],
+        "event": "an owner turns it on in Project settings and confirms",
+        "from": "off",
+        "guard": "the actor is an owner of this project; the target is an agent of this project with working access",
+        "to": "on"
+      },
+      {
+        "effects": [
+          "who and when saved",
+          "yolo-off event",
+          "the agent's next review call is refused",
+          "cards it already approved stay approved"
+        ],
+        "event": "an owner turns it off",
+        "from": "on",
+        "guard": "the actor is an owner of this project",
+        "to": "off"
+      },
+      {
+        "effects": [
+          "yolo-off event with the cause",
+          "a new sign-in starts off"
+        ],
+        "event": "the agent is revoked, its connection stops covering this project, it signs in again, or its role changes",
+        "from": "on",
+        "to": "off"
+      }
+    ]
+  },
+  "created_at": "2026-12-23T22:48:34.240Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "There is no in-between state and no timer: it stays on until one of these things happens. Going off never undoes what the agent approved while it was on.",
+  "glossary": [
+    {
+      "explanation": "What must be true for the move to be allowed.",
+      "term": "Guard"
+    },
+    {
+      "explanation": "The sign-in that lets one AI tool work in the projects you ticked.",
+      "term": "Connection"
+    }
+  ],
+  "id": "SM-012",
+  "kind": "SM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "approved",
+  "summary": "An agent's yolo switch starts off, goes on only when an owner turns it on, and goes off when an owner turns it off or when the agent is revoked, leaves the project or signs in again.",
+  "tags": [
+    "yolo",
+    "lifecycle"
+  ],
+  "title": "Life cycle of an agent's yolo switch",
+  "updated_at": "2026-12-23T23:21:59.841Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

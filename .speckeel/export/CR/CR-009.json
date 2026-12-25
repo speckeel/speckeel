@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-17T08:00:49.799Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "conflict": "CONFLICT-002",
+    "diff": {
+      "body": {
+        "breaks": "Approved truth could change without review, and agents would build from text no person approved.",
+        "statement": "update() refuses records with status approved with approved-frozen; proposeChange() is the only write that leads to a change of an approved record."
+      },
+      "explain": "A direct update of an approved card is refused with approved-frozen and the caller is told to propose a change. The same holds for owners.",
+      "source": "packages/core/src/core.ts:872"
+    },
+    "reason": "CONFLICT-002 was decided on DEC-037: follow DEC-001 and remove 'superseded', a status that no longer exists. The code already refuses only approved cards (core.ts update).",
+    "target": "INV-002"
+  },
+  "created_at": "2026-12-17T07:59:29.947Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "CR-009",
+  "kind": "CR",
+  "scope": "v1",
+  "source": "agent-bazokhan-claude-3af426",
+  "status": "approved",
+  "summary": "CONFLICT-002 was decided on DEC-037: follow DEC-001 and remove 'superseded', a status that no longer exists.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "Change INV-002: Approved cards are frozen",
+  "updated_at": "2026-12-17T08:00:49.800Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 2
+}

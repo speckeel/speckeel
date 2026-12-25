@@ -1,0 +1,51 @@
+{
+  "approved_at": "2026-12-23T23:24:16.755Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "Baz owns the projects speckeel and sightglass",
+      "one Claude Code connection covers both; Cursor is connected to speckeel",
+      "yolo mode is on for Claude Code in speckeel only",
+      "a card is in review in each project, both written by someone else"
+    ],
+    "level": "engine",
+    "then": [
+      "the first approval is saved",
+      "Cursor is refused with agents-cannot-approve",
+      "Claude Code is refused in sightglass with agents-cannot-approve",
+      "the second chat's approval is saved under the same agent name",
+      "turning it on for Cursor later does not change Claude Code's setting"
+    ],
+    "when": [
+      "Claude Code approves the card in speckeel",
+      "Cursor tries to approve another card in speckeel",
+      "Claude Code, with the same token, tries to approve the card in sightglass",
+      "a second Claude Code chat using the same connection approves a card in speckeel"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:55.396Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The switch belongs to one agent in one project. Chats and helpers that run inside the same Claude Code connection share its switch, because SpecKeel sees them as one agent.",
+  "glossary": [
+    {
+      "explanation": "The one-time sign-in that lets an AI tool work in the projects you ticked. One connection can cover several projects.",
+      "term": "Connection"
+    }
+  ],
+  "id": "SC-051",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts resolveActor()",
+  "status": "approved",
+  "summary": "With yolo mode on for Claude Code in one project, Cursor is still refused there, and Claude Code itself is still refused in another project.",
+  "tags": [
+    "yolo",
+    "access",
+    "agents"
+  ],
+  "title": "Yolo mode for one agent leaves every other agent off",
+  "updated_at": "2026-12-23T23:24:16.755Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

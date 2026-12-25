@@ -1,0 +1,35 @@
+{
+  "approved_at": "2026-12-16T07:44:16.008Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "An agent or reviewer could loosen or switch off the project's own safety rules.",
+    "statement": "create, update, proposeChange and submit call rulesOwnerOnly, which refuses with rules-owner-only when the kind is RULE and the actor is not an owner."
+  },
+  "created_at": "2026-12-15T08:16:48.438Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Custom rules decide what others may do, so they stay with the owner. An agent that wants a rule should draft it as a promise (INV) or a decision (DEC) for the owner to turn into a rule.",
+  "glossary": [
+    {
+      "explanation": "A card that adds a check of your own on top of the built-in ones. It says when it applies (for example an action, a card kind, a tag or a role), what happens (block the action, send it for review, or just note it) and the message people see. Example: 'Agents can't change cards tagged security.' Every action in the project is checked against the approved rule cards.",
+      "term": "Rule card (RULE)"
+    },
+    {
+      "explanation": "In the web app: Project settings, then the Rules section, then New rule. The same New rule button shows when you filter the records list by the Rule kind. It opens a form with three parts: when, then, and message. Only owners see the button; reviewers and agents are refused if they try another way.",
+      "term": "Where the owner creates it"
+    }
+  ],
+  "id": "INV-010",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:251",
+  "status": "approved",
+  "summary": "Only a project owner can create, edit, submit or propose changes to RULE cards; reviewers and agents are refused.",
+  "tags": [
+    "rules",
+    "access"
+  ],
+  "title": "Only owners write RULE cards",
+  "updated_at": "2026-12-16T07:44:16.008Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

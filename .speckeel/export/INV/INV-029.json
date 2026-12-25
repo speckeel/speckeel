@@ -1,0 +1,26 @@
+{
+  "approved_at": "2026-12-16T00:40:12.130Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Refused with flow-dead-end or flow-unreachable, naming the steps.",
+    "condition": "Checked at submit, not on draft saves.",
+    "statement": "Submitting a FLOW is refused unless every step is reachable from start, every step either has a next entry or an end value, and at least one step has end 'success'."
+  },
+  "created_at": "2026-12-15T09:40:52.162Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A step that leads nowhere usually means a path was forgotten, such as what happens when an email never arrives. Catching it at submit keeps reviewers from approving half a journey. Drafts may stay incomplete while being written.",
+  "id": "INV-029",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A journey cannot be submitted while any step is unreachable from the start, or any path stops at a step that is neither marked as an end nor has a next step.",
+  "tags": [
+    "flows",
+    "review"
+  ],
+  "title": "A journey has no dead ends and no unreachable steps",
+  "updated_at": "2026-12-16T00:40:12.130Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

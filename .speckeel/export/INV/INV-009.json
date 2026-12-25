@@ -1,0 +1,24 @@
+{
+  "approved_at": "2026-12-16T00:40:08.769Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "A project could be left with nobody able to invite people, change rules or connect a repo.",
+    "statement": "member() refuses with last-owner (409) when the target is an owner, the new role is not owner, and the project has one owner or fewer."
+  },
+  "created_at": "2026-12-15T08:16:48.252Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Only owners can change people at all. Agents are not managed here; their access is changed under agent connections.",
+  "id": "INV-009",
+  "kind": "INV",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:630",
+  "status": "approved",
+  "summary": "The last owner of a project cannot be removed or made something else; another person must become owner first.",
+  "tags": [
+    "access"
+  ],
+  "title": "A project always keeps an owner",
+  "updated_at": "2026-12-16T00:40:08.769Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-15T10:13:04.129Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "spec branch",
+      "backup"
+    ],
+    "definition": "projects.branch on projects.repo. syncProject writes exportFiles() under .speckeel/export/ as one commit on that branch and opens or reuses one PR titled 'SpecKeel records' into the default branch.",
+    "examples": [
+      "speckeel/records",
+      ".speckeel/export/TERM/TERM-001.json",
+      "SpecKeel records pull request"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:45.884Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Files go under .speckeel/export/ only, one JSON file per card plus links, identities, events and runs. The copy is written from the database and never read back. The pull request is reused for every sync instead of making a new one each time.",
+  "id": "TERM-026",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/server/src/github.ts:72",
+  "status": "approved",
+  "summary": "The records branch is the git branch, speckeel/records by default, where SpecKeel writes a file copy of the project's cards, with one open pull request named 'SpecKeel records' that people can merge when they like.",
+  "tags": [
+    "git"
+  ],
+  "title": "Records branch (git export)",
+  "updated_at": "2026-12-15T10:13:04.129Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,36 @@
+{
+  "approved_at": "2026-12-23T23:22:00.702Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Nobody could tell which approved cards a person has looked at, so a wrong card would be trusted as if someone had checked it.",
+    "statement": "Every approve, apply-change, reject, conflict-decided and conflict-dismissed event written by an agent carries data.yolo true, the agent identity as actor, and own_work true when that agent last changed the card or wrote the accepted proposal. approved_by is the agent identity's id. The card page, the card's history, the timeline, the decision trail and the full export level show 'Approved by <agent id> (yolo mode)', with 'own work' when it applies. The words come from the saved event, never from the current state of the switch. When DEC-041 requires a reason, a review without one is refused with reason-required (400)."
+  },
+  "created_at": "2026-12-23T22:48:33.356Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "People reading a card should never think a person checked it when nobody did. The mark is saved with the approval, so it stays even after yolo mode is turned off or the agent is removed. Cards approved this way are ordinary approved cards: agents build from them and they go into the git export.",
+  "glossary": [
+    {
+      "explanation": "What a decided choice shows about how it was decided: which option, who proposed it, who accepted it and why.",
+      "term": "Decision trail"
+    },
+    {
+      "explanation": "The most detailed way to download the spec, which includes who approved each card.",
+      "term": "Full export level"
+    }
+  ],
+  "id": "INV-049",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/ui/src/record.tsx, packages/ui/src/specs.tsx show approved_by today",
+  "status": "approved",
+  "summary": "Every approve, decide or send back an agent makes in yolo mode is recorded and shown as made by that agent, for good.",
+  "tags": [
+    "yolo",
+    "timeline",
+    "review"
+  ],
+  "title": "An agent's review always shows that an agent made it",
+  "updated_at": "2026-12-23T23:22:00.702Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

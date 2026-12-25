@@ -1,0 +1,50 @@
+{
+  "approved_at": "2026-12-16T01:30:02.727Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "sub-journey",
+    "options": [
+      {
+        "cons": [
+          "shared parts get copied into several journeys"
+        ],
+        "id": "no",
+        "label": "No; steps only point to stories, life cycles and targets",
+        "pros": [
+          "simple checks and drawing"
+        ]
+      },
+      {
+        "cons": [
+          "checks must stop loops between journeys",
+          "harder to draw and export"
+        ],
+        "id": "sub-journey",
+        "label": "Yes; a step can name a FLOW and the diagram shows it as one box you can open",
+        "pros": [
+          "no copying",
+          "big journeys stay readable"
+        ]
+      }
+    ],
+    "question": "Should a journey step be able to stand for another FLOW card (a sub-journey)?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:40:53.837Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-018",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Long journeys repeat parts like 'sign in', so we need to choose whether a step can point to a whole other journey instead of repeating its steps.",
+  "tags": [
+    "flows"
+  ],
+  "title": "Can a journey step open another journey?",
+  "updated_at": "2026-12-16T01:30:02.727Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

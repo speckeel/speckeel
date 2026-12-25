@@ -1,0 +1,51 @@
+{
+  "approved_at": "2026-12-16T01:30:02.321Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "warn",
+    "options": [
+      {
+        "cons": [
+          "an agent may still build on the losing side"
+        ],
+        "id": "warn",
+        "label": "Warn only, for every severity",
+        "pros": [
+          "agents keep the full picture",
+          "nothing disappears by surprise"
+        ]
+      },
+      {
+        "cons": [
+          "work on those areas stops until someone decides",
+          "an agent may not know why a card is missing"
+        ],
+        "id": "hold-serious",
+        "label": "Hold back the cards of high and critical conflicts",
+        "pros": [
+          "agents cannot build on a side that may lose"
+        ]
+      }
+    ],
+    "question": "While a conflict is open, should the briefing only warn about its cards, or hold back the cards of high and critical conflicts?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:38:05.413Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "DEC-016",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "The spec only warns agents about cards in an open conflict; we need to choose whether high and critical conflicts should instead keep the disputed cards out of the briefing until decided.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "Should a serious conflict hide its cards from agents?",
+  "updated_at": "2026-12-16T01:30:02.321Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,66 @@
+{
+  "approved_at": "2026-12-23T23:25:20.290Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "assigned-propose",
+    "options": [
+      {
+        "cons": [
+          "an agent's argument can sway people; its proposal is labelled as an agent's"
+        ],
+        "id": "assigned-propose",
+        "label": "Propose an option with reasons and reply in threads, like a person with the propose level",
+        "pros": [
+          "an owner can ask an agent for a worked-out recommendation on one card",
+          "same model as readers (DEC-003)"
+        ]
+      },
+      {
+        "cons": [
+          "the owner cannot ask an agent for a recommendation"
+        ],
+        "id": "assigned-reply",
+        "label": "Reply with facts only; no proposals",
+        "pros": [
+          "agents inform, people propose"
+        ]
+      },
+      {
+        "cons": [
+          "the least help"
+        ],
+        "id": "assigned-summary",
+        "label": "Only draft the thread summary for the decision trail",
+        "pros": [
+          "agents never argue"
+        ]
+      }
+    ],
+    "question": "What may an agent do on a choice card where it has been assigned?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:18:47.011Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz's note: agents don't do anything unless assigned. Assignment is per card. An assigned agent can only ever have the propose level from an assignment. Deciding comes only from yolo mode, which an owner turns on for one agent (INV-001). Unassigned agents can still read a discussion, like any member.",
+  "glossary": [
+    {
+      "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+      "term": "Yolo mode"
+    }
+  ],
+  "id": "DEC-007",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Open question from the discussion with Baz on 2026-12-15",
+  "status": "approved",
+  "summary": "Agents should do nothing in a discussion unless a reviewer or owner assigns them on that card, so we need to choose what an assigned agent may then do.",
+  "tags": [
+    "discussion",
+    "agents"
+  ],
+  "title": "What may agents do in a discussion?",
+  "updated_at": "2026-12-23T23:25:20.291Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 7
+}

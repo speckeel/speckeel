@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-16T00:40:07.257Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "schema diagram",
+      "class diagram"
+    ],
+    "definition": "A drawing made from the project's ENTITY cards alone: one box per entity with its key and required properties first, a line per relation with crow's-foot ends for 'many', and a small mark on properties that have a linked promise. Approved entities draw solid; draft or in-review ones draw dashed.",
+    "examples": [
+      "Project 1 to many Invite; Project many to many Person through Membership"
+    ]
+  },
+  "created_at": "2026-12-15T09:41:34.854Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-052",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "The data diagram is the app's drawing of a project's entities as boxes listing their properties, joined by lines that show each relation and how many of each side it allows.",
+  "tags": [
+    "entities",
+    "ui"
+  ],
+  "title": "Data diagram (ER diagram)",
+  "updated_at": "2026-12-16T00:40:07.257Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

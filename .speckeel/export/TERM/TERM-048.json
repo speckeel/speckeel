@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-16T00:40:06.565Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "flowchart",
+      "sequence diagram"
+    ],
+    "definition": "The app's drawing of a FLOW, made from its body alone: lanes in actors order, steps placed left to right in reach order from the start, arrows for next entries with their when text, success ends in green and failure ends in red. On a phone the lanes stack and scroll sideways.",
+    "examples": [
+      "Sign-up journey: lanes Person, SpecKeel, Email; 'Person enters email' to 'SpecKeel sends link' to 'Person opens link'"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:51.771Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-048",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A swimlane diagram is how the app draws a journey: one horizontal lane per actor, each step as a box in its actor's lane, and arrows between steps labelled with their branch conditions.",
+  "tags": [
+    "flows",
+    "ui"
+  ],
+  "title": "Swimlane diagram",
+  "updated_at": "2026-12-16T00:40:06.565Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

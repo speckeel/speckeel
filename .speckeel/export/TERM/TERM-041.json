@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-15T10:13:05.328Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "category",
+      "severity (severity is how bad it is, type is what kind)"
+    ],
+    "definition": "One of: promise-clash (two INV or RULE cards cannot both hold), story-breaks-promise (an SC outcome breaks an INV), story-breaks-lifecycle (an SC or FLOW step needs a move its SM does not allow), word-clash (one word defined twice differently, or used where a TERM lists it under avoid), decision-ignored (a card goes against an approved DEC's chosen option), number-clash (two different numbers for the same thing, including REQ targets), flow-order (a FLOW's steps need things in an order other cards forbid).",
+    "examples": [
+      "number-clash: invite valid 7 days vs 14 days",
+      "decision-ignored: DEC-001 chose to drop 'superseded' but a TERM still lists it as a status"
+    ]
+  },
+  "created_at": "2026-12-15T09:36:04.616Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The type tells the reviewer what to look at and tells the scan what to search for. It also goes into the fingerprint, so the same two cards can have two different conflicts if they disagree in two different ways.",
+  "id": "TERM-041",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A conflict type says what kind of disagreement a conflict is, from a fixed list such as two promises that cannot both hold, a story that breaks a life cycle, or the same word defined two ways.",
+  "tags": [
+    "conflicts"
+  ],
+  "title": "Conflict type",
+  "updated_at": "2026-12-15T10:13:05.328Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

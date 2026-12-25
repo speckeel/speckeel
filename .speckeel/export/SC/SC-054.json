@@ -1,0 +1,56 @@
+{
+  "approved_at": "2026-12-23T23:24:17.284Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "timeline: a yolo-off event naming the cause each time it went from on to off"
+    ],
+    "given": [
+      "yolo mode is on for Claude Code in speckeel"
+    ],
+    "level": "engine",
+    "then": [
+      "after the restart yolo mode is still on",
+      "after the project is added back it is off",
+      "after the new sign-in it is off, although the agent keeps the same name",
+      "after the revoke it is off",
+      "in the rebuilt project every agent's yolo mode is off",
+      "each time, the agent's next approve is refused until an owner turns yolo mode on"
+    ],
+    "when": [
+      "the server restarts",
+      "Baz removes speckeel from the connection and adds it back",
+      "Baz turns yolo mode on again, then signs Claude Code in again with the same app",
+      "Baz turns it on again, then revokes the agent",
+      "someone edits the exported identity file in git to say yolo is true, and Baz rebuilds the project from that export"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.001Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "Each of these can put the same agent name in different hands, so the permission is asked for again. The cards approved earlier are not affected.",
+  "glossary": [
+    {
+      "explanation": "A command a person runs to make a project again from the copy SpecKeel keeps in git.",
+      "term": "Rebuild"
+    },
+    {
+      "explanation": "A small file in the git copy that lists one person or agent and their role. It never holds tokens.",
+      "term": "Exported identity file"
+    }
+  ],
+  "id": "SC-054",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts setGrantProjects(), issueGrant(); packages/core/src/export.ts rebuild()",
+  "status": "approved",
+  "summary": "Signing in again, taking a project off a connection and adding it back, or rebuilding a project from git all leave yolo mode off until an owner turns it on again; a server restart does not touch it.",
+  "tags": [
+    "yolo",
+    "access",
+    "security"
+  ],
+  "title": "A reconnected, re-added or restored agent starts with yolo mode off",
+  "updated_at": "2026-12-23T23:24:17.284Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

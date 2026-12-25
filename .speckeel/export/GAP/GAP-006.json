@@ -1,0 +1,45 @@
+{
+  "approved_at": "2026-12-23T23:21:59.640Z",
+  "approved_by": "owner",
+  "body": {
+    "description": "init --local calls addProject(), which returns an owner and an agent token, and writes both to .speckeel/.secrets.json. Any command line op then uses the owner token, because runOp() calls localConn('owner'). 'init --token T' with an owner's token saves that one there too. Expected: the owner's token is shown once and kept outside the project folder, and commands run in the project folder act as the agent unless a person passes the owner's token.",
+    "evidence": [
+      "packages/cli/src/main.ts init(): writes addProject() result to .speckeel/.secrets.json",
+      "packages/cli/src/main.ts runOp(): localConn('owner')",
+      "packages/core/src/local.ts localConn(): secrets[who]"
+    ],
+    "severity": "high"
+  },
+  "created_at": "2026-12-23T22:49:57.363Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "This affects only servers people run on their own machine, not the hosted site, where the folder holds an agent token alone. SpecKeel cannot see the difference, because the call really does carry the owner's token. Until it is fixed, 'yolo mode off' is not a hard limit on a local setup. An agent on that machine could also open the local database file directly.",
+  "glossary": [
+    {
+      "explanation": "A long secret that proves who is calling. Whoever holds the owner's token is treated as the owner.",
+      "term": "Token"
+    },
+    {
+      "explanation": "speckeel.trugraph.io, as opposed to a SpecKeel server someone runs on their own computer.",
+      "term": "Hosted site"
+    },
+    {
+      "explanation": "You agree the problem is real and should be fixed. It does not mean it is fixed; a gap closes when it is marked built with proof.",
+      "term": "What approving a gap means"
+    }
+  ],
+  "id": "GAP-006",
+  "kind": "GAP",
+  "scope": "later",
+  "source": "packages/cli/src/main.ts init(), runOp(); packages/core/src/local.ts",
+  "status": "approved",
+  "summary": "'speckeel init --local' saves the owner's token next to the agent's in the project folder, so an agent with a terminal there can approve cards as the owner, whatever yolo mode says.",
+  "tags": [
+    "yolo",
+    "cli",
+    "security"
+  ],
+  "title": "A local setup keeps the owner's token where agents can read it",
+  "updated_at": "2026-12-23T23:21:59.640Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

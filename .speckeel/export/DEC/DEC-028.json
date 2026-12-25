@@ -1,0 +1,70 @@
+{
+  "approved_at": "2026-12-16T08:09:23.558Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "draft",
+    "options": [
+      {
+        "cons": [
+          "an extra step most people will forget",
+          "drafts are easy to lose"
+        ],
+        "id": "draft",
+        "label": "Draft, like an agent's card; the person submits it when ready",
+        "pros": [
+          "same path as agents",
+          "time to ask an agent to complete it first"
+        ]
+      },
+      {
+        "cons": [
+          "a half-written card can reach reviewers if the person forgets to keep it as a draft"
+        ],
+        "id": "review",
+        "label": "Straight to review, with a 'Keep as draft' option on the form",
+        "pros": [
+          "one step for the usual case",
+          "the card appears in the review queue for another person (or, in solo mode, for the author)"
+        ]
+      },
+      {
+        "cons": [
+          "skips the moment of reading the card again in the review queue",
+          "one more button that only some projects see"
+        ],
+        "id": "approve-solo",
+        "label": "Straight to review, plus 'Add and approve' in one step when the project is in solo mode",
+        "pros": [
+          "fastest for one-person projects"
+        ]
+      }
+    ],
+    "question": "After a person fills the New card form and presses Save, what status should the card have?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-16T07:28:15.744Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "An agent's card starts as a draft and the agent submits it. A person adding a card usually means it, so making them submit it as a second step may feel like busywork. The approved rule that nobody approves their own last change (INV-003) still holds, except in solo mode where the only owner may approve their own card and it is marked self-approved. I suggest 'straight to review' with a 'Keep as draft' option: the card shows in the review queue like any other, and in solo mode the person approves it there.",
+  "glossary": [
+    {
+      "explanation": "A project with exactly one person who can review, its only owner. That owner may approve cards they wrote themselves, and each such approval is marked self-approved.",
+      "term": "Solo mode"
+    }
+  ],
+  "id": "DEC-028",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; core create() always saves status draft",
+  "status": "approved",
+  "summary": "When a person saves a new card from the app, we need to choose whether it stays a draft, goes straight to review, or, in solo mode, can be approved in the same step.",
+  "tags": [
+    "ui",
+    "records",
+    "review"
+  ],
+  "title": "Where does a card a person adds in the app land?",
+  "updated_at": "2026-12-16T08:09:23.558Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

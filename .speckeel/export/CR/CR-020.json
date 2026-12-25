@@ -1,0 +1,77 @@
+{
+  "approved_at": "2026-12-23T23:25:20.110Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 4,
+    "diff": {
+      "body": {
+        "chosen": "other-person",
+        "options": [
+          {
+            "cons": [
+              "a reviewer working alone on a choice must wait for someone"
+            ],
+            "id": "other-person",
+            "label": "No, another reviewer or owner must accept it (solo mode excepted; a person assigned at the 'propose and approve' level may accept their own on that card, per DEC-025; for an agent with yolo mode on, DEC-038 decides)",
+            "pros": [
+              "matches 'show me your ideas first'",
+              "same idea as no-self-approval"
+            ]
+          },
+          {
+            "cons": [
+              "a proposal could skip the discussion entirely"
+            ],
+            "id": "allowed",
+            "label": "Yes, any reviewer may accept their own",
+            "pros": [
+              "fastest",
+              "no new rule"
+            ]
+          },
+          {
+            "cons": [
+              "owner becomes a bottleneck",
+              "differs from how reviewers approve other cards"
+            ],
+            "id": "owners-only",
+            "label": "Only owners accept proposals",
+            "pros": [
+              "one clear place where choices are made"
+            ]
+          }
+        ],
+        "question": "May the person who wrote a proposal also accept it?",
+        "reason": "",
+        "reversible": true
+      },
+      "explain": "Today's no-self-approval rule looks at who last changed the card, and a proposal does not change the card, so it would not stop this. Baz's goal was 'show me your ideas first', which points to needing a second person. The first exception is from DEC-025: when the owner assigns a choice at the 'propose and approve' level, the person asked may accept their own proposal on that card only. The second is for an agent with yolo mode on: whether it may accept its own proposal is DEC-038.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ]
+    },
+    "reason": "The chosen option lists who may accept their own proposal. An agent with yolo mode on is a new case, answered by DEC-038, so the option names it as it already names DEC-025. The chosen option does not change.",
+    "target": "DEC-005"
+  },
+  "created_at": "2026-12-23T22:51:33.312Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-020",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "approved",
+  "summary": "Notes in the chosen option that DEC-038 answers this question for an agent with yolo mode on; the chosen option itself does not change.",
+  "tags": [
+    "discussion",
+    "review",
+    "access"
+  ],
+  "title": "Change DEC-005: Can a reviewer accept their own proposal?",
+  "updated_at": "2026-12-23T23:25:20.110Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

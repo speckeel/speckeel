@@ -1,0 +1,66 @@
+{
+  "approved_at": "2026-12-16T13:00:22.074Z",
+  "approved_by": "owner",
+  "body": {
+    "states": [
+      "open",
+      "accepted",
+      "set-aside",
+      "withdrawn"
+    ],
+    "transitions": [
+      {
+        "effects": [
+          "new revision saved",
+          "people in its thread see it in Waiting on you"
+        ],
+        "event": "author revises it",
+        "from": "open",
+        "guard": "choice card still in review",
+        "to": "open"
+      },
+      {
+        "effects": [
+          "decision trail saved",
+          "assignment closed",
+          "other open proposals set aside"
+        ],
+        "event": "owner or reviewer approves the choice card with this proposal",
+        "from": "open",
+        "guard": "approval rules pass; option matches the proposal",
+        "to": "accepted"
+      },
+      {
+        "effects": [],
+        "event": "choice card approved with another proposal or another option",
+        "from": "open",
+        "to": "set-aside"
+      },
+      {
+        "effects": [
+          "shown folded on the card"
+        ],
+        "event": "author withdraws it",
+        "from": "open",
+        "to": "withdrawn"
+      }
+    ]
+  },
+  "created_at": "2026-12-15T09:17:47.171Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "What happens to a proposal that nobody decides on for a long time is an open choice on its own card. All end states keep the proposal readable on the card.",
+  "id": "SM-008",
+  "kind": "SM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A proposal is open from the moment it is written, can be revised any number of times, and ends as accepted, set aside (another answer was chosen) or withdrawn by its author.",
+  "tags": [
+    "discussion",
+    "lifecycle"
+  ],
+  "title": "Life cycle of a proposal",
+  "updated_at": "2026-12-16T13:00:22.074Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

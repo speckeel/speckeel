@@ -1,0 +1,41 @@
+{
+  "approved_at": "2026-12-16T07:51:51.290Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "no server call and no timeline event"
+    ],
+    "given": [
+      "the Specs page shows approved cards of several kinds in several parts"
+    ],
+    "level": "user",
+    "then": [
+      "only approved INV cards under 'Records core' whose build status is Not started are shown",
+      "the filter button shows how many filters are on, and each active filter shows as a chip that removes it when tapped",
+      "search words, if any, narrow the same list further",
+      "kinds that are hidden on the Specs page (CR, RULE, SKILL, WORK) are not offered",
+      "the filters are kept in the page address next to the search words",
+      "'Clear all' removes the words and every filter but leaves the status filter as it was"
+    ],
+    "when": [
+      "Baz opens Filters and picks kind Promise (INV), part 'Records core' and build status 'Not started'"
+    ]
+  },
+  "created_at": "2026-12-16T07:27:50.298Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Words alone are not always enough: a person often wants 'all the stories about invites' or 'what is still not built'. These filters work together with the search words and the status filter. The build status filter only appears once build status exists (see the build status part).",
+  "id": "SC-040",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "Next to the search box, the Specs page has filters for card kind, part and build status, so a person can show, for example, only the rules in the Records core that are not built yet.",
+  "tags": [
+    "ui",
+    "search"
+  ],
+  "title": "Narrow the Specs page by kind, part and build status",
+  "updated_at": "2026-12-16T07:51:51.290Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

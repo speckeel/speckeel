@@ -1,0 +1,64 @@
+{
+  "approved_at": "2026-12-16T01:29:59.293Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "refresh",
+    "options": [
+      {
+        "cons": [
+          "a leaked token works forever"
+        ],
+        "id": "keep",
+        "label": "Keep tokens until revoked",
+        "pros": [
+          "no code change",
+          "agents never break mid-task"
+        ]
+      },
+      {
+        "cons": [
+          "more server state",
+          "command line needs refresh handling too"
+        ],
+        "id": "refresh",
+        "label": "Short-lived tokens with refresh tokens",
+        "pros": [
+          "standard for OAuth tools like Claude",
+          "a leaked access token stops working soon"
+        ]
+      },
+      {
+        "cons": [
+          "an agent used rarely must reconnect"
+        ],
+        "id": "idle",
+        "label": "Expire tokens unused for a set time, such as 90 days",
+        "pros": [
+          "small change",
+          "forgotten connections clean themselves up"
+        ]
+      }
+    ],
+    "question": "Should agent tokens from the connect screen and the command line expire?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T08:19:36.307Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A token works until someone revokes it. Signing in again from the same app replaces its token. Tokens are stored only as hashes, so a database copy does not leak them, but a token copied from a machine stays useful forever.",
+  "id": "DEC-002",
+  "kind": "DEC",
+  "scope": "v1",
+  "source": "packages/site/src/docs/security.html:55",
+  "status": "approved",
+  "summary": "Agent tokens never expire and there are no refresh tokens, which the security page lists as a known gap, so we need to choose whether to keep it that way.",
+  "tags": [
+    "access",
+    "agents",
+    "security"
+  ],
+  "title": "Should agent tokens expire?",
+  "updated_at": "2026-12-16T01:29:59.294Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

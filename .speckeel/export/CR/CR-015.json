@@ -1,0 +1,46 @@
+{
+  "approved_at": "2026-12-23T23:25:19.208Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "body": {
+        "breaks": "Refused with agents-cannot-decide.",
+        "statement": "Deciding a conflict's choice, dismissing a conflict and approving its follow-up change requests are refused for the agent role unless that agent's yolo switch is on in this project (INV-045). Agents may create, link, submit and withdraw their own conflicts and propose follow-up changes, whatever their switch says."
+      },
+      "explain": "This is the same line as everywhere else in SpecKeel: an agent drafts, and it decides only where an owner turned on yolo mode for it. An agent that found a conflict may be wrong about it, so with yolo mode off a person always looks before any card changes. Whether a yolo agent may also decide a conflict it filed itself follows DEC-038.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        },
+        {
+          "explanation": "A card reporting that two approved cards say things that cannot both be true. It is settled on its choice card.",
+          "term": "Conflict"
+        }
+      ],
+      "summary": "An agent can file a conflict, its choice and the follow-up change requests, but only an owner, a reviewer or an agent with yolo mode on can decide, dismiss or approve anything that closes it.",
+      "title": "Agents file conflicts but decide them only with yolo mode on"
+    },
+    "reason": "Yolo mode covers deciding, and a conflict is settled by deciding its choice card. This promise forbids that for every agent, so it must allow agents whose yolo mode is on.",
+    "target": "INV-025"
+  },
+  "created_at": "2026-12-23T22:51:32.325Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-015",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "approved",
+  "summary": "Yolo mode covers deciding, and a conflict is settled by deciding its choice card.",
+  "tags": [
+    "conflicts",
+    "agents",
+    "access"
+  ],
+  "title": "Change INV-025: Agents file conflicts but never decide or close them",
+  "updated_at": "2026-12-23T23:25:19.208Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 2
+}

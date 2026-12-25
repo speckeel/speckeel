@@ -1,0 +1,52 @@
+{
+  "approved_at": "2026-12-16T08:20:59.629Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "one rolling PR named 'SpecKeel records'"
+    ],
+    "given": [
+      "a project linked to a repo, with the GitHub app configured"
+    ],
+    "level": "engine",
+    "then": [
+      "the three edits land in one commit when the timer fires",
+      "the approval starts a run without waiting for the timer",
+      "the second run starts only after the first ends"
+    ],
+    "when": [
+      "an agent makes three edits within 3 minutes",
+      "a reviewer approves a card while a run is going"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.233Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "glossary": [
+    {
+      "explanation": "One sync job for one project: SpecKeel writes all of the project's cards as export files and saves them as one commit on the repo's records branch, then opens or updates the 'SpecKeel records' pull request. Only one run per project happens at a time; a second one waits for the first to finish.",
+      "term": "Run"
+    },
+    {
+      "explanation": "A 3-minute wait that starts at the first edit after a quiet period. Every edit in those 3 minutes is collected, and when the timer ends one run commits them all together. This keeps the repo from getting a commit for every small edit an agent makes.",
+      "term": "Timer"
+    },
+    {
+      "explanation": "Approved cards are what agents and developers build from, and the repo copy is how people outside SpecKeel read them. An approval should show up there right away, not 3 minutes later. Drafts are still changing, so bundling them costs nothing.",
+      "term": "Why approvals commit at once"
+    }
+  ],
+  "id": "SC-014",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/server/test/phase4.test.ts:212",
+  "status": "approved",
+  "summary": "Several edits within the batch window become one commit on the records branch, an approval is committed straight away, and two runs for the same project never overlap.",
+  "tags": [
+    "git"
+  ],
+  "title": "Writes are batched into one commit, approvals commit at once",
+  "updated_at": "2026-12-16T08:20:59.629Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

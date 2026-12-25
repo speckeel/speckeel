@@ -1,0 +1,49 @@
+{
+  "approved_at": "2026-12-23T23:17:23.931Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "auto-approve (nothing is approved by itself; an agent still makes each call)",
+      "admin mode",
+      "reviewer role (the role does not change)",
+      "trusted agent"
+    ],
+    "definition": "A boolean on the identities row of one agent in one project, off by default, with who last changed it and when. While it is true, review() and accept_proposal treat that agent as a reviewer for approving cards and deciding choices, within INV-046, INV-047 and INV-048. Where an approved card says that a person, owner or reviewer approves or decides a card, an agent with yolo mode on may do that step too, unless the card is one yolo mode never covers. identities.role stays 'agent'.",
+    "examples": [
+      "Baz turns yolo mode on for his Claude Code agent in the project speckeel",
+      "refusal text while it is off: 'Yolo mode is off for this agent in this project. An owner can turn it on in Project settings.'"
+    ]
+  },
+  "created_at": "2026-12-23T22:47:24.829Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The name comes from the saying 'you only live once': the owner accepts the risk so work does not wait for a person. It is a permission, not a command, so an agent does not start reviewing just because the switch is on. One switch covers both approving and deciding. The agent's role does not change; it is still an agent for everything else.",
+  "glossary": [
+    {
+      "explanation": "Approve a choice card by picking one of its options, for example 'keep tokens forever' or 'let them expire'.",
+      "term": "Decide a choice"
+    },
+    {
+      "explanation": "What an identity may do in a project: owner, reviewer, agent or reader.",
+      "term": "Role"
+    },
+    {
+      "explanation": "A value that is either true or false; here, on or off.",
+      "term": "Boolean"
+    }
+  ],
+  "id": "TERM-057",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24",
+  "status": "approved",
+  "summary": "Yolo mode is an on/off switch an owner sets for one agent in one project; while it is on, that agent may approve cards and decide choices in review like a reviewer.",
+  "tags": [
+    "yolo",
+    "review",
+    "agents"
+  ],
+  "title": "Yolo mode",
+  "updated_at": "2026-12-23T23:17:23.931Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

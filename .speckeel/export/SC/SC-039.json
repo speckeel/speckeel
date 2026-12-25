@@ -1,0 +1,55 @@
+{
+  "approved_at": "2026-12-16T07:51:51.133Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "no server call and no timeline event: searching never changes anything"
+    ],
+    "given": [
+      "the Specs page shows 140 approved cards in 9 parts",
+      "the status filter is on Approved"
+    ],
+    "level": "user",
+    "then": [
+      "only cards whose id, title, summary, explanation, details or words explained contain 'invite' are shown; case and Arabic letter forms (with or without tashkeel) are ignored",
+      "each part with no matching card is hidden; parts with matches keep their order and show 'N of M cards'",
+      "the contents list shows only parts with matches, each with its match count",
+      "the matching words are highlighted on the page",
+      "typing a card id such as 'INV-003' shows that one card and scrolls to it",
+      "the search and the status filter work together: switching to All keeps the words and searches every status",
+      "the address becomes #/specs?q=invite, so reloading or sharing the link keeps the search",
+      "clearing the box (or pressing Escape) shows the whole spec again at the same scroll place",
+      "with no match the page says 'No cards match \"invite\"' and offers to search All statuses when the filter is narrower"
+    ],
+    "when": [
+      "Baz types 'invite' in the search box"
+    ]
+  },
+  "created_at": "2026-12-16T07:27:50.067Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today the Specs page only filters by status, so in a long spec the only way to find a card is to scroll. Search runs in the browser over the cards the page has already loaded, so it needs no new server call. It looks in every field a person can read on the page, not only the title. The search words are kept in the page address, so a link to the page opens with the same search.",
+  "glossary": [
+    {
+      "explanation": "The small marks above and below Arabic letters that show short vowels. People usually type without them, so search should find a word whether or not the card has them.",
+      "term": "Tashkeel"
+    },
+    {
+      "explanation": "The part of the link after # tells the app which screen to show. Putting the search words there means the same link opens the same search on any device.",
+      "term": "Page address (#/specs?q=...)"
+    }
+  ],
+  "id": "SC-039",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16; packages/ui/src/specs.tsx has a status filter and contents only",
+  "status": "approved",
+  "summary": "On the Specs page a person types words or a card id into a search box and the page shows only the cards that match, still grouped under their parts, with the matching words highlighted.",
+  "tags": [
+    "ui",
+    "search"
+  ],
+  "title": "Search the Specs page by words or card id",
+  "updated_at": "2026-12-16T07:51:51.133Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T00:40:12.296Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Refused with flow-bad-ref, naming the step and the reference.",
+    "statement": "On every FLOW write, each refs entry names an SC, SM or REQ card in the same project; an entry SM-id:from>to must match a transition of that SM's current body. Saving keeps 'involves' links from the FLOW to each referenced card in step with refs."
+  },
+  "created_at": "2026-12-15T09:40:52.375Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "INV-030",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Every card a journey step points to must exist in the same project, and a life cycle move it names must be a real move of that life cycle.",
+  "tags": [
+    "flows",
+    "records"
+  ],
+  "title": "A journey's step links point to real cards in the same project",
+  "updated_at": "2026-12-16T00:40:12.296Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

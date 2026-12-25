@@ -1,0 +1,31 @@
+{
+  "approved_at": "2026-12-16T07:44:15.587Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "role (a role is a permission in a project; an actor is who acts in one journey)",
+      "user"
+    ],
+    "definition": "An entry in a FLOW's actors list: { id, name, kind } where kind is person, system or agent. Every step belongs to exactly one actor; the swimlane draws one lane per actor in list order.",
+    "examples": [
+      "{ id: 'reviewer', name: 'Reviewer', kind: 'person' }",
+      "{ id: 'gh', name: 'GitHub', kind: 'system' }"
+    ]
+  },
+  "created_at": "2026-12-15T09:40:51.103Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "TERM-045",
+  "kind": "TERM",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A journey actor is one person, system or agent that takes steps in a journey, such as 'Reviewer', 'SpecKeel server' or 'GitHub', and gets its own lane in the swimlane diagram.",
+  "tags": [
+    "flows"
+  ],
+  "title": "Journey actor (lane)",
+  "updated_at": "2026-12-16T07:44:15.587Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

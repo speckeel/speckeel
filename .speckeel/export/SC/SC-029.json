@@ -1,0 +1,43 @@
+{
+  "approved_at": "2026-12-23T23:25:19.748Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "a reported conflict naming the invite promise's body.statement",
+      "yolo mode is off for the agent"
+    ],
+    "level": "engine",
+    "then": [
+      "the briefing returns the promise with a warning holding the conflict id, its state, the field body.statement and the other card",
+      "the approve is refused with agents-cannot-decide"
+    ],
+    "when": [
+      "an agent calls kb_briefing with a task about invites",
+      "the agent tries to approve the conflict's choice"
+    ]
+  },
+  "created_at": "2026-12-15T09:37:25.826Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "glossary": [
+    {
+      "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+      "term": "Yolo mode"
+    }
+  ],
+  "id": "SC-029",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "An agent working on invites gets the 7-day promise in its briefing with a warning that its statement is in an open conflict, so it does not build on that part until Baz decides.",
+  "tags": [
+    "conflicts",
+    "agents"
+  ],
+  "title": "Agents get a warning on cards in an open conflict",
+  "updated_at": "2026-12-23T23:25:19.750Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

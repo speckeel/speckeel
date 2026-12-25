@@ -1,0 +1,25 @@
+{
+  "approved_at": "2026-12-16T07:51:50.646Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Cards could be marked built with nothing to check, a card whose details changed would still look built, or a shorter summary would wrongly send built work back to the to-do list.",
+    "statement": "build_mark with state built refuses with proof-required (400) when proof has no commit, pr or run; with invalid-proof (400) when commit is not 7 to 40 hex characters, pr is not an https URL, or run is not a passing run of a scenario linked to the card. Every mark stores card_version = the card's version at write time. Any read reports needs-update when the latest mark is built and an approved change after card_version touched any field other than the wording fields (a wording-only change keeps the mark as built)."
+  },
+  "created_at": "2026-12-16T07:31:24.510Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This is what keeps build status honest. Proof lets anyone check the claim, and tying the mark to a version means an approved change can never leave an old 'built' mark looking current. A wording-only change does not count, since the code has nothing new to do. 'Needs update' is worked out on every read, never stored, so it cannot be forgotten.",
+  "id": "INV-041",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-16",
+  "status": "approved",
+  "summary": "A card can be marked built only with a commit, pull request link or passing run as proof, and the mark records the card version it was built for, so a later change to the card's details shows it as needing an update.",
+  "tags": [
+    "build-status",
+    "records"
+  ],
+  "title": "A 'built' mark needs proof and is tied to one card version",
+  "updated_at": "2026-12-16T07:51:50.646Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 4
+}

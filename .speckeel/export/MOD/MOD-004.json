@@ -1,0 +1,48 @@
+{
+  "approved_at": "2026-12-16T01:30:04.565Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "packages/server/src/index.ts createApp, packages/server/src/onboard.ts, packages/server/src/mail.ts, packages/server/src/seal.ts. Turns HTTP into op calls on the records core; holds no record rules.",
+    "interfaces": [
+      "createApp(db, ui, env, sync, site)",
+      "startServer(dbPath, port)",
+      "errors as { error: { rule, reason } }"
+    ],
+    "owns": [
+      "routes /, /app, /docs/*, /assets/*, /health",
+      "GitHub OAuth sign-in (/auth/github, /auth/github/callback), session cookie sk_session (AES-256-GCM, 30 days)",
+      "email sign-in links (/auth/email, valid 15 minutes, rate limited)",
+      "invite pages /join/:code",
+      "self-serve onboarding: /github/repos, /github/repos/:owner/:repo/status and /project, /projects/:id/repo",
+      "terminal sign-in /cli/links (in memory, 15 minutes)",
+      "one HTTP route per operation in OPS"
+    ]
+  },
+  "created_at": "2026-12-15T08:12:33.610Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Sign-in keeps a sealed cookie for 30 days. API calls are signed in either by a bearer token or by the cookie plus an x-speckeel-project header that picks the project. Self-serve onboarding checks that the SpecKeel GitHub App is installed on the repo and that the person can write there. The terminal sign-in (CLI link) and the remote agent sign-in are mounted here too.",
+  "glossary": [
+    {
+      "explanation": "A standard sign-in handshake: SpecKeel sends you to GitHub, you say yes there, and GitHub sends you back with proof of who you are. SpecKeel never sees your GitHub password.",
+      "term": "OAuth"
+    },
+    {
+      "explanation": "A small value the browser keeps and sends back on each visit. SpecKeel encrypts it with a server secret, so the browser can carry it but cannot read or forge it.",
+      "term": "Sealed cookie"
+    }
+  ],
+  "id": "MOD-004",
+  "kind": "MOD",
+  "scope": "v1",
+  "source": "packages/server/src/index.ts:29",
+  "status": "approved",
+  "summary": "The web server serves the site, the app and the API from one process, signs people in with GitHub or an emailed link, and walks them through creating a project for a repository.",
+  "tags": [
+    "module",
+    "server"
+  ],
+  "title": "Web server and sign-in",
+  "updated_at": "2026-12-16T01:30:04.565Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

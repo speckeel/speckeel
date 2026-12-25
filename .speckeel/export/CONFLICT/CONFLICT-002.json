@@ -1,0 +1,46 @@
+{
+  "approved_at": "2026-12-17T07:52:38.452Z",
+  "approved_by": "owner",
+  "body": {
+    "clash_points": [
+      {
+        "field": "body.options",
+        "quote": "Drop 'superseded' and keep in-place versions",
+        "record": "DEC-001",
+        "version": 3
+      },
+      {
+        "field": "body.statement",
+        "quote": "update() refuses records with status approved or superseded with approved-frozen",
+        "record": "INV-002",
+        "version": 3
+      },
+      {
+        "field": "body.definition",
+        "quote": "with not-withdrawable for approved or superseded records",
+        "record": "TERM-012",
+        "version": 3
+      }
+    ],
+    "explanation": "DEC-001 chose to drop 'superseded'. INV-002 and TERM-012 still list it as a status their refusals cover.",
+    "severity": "low",
+    "type": "decision-ignored"
+  },
+  "created_at": "2026-12-17T07:20:53.627Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "DEC-001 decided that no card ever becomes superseded and that approved cards change in place. INV-002 and TERM-012 still say a superseded card is refused, as if the status were in use. Nothing breaks today, but an agent reading those two cards may build for a status that no longer exists.",
+  "id": "CONFLICT-002",
+  "kind": "CONFLICT",
+  "scope": "v1",
+  "source": "Found while building SM-001, 2026-12-17",
+  "status": "approved",
+  "summary": "DEC-001 chose to drop the 'superseded' status, but the frozen-cards promise (INV-002) and the Withdraw word (TERM-012) still name it.",
+  "tags": [
+    "records",
+    "lifecycle"
+  ],
+  "title": "The dropped 'superseded' status is still named in two cards",
+  "updated_at": "2026-12-17T07:52:38.457Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

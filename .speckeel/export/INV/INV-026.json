@@ -1,0 +1,26 @@
+{
+  "approved_at": "2026-12-16T00:40:11.644Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "A conflict shows resolved while a must-change card has no approved follow-up change.",
+    "condition": "A choice whose chosen option marks no card as must-change is resolved at approval.",
+    "statement": "A conflict's state is resolved only when its choice is approved and, for every card the chosen option marks as must-change, an approved CR names this conflict and targets that card. Until then it is fixing."
+  },
+  "created_at": "2026-12-15T09:36:45.889Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A decision alone fixes nothing: the losing cards still say the old thing until they are changed. Keeping the conflict open until then means the briefing keeps reminding agents, and nobody thinks it is done early.",
+  "id": "INV-026",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "A decided conflict counts as resolved only once each card the decision says must change has an approved follow-up change request naming the conflict.",
+  "tags": [
+    "conflicts",
+    "lifecycle"
+  ],
+  "title": "A conflict is resolved only when every follow-up change is approved",
+  "updated_at": "2026-12-16T00:40:11.644Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,62 @@
+{
+  "approved_at": "2026-12-23T23:17:24.599Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "own-work-allowed",
+    "options": [
+      {
+        "cons": [
+          "a mistake the agent makes while writing can pass straight through its own approval"
+        ],
+        "id": "own-work-allowed",
+        "label": "Yes: its own cards and proposals too, each marked 'own work' (suggested)",
+        "pros": [
+          "yolo mode works with a single agent, which is the usual setup",
+          "the owner can still see which approvals nobody else checked"
+        ]
+      },
+      {
+        "cons": [
+          "with one agent, nearly every card still waits for a person",
+          "two agents could simply approve each other's cards"
+        ],
+        "id": "others-only",
+        "label": "No: only cards someone else last changed; its own wait for a person or another agent with yolo mode on",
+        "pros": [
+          "every card is seen by someone other than its writer",
+          "INV-003 and DEC-005 stay as they are"
+        ]
+      }
+    ],
+    "question": "May an agent with yolo mode on approve a card it last changed, or decide a choice with a proposal it wrote?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-23T22:47:25.758Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "When one agent does all the drafting, almost every card in review is that agent's own work. If it cannot approve its own work, turning yolo mode on for it changes very little. If it can, no second pair of eyes sees the card before others build from it. I suggest yes, because the owner turns it on knowingly and each such approval is marked as the agent's own work.",
+  "glossary": [
+    {
+      "explanation": "The person or agent who saved the newest version of the card's text. Reviewing a card does not count as changing it.",
+      "term": "Last changed"
+    },
+    {
+      "explanation": "A suggestion of which option to pick on a choice card, with a reason. Accepting it decides the choice.",
+      "term": "Proposal"
+    }
+  ],
+  "id": "DEC-038",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; INV-003, DEC-005",
+  "status": "approved",
+  "summary": "Whoever last changed a card cannot approve it today, so we need to choose whether an agent with yolo mode on may approve cards it wrote and accept proposals it wrote, or only the work of others.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "May a yolo agent approve its own work?",
+  "updated_at": "2026-12-23T23:17:24.600Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

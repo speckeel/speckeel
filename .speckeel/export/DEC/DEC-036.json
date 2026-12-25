@@ -1,0 +1,79 @@
+{
+  "approved_at": "2026-12-17T07:52:38.241Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "built-closes",
+    "options": [
+      {
+        "cons": [
+          "the fix need not be tied to a promise or story"
+        ],
+        "id": "built-closes",
+        "label": "The build mark: a gap marked built is closed; DEC-022 changes to match",
+        "must_change": [
+          "DEC-022"
+        ],
+        "pros": [
+          "already how the app works",
+          "the commit is the proof"
+        ]
+      },
+      {
+        "cons": [
+          "a fix with nothing to point to cannot close",
+          "the four gaps open again until linked"
+        ],
+        "id": "link-closes",
+        "label": "The link: a gap closes only when linked to the promise or story that covers the fix; DEC-035 drops gaps from build marks",
+        "must_change": [
+          "DEC-035"
+        ],
+        "pros": [
+          "every fix is tied to a reviewed rule"
+        ]
+      },
+      {
+        "cons": [
+          "two ways to keep in step"
+        ],
+        "id": "either-closes",
+        "label": "Either one closes a gap; both cards change to say so",
+        "must_change": [
+          "DEC-022",
+          "DEC-035"
+        ],
+        "pros": [
+          "works for every fix"
+        ]
+      },
+      {
+        "cons": [],
+        "id": "not-a-conflict",
+        "label": "Not a conflict",
+        "must_change": [],
+        "pros": []
+      }
+    ],
+    "question": "When a gap is fixed, what closes it?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-17T07:20:43.265Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "This settles CONFLICT-001. Today the four gaps are marked built and the Home page counts them as closed; no gap is linked to a promise or story yet. Whatever is chosen, the losing card gets a change request.",
+  "id": "DEC-036",
+  "kind": "DEC",
+  "scope": "v1",
+  "source": "CONFLICT-001",
+  "status": "approved",
+  "summary": "DEC-022 and DEC-035 give two ways to close a fixed gap, so we need to choose one, allow both, or say they do not clash.",
+  "tags": [
+    "records",
+    "lifecycle",
+    "build-status"
+  ],
+  "title": "Which way closes a fixed gap?",
+  "updated_at": "2026-12-17T07:52:38.246Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-15T10:13:03.231Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "single-user mode",
+      "self review setting"
+    ],
+    "definition": "In review, when the approver is the record's updated_by: allowed only if the actor is an owner and no other identity in the project is owner or reviewer. The approve event then carries data { self_approved: true }.",
+    "examples": [
+      "self_approved = true in packages/core/src/core.ts",
+      "no-self-approval"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:44.335Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "It is not a setting. It starts and ends by itself: as soon as a second owner or reviewer joins, approving your own card is refused again with no-self-approval.",
+  "id": "TERM-020",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:520",
+  "status": "approved",
+  "summary": "Solo mode is when a project has exactly one person who can review, its only owner, so that owner may approve cards they wrote themselves; each such approval is marked as self-approved.",
+  "tags": [
+    "review",
+    "access"
+  ],
+  "title": "Solo mode",
+  "updated_at": "2026-12-15T10:13:03.231Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

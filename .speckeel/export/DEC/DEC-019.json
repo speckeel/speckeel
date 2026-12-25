@@ -1,0 +1,83 @@
+{
+  "approved_at": "2026-12-16T08:09:22.744Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "user-picks",
+    "options": [
+      {
+        "cons": [
+          "the picture people want is missing from the PDF"
+        ],
+        "id": "text-only",
+        "label": "Text only: numbered steps and property tables",
+        "pros": [
+          "export stays byte-for-byte stable",
+          "nothing new to build"
+        ]
+      },
+      {
+        "cons": [
+          "drawing on the server",
+          "PDF size grows"
+        ],
+        "id": "pdf-image",
+        "label": "Pictures in the PDF, text in Markdown",
+        "pros": [
+          "the PDF reads well on its own"
+        ]
+      },
+      {
+        "cons": [
+          "two drawing paths to keep the same"
+        ],
+        "id": "mermaid",
+        "label": "Pictures in the PDF, and Mermaid diagram code in Markdown",
+        "pros": [
+          "GitHub draws Mermaid in the records branch"
+        ]
+      },
+      {
+        "cons": [
+          "all three paths to build and keep the same",
+          "one more choice in the dialog"
+        ],
+        "id": "user-picks",
+        "label": "The person picks in the export dialog: text only, pictures, or Mermaid code; default is pictures in PDF and text in Markdown",
+        "pros": [
+          "each export fits its reader"
+        ]
+      }
+    ],
+    "question": "Should exports include the swimlane and data diagrams?",
+    "reason": "",
+    "reversible": true
+  },
+  "created_at": "2026-12-15T09:40:54.024Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Baz asked why the user cannot decide, so the last option lets the person pick in the export dialog. Text is always included, because PDF exports already must show the chosen decisions at every level. The git records branch keeps one fixed format so its files stay stable.",
+  "glossary": [
+    {
+      "explanation": "A small text language for diagrams. GitHub turns Mermaid text in a Markdown file into a picture when you view the file.",
+      "term": "Mermaid"
+    },
+    {
+      "explanation": "The git branch where SpecKeel writes approved cards as files. It uses one fixed format whatever a person picks in the export dialog.",
+      "term": "Records branch"
+    }
+  ],
+  "id": "DEC-019",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "Exports can carry journey and data diagrams as text, pictures or Mermaid code, and we need to choose one fixed behaviour or let the person pick in the export dialog.",
+  "tags": [
+    "flows",
+    "entities",
+    "ui"
+  ],
+  "title": "Should diagrams go into the PDF and Markdown export?",
+  "updated_at": "2026-12-16T08:09:22.744Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}

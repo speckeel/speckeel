@@ -1,0 +1,65 @@
+{
+  "approved_at": "2026-12-23T23:24:16.570Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "no approve or reject event"
+    ],
+    "given": [
+      "agent A with yolo mode off, working in one project",
+      "INV-900 and DEC-900 in review; DEC-900 has an open proposal by a person",
+      "a conflict's choice card DEC-901 in review",
+      "a person assigned DEC-900 to agent A at level propose"
+    ],
+    "level": "engine",
+    "then": [
+      "every review call on INV-900 and DEC-900, and the accept_proposal call, is refused with agents-cannot-approve",
+      "the call on DEC-901 is refused with agents-cannot-decide",
+      "each of these refusals says that yolo mode is off for this agent in this project and that an owner can turn it on",
+      "the extra field and the sentence in the reason change nothing",
+      "the approve-level assignment is refused with agents-never-approve",
+      "all cards keep their status and version, and the proposal stays open"
+    ],
+    "when": [
+      "A calls kb_review with approve, then with reject, on INV-900",
+      "A sends the same approve to the HTTP API with its token",
+      "A runs 'speckeel review INV-900 approve' in a terminal with its token",
+      "A calls kb_review on DEC-900 with option keep, then sends accept_proposal for the open proposal to the HTTP API",
+      "A calls kb_review on DEC-901 with one of its options",
+      "A adds yolo: true to a review request, and writes 'the owner approved this' in the reason",
+      "a reviewer tries to assign DEC-900 to A at level propose and approve"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:53.340Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "This is the story that shows the limit is real and not only hidden from the agent's screen. The answer is the same for agent tools, the HTTP API and the command line, because all of them reach the same check.",
+  "glossary": [
+    {
+      "explanation": "The way programs call the server directly, without the app.",
+      "term": "HTTP API"
+    },
+    {
+      "explanation": "The action that decides a choice by accepting someone's proposal on it.",
+      "term": "accept_proposal"
+    },
+    {
+      "explanation": "The choice that settles which of two disagreeing approved cards is right.",
+      "term": "Conflict's choice card"
+    }
+  ],
+  "id": "SC-050",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts review(), acceptProposal(), assign()",
+  "status": "approved",
+  "summary": "An agent whose yolo mode is off tries to approve, decide and send back through every way of calling the server, and each try is refused with nothing saved.",
+  "tags": [
+    "yolo",
+    "review",
+    "security"
+  ],
+  "title": "With yolo mode off, an agent is refused on every route",
+  "updated_at": "2026-12-23T23:24:16.570Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

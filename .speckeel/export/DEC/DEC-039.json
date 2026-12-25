@@ -1,0 +1,86 @@
+{
+  "approved_at": "2026-12-23T23:17:24.810Z",
+  "approved_by": "owner",
+  "body": {
+    "chosen": "everything",
+    "options": [
+      {
+        "cons": [
+          "those few cards wait until a person looks",
+          "an agent could write the same idea as a new card, which this does not catch"
+        ],
+        "id": "sent-back-stays",
+        "label": "All of them, except a card a person sent back: that one waits for a person (suggested)",
+        "pros": [
+          "a person's 'no' is never answered by the agent alone",
+          "everything new still moves without waiting"
+        ]
+      },
+      {
+        "cons": [
+          "an agent can overrule a person's send-back without that person seeing the new version"
+        ],
+        "id": "everything",
+        "label": "All of them, including cards a person sent back",
+        "pros": [
+          "nothing waits, which is the simplest thing to explain"
+        ]
+      },
+      {
+        "cons": [
+          "in a project whose cards were all approved by hand, every edit still waits"
+        ],
+        "id": "approved-changes-stay",
+        "label": "New cards only: a card a person sent back, and any change to a card a person approved, wait for a person",
+        "pros": [
+          "what a person approved changes only when a person agrees"
+        ]
+      },
+      {
+        "cons": [
+          "more settings to understand and keep right for every agent",
+          "custom rules already do this for the whole project"
+        ],
+        "id": "pick-kinds",
+        "label": "The owner ticks the kinds of card for each agent (words, promises, choices and so on)",
+        "pros": [
+          "the finest control"
+        ]
+      }
+    ],
+    "question": "Apart from rules and learned styles, which cards in review does yolo mode cover?",
+    "reason": "That is the point of yolo",
+    "reversible": true
+  },
+  "created_at": "2026-12-23T22:47:25.994Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The hard case is a card a person already said no to. With yolo mode on, an agent could revise a card you sent back and approve the new version before you see it. I suggest that such a card waits for a person, and everything else is covered. An owner who wants a narrower set can already write a custom rule, for example 'agents may not approve cards tagged security', so a list of ticks per agent is not needed for that.",
+  "glossary": [
+    {
+      "explanation": "The reviewer's 'no': the card returns to its writer with the reasons, to be revised and submitted again.",
+      "term": "Send back"
+    },
+    {
+      "explanation": "A card only an owner writes that makes SpecKeel refuse certain actions, such as agents touching cards tagged security.",
+      "term": "Custom rule"
+    },
+    {
+      "explanation": "A short instruction SpecKeel writes from the reasons people keep giving when they send cards back. A person switches it on or off.",
+      "term": "Learned style"
+    }
+  ],
+  "id": "DEC-039",
+  "kind": "DEC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts applyRules",
+  "status": "approved",
+  "summary": "Rules and learned styles always wait for a person, so we need to choose whether yolo mode covers every other card in review or leaves some more of them to people.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "Which cards may a yolo agent approve or decide?",
+  "updated_at": "2026-12-23T23:17:24.811Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

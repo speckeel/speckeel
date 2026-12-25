@@ -1,0 +1,45 @@
+{
+  "approved_at": "2026-12-23T23:25:20.644Z",
+  "approved_by": "owner",
+  "body": {
+    "breaks": "Turning yolo mode off would be a request the agent could ignore instead of a limit it cannot pass.",
+    "condition": "Applies to calls made as an agent identity. A call made with a person's own token or session is that person's call.",
+    "statement": "review() and accept_proposal, for an actor whose role is agent, read the switch of (project, agent id) from the database in the same step that saves the decision. When it is false or the identity is missing they save nothing and refuse with 403: agents-cannot-decide when the card decides a conflict, otherwise agents-cannot-approve. The reason says that yolo mode is off for this agent in this project and that an owner can turn it on in Project settings. The switch is never taken from the token, the request, a cached value or an earlier answer. An agent assigned on a choice card still gets only the propose level (INV-017)."
+  },
+  "created_at": "2026-12-23T22:48:32.538Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "The check sits in the one place every review passes through, so agent tools, the HTTP API, the command line and accepting a proposal all meet it. It reads the switch at the moment of saving, so turning it off stops the agent's very next call. Nothing the agent sends, and nothing written in a card, a briefing or an assignment, can stand in for the switch. One limit: SpecKeel knows an agent by its own token, so an agent that is handed a person's token or a browser where a person is signed in acts as that person.",
+  "glossary": [
+    {
+      "explanation": "A way a call can reach the server: an agent tool, the HTTP API, the command line or the app.",
+      "term": "Route"
+    },
+    {
+      "explanation": "The standard web answer for 'you are not allowed to do this'.",
+      "term": "403"
+    },
+    {
+      "explanation": "A copy kept from earlier to save time. It can be out of date, so it is not used here.",
+      "term": "Cached value"
+    },
+    {
+      "explanation": "A reviewer or owner asking someone to work on one choice card. An agent can only be asked to propose.",
+      "term": "Assignment"
+    }
+  ],
+  "id": "INV-045",
+  "kind": "INV",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; packages/core/src/core.ts:957 and :1517 refuse every agent today",
+  "status": "approved",
+  "summary": "The server checks the agent's switch on every approve, decide and send back, whichever way the call arrives, and refuses it when the switch is off.",
+  "tags": [
+    "yolo",
+    "review",
+    "security"
+  ],
+  "title": "With yolo mode off, no route lets an agent approve or decide",
+  "updated_at": "2026-12-23T23:25:20.644Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

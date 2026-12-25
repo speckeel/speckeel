@@ -1,0 +1,32 @@
+{
+  "approved_at": "2026-12-16T08:20:57.612Z",
+  "approved_by": "owner",
+  "body": {
+    "description": "Docs and code disagree on what one agent token can reach. Code: issueGrant stores one token hash on the grant and one grant_projects row per picked project; the agent identities have no token of their own. Docs: one identity with its own token, scope is one project.",
+    "evidence": [
+      "packages/site/src/docs/security.html:30 'with its own token'",
+      "packages/site/src/docs/security.html:31 'the agent role in one project'",
+      "packages/core/src/core.ts:183 issueGrant: one token, many projects",
+      "packages/server/test/remote.test.ts:190 one connection covers every checked project"
+    ],
+    "severity": "medium"
+  },
+  "created_at": "2026-12-15T08:19:35.501Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "The code is the newer behaviour: one sign-in can tick several projects and keep using the same token, which the tests check. The page still says the scope is 'the agent role in one project' and that each approval creates an identity 'with its own token'. A reader of the page would think a leaked token can only reach one project.",
+  "id": "GAP-002",
+  "kind": "GAP",
+  "scope": "v1",
+  "source": "packages/site/src/docs/security.html:30",
+  "status": "approved",
+  "summary": "The security page says each connected agent gets its own token limited to one project, but the code gives one token per connection that can cover several projects.",
+  "tags": [
+    "access",
+    "agents",
+    "docs"
+  ],
+  "title": "Security page describes one token per project; code gives one per connection",
+  "updated_at": "2026-12-16T08:20:57.612Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

@@ -1,0 +1,33 @@
+{
+  "approved_at": "2026-12-15T10:13:03.379Z",
+  "approved_by": "owner",
+  "body": {
+    "avoid": [
+      "auto rule",
+      "learned rule"
+    ],
+    "definition": "A SKILL record with source 'learned', created_by 'speckeel', tags ['learned', 'style:<reason>'], made in-review by learn() after a send-back. setLearned(on) approves or rejects it. A rejected learned card suppresses its pattern in preferences().",
+    "examples": [
+      "Project style: too vague",
+      "style:split-this-up",
+      "MIN_COUNT 3, MIN_SHARE 0.3, WINDOW 200"
+    ]
+  },
+  "created_at": "2026-12-15T08:15:44.820Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "A reason counts when it appears in at least 3 send-backs and at least 30% of the send-backs among the last 200 reviews. Switched on (approved), every agent gets it in its briefing. Switched off (rejected), SpecKeel stops suggesting that pattern. Only one card is made per pattern.",
+  "id": "TERM-021",
+  "kind": "TERM",
+  "scope": "v1",
+  "source": "packages/core/src/core.ts:386",
+  "status": "approved",
+  "summary": "A learned style card is a 'Project style' skill card SpecKeel writes by itself when the same send-back reason keeps coming up, put in review for a person to switch on or off.",
+  "tags": [
+    "insight",
+    "review"
+  ],
+  "title": "Learned style card",
+  "updated_at": "2026-12-15T10:13:03.379Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

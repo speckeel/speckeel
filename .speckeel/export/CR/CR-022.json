@@ -1,0 +1,36 @@
+{
+  "approved_at": "2026-12-23T23:25:20.469Z",
+  "approved_by": "owner",
+  "body": {
+    "base_version": 3,
+    "diff": {
+      "explain": "Agents are left out of the approve level in every option, because an agent approves only through yolo mode, which an owner turns on for it (INV-001). The question is only about people with the reader role.",
+      "glossary": [
+        {
+          "explanation": "A switch an owner turns on for one agent in one project, so that agent may approve cards and decide choices. It is off by default.",
+          "term": "Yolo mode"
+        }
+      ],
+      "summary": "Readers and agents can take part in a choice when a reviewer assigns them on that card; an assignment never lets an agent approve, but we need to choose whether a reader may get the approve level or only the propose level."
+    },
+    "reason": "Wording only. The summary says agents can never approve, which holds only while yolo mode is off. The question, the options and the chosen answer about readers stay the same.",
+    "target": "DEC-026"
+  },
+  "created_at": "2026-12-23T22:51:33.713Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "",
+  "id": "CR-022",
+  "kind": "CR",
+  "scope": "later",
+  "source": "agent-bazokhan-claude-ab38a2",
+  "status": "approved",
+  "summary": "Wording only: the card says an assignment never lets an agent approve, in place of 'agents can never approve'.",
+  "tags": [
+    "discussion",
+    "access"
+  ],
+  "title": "Change DEC-026: Can a reader be given the 'propose and approve' level?",
+  "updated_at": "2026-12-23T23:25:20.469Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 4
+}

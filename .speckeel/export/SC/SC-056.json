@@ -1,0 +1,50 @@
+{
+  "approved_at": "2026-12-23T23:24:17.655Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [],
+    "given": [
+      "yolo mode is on for agent A",
+      "INV-900 in review, last changed by A",
+      "DEC-900 in review with an open proposal by A, who was assigned on it"
+    ],
+    "level": "engine",
+    "then": [
+      "if DEC-038 is 'own work allowed': the first two are saved with own_work true, and the cards show 'own work'",
+      "if DEC-038 is 'others only': the first is refused with no-self-approval, the second with own-proposal, and both cards wait for a person or another agent with yolo mode on",
+      "the third is saved either way and is not marked own work, because a person changed the card last"
+    ],
+    "when": [
+      "A approves INV-900 with a reason",
+      "A decides DEC-900 by accepting its own proposal",
+      "a person edits INV-901, which A wrote, and A approves it"
+    ]
+  },
+  "created_at": "2026-12-23T22:49:56.417Z",
+  "created_by": "agent-bazokhan-claude-ab38a2",
+  "explain": "This is the most common case when one agent does all the drafting. The story lists both outcomes so it holds whichever option is picked.",
+  "glossary": [
+    {
+      "explanation": "A card the approving agent itself last changed, or a proposal it wrote.",
+      "term": "Own work"
+    },
+    {
+      "explanation": "A suggestion of which option to pick on a choice card, with a reason.",
+      "term": "Proposal"
+    }
+  ],
+  "id": "SC-056",
+  "kind": "SC",
+  "scope": "later",
+  "source": "Baz's request, 2026-12-24; INV-003, DEC-005",
+  "status": "approved",
+  "summary": "An agent with yolo mode on tries to approve its own card and to accept its own proposal; whether that works follows the choice in DEC-038, and when it works it is marked as the agent's own work.",
+  "tags": [
+    "yolo",
+    "review"
+  ],
+  "title": "A yolo agent reaches a card it wrote itself",
+  "updated_at": "2026-12-23T23:24:17.655Z",
+  "updated_by": "agent-bazokhan-claude-ab38a2",
+  "version": 3
+}

@@ -1,0 +1,37 @@
+{
+  "approved_at": "2026-12-16T00:40:15.972Z",
+  "approved_by": "owner",
+  "body": {
+    "effects": [
+      "rule-fired event on the timeline"
+    ],
+    "given": [
+      "an approved RULE with when { tag: 'security', actor_role: 'agent' } and effect refuse",
+      "a draft card tagged security"
+    ],
+    "level": "engine",
+    "then": [
+      "the call is refused with the rule's id and its message",
+      "the card is unchanged"
+    ],
+    "when": [
+      "an agent updates that card"
+    ]
+  },
+  "created_at": "2026-12-15T08:18:51.865Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "",
+  "id": "SC-017",
+  "kind": "SC",
+  "scope": "v1",
+  "source": "packages/core/test/core.test.ts:224",
+  "status": "approved",
+  "summary": "With an approved rule that refuses agent writes to cards tagged security, an agent's edit of such a card is refused with the rule's id and the refusal is logged.",
+  "tags": [
+    "rules"
+  ],
+  "title": "A custom rule keeps agents off security cards",
+  "updated_at": "2026-12-16T00:40:15.973Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 3
+}

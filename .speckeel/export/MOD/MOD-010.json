@@ -1,0 +1,37 @@
+{
+  "approved_at": "2026-12-16T08:59:17.318Z",
+  "approved_by": "owner",
+  "body": {
+    "boundary": "New tables and ops next to the records core: assignments, proposals with their revisions, discussion threads and replies. The final decision still goes through the existing review approve on the DEC card, so approval rules stay in the records core.",
+    "interfaces": [
+      "ops (planned): assign, assignment_cancel, propose, revise_proposal, withdraw_proposal, reply, accept_proposal",
+      "existing review approve on a DEC with option, extended to take an optional proposal id",
+      "app: a Discussion section on the choice card and a 'Waiting on you' list on Home"
+    ],
+    "owns": [
+      "assignments: who asked whom to work on which choice card, at which level (propose, or propose and approve), with a note",
+      "proposals: one person's pick of one option on a choice card, with reasons, kept as numbered revisions",
+      "discussion threads anchored to a proposal or to one option, with replies in time order",
+      "decision trail: proposer, accepter, accepted revision, assignment and discussion link saved with the approval",
+      "'Waiting on you' entries for assignments and new replies"
+    ]
+  },
+  "created_at": "2026-12-15T09:17:10.878Z",
+  "created_by": "agent-bazokhan-claude-3af426",
+  "explain": "Today the only way to talk about a card is a send-back note or one 'changed my mind' comment, so there is no place to argue a choice before deciding it. This part adds that place without changing how a decision is recorded: the decision is still an approval of the choice card, so every existing review rule still applies. Reviewers and owners take part on any card. Readers and agents take part only on a card where they are assigned, up to the assignment's level, and agents can never get the approve level. Nothing here exists in code yet.",
+  "id": "MOD-010",
+  "kind": "MOD",
+  "scope": "later",
+  "source": "Planned feature, discussed with Baz on 2026-12-15; no code yet",
+  "status": "approved",
+  "summary": "This planned part lets an owner or reviewer ask a teammate to think about a choice card, lets that teammate propose an option with their reasons, lets both discuss it in threads, and ends with one person accepting a proposal or picking another option.",
+  "tags": [
+    "module",
+    "discussion",
+    "review"
+  ],
+  "title": "Team discussions and decision proposals",
+  "updated_at": "2026-12-16T08:59:17.318Z",
+  "updated_by": "agent-bazokhan-claude-3af426",
+  "version": 6
+}
